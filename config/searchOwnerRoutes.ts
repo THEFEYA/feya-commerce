@@ -12,6 +12,7 @@ export type SearchOwnerRouteCode = Extract<
   | 'COSTUME_HEADPIECES'
   | 'FESTIVAL_SKIRTS'
   | 'COSTUME_BELTS'
+  | 'MENS_CHEST_HARNESSES'
 >;
 
 export type SearchOwnerRoute = {
@@ -33,6 +34,7 @@ export const SEARCH_OWNER_ROUTES: readonly SearchOwnerRoute[] = [
   {code:'COSTUME_HEADPIECES',currentPath:'/collections/costume-headpieces',preferredPath:'/collections/costume-headpieces',renameDecision:'not_required'},
   {code:'FESTIVAL_SKIRTS',currentPath:'/collections/festival-skirts',preferredPath:'/collections/festival-skirts',renameDecision:'not_required'},
   {code:'COSTUME_BELTS',currentPath:'/collections/costume-belts',preferredPath:'/collections/costume-belts',renameDecision:'not_required'},
+  {code:'MENS_CHEST_HARNESSES',currentPath:'/collections/mens-chest-harnesses',preferredPath:'/collections/mens-chest-harnesses',renameDecision:'not_required'},
 ] as const;
 
 export const PENDING_SEARCH_OWNER_RENAMES = SEARCH_OWNER_ROUTES.filter(

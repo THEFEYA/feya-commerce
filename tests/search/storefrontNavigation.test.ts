@@ -49,6 +49,7 @@ test('Shop contains the complete product tree plus audience browsing', () => {
     [
       {label:'Women',href:'/shop?audience=Women',role:'filter'},
       {label:'Men',href:'/shop?audience=Men',role:'filter'},
+      {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses',role:'owner'},
       {label:'Unisex',href:undefined,role:'hold'},
       {label:'Couples',href:'/shop?audience=Couples',role:'filter'},
     ],

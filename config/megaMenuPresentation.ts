@@ -202,6 +202,13 @@ export const SHOP_MEGA_PREVIEWS: Record<string, MegaPreview> = {
     productSlug: 'desert-warrior-men-s-costume-burning-man-gold-armor-outfit-rave-festival-fashion-steampunk-leather-shoulders-futuristic-dune-wear-4326178885',
     imageUrl: 'https://i.etsystatic.com/54033853/r/il/7ced98/6970053990/il_fullxfull.6970053990_rczv.jpg',
   },
+  'Men’s Chest Harnesses': {
+    label: 'Men’s Chest Harnesses',
+    axis: 'Style',
+    productId: '88d4332c-95bc-4859-a31e-33d6ee89fb4d',
+    productSlug: 'unique-men-s-chest-harness-fetish-leather-harnesses-adjustable-bdsm-clothing-black-leather-body-belt-gay-pride-festival-outfit-1888669170',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/d60bd5/6790434356/il_fullxfull.6790434356_c9l6.jpg',
+  },
   'Couples': {
     label: 'Couples',
     axis: 'Style',

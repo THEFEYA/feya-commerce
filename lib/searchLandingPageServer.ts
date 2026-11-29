@@ -1,6 +1,7 @@
 import 'server-only';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
+import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {cacheLife, cacheTag} from 'next/cache';
 import type {StorefrontProduct} from '@/lib/types';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
@@ -13,6 +14,7 @@ import {STOREFRONT_CACHE_TAGS, storefrontCacheTagForCollection} from '@/lib/stor
 export type SearchLandingContentModule = {
   heading: string;
   body: string;
+  picks?: {product_id: string; label: string}[];
 };
 
 export type SearchLandingRelatedLink = {
@@ -36,6 +38,7 @@ export type SearchLandingContent = {
   chips: string[];
   modules: SearchLandingContentModule[];
   related_links: SearchLandingRelatedLink[];
+  related_link_version?: string;
   faq: SearchLandingFaqItem[];
   content_status: 'CQA_PASS';
   release_status: 'HOLD';
@@ -232,8 +235,8 @@ async function readApprovedRelatedLinks(
     .select('to_page_id,status,source_version')
     .eq('from_page_id', pageId)
     .eq('link_kind', 'navigation')
-    .eq('source_version', 'phase-e-20260926')
-    .eq('status', 'proposed');
+    .eq('source_version', content.related_link_version || 'phase-e-20260926')
+    .eq('status', content.related_link_version ? 'approved' : 'proposed');
 
   if (edgeError) throw new Error(`SEARCH_LANDING_RELATED_EDGE_FAILED:${edgeError.message}`);
 
@@ -379,14 +382,18 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
 
   let products: StorefrontProduct[] = [];
   if (ids.length) {
-    const {data: rows, error: productError} = await service
-      .from(COLLECTION_FAST_VIEW)
-      .select(COLLECTION_FAST_SELECT)
-      .in('canonical_product_id',ids)
-      .limit(500);
-    if (productError) throw new Error(`SEARCH_LANDING_PRODUCT_READ_FAILED:${productError.message}`);
-
-    const typedRows = (rows || []) as unknown as StorefrontProduct[];
+    let typedRows: StorefrontProduct[];
+    if (candidate.code === 'MENS_CHEST_HARNESSES') {
+      typedRows = await readCachedApprovedStorefrontCatalogV1();
+    } else {
+      const {data: rows, error: productError} = await service
+        .from(COLLECTION_FAST_VIEW)
+        .select(COLLECTION_FAST_SELECT)
+        .in('canonical_product_id',ids)
+        .limit(500);
+      if (productError) throw new Error(`SEARCH_LANDING_PRODUCT_READ_FAILED:${productError.message}`);
+      typedRows = ((rows || []) as unknown as StorefrontProduct[]).map(applyPublishedCardPrices);
+    }
     const byId = new Map(typedRows.map((row) => [String(row.canonical_product_id), row]));
     const missing = ids.filter((id) => !byId.has(id));
     if (missing.length) throw new Error(`SEARCH_LANDING_STOREFRONT_PARITY_FAILED:${missing.length}`);
@@ -394,7 +401,6 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     products = ids
       .map((id) => byId.get(id))
       .filter((row): row is StorefrontProduct => Boolean(row))
-      .map(applyPublishedCardPrices)
       .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'));
   }
 

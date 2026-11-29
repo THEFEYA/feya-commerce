@@ -65,6 +65,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         items: [
           filter('women','Women','/shop?audience=Women'),
           filter('men','Men','/shop?audience=Men'),
+          owner('mens_chest_harnesses','Men’s Chest Harnesses','/collections/mens-chest-harnesses'),
           { code:'unisex', label:'Unisex', role:'hold', enabled:true },
           filter('couples','Couples','/shop?audience=Couples'),
         ],
