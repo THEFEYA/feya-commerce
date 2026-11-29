@@ -1,3 +1,5 @@
+import { danceCostumeReview } from './storefrontReviewedDanceCostume.ts';
+
 type ProductMetadataSource = {
   canonicalProductId: string;
   slug: string;
@@ -6,6 +8,13 @@ type ProductMetadataSource = {
 
 // Each field-level release applies to the specific product snapshot the owner reviewed.
 const reviewedTitles = [
+  {
+    canonicalProductId: danceCostumeReview.productId,
+    slug: danceCostumeReview.slug,
+    contentHash: danceCostumeReview.contentHash,
+    previousTitle: danceCostumeReview.previousTitle,
+    searchTitle: danceCostumeReview.title,
+  },
   {
     canonicalProductId: '51487104-166f-45e0-a528-d8b27a6258d6',
     slug: 'festival-clothes-set-top-fringe-skirt-rave-party-wear-unique-festival-harness-golden-carnival-costume-accessories-1760981376',

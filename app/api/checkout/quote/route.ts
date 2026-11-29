@@ -1,7 +1,7 @@
 import type {NextRequest} from 'next/server';
 import {json, sameOrigin} from '@/lib/payments/access';
 import {checkoutErrorMessage} from '@/lib/payments/checkoutRequest';
-import {readExactPublicApprovedPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
+import {readPublishedStorefrontPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
 import {SavedColourError} from '@/lib/payments/cartColourRecovery';
 import {checkoutFailure, quoteCheckout} from '@/lib/payments/checkoutService';
 import {BodyError, readLimitedJson} from '@/lib/payments/http';
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
     if (error instanceof BodyError) return json({ok: false, code: 'checkout_request_invalid', message: checkoutErrorMessage('checkout_request_invalid')}, error.status);
     const failure = checkoutFailure(error);
     if (error instanceof SavedColourError && error.recovery.choices.length) {
-      const approved = await readExactPublicApprovedPdpCopy(error.slug).catch(() => null);
+      const approved = await readPublishedStorefrontPdpCopy(error.slug).catch(() => null);
       if (approved?.canonical_product_id === error.productId)
         error.recovery.title = (approved.copy.draft.h1 || '').slice(0, 200);
     }

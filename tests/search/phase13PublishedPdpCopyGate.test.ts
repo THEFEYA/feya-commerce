@@ -116,7 +116,7 @@ test('current owner visual freeze retains exact ProductDetailClient/header/cards
   }
   // Functional state initializers are hash-pinned above; the complete original client JSX tree is independently frozen in pdpVisualContract.test.ts.
   const page=readFileSync('app/shop/[slug]/page.tsx','utf8');
-  assert.match(page,/readExactPublicApprovedPdpCopy\(slug\)/);
+  assert.match(page,/readPublishedStorefrontPdpCopy\(slug\)/);
   assert.match(page,/withOwnerApprovedComponentReview\(result\.product\)/);
   assert.match(page,/approvedPublicCopy: approved\?\.status==='published'/);
   assert.match(page,/!allowHybridPreviewCommerce && !approvedPublicCopy/);
@@ -127,7 +127,7 @@ test('current owner visual freeze retains exact ProductDetailClient/header/cards
 test('published content only reaches the current PDP props; existing review and disabled modes remain separate',()=>{
   const server=readFileSync('lib/seoApprovedStorefrontServer.ts','utf8');
   assert.match(server,/if \(mode === 'disabled'\)/);
-  assert.match(server,/readExactPublicApprovedPdpCopy/);
+  assert.match(server,/readPublishedStorefrontPdpCopy/);
   assert.match(server,/published\.canonical_product_id===product\.canonical_product_id/);
   assert.match(server,/\{status:'published',copy:published\.copy,offerSnapshot:null\}/);
   assert.match(server,/if \(mode === 'blocked'\) return blocked\(\)/);

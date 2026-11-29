@@ -6,6 +6,11 @@ import { reviewedProductSearchTitle } from '../../lib/storefrontReviewedProductS
 const manifest = JSON.parse(readFileSync(new URL('../../config/approved-content-review-bindings.json', import.meta.url), 'utf8'));
 const releases = [
   {
+    productId: 'df030151-5853-46c1-be89-06f059224a44',
+    previous: 'Gold and Black Stage Outfit',
+    approved: 'Gold and Black Dance Bodysuit with Leg Covers',
+  },
+  {
     productId: '51487104-166f-45e0-a528-d8b27a6258d6',
     previous: 'Gold Skirt And Top Set Festival',
     approved: 'Gold Fringe Skirt and Matching Top',

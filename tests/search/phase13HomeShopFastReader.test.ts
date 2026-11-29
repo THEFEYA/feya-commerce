@@ -32,7 +32,7 @@ test('no PDP copy or user-approved left/right visual/content contracts changed b
  assert.ok(pdp.includes("placement === 'left_description'"));
  assert.ok(pdp.includes('resolveThefeyaRightPdpPanel'));
  assert.ok(pdp.includes('<GeneratedDescription'));
- assert.ok(source.includes('readExactPublicApprovedPdpCopy'));
+ assert.ok(source.includes('readPublishedStorefrontPdpCopy'));
  assert.ok(source.includes('ProductDetailClient'));
  assert.ok(gate.includes('PHASE13_REQUIRED_PIN_COUNT=207'));
  assert.ok(!src('components/Footer.tsx').includes('OwnerSellerOnlinePartnerDetails'));
