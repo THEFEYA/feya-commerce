@@ -24,7 +24,7 @@ import { absoluteSiteUrl } from '@/lib/siteConfig';
 import { isHybridVisualPreviewDeployment } from '@/lib/ownerPreviewPolicy';
 import { projectApprovedOfferSnapshot } from '@/lib/storefrontApprovedOfferProjection';
 import {withOwnerApprovedComponentReview} from '@/lib/storefrontDescriptionComponentLabels';
-import {readExactPublicApprovedPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
+import {readPublishedStorefrontPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
 import { pdpOfferJsonLd } from '@/lib/storefrontOfferJsonLd';
 import {resolvePdpLandingSelection, type PdpLandingQuery} from '@/lib/pdpLandingSelection';
 import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
@@ -161,7 +161,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const [metadata,robots,sourcePinnedCopy]=await Promise.all([
     readCachedStorefrontProductMetadataV1(slug),
     releaseRobotsForPath(path),
-    readExactPublicApprovedPdpCopy(slug),
+    readPublishedStorefrontPdpCopy(slug),
   ]);
 
   if(!metadata){

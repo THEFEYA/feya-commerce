@@ -2,6 +2,8 @@ import 'server-only';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
+import {readCachedStorefrontProductMetadataV1} from '@/lib/storefrontProductMetadataServer';
+import {applyReviewedDanceCostumeCard, danceCostumeReview} from './storefrontReviewedDanceCostume.ts';
 import {cacheLife, cacheTag} from 'next/cache';
 import type {StorefrontProduct} from '@/lib/types';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
@@ -402,6 +404,14 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
       .map((id) => byId.get(id))
       .filter((row): row is StorefrontProduct => Boolean(row))
       .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'));
+
+    const danceIndex = products.findIndex(product => product.canonical_product_id === danceCostumeReview.productId);
+    if (danceIndex >= 0) {
+      const source = await readCachedStorefrontProductMetadataV1(danceCostumeReview.slug);
+      if (source?.canonicalProductId === danceCostumeReview.productId && source.title === danceCostumeReview.previousTitle) {
+        products[danceIndex] = applyReviewedDanceCostumeCard(products[danceIndex], source.contentHash);
+      }
+    }
   }
 
   const [breadcrumbs,relatedLinks] = await Promise.all([

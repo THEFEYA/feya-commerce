@@ -5,7 +5,7 @@ import { approvedContentReviewMode, selectApprovedStorefrontCopy } from './seoAp
 import type { ApprovedCopyPayload } from './seoApprovedContentProjection';
 import { isHybridVisualPreviewDeployment } from '@/lib/ownerPreviewPolicy';
 import type { ApprovedOfferSnapshot } from '@/lib/storefrontApprovedOfferProjection';
-import {readExactPublicApprovedPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
+import {readPublishedStorefrontPdpCopy} from '@/lib/seoPublishedPinnedPdpServer';
 
 type Result =
   | { status: 'disabled' | 'blocked'; copy: null; offerSnapshot: null }
@@ -46,7 +46,7 @@ export async function readApprovedStorefrontCopy(product: { canonical_product_id
     // Independently gated Phase13 publication path. Fail-closed on every
     // mutable source/date/hash/URL disagreement. No public draft can ever be
     // substituted for the immutable owner-reviewed 207-product pin.
-    const published = await readExactPublicApprovedPdpCopy(String(product.product_slug||''));
+    const published = await readPublishedStorefrontPdpCopy(String(product.product_slug||''));
     return published && published.canonical_product_id===product.canonical_product_id
       ? {status:'published',copy:published.copy,offerSnapshot:null}
       : {status:'disabled',copy:null,offerSnapshot:null};

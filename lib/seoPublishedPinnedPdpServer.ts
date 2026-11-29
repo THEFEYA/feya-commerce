@@ -1,5 +1,6 @@
 import 'server-only';
 import {cache} from 'react';
+import {applyReviewedDanceCostumeCopy, danceCostumeReview} from './storefrontReviewedDanceCostume.ts';
 
 import manifest from '@/config/approved-content-review-bindings.json';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
@@ -99,3 +100,16 @@ export const readExactPublicApprovedPdpCopy=cache(async(slug:string):Promise<{
     return {canonical_product_id:pin.canonical_product_id,copy};
   }catch{return null;}
 });
+
+// Customer-facing field releases are applied only after the original binding and hash pass.
+export async function readPublishedStorefrontPdpCopy(slug: string) {
+  const source = await readExactPublicApprovedPdpCopy(slug);
+  if (!source || slug !== danceCostumeReview.slug) return source;
+
+  const pin = sourcePins.get('/shop/' + slug);
+  if (!pin) return source;
+  return {
+    ...source,
+    copy: applyReviewedDanceCostumeCopy(source.canonical_product_id, pin.content_sha256, source.copy),
+  };
+}
