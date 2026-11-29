@@ -85,6 +85,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
   const {candidate,content,products,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
   const facetedProducts=products;
+  const memberSlugs=new Map(products.map(product=>[product.canonical_product_id,product.product_slug]));
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
   const path=`/collections/${candidate.slug}`;
@@ -176,6 +177,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
             <article key={module.heading} className="rounded-xl border border-white/[.08] bg-[#111117] p-6 lg:p-7">
               <h2 className="text-bone text-xl">{module.heading}</h2>
               <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">{module.body}</p>
+              {module.picks?.length ? <ul className="mt-4 space-y-2">
+                {module.picks.map(pick=>{
+                  const slug=memberSlugs.get(pick.product_id);
+                  return slug ? <li key={pick.product_id}>
+                    <Link className="text-sm text-bone underline underline-offset-4" href={`/shop/${slug}`}>{pick.label}</Link>
+                  </li> : null;
+                })}
+              </ul> : null}
             </article>
           ))}
         </div>

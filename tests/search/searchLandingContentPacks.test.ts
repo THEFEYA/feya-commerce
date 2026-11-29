@@ -15,9 +15,14 @@ function jaccard(a:string,b:string){
   return union?intersection/union:0;
 }
 
-test('Phase E content packs cover every and only current business-case collection',async()=>{
-  const raw=await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8');
-  const pack=JSON.parse(raw);
+async function readCollectionContentPacks(){
+  const original=JSON.parse(await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8'));
+  const mensHarness=JSON.parse(await readFile(new URL('../../docs/search/mens-chest-harnesses-content-20261129.json',import.meta.url),'utf8'));
+  return {...original,pages:[...original.pages,mensHarness]};
+}
+
+test('Versioned content packs cover every and only current business-case collection',async()=>{
+  const pack=await readCollectionContentPacks();
   const expected=getBusinessCaseLandingCandidates().map((x)=>'/collections/'+x.slug).sort();
   const approvedAliases=new Map(
     APPROVED_SEARCH_OWNER_RENAMES.map((route)=>[route.previousPath,route.currentPath]),
@@ -29,8 +34,7 @@ test('Phase E content packs cover every and only current business-case collectio
 });
 
 test('Phase E packs satisfy deterministic content-quality bounds without keyword stuffing',async()=>{
-  const raw=await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8');
-  const pack=JSON.parse(raw);
+  const pack=await readCollectionContentPacks();
   const titles=new Set<string>(),h1s=new Set<string>(),metas=new Set<string>();
   const forbidden=/elevate your look|perfect for any occasion|crafted to perfection|\bbdsm\b|\bfetish\b/i;
 
@@ -52,8 +56,7 @@ test('Phase E packs satisfy deterministic content-quality bounds without keyword
 });
 
 test('Phase E collection prose is differentiated rather than keyword-swapped',async()=>{
-  const raw=await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8');
-  const pack=JSON.parse(raw);
+  const pack=await readCollectionContentPacks();
   for(let i=0;i<pack.pages.length;i++){
     for(let j=i+1;j<pack.pages.length;j++){
       const a=pack.pages[i],b=pack.pages[j];
@@ -65,9 +68,8 @@ test('Phase E collection prose is differentiated rather than keyword-swapped',as
 });
 
 test('all proposed collection links stay inside the evidence-backed business-case graph',async()=>{
-  const raw=await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8');
-  const pack=JSON.parse(raw);
-  const allowed=new Set(pack.pages.map((x:any)=>x.path));
+  const pack=await readCollectionContentPacks();
+  const allowed=new Set([...pack.pages.map((x:any)=>x.path),...APPROVED_SEARCH_OWNER_RENAMES.map(x=>x.currentPath)]);
   for(const page of pack.pages){
     for(const link of page.related_links){
       assert.ok(allowed.has(link.href),page.path+': unsupported related target '+link.href);

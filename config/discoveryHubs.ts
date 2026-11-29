@@ -122,6 +122,11 @@ export const COLLECTION_DIRECTORY_GROUPS=[
         imageUrl:imageFrom(SHOP_MEGA_PREVIEWS,'Headpieces'),imageAlt:'Costume headpiece by TheFEYA',role:'owner' as const,
       },
       {
+        code:'mens-chest-harnesses',pieceCount:7,label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses',eyebrow:'Upper body',
+        description:'Compare suspender-style harnesses, chest straps and matching stage sets.',
+        imageUrl:imageFrom(SHOP_MEGA_PREVIEWS,'Men’s Chest Harnesses'),imageAlt:'Black chest harness with crossed front straps',role:'owner' as const,
+      },
+      {
         code:'costume-belts',pieceCount:13,label:'Costume Belts',href:'/collections/costume-belts',eyebrow:'Lower body',
         description:'Decorative waist pieces designed to finish a coordinated look.',
         imageUrl:imageFrom(SHOP_MEGA_PREVIEWS,'Belts'),imageAlt:'Costume belt by TheFEYA',role:'owner' as const,

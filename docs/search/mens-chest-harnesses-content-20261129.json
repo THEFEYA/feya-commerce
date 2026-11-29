@@ -1,0 +1,75 @@
+{
+  "path": "/collections/mens-chest-harnesses",
+  "primary_cluster": "QC_US_EN_MENS_CHEST_HARNESS",
+  "seo_title": "Men’s Chest Harnesses & Matching Sets | TheFEYA",
+  "h1": "Men’s Chest Harnesses",
+  "meta_description": "Shop men’s chest harnesses for layering over a shirt or wearing on stage. Compare suspender styles, leather options and matching sets with chokers and garters.",
+  "intro": "Choose a suspender-style harness to wear over a shirt, a chest harness with a front buckle, or a matching set with a choker and leg garters. For the black cross-strap design, you can choose natural or vegan leather on the product page.",
+  "chips": [],
+  "modules": [
+    {
+      "heading": "Suspender styles for a shirt or vest",
+      "body": "Two adjustable front straps run down to the waist. Compare the brown straps over a white shirt and a green vest to see the proportions with different layers.",
+      "picks": [
+        {
+          "product_id": "7cf4ea37-cd11-4203-860c-7eed4ae965ba",
+          "label": "Brown suspenders over a white shirt"
+        },
+        {
+          "product_id": "882793f6-15ca-4617-a579-5cd47290ce72",
+          "label": "Brown suspenders over a green vest"
+        }
+      ]
+    },
+    {
+      "heading": "Chest straps and material choices",
+      "body": "The brown design fastens across the front of the chest. The black design has crossing straps and comes in natural or vegan leather. Select the material on its product page to see the corresponding price.",
+      "picks": [
+        {
+          "product_id": "de38a842-37c4-40a7-86b4-393341c4c9aa",
+          "label": "Brown harness with a front buckle"
+        },
+        {
+          "product_id": "88d4332c-95bc-4859-a31e-33d6ee89fb4d",
+          "label": "Black cross-strap harness"
+        }
+      ]
+    },
+    {
+      "heading": "Matching sets for stage and Pride",
+      "body": "Compare narrow studded straps, broad straps with a large chest ring, and rows of silver-tone rings. Each design has a chest harness option and a full set with a matching choker and leg garters.",
+      "picks": [
+        {
+          "product_id": "596c5ec2-e59e-484f-8f73-89221f2b4171",
+          "label": "Narrow straps with studs"
+        },
+        {
+          "product_id": "b8ab6fa1-1af6-4c52-b6fb-5b766e6d99da",
+          "label": "Broad straps with a chest ring"
+        },
+        {
+          "product_id": "f3f7a334-3b77-44ce-bb2a-b0daff184ab1",
+          "label": "Black straps with silver-tone rings"
+        }
+      ]
+    }
+  ],
+  "related_link_version": "mens-harness-20261129",
+  "related_links": [
+    {
+      "href": "/collections/performance-costumes",
+      "anchor": "Stage and performance costumes"
+    },
+    {
+      "href": "/collections/festival-outfits",
+      "anchor": "Festival outfits"
+    },
+    {
+      "href": "/collections/costume-belts",
+      "anchor": "Costume belts"
+    }
+  ],
+  "faq": [],
+  "content_status": "CQA_PASS",
+  "release_status": "HOLD"
+}

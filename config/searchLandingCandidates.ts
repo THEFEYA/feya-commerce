@@ -12,6 +12,7 @@ export type SearchLandingCandidate = {
     | 'COSTUME_HEADPIECES'
     | 'FESTIVAL_SKIRTS'
     | 'COSTUME_BELTS'
+    | 'MENS_CHEST_HARNESSES'
     | 'FASHION_HARNESS_HOLD'
     | 'GENERIC_OUTFITS_HOLD';
   slug: string;
@@ -124,6 +125,16 @@ export const SEARCH_LANDING_CANDIDATES: SearchLandingCandidate[] = [
     intent: 'Shop decorative costume belts while excluding utility, weapon and everyday-belt intent.',
     searchStatus: 'business_case_noindex',
     primaryCluster: 'QC_US_EN_COSTUME_BELT',
+  },
+  {
+    code: 'MENS_CHEST_HARNESSES',
+    slug: 'mens-chest-harnesses',
+    title: 'Men’s Chest Harnesses',
+    eyebrow: 'Men’s accessories',
+    description: 'Shop men’s chest harnesses for layering over a shirt or wearing on stage. Compare suspender styles, leather options and matching sets with chokers and garters.',
+    intent: 'Compare men’s fashion chest harnesses by cut, material and matching pieces.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_MENS_CHEST_HARNESS',
   },
   {
     code: 'FASHION_HARNESS_HOLD',

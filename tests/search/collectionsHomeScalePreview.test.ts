@@ -21,10 +21,10 @@ test('owner collections review is a completely separate noindex exact-branch pre
 test('all current owner-approved home/shop collection tiles retain exact count, href, photo and labels',()=>{
   assert.equal(COLLECTION_DIRECTORY_GROUPS.length,2);
   const tileList=COLLECTION_DIRECTORY_GROUPS.flatMap(g=>g.tiles);
-  assert.equal(tileList.length,10);
-  assert.equal(new Set(tileList.map(t=>t.code)).size,10);
-  assert.equal(new Set(tileList.map(t=>t.href)).size,10);
-  assert.equal(tileList.filter(t=>t.role==='owner').length,10);
+  assert.equal(tileList.length,11);
+  assert.equal(new Set(tileList.map(t=>t.code)).size,11);
+  assert.equal(new Set(tileList.map(t=>t.href)).size,11);
+  assert.equal(tileList.filter(t=>t.role==='owner').length,11);
   assert.ok(tileList.every(t=>t.href.startsWith('/collections/')));
   assert.ok(tileList.every(t=>typeof t.imageUrl==='string'&&t.imageUrl.length>20));
   assert.ok(tileList.every(t=>'pieceCount' in t && Number(t.pieceCount)>0));

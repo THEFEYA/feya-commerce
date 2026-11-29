@@ -4,10 +4,10 @@ import {readFileSync} from 'node:fs';
 import {SEARCH_OWNER_ROUTES,PENDING_SEARCH_OWNER_RENAMES,APPROVED_SEARCH_OWNER_RENAMES} from '../../config/searchOwnerRoutes.ts';
 import {getBusinessCaseLandingCandidates,getSearchLandingCandidate} from '../../config/searchLandingCandidates.ts';
 
-test('Phase 9 binds exactly ten commercial owners to the current governed landing routes',()=>{
+test('The storefront binds eleven commercial owners to the current governed landing routes',()=>{
   const candidates=getBusinessCaseLandingCandidates();
-  assert.equal(candidates.length,10);
-  assert.equal(SEARCH_OWNER_ROUTES.length,10);
+  assert.equal(candidates.length,11);
+  assert.equal(SEARCH_OWNER_ROUTES.length,11);
   const candidateByCode=new Map(candidates.map((candidate)=>[candidate.code,candidate]));
   for(const route of SEARCH_OWNER_ROUTES){
     const candidate=candidateByCode.get(route.code);

@@ -6,14 +6,14 @@ import {
   getSearchLandingCandidate,
 } from '../../config/searchLandingCandidates.ts';
 
-test('Phase C exposes exactly ten noindex landing business cases',()=>{
+test('commercial landing candidates include the approved men’s harness selection',()=>{
   const business=getBusinessCaseLandingCandidates();
-  assert.equal(business.length,10);
+  assert.equal(business.length,11);
   assert.deepEqual(
     business.map((x)=>x.slug).sort(),
     [
       'bodysuits','burning-man-outfits','costume-belts','costume-headpieces','costume-masks',
-      'festival-outfits','festival-skirts','performance-costumes','rave-outfits','shoulder-armor',
+      'festival-outfits','festival-skirts','mens-chest-harnesses','performance-costumes','rave-outfits','shoulder-armor',
     ].sort(),
   );
   assert.ok(business.every((x)=>x.searchStatus==='business_case_noindex'));
