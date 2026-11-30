@@ -71,13 +71,16 @@ function productJsonLd(product: StorefrontProduct, slug: string, approvedCopy: A
   };
 }
 
-function productBreadcrumbJsonLd(product: StorefrontProduct, slug: string, approvedCopy: ApprovedCopyPayload | null = null) {
+function productBreadcrumbJsonLd(product: StorefrontProduct, slug: string, approvedCopy: ApprovedCopyPayload | null = null, parent: { slug: string; title: string } | null = null) {
+  // Parent = the product's most specific indexable collection; /shop is a noindex utility page.
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://thefeya.com/' },
-      { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://thefeya.com/shop' },
+      parent
+        ? { '@type': 'ListItem', position: 2, name: parent.title, item: absoluteSiteUrl(`/collections/${parent.slug}`) }
+        : { '@type': 'ListItem', position: 2, name: 'Shop', item: 'https://thefeya.com/shop' },
       {
         '@type': 'ListItem',
         position: 3,
@@ -203,7 +206,7 @@ function ProductRouteFallback() {
 
 async function ResolvedProductPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
-  const { product, related, error, approvedCopy, approvedPublicCopy, copyBlocked, productCollections: cachedProductCollections } = await getPresentation(slug);
+  const { product, related, error, approvedCopy, approvedPublicCopy, copyBlocked, productCollections: cachedProductCollections, breadcrumbCollection } = await getPresentation(slug);
   if (copyBlocked) notFound();
   if (error) return <main className="min-h-screen"><Header /><div className="container-feya pt-40"><div className="glass rounded-xl p-6 text-bone-dim">{error}</div></div></main>;
   if (!product) return <main className="min-h-screen"><Header /><div className="container-feya pt-40"><div className="glass rounded-xl p-6">Product not found. <Link className="text-gold" href="/shop">Back to shop</Link></div></div></main>;
@@ -228,7 +231,7 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
   const offers = purchasable && landing.status!=='invalid' && landingMedia.status!=='invalid'
     ? pdpOfferJsonLd(product, canonicalProductUrl(slug), initialLandingSelection) : null;
   if (offers) jsonLd.offers = offers;
-  const breadcrumbLd = productBreadcrumbJsonLd(product, slug, approvedCopy);
+  const breadcrumbLd = productBreadcrumbJsonLd(product, slug, approvedCopy, breadcrumbCollection ?? null);
   const productCollections = cachedProductCollections ?? await readProductLandingLinks(String(product.canonical_product_id || ''));
   // This exact Vercel branch is an owner-protected visual storefront review.
   // Keep the immutable approved SEO copy projected, but do not replace the

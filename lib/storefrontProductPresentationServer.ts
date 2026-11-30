@@ -2,7 +2,9 @@ import 'server-only';
 
 import {cacheLife, cacheTag} from 'next/cache';
 import {readApprovedStorefrontProductDetailV1} from '@/lib/storefrontProductDetailReadModelServer';
-import {readProductLandingLinks, type ProductLandingLink} from '@/lib/searchProductLandingLinks';
+import {readLandingCollectionMembers, readProductLandingLinks, type ProductLandingLink} from '@/lib/searchProductLandingLinks';
+import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
+import {breadcrumbCollection as pickBreadcrumbCollection, selectRelatedProducts} from '@/lib/storefrontRelatedProducts';
 import {
   STOREFRONT_CACHE_TAGS,
   storefrontCacheTagForProduct,
@@ -13,6 +15,8 @@ export type CachedStorefrontProductPresentation = {
   product: StorefrontProduct | null;
   related: StorefrontProduct[];
   productCollections: ProductLandingLink[];
+  /** Most specific governed collection: the BreadcrumbList parent. Null keeps the Shop fallback. */
+  breadcrumbCollection: {slug:string;title:string} | null;
   error: null;
 };
 
@@ -31,10 +35,23 @@ export async function readCachedStorefrontProductPresentation(slug:string):Promi
   );
 
   const product=await readApprovedStorefrontProductDetailV1(slug);
-  if(!product)return{product:null,related:[],productCollections:[],error:null};
+  if(!product)return{product:null,related:[],productCollections:[],breadcrumbCollection:null,error:null};
 
   cacheTag(storefrontCacheTagForProduct(String(product.canonical_product_id)));
   const productCollections=await readProductLandingLinks(String(product.canonical_product_id));
 
-  return{product,related:[],productCollections,error:null};
+  // Related cards fill the existing "Complete the look" block from the same governed
+  // collections. Optional enrichment: a failed read keeps the PDP and its links intact.
+  let related:StorefrontProduct[]=[];
+  let breadcrumbCollection:{slug:string;title:string}|null=null;
+  try{
+    const members=await readLandingCollectionMembers(productCollections);
+    const id=String(product.canonical_product_id);
+    related=selectRelatedProducts(id,members,await readCachedApprovedStorefrontCatalogV1());
+    breadcrumbCollection=pickBreadcrumbCollection(id,members);
+  }catch{
+    console.warn('feya_pdp_related_products_unavailable_v1');
+  }
+
+  return{product,related,productCollections,breadcrumbCollection,error:null};
 }
