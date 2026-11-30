@@ -4,6 +4,15 @@ const origin='https://thefeya.com';
 const fixture=JSON.parse(await readFile(new URL('./fixtures/phase13-pdp-owner-samples-v1.json',import.meta.url),'utf8'));
 const pins=JSON.parse(await readFile(new URL('../../config/approved-content-review-bindings.json',import.meta.url),'utf8'));
 const gate=await readFile(new URL('../../lib/phase13PdpCopyReleaseGate.ts',import.meta.url),'utf8');
+// Owner-approved naming release (30.11.2026): a sample whose exact pin and previous H1 are bound
+// in the naming catalog must render the reviewed name; every other approved field is unchanged.
+const namingSource=await readFile(new URL('../../lib/storefrontReviewedProductNamingCatalog.ts',import.meta.url),'utf8');
+const naming=JSON.parse(namingSource.slice(namingSource.indexOf('= [')+2,namingSource.lastIndexOf('];')+1));
+const expectedH1=(sample,pin)=>{
+ const entry=naming.find(x=>x.canonicalProductId===sample.canonical_product_id&&x.productSlug===sample.slug
+  &&x.contentHash===pin?.content_sha256&&x.previousH1===sample.h1);
+ return entry?.h1||sample.h1;
+};
 const gitAuthorized=/PHASE13_PRODUCTION_PUBLISH_AUTHORIZED\s*=\s*true as boolean/.test(gate);
 const mainPush=process.env.PHASE13_REQUIRE_PUBLISHED_COPY==='true';
 const strict=mainPush&&gitAuthorized;
@@ -57,7 +66,8 @@ if(strict&&!report.reasons.length){
    try{canonicalMatch=new URL(attr(canonicals[0]?.[0]||'','href')||'',origin).href===new URL(path,origin).href}catch{}
    if(!canonicalMatch)errors.push('pdp_canonical_changed');
    const body=visible(html);
-   if(!body.includes(clean(sample.h1)))errors.push('original_h1_not_rendered');
+   const pin=live.find(x=>x.canonical_product_id===sample.canonical_product_id&&x.url_path===path);
+   if(!body.includes(clean(expectedH1(sample,pin))))errors.push('original_h1_not_rendered');
    const seq=left.map(x=>body.indexOf(clean(x)));
    if(seq.some(x=>x<0)||!seq.every((x,i)=>i===0||x>seq[i-1]))errors.push('four_approved_blocks_missing_or_ordered_wrong');
    const includedAt=body.indexOf("what's included");

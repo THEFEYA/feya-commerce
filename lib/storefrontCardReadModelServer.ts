@@ -4,6 +4,7 @@ import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {applyReviewedBonanzaCatalogColors} from '@/lib/bonanzaColorCatalogServer';
 import {applyReviewedPrimaryImageAlt} from '@/lib/storefrontReviewedPrimaryImageAlts';
 import {applyReviewedDanceCostumeCard} from './storefrontReviewedDanceCostume.ts';
+import {applyReviewedProductNamingCard} from './storefrontReviewedProductNaming.ts';
 
 import { getSupabaseServiceRoleClient } from '@/lib/supabaseAdmin';
 import { catalogSourceTimingFields, createTimedCatalogFetch, newCatalogSourceTiming } from '@/lib/storefrontSourceTiming';
@@ -137,7 +138,7 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
   }
 
   return rows.map(row => {
-    const reviewedCard = applyReviewedDanceCostumeCard(row, row.approved_content_sha256);
+    const reviewedCard = applyReviewedProductNamingCard(applyReviewedDanceCostumeCard(row, row.approved_content_sha256), row.approved_content_sha256);
     return applyPublishedCardPrices(applyReviewedPrimaryImageAlt(reviewedCard, row.source_draft_id));
   });
 }
