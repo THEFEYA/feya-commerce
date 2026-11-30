@@ -168,14 +168,19 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
   }
   // v12 (historical archives): 18 landings indexable + 207 PDP noindex dependencies.
   // v13 (ACTIVE since 2026-10-29): the same 18 landings + the 207 PDPs promoted to
-  // index (225), no product noindex dependencies. Any other shape is invalid.
+  // index (225), no product noindex dependencies.
+  // v14 (ACTIVE since 2026-11-29, PR #270): v13 + /collections/mens-chest-harnesses (226).
+  // Any other shape is invalid.
   const shopIndexPaths=indexPaths.filter(p=>p.startsWith('/shop/'));
   const contractShapeOk=
     (manifest?.contract==='phase12_wave_a_v12_active_production_crawl_v1' &&
       indexPaths.length===18 && productPaths.length===207) ||
     (manifest?.contract==='search_release_v13_active_production_crawl_v1' &&
       release?.version===13 && indexPaths.length===225 && productPaths.length===0 &&
-      shopIndexPaths.length===207);
+      shopIndexPaths.length===207) ||
+    (manifest?.contract==='search_release_v14_active_production_crawl_v1' &&
+      release?.version===14 && indexPaths.length===226 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && indexPaths.includes('/collections/mens-chest-harnesses'));
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
