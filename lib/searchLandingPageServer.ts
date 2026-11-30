@@ -5,6 +5,7 @@ import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCach
 import {readCachedStorefrontProductMetadataV1} from '@/lib/storefrontProductMetadataServer';
 import {applyReviewedDanceCostumeCard, danceCostumeReview} from './storefrontReviewedDanceCostume.ts';
 import {applyReviewedPerformanceCollectionTitles} from './reviewedPerformanceCollectionTitles.ts';
+import {applyReviewedProductNamingCollectionCard} from './storefrontReviewedProductNaming.ts';
 import {cacheLife, cacheTag} from 'next/cache';
 import type {StorefrontProduct} from '@/lib/types';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
@@ -404,7 +405,9 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     products = ids
       .map((id) => byId.get(id))
       .filter((row): row is StorefrontProduct => Boolean(row))
-      .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'));
+      .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'))
+      // Owner-approved PDP names replace marketplace listing captions; grid order is kept as before.
+      .map((row) => applyReviewedProductNamingCollectionCard(row));
 
     const danceIndex = products.findIndex(product => product.canonical_product_id === danceCostumeReview.productId);
     if (danceIndex >= 0) {

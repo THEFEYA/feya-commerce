@@ -1,4 +1,5 @@
 import { danceCostumeReview } from './storefrontReviewedDanceCostume.ts';
+import { reviewedProductNamingTitle } from './storefrontReviewedProductNaming.ts';
 
 type ProductMetadataSource = {
   canonicalProductId: string;
@@ -45,5 +46,5 @@ export function reviewedProductSearchTitle(product: ProductMetadataSource, sourc
     entry.contentHash === product.contentHash &&
     entry.previousTitle === sourceTitle
   );
-  return review?.searchTitle ?? sourceTitle;
+  return review?.searchTitle ?? reviewedProductNamingTitle(product, sourceTitle) ?? sourceTitle;
 }
