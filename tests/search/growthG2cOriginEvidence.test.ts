@@ -172,6 +172,33 @@ test('actual pinned ACTIVE Search v13 fixture (225 index, 0 product noindex) is 
   assert.equal(r.googleIndexationConfirmed,false);
 });
 
+test('actual pinned ACTIVE Search v14 fixture (226 index = v13 + Men\'s Chest Harnesses) is verified',()=>{
+  const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v14-production-crawl.json','utf8'));
+  const shopPdps=manifest.indexCandidates.filter((p:string)=>p.startsWith('/shop/'));
+  const f=fixture();
+  f.manifest=manifest;
+  const crawl=f.crawl as any;
+  crawl.release=manifest.release;
+  crawl.indexCandidates=manifest.indexCandidates.map((path:string)=>({
+    path,status:200,noindex:false,canonical:indexUrl(path),expectedCanonical:indexUrl(path),pass:true,
+  }));
+  crawl.summary={...crawl.summary,indexCandidatesChecked:226,indexCandidatesPassed:226,
+    productNoindexManifestExpected:0,productNoindexChecked:0,productNoindexPassed:0};
+  crawl.productNoindex={manifestExpected:0,httpSampleExpected:0,samplePaths:[],checked:0,passed:0,failed:[],observations:[]};
+  crawl.sitemap={pass:true,urlCount:226,locs:manifest.indexCandidates.map(indexUrl)};
+  (f.pdp as any).samples=shopPdps.slice(0,5).map((path:string)=>({path,pass:true,status:200,errors:[]}));
+  const r=projectG2cOriginEvidence(f);
+  assert.equal(manifest.release.version,14);
+  assert.equal(manifest.release.id,'12fb9af8-b4ea-597a-9050-955e164318eb');
+  assert.equal(shopPdps.length,207);
+  assert.equal(r.verdict,'PRODUCTION_HTTP_OBSERVED',r.reasonCodes.join(','));
+  assert.equal(r.coverage.indexIntent.verified,226);
+  // A v14 manifest without the added collection is not the approved v14 shape.
+  const bad=clone(manifest); bad.indexCandidates=bad.indexCandidates.filter((p:string)=>p!=='/collections/mens-chest-harnesses');
+  const g=fixture(); g.manifest=bad; (g.crawl as any).release=bad.release;
+  assert.ok(projectG2cOriginEvidence(g).reasonCodes.includes('EXPECTED_RELEASE_MANIFEST_INVALID'));
+});
+
 test('a v13 manifest with a wrong shape or non-PDP samples is never production proof',()=>{
   const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v13-production-crawl.json','utf8'));
   const bad=clone(manifest); bad.indexCandidates=bad.indexCandidates.slice(1);
