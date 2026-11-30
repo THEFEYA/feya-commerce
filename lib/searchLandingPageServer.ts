@@ -4,6 +4,7 @@ import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {readCachedStorefrontProductMetadataV1} from '@/lib/storefrontProductMetadataServer';
 import {applyReviewedDanceCostumeCard, danceCostumeReview} from './storefrontReviewedDanceCostume.ts';
+import {applyReviewedPerformanceCollectionTitles} from './reviewedPerformanceCollectionTitles.ts';
 import {cacheLife, cacheTag} from 'next/cache';
 import type {StorefrontProduct} from '@/lib/types';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
@@ -412,6 +413,7 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
         products[danceIndex] = applyReviewedDanceCostumeCard(products[danceIndex], source.contentHash);
       }
     }
+    products = applyReviewedPerformanceCollectionTitles(candidate.code, products);
   }
 
   const [breadcrumbs,relatedLinks] = await Promise.all([
