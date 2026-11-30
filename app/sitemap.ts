@@ -6,6 +6,7 @@ import {readActiveSearchReleaseIndexItems} from '@/lib/searchReleaseIndexationSe
 import {readCachedApprovedStorefrontSitemapMediaV1} from '@/lib/storefrontSitemapMediaServer';
 import {sitemapProductImages} from '@/lib/sitemapProductImages';
 import {reviewedGalleryPhotoUrls} from '@/lib/storefrontReviewedGalleryImageAlts';
+import {sitemapLastModified} from '@/lib/sitemapLastModified';
 
 export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   // ACTIVE Search Release is mutable governance state; keep the sitemap request-time
@@ -21,7 +22,9 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   const entries=items.map((item)=>{
     if(seen.has(item.path))throw new Error('Duplicate path in active search release');
     seen.add(item.path);
-    return{url:new URL(item.path,origin).toString()};
+    // Documented release date only (lib/sitemapLastModified.ts), never an operational timestamp.
+    const lastModified=sitemapLastModified(item.path);
+    return lastModified?{url:new URL(item.path,origin).toString(),lastModified}:{url:new URL(item.path,origin).toString()};
   });
 
   // One cached media-only read of the existing approved projection, intersected
