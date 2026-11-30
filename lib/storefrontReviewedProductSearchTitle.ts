@@ -29,6 +29,13 @@ const reviewedTitles = [
     previousTitle: 'Black Harness Outfit for Pride',
     searchTitle: "Men's Black Studded Chest Harness Set for Pride",
   },
+  {
+    canonicalProductId: '12111ddc-2364-4861-bd93-4bbc27ae4b28',
+    slug: 'showgirl-outfit-top-with-shoulders-skirt-party-stage-wear-unique-futuristic-outfit-performance-dance-clothing-4390447995',
+    contentHash: '37f3cde08880fffcf7957ac5382f64a1d06869791822b7f0a5af0d6b57fb1a77',
+    previousTitle: 'Silver Metallic Top and Skirt Set for Stage',
+    searchTitle: 'Silver Skirt Set with a Sculpted Top and Pointed Shoulders',
+  },
 ];
 
 export function reviewedProductSearchTitle(product: ProductMetadataSource, sourceTitle: string): string {

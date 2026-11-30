@@ -20,6 +20,11 @@ const releases = [
     previous: 'Black Harness Outfit for Pride',
     approved: "Men's Black Studded Chest Harness Set for Pride",
   },
+  {
+    productId: '12111ddc-2364-4861-bd93-4bbc27ae4b28',
+    previous: 'Silver Metallic Top and Skirt Set for Stage',
+    approved: 'Silver Skirt Set with a Sculpted Top and Pointed Shoulders',
+  },
 ];
 
 for (const {productId, previous, approved} of releases) {
