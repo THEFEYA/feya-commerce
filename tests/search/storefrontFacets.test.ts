@@ -82,7 +82,7 @@ test('the owner-reviewed Gold Spine + Tail accessory appears in both piece filte
   assert.deepEqual(manuallyReviewed.subtypes, ['Full Look', 'Shoulder', 'Tail']);
 });
 
-test('the individually sold gold fringe skirt appears in the Skirt filter for its reviewed draft', () => {
+test('the gold fringe skirt keeps its individual skirt and gains its separately sold top', () => {
   const snapshot = {
     canonical_product_id: '51487104-166f-45e0-a528-d8b27a6258d6',
     source_draft_id: '57f0ff48-ab5f-49ac-a184-33be4bb718c9',
@@ -92,8 +92,8 @@ test('the individually sold gold fringe skirt appears in the Skirt filter for it
     sellable_component_values_json: [],
   };
   const reviewed = buildStorefrontFacets(snapshot);
-  assert.deepEqual(reviewed.parts, ['Lower Body']);
-  assert.deepEqual(reviewed.subtypes, ['Full Look', 'Skirt']);
+  assert.deepEqual(reviewed.parts, ['Upper Body', 'Lower Body']);
+  assert.deepEqual(reviewed.subtypes, ['Full Look', 'Top', 'Skirt']);
 
   for (const change of [
     {canonical_product_id: 'another-product'},
@@ -103,6 +103,30 @@ test('the individually sold gold fringe skirt appears in the Skirt filter for it
   ]) {
     assert.ok(!buildStorefrontFacets({...snapshot, ...change}).subtypes.includes('Skirt'));
   }
+});
+
+test('reviewed pieces use the purchase option on the specific draft and respect later source changes', () => {
+  const snapshot = {
+    canonical_product_id: '40384eea-fd82-40f4-98e7-804383c42796',
+    source_draft_id: '8b121a9f-e21e-4977-aa19-e5d497421332',
+    component_values_json: ['bra', 'harness', 'skirt'],
+    sellable_component_values_json: [],
+  };
+  const facets = buildStorefrontFacets(snapshot);
+  assert.deepEqual(facets.parts, ['Upper Body', 'Lower Body']);
+  assert.deepEqual(facets.subtypes, ['Bra', 'Skirt']);
+  assert.deepEqual(buildStorefrontFacets({...snapshot, source_draft_id: 'new-draft'}).subtypes, []);
+  assert.deepEqual(buildStorefrontFacets({...snapshot, sellable_component_values_json: ['harness']}).subtypes, ['Harness']);
+  assert.deepEqual(snapshot.sellable_component_values_json, []);
+
+  const silver = {
+    canonical_product_id: 'e46d7064-6d80-42db-b321-beb8bbdccc69',
+    source_draft_id: '4d2ccdb7-f44f-4da2-9676-55861feb843a',
+    component_values_json: ['harness', 'skirt'],
+    sellable_component_values_json: ['skirt'],
+  };
+  assert.deepEqual(buildStorefrontFacets(silver).subtypes, ['Top', 'Skirt']);
+  assert.deepEqual(buildStorefrontFacets({...silver, canonical_product_id: 'another-product'}).subtypes, ['Skirt']);
 });
 
 test('search-only component aliases do not create sellable shopper categories', () => {

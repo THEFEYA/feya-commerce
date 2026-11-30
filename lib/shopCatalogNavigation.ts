@@ -269,6 +269,11 @@ function pieceMatches(values: string[] | undefined, value: string) {
   return hasFacet(values, value);
 }
 
+export function availableShopPieces(subtypes: Set<string>) {
+  const values = [...subtypes];
+  return new Set(PIECES.filter(piece => pieceMatches(values, piece)));
+}
+
 function matchesAny(selected: string[], values: string[] | undefined) {
   return !selected.length || selected.some((value) => hasFacet(values, value));
 }

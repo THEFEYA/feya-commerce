@@ -1,3 +1,5 @@
+import { reviewedShopPieceAdditions } from './reviewedShopPieceFacets.ts';
+
 export const STOREFRONT_FACET_CONTRACT_VERSION = 'feya-storefront-facets-v4';
 
 export type StorefrontFacetSet = {
@@ -55,6 +57,18 @@ export function buildStorefrontFacets(
   const groups = lowerSet(snapshot?.component_groups_json);
   const components = lowerSet(snapshot?.component_values_json);
   const sellable = lowerSet(snapshot?.sellable_component_values_json);
+  const reviewedPieces = reviewedShopPieceAdditions(snapshot?.canonical_product_id, snapshot?.source_draft_id, sellable);
+
+  // The gold fringe skirt has a separately purchasable "Skirt Only" option.
+  if (
+    snapshot?.canonical_product_id === '51487104-166f-45e0-a528-d8b27a6258d6' &&
+    snapshot.source_draft_id === '57f0ff48-ab5f-49ac-a184-33be4bb718c9' &&
+    sellable.size === 0 && components.has('skirt')
+  ) {
+    sellable.add('skirt');
+  }
+  for (const piece of reviewedPieces) sellable.add(piece);
+
   const focusEvents = lowerSet(snapshot?.event_values_json);
   const focusStyles = lowerSet(snapshot?.style_values_json);
   const focusPersonas = lowerSet(snapshot?.persona_values_json);
@@ -102,15 +116,6 @@ export function buildStorefrontFacets(
   if (sellable.has('shoulders') || children.has('shoulder_piece') || memberships.has('SHOULDER_ARMOR')) add(subtypes, 'Shoulder');
   if (children.has('bracelet') || children.has('arm cuff')) add(subtypes, 'Bracelet / Cuff');
   if (children.has('glove')) add(subtypes, 'Glove');
-
-  // The gold fringe skirt has a separately purchasable "Skirt Only" option.
-  if (
-    snapshot?.canonical_product_id === '51487104-166f-45e0-a528-d8b27a6258d6' &&
-    snapshot.source_draft_id === '57f0ff48-ab5f-49ac-a184-33be4bb718c9' &&
-    sellable.size === 0 && components.has('skirt')
-  ) {
-    sellable.add('skirt');
-  }
 
   if (
     sellable.has('skirt') ||
