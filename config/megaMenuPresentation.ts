@@ -202,13 +202,6 @@ export const SHOP_MEGA_PREVIEWS: Record<string, MegaPreview> = {
     productSlug: 'desert-warrior-men-s-costume-burning-man-gold-armor-outfit-rave-festival-fashion-steampunk-leather-shoulders-futuristic-dune-wear-4326178885',
     imageUrl: 'https://i.etsystatic.com/54033853/r/il/7ced98/6970053990/il_fullxfull.6970053990_rczv.jpg',
   },
-  'Men’s Rave Outfits': {
-    label: 'Men’s Rave Outfits',
-    axis: 'Style',
-    productId: '0395cb11-424f-407f-a849-7ee3b617ab57',
-    productSlug: 'gold-futuristic-armor-set-choker-collar-shoulder-armor-and-arm-bracers-performance-outfit-4511817111',
-    imageUrl: 'https://i.etsystatic.com/54033853/r/il/bcde08/8065106870/il_fullxfull.8065106870_nt6r.jpg',
-  },
   'Men’s Chest Harnesses': {
     label: 'Men’s Chest Harnesses',
     axis: 'Style',

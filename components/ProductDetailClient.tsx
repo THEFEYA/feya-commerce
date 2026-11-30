@@ -554,7 +554,7 @@ export function ProductDetailClient({
 
     <ReviewsSection summary={reviewSummary} />
 
-    {complete.length ? <section className="container-feya py-12"><div className="flex items-end justify-between mb-6"><div><div className="eyebrow-gold mb-3">Complete the look</div><h2 className="display-section text-bone" style={{ fontSize: 'clamp(36px,5vw,64px)' }}>Same world.</h2></div><Link href="/shop" className="btn-ghost">View all <ArrowUpRight size={13} /></Link></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{complete.map((item, i) => <ProductCard key={item.canonical_product_id || i} product={item} index={i} />)}</div></section> : null}
+    {complete.length ? <section className="container-feya py-12"><div className="flex items-end justify-between mb-6"><div><div className="eyebrow-gold mb-3">Complete the look</div><h2 className="display-section text-bone" style={{ fontSize: 'clamp(24px,2.6vw,32px)' }}>Same world.</h2></div><Link href="/shop" className="btn-ghost">View all <ArrowUpRight size={13} /></Link></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{complete.map((item, i) => <ProductCard key={item.canonical_product_id || i} product={item} index={i} />)}</div></section> : null}
 
     {lightboxOpen ? <div
       role="dialog"
@@ -688,10 +688,13 @@ function ReviewAnchor({ average, count }: { average: number; count: number }) {
 
 function ReviewsSection({ summary }: { summary: { average: number; count: number; items: ReviewItem[] } }) {
   if (!summary.count) {
-    return <section id="reviews" className="container-feya py-5 border-t border-[rgba(216,214,211,0.12)]">
-      <div className="flex items-center justify-between gap-4">
-        <div className="eyebrow-gold">Customer reviews</div>
-        <div className="text-[13px] text-[var(--bone-dim)]">No reviews yet.</div>
+    return <section id="reviews" data-empty="true" className="container-feya py-5 border-t border-[rgba(216,214,211,0.12)]">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="flex items-center gap-4">
+          <div className="eyebrow-gold">Customer reviews</div>
+          <div className="flex gap-1 text-[var(--gold-warm)] opacity-70" aria-hidden="true"><Stars value={0} size={14} /></div>
+        </div>
+        <div className="text-[13px] text-[var(--bone-dim)]">No reviews yet. Reviews from customers who ordered this piece will appear here.</div>
       </div>
     </section>;
   }

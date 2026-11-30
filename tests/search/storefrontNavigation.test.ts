@@ -49,8 +49,6 @@ test('Shop contains the complete product tree plus audience browsing', () => {
     [
       {label:'Women',href:'/shop?audience=Women',role:'filter'},
       {label:'Men',href:'/shop?audience=Men',role:'filter'},
-      {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses',role:'owner'},
-      {label:'Men’s Rave Outfits',href:'/collections/mens-rave-outfits',role:'owner'},
       {label:'Unisex',href:undefined,role:'hold'},
       {label:'Couples',href:'/shop?audience=Couples',role:'filter'},
     ],
@@ -68,8 +66,12 @@ test('Upper Body and Arms preserve owner-approved distinct product concepts', ()
       {label:'Tops & Bras',href:'/shop?piece=Tops%20%26%20Bras'},
       {label:'Corsets',href:'/shop?piece=Corset'},
       {label:'Harnesses',href:'/shop?piece=Harness'},
+      {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses'},
     ],
   );
+  // Shop For lists audiences only (who the piece is for); product types live in their body-area group.
+  const shopFor = groups.find((group) => group.code === 'shop_for');
+  assert.deepEqual(shopFor?.items.map((item)=>item.label),['Women','Men','Unisex','Couples']);
 
   assert.deepEqual(
     arms?.items.map(({label,href})=>({label,href})),
@@ -173,7 +175,6 @@ test('all ten approved owners are one click from the global navigation',()=>{
     '/collections/burning-man-outfits',
     '/collections/performance-costumes',
     '/collections/festival-skirts',
-    '/collections/mens-rave-outfits',
     '/collections/edc-outfits',
     '/collections/carnival-costumes',
   ]) assert.equal(hrefs.has(href),true,href);

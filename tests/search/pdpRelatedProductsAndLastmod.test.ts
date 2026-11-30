@@ -20,6 +20,14 @@ test('related products favour the most specific shared collection and never incl
   assert.deepEqual(related.slice(1).map(item => item.canonical_product_id), ['b', 'c', 'd']);
 });
 
+test('related products prefer the same audience before collection specificity', () => {
+  const withAudience = (id: string, audience: string[]) => ({ canonical_product_id: id, product_slug: 'slug-' + id, card_title: 'Card ' + id, facets: { audience } }) as never;
+  const cards = [withAudience('m1', ['Men']), withAudience('w1', ['Women']), withAudience('w2', ['Women']), withAudience('m2', ['Men'])];
+  const groups = [{ slug: 'small', title: 'Small', productIds: ['m1', 'w1'] }, { slug: 'large', title: 'Large', productIds: ['m1', 'w1', 'w2', 'm2'] }];
+  const related = selectRelatedProducts('m1', groups, cards) as Array<{ canonical_product_id: string }>;
+  assert.deepEqual(related.map(item => item.canonical_product_id), ['m2', 'w1', 'w2']);
+});
+
 test('related products only come from approved storefront cards and fail empty, not wide', () => {
   assert.deepEqual(selectRelatedProducts('a', [{ slug: 'x', title: 'X', productIds: ['a', 'zz'] }], catalog), []);
   assert.deepEqual(selectRelatedProducts('a', [], catalog), []);

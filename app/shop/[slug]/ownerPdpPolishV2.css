@@ -13,6 +13,18 @@
   padding-top: clamp(3rem, 5vw, 5rem);
   padding-bottom: clamp(3rem, 5vw, 5rem);
 }
+/* 30.11.2026 owner request: less empty space around an empty review block
+ * and the "Complete the look" row. Applies only when no reviews exist yet. */
+.owner-pdp-polish-v2 [data-testid="product-page"] > #description:has(+ #reviews[data-empty="true"]) {
+  padding-bottom: clamp(1.5rem, 2.5vw, 2.5rem);
+}
+.owner-pdp-polish-v2 [data-testid="product-page"] > #reviews[data-empty="true"] {
+  padding-top: 1.4rem;
+  padding-bottom: 1.4rem;
+}
+.owner-pdp-polish-v2 [data-testid="product-page"] > #reviews[data-empty="true"] + section {
+  padding-top: clamp(2rem, 3vw, 3rem);
+}
 .owner-pdp-polish-v2 [data-testid="product-page"] > section#description article {
   max-width: 68ch;
 }
