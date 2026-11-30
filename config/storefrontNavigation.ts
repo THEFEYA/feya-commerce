@@ -65,8 +65,6 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         items: [
           filter('women','Women','/shop?audience=Women'),
           filter('men','Men','/shop?audience=Men'),
-          owner('mens_chest_harnesses','Men’s Chest Harnesses','/collections/mens-chest-harnesses'),
-          owner('mens_rave_outfits','Men’s Rave Outfits','/collections/mens-rave-outfits'),
           { code:'unisex', label:'Unisex', role:'hold', enabled:true },
           filter('couples','Couples','/shop?audience=Couples'),
         ],
@@ -91,6 +89,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
           filter('tops_bras','Tops & Bras','/shop?piece=Tops%20%26%20Bras'),
           filter('corsets','Corsets','/shop?piece=Corset'),
           filter('harnesses','Harnesses','/shop?piece=Harness'),
+          owner('mens_chest_harnesses','Men’s Chest Harnesses','/collections/mens-chest-harnesses'),
         ],
       },
       {

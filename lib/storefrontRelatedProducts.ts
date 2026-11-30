@@ -29,9 +29,17 @@ export function selectRelatedProducts(
     }
   }
   const order = new Map(catalog.map((card, index) => [String(card.canonical_product_id || ''), index]));
+  // Same audience first (a men's piece suggests men's pieces), then collection specificity.
+  const audienceOf = (card: StorefrontProduct | undefined) => new Set(card?.facets?.audience ?? []);
+  const own = audienceOf(catalog[order.get(productId) ?? -1]);
+  const sameAudience = (id: string) => {
+    if (!own.size) return 0;
+    for (const value of audienceOf(catalog[order.get(id)!])) if (own.has(value)) return 1;
+    return 0;
+  };
   return [...score.entries()]
     .filter(([id]) => order.has(id))
-    .sort((a, b) => b[1] - a[1] || order.get(a[0])! - order.get(b[0])!)
+    .sort((a, b) => sameAudience(b[0]) - sameAudience(a[0]) || b[1] - a[1] || order.get(a[0])! - order.get(b[0])!)
     .slice(0, limit)
     .map(([id]) => catalog[order.get(id)!]);
 }
