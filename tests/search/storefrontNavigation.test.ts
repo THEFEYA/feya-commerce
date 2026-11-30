@@ -50,6 +50,7 @@ test('Shop contains the complete product tree plus audience browsing', () => {
       {label:'Women',href:'/shop?audience=Women',role:'filter'},
       {label:'Men',href:'/shop?audience=Men',role:'filter'},
       {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses',role:'owner'},
+      {label:'Men’s Rave Outfits',href:'/collections/mens-rave-outfits',role:'owner'},
       {label:'Unisex',href:undefined,role:'hold'},
       {label:'Couples',href:'/shop?audience=Couples',role:'filter'},
     ],
@@ -108,9 +109,11 @@ test('combined Events & Performance panel keeps events and one unified Performan
   assert.equal(rave?.children,undefined);
   assert.equal(festival?.items.find((item) => item.code === 'burning_man')?.href,'/collections/burning-man-outfits');
   assert.equal(festival?.items.find((item) => item.code === 'festival_skirts')?.href,'/collections/festival-skirts');
+  assert.equal(festival?.items.find((item) => item.code === 'edc')?.href,'/collections/edc-outfits');
 
   const other = panel.groups.find((group) => group.code === 'other_events');
-  assert.deepEqual(other?.items.map((item)=>item.label),['Halloween','Pride','Cosplay']);
+  assert.deepEqual(other?.items.map((item)=>item.label),['Carnival & Mardi Gras','Halloween','Pride','Cosplay']);
+  assert.equal(other?.items.find((item) => item.code === 'carnival')?.href,'/collections/carnival-costumes');
 
   const performance = panel.groups.find((group) => group.code === 'performance_roles');
   assert.deepEqual(performance?.items.map((item)=>item.label),[
@@ -170,5 +173,8 @@ test('all ten approved owners are one click from the global navigation',()=>{
     '/collections/burning-man-outfits',
     '/collections/performance-costumes',
     '/collections/festival-skirts',
+    '/collections/mens-rave-outfits',
+    '/collections/edc-outfits',
+    '/collections/carnival-costumes',
   ]) assert.equal(hrefs.has(href),true,href);
 });

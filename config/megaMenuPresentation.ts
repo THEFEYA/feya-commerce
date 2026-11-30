@@ -202,6 +202,13 @@ export const SHOP_MEGA_PREVIEWS: Record<string, MegaPreview> = {
     productSlug: 'desert-warrior-men-s-costume-burning-man-gold-armor-outfit-rave-festival-fashion-steampunk-leather-shoulders-futuristic-dune-wear-4326178885',
     imageUrl: 'https://i.etsystatic.com/54033853/r/il/7ced98/6970053990/il_fullxfull.6970053990_rczv.jpg',
   },
+  'Men’s Rave Outfits': {
+    label: 'Men’s Rave Outfits',
+    axis: 'Style',
+    productId: '0395cb11-424f-407f-a849-7ee3b617ab57',
+    productSlug: 'gold-futuristic-armor-set-choker-collar-shoulder-armor-and-arm-bracers-performance-outfit-4511817111',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/bcde08/8065106870/il_fullxfull.8065106870_nt6r.jpg',
+  },
   'Men’s Chest Harnesses': {
     label: 'Men’s Chest Harnesses',
     axis: 'Style',
@@ -412,6 +419,20 @@ export const DEFAULT_SHOP_MEGA_PREVIEW = 'Shop';
 export const EVENTS_PERFORMANCE_MEGA_PREVIEWS: Record<string, MegaPreview> = {
   'Festival': { ...SHOP_MEGA_PREVIEWS['Full Looks'], label: 'Festival' },
   'Rave': { ...SHOP_MEGA_PREVIEWS['Full Looks'], label: 'Rave' },
+  'EDC': {
+    label: 'EDC',
+    axis: 'Style',
+    productId: 'c40e0895-a55a-4825-9592-cf6c23a14fe7',
+    productSlug: 'holographic-festival-outfit-with-top-shoulders-skirt-iridescent-costume-set-rave-wear-unique-festival-harness-party-clothing-women-4321610013',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/64e7f0/6993816945/il_fullxfull.6993816945_5rs4.jpg',
+  },
+  'Carnival & Mardi Gras': {
+    label: 'Carnival & Mardi Gras',
+    axis: 'Style',
+    productId: '2b8d122f-5830-4bc6-8e11-7e3ae594c9b2',
+    productSlug: 'festival-headpiece-with-golden-feathers-leather-crown-headdress-stage-top-skirt-costume-set-rave-party-wear-fashion-carnival-dress-1890486664',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/30aca2/6847393939/il_fullxfull.6847393939_hmqu.jpg',
+  },
   'Burning Man': { ...STYLE_MEGA_PREVIEWS['Warrior'], label: 'Burning Man' },
   'Other Events': { ...STYLE_MEGA_PREVIEWS['Witch'], label: 'Other Events' },
   'Halloween': { ...STYLE_MEGA_PREVIEWS['Witch'], label: 'Halloween' },
