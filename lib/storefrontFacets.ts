@@ -103,6 +103,15 @@ export function buildStorefrontFacets(
   if (children.has('bracelet') || children.has('arm cuff')) add(subtypes, 'Bracelet / Cuff');
   if (children.has('glove')) add(subtypes, 'Glove');
 
+  // The gold fringe skirt has a separately purchasable "Skirt Only" option.
+  if (
+    snapshot?.canonical_product_id === '51487104-166f-45e0-a528-d8b27a6258d6' &&
+    snapshot.source_draft_id === '57f0ff48-ab5f-49ac-a184-33be4bb718c9' &&
+    sellable.size === 0 && components.has('skirt')
+  ) {
+    sellable.add('skirt');
+  }
+
   if (
     sellable.has('skirt') ||
     sellable.has('belt') ||

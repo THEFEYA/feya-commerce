@@ -82,6 +82,29 @@ test('the owner-reviewed Gold Spine + Tail accessory appears in both piece filte
   assert.deepEqual(manuallyReviewed.subtypes, ['Full Look', 'Shoulder', 'Tail']);
 });
 
+test('the individually sold gold fringe skirt appears in the Skirt filter for its reviewed draft', () => {
+  const snapshot = {
+    canonical_product_id: '51487104-166f-45e0-a528-d8b27a6258d6',
+    source_draft_id: '57f0ff48-ab5f-49ac-a184-33be4bb718c9',
+    child_components_json: ['skirt', 'top'],
+    component_groups_json: ['bundle', 'lower_body', 'upper_body'],
+    component_values_json: ['skirt', 'top'],
+    sellable_component_values_json: [],
+  };
+  const reviewed = buildStorefrontFacets(snapshot);
+  assert.deepEqual(reviewed.parts, ['Lower Body']);
+  assert.deepEqual(reviewed.subtypes, ['Full Look', 'Skirt']);
+
+  for (const change of [
+    {canonical_product_id: 'another-product'},
+    {source_draft_id: 'another-draft'},
+    {component_values_json: ['top']},
+    {sellable_component_values_json: ['top']},
+  ]) {
+    assert.ok(!buildStorefrontFacets({...snapshot, ...change}).subtypes.includes('Skirt'));
+  }
+});
+
 test('search-only component aliases do not create sellable shopper categories', () => {
   const facets = buildStorefrontFacets({
     canonical_product_id: 'p4',
