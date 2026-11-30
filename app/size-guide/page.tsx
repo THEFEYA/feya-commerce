@@ -8,7 +8,7 @@ import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
 
 export async function generateMetadata():Promise<Metadata>{
   return{
-    title:'Costume Measurements & Size Guide | TheFEYA',
+    title:'Costume Measurements & Size Guide',
     description:'Learn how to take chest, waist, hip and height measurements for TheFEYA costume sizing and made-to-order fit requests.',
     alternates:{canonical:'/size-guide'},
     robots:await releaseRobotsForPath('/size-guide'),
