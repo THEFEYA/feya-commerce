@@ -66,6 +66,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
           filter('women','Women','/shop?audience=Women'),
           filter('men','Men','/shop?audience=Men'),
           owner('mens_chest_harnesses','Men’s Chest Harnesses','/collections/mens-chest-harnesses'),
+          owner('mens_rave_outfits','Men’s Rave Outfits','/collections/mens-rave-outfits'),
           { code:'unisex', label:'Unisex', role:'hold', enabled:true },
           filter('couples','Couples','/shop?audience=Couples'),
         ],
@@ -164,6 +165,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Festival is the broad entry. Rave and Burning Man remain distinct shopper paths.',
         items: [
           owner('rave','Rave','/collections/rave-outfits'),
+          owner('edc','EDC','/collections/edc-outfits'),
           owner('burning_man','Burning Man','/collections/burning-man-outfits'),
           owner('festival_skirts','Festival Skirts','/collections/festival-skirts'),
         ],
@@ -173,6 +175,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         label: 'Other Events',
         description: 'Other current event-led paths with mapped inventory.',
         items: [
+          owner('carnival','Carnival & Mardi Gras','/collections/carnival-costumes'),
           filter('halloween','Halloween','/shop?event=Halloween'),
           filter('pride','Pride','/shop?event=Pride'),
           filter('cosplay','Cosplay','/shop?event=Cosplay'),
