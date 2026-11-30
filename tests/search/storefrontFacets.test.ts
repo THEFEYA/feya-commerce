@@ -229,3 +229,33 @@ test('SEO owner memberships remain a separate evidence layer from shopper labels
   assert.deepEqual(facets.events, ['Festival','Rave','Burning Man']);
   assert.deepEqual(facets.performance, ['Stage & Fashion']);
 });
+
+test('reviewed leg accessories preserve the original bundle and previous draft boundaries', () => {
+  const snapshot = {
+    canonical_product_id: '2a39f8ec-b5c3-403c-8f1a-7e10bb0ab829',
+    source_draft_id: '37c47867-283a-4d72-b918-d9fae1532196',
+    component_groups_json: ['bundle', 'head'],
+    child_components_json: ['crown'],
+    sellable_component_values_json: ['bodysuit', 'headpiece'],
+  };
+  const facets = buildStorefrontFacets(snapshot);
+  assert.deepEqual(facets.parts, ['Full Body', 'Legs', 'Head & Face']);
+  assert.deepEqual(facets.subtypes, ['Bodysuit', 'Leg Covers', 'Garter', 'Headpiece', 'Crown']);
+  assert.deepEqual(buildStorefrontFacets({...snapshot, source_draft_id: 'later-draft'}).subtypes,
+    ['Bodysuit', 'Headpiece', 'Crown']);
+  assert.deepEqual(snapshot.child_components_json, ['crown']);
+});
+
+test('the separately orderable hood and pants have their existing head and lower-body destinations', () => {
+  const snapshot = {
+    canonical_product_id: '7bf47f01-8114-4e8f-ba96-632f0fdd8d7d',
+    source_draft_id: '9b168a32-9633-4413-b781-942e29b89995',
+    sellable_component_values_json: ['arms', 'mask'],
+  };
+  const facets = buildStorefrontFacets(snapshot);
+  assert.ok(facets.parts.includes('Lower Body'));
+  assert.deepEqual(facets.subtypes, ['Mask', 'Headpiece']);
+  const revised = buildStorefrontFacets({...snapshot, sellable_component_values_json: ['mask']});
+  assert.deepEqual(revised.parts, ['Head & Face']);
+  assert.deepEqual(revised.subtypes, ['Mask']);
+});

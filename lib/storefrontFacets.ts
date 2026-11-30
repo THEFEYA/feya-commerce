@@ -1,4 +1,4 @@
-import { reviewedShopPieceAdditions } from './reviewedShopPieceFacets.ts';
+import { getReviewedShopPieces } from './reviewedShopPieceFacets.ts';
 
 export const STOREFRONT_FACET_CONTRACT_VERSION = 'feya-storefront-facets-v4';
 
@@ -57,7 +57,7 @@ export function buildStorefrontFacets(
   const groups = lowerSet(snapshot?.component_groups_json);
   const components = lowerSet(snapshot?.component_values_json);
   const sellable = lowerSet(snapshot?.sellable_component_values_json);
-  const reviewedPieces = reviewedShopPieceAdditions(snapshot?.canonical_product_id, snapshot?.source_draft_id, sellable);
+  const reviewedPieces = getReviewedShopPieces(snapshot?.canonical_product_id, snapshot?.source_draft_id, sellable);
 
   // The gold fringe skirt has a separately purchasable "Skirt Only" option.
   if (
@@ -67,7 +67,8 @@ export function buildStorefrontFacets(
   ) {
     sellable.add('skirt');
   }
-  for (const piece of reviewedPieces) sellable.add(piece);
+  for (const piece of reviewedPieces?.additions ?? []) sellable.add(piece);
+  for (const child of reviewedPieces?.childAdditions ?? []) children.add(child);
 
   const focusEvents = lowerSet(snapshot?.event_values_json);
   const focusStyles = lowerSet(snapshot?.style_values_json);
@@ -121,6 +122,7 @@ export function buildStorefrontFacets(
     sellable.has('skirt') ||
     sellable.has('belt') ||
     sellable.has('panties') ||
+    reviewedPieces?.additions.includes('pants') || // Pants have an area but no dedicated shop subtype.
     memberships.has('COSTUME_BELTS') ||
     memberships.has('FESTIVAL_SKIRTS')
   ) add(parts, 'Lower Body');
