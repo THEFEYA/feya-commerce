@@ -19,6 +19,7 @@ import {
   SHOP_PAGE_SIZE as PAGE_SIZE,
   SORTS,
   STYLES,
+  availableShopPieces,
   defaultShopFilters,
   catalogPageHref,
   filterShopProducts,
@@ -536,7 +537,7 @@ export function ShopClient({
     return {
       audience: collect('audience'),
       parts: collect('parts'),
-      pieces: collect('subtypes'),
+      pieces: availableShopPieces(collect('subtypes')),
       events: collect('events'),
       performance: collect('performance'),
       dance: collect('dance'),

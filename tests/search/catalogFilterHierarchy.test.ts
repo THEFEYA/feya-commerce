@@ -6,10 +6,19 @@ import {
   BODY_AREA_TREE,
   FILTER_SECTION_ORDER,
   MATERIALS,
+  availableShopPieces,
   defaultShopFilters,
   parseShopNavigation,
   shopPageHref,
 } from '../../lib/shopCatalogNavigation.ts';
+
+test('the shopper can select Tops & Bras when either underlying piece is available', () => {
+  for (const type of ['Top', 'Bra']) {
+    assert.deepEqual(availableShopPieces(new Set([type, 'Skirt'])), new Set(['Tops & Bras', 'Skirt']));
+  }
+  assert.deepEqual(availableShopPieces(new Set(['Harness'])), new Set(['Harness']));
+  assert.equal(availableShopPieces(new Set()).size, 0);
+});
 
 test('catalog filter order follows the owner-approved shopper sequence', () => {
   assert.deepEqual(FILTER_SECTION_ORDER, [
