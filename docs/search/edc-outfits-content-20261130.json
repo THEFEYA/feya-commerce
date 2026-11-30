@@ -1,0 +1,110 @@
+{
+  "path": "/collections/edc-outfits",
+  "primary_cluster": "QC_US_EN_EDC_OUTFITS",
+  "seo_title": "EDC Outfits: Holographic & Chrome Rave Sets | TheFEYA",
+  "h1": "EDC Outfits",
+  "meta_description": "Shop EDC outfits made to order: holographic, gold and silver rave sets, bodysuits and matching couple looks for long nights under the Las Vegas lights.",
+  "intro": "Our EDC outfits are two-piece rave sets, bodysuits and matching looks for long nights at Las Vegas Motor Speedway. Holographic, gold and silver finishes reflect the stage lights. Las Vegas nights in May average about 66°F, so a light set plus one layer works well. Every piece is made to order, so plan about four weeks ahead.",
+  "chips": [],
+  "modules": [
+    {
+      "heading": "Holographic sets that catch the lights",
+      "body": "Color-shifting tops and skirts change tone as the lights move. Choose a fringe skirt if you want movement when you dance, or a purple set for a softer color.",
+      "picks": [
+        {
+          "product_id": "c40e0895-a55a-4825-9592-cf6c23a14fe7",
+          "label": "Holographic EDC outfit with shoulders"
+        },
+        {
+          "product_id": "dfd36bcb-88f9-40fb-95c9-8e6e4c609fdd",
+          "label": "Holographic outfit with fringe skirt"
+        },
+        {
+          "product_id": "f0e73d70-cf3d-4557-8d59-142c78a106ac",
+          "label": "Purple holographic set"
+        }
+      ]
+    },
+    {
+      "heading": "Gold and silver sets for a glam look",
+      "body": "Metallic vegan leather tops and skirts give a clean, polished look. The chrome set and the angel-inspired silver set also work for stage shows after the festival.",
+      "picks": [
+        {
+          "product_id": "ca33ac05-47a1-49c8-9782-a78e0fa552b9",
+          "label": "Gold rave outfit with skirt"
+        },
+        {
+          "product_id": "158e7824-4876-4991-b506-e3f6f4aa8371",
+          "label": "Silver chrome top and skirt"
+        },
+        {
+          "product_id": "9c59e997-1e03-463b-8f3d-3259c71d05d0",
+          "label": "Silver angel rave outfit"
+        }
+      ]
+    },
+    {
+      "heading": "Bodysuits and harness layers",
+      "body": "A bodysuit with sleeves and leg covers is a complete look in one piece. A black harness with garters adds straps over a bodysuit or a dress you already own.",
+      "picks": [
+        {
+          "product_id": "a97ca78f-ed0d-4f17-a18d-8d54efd2679a",
+          "label": "Holographic rave bodysuit"
+        },
+        {
+          "product_id": "11bb0057-8c1f-4347-8c03-46856df0653c",
+          "label": "Black rave harness with garters"
+        }
+      ]
+    },
+    {
+      "heading": "Matching outfits for couples and guys",
+      "body": "Couple sets come as separate women’s and men’s looks, or as a paired set. For more choice, see our men’s rave outfits.",
+      "picks": [
+        {
+          "product_id": "f012a88f-44db-4e17-ba57-7f60bb7b5719",
+          "label": "Gold and silver couple costume"
+        },
+        {
+          "product_id": "057fbd51-52f5-4404-b126-e5d75b8599f4",
+          "label": "Gold matching couple outfits"
+        },
+        {
+          "product_id": "0395cb11-424f-407f-a849-7ee3b617ab57",
+          "label": "Men’s gold armor set"
+        }
+      ]
+    }
+  ],
+  "related_link_version": "winter-collections-20261130",
+  "related_links": [
+    {
+      "href": "/collections/rave-outfits",
+      "anchor": "All rave outfits"
+    },
+    {
+      "href": "/collections/mens-rave-outfits",
+      "anchor": "Men’s rave outfits"
+    },
+    {
+      "href": "/collections/festival-skirts",
+      "anchor": "Festival skirts"
+    }
+  ],
+  "faq": [
+    {
+      "q": "What should I wear to EDC?",
+      "a": "Wear an outfit you can dance and walk in for hours, with comfortable closed shoes. Days are hot, but nights cool down, so bring a light layer. Rules change each year, so read the official EDC prohibited items list before you pack."
+    },
+    {
+      "q": "How early should I order my EDC outfit?",
+      "a": "Order about four weeks before you travel. Production usually takes 3–5 days, and standard shipping takes 10–14 business days. Express shipping takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+    },
+    {
+      "q": "Is TheFEYA part of EDC?",
+      "a": "No. TheFEYA is an independent studio and is not connected to Electric Daisy Carnival or Insomniac."
+    }
+  ],
+  "content_status": "CQA_PASS",
+  "release_status": "HOLD"
+}

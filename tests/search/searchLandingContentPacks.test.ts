@@ -18,7 +18,9 @@ function jaccard(a:string,b:string){
 async function readCollectionContentPacks(){
   const original=JSON.parse(await readFile(new URL('../../docs/search/phase-e-search-landing-content-packs-draft-20260926.json',import.meta.url),'utf8'));
   const mensHarness=JSON.parse(await readFile(new URL('../../docs/search/mens-chest-harnesses-content-20261129.json',import.meta.url),'utf8'));
-  return {...original,pages:[...original.pages,mensHarness]};
+  const winter=await Promise.all(['mens-rave-outfits','edc-outfits','carnival-costumes'].map(async(slug)=>
+    JSON.parse(await readFile(new URL(`../../docs/search/${slug}-content-20261130.json`,import.meta.url),'utf8'))));
+  return {...original,pages:[...original.pages,mensHarness,...winter]};
 }
 
 test('Versioned content packs cover every and only current business-case collection',async()=>{

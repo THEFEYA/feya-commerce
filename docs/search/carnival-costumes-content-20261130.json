@@ -1,0 +1,116 @@
+{
+  "path": "/collections/carnival-costumes",
+  "primary_cluster": "QC_US_EN_CARNIVAL_COSTUMES",
+  "seo_title": "Carnival Costumes & Mardi Gras Showgirl Looks | TheFEYA",
+  "h1": "Carnival Costumes",
+  "meta_description": "Shop carnival costumes made to order: feather headpieces, gold and silver showgirl sets and matching couple looks for Mardi Gras, samba and costume balls.",
+  "intro": "Our carnival costumes are showgirl sets, feather headpieces and gold looks for Mardi Gras parades, samba nights and costume balls. Each piece is made to order in metallic or mirror-finish vegan leather, so plan about four weeks ahead. Mardi Gras falls on the Tuesday before Ash Wednesday, in February or early March.",
+  "chips": [],
+  "modules": [
+    {
+      "heading": "Feather and crown headpieces",
+      "body": "A headpiece is what people notice first in a parade crowd. The gold crown headpiece has feather detailing, and the burlesque set comes with its own feather headpiece. The goddess outfit pairs a headpiece with a fringe skirt.",
+      "picks": [
+        {
+          "product_id": "2b8d122f-5830-4bc6-8e11-7e3ae594c9b2",
+          "label": "Gold crown headpiece set"
+        },
+        {
+          "product_id": "1a8545eb-f997-4ddf-b6c9-c3c0afa1bd7c",
+          "label": "Gold burlesque costume with feather headpiece"
+        },
+        {
+          "product_id": "5e034423-6c04-459b-b7d7-0d10ad564c4e",
+          "label": "Gold goddess outfit with headpiece"
+        }
+      ]
+    },
+    {
+      "heading": "Showgirl sets in gold and silver",
+      "body": "Fitted tops, open skirts and shoulder pieces give the classic showgirl outline. Mirror and chrome finishes reflect parade lights and camera flash. Choose gold for a warm look, or silver and holographic for a cool one.",
+      "picks": [
+        {
+          "product_id": "ca291096-219d-4269-981c-97f6929da308",
+          "label": "Gold showgirl costume"
+        },
+        {
+          "product_id": "e247cf0a-cea9-4570-ab68-c8a5505a7845",
+          "label": "Silver chrome showgirl costume"
+        },
+        {
+          "product_id": "ea365de7-a807-40a1-abb4-374d9df7f156",
+          "label": "Gold carnival armor costume"
+        }
+      ]
+    },
+    {
+      "heading": "Fringe and feathers that move",
+      "body": "Long fringe and soft feather trim swing as you dance. They suit samba, parade walks and stage shows.",
+      "picks": [
+        {
+          "product_id": "ffbf1db6-6fae-4606-afbe-013415d6421d",
+          "label": "Gold fringe outfit"
+        },
+        {
+          "product_id": "6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40",
+          "label": "Holographic outfit with feather trim"
+        },
+        {
+          "product_id": "7bc4e89c-155d-45b8-982f-46253b7ed18d",
+          "label": "Red stage outfit"
+        }
+      ]
+    },
+    {
+      "heading": "Mardi Gras colors: purple, green and gold",
+      "body": "Purple, green and gold are the traditional Mardi Gras colors. Pair a gold set with our purple holographic set, or add your own green accessories.",
+      "picks": [
+        {
+          "product_id": "f0e73d70-cf3d-4557-8d59-142c78a106ac",
+          "label": "Purple holographic set"
+        },
+        {
+          "product_id": "3ff937a2-838f-4986-be64-07b11faf8d17",
+          "label": "Gold stage outfit with headpiece"
+        }
+      ]
+    },
+    {
+      "heading": "Matching looks for couples",
+      "body": "Couple sets come as separate women’s and men’s looks in gold vegan leather. They work for costume balls and parade weekends.",
+      "picks": [
+        {
+          "product_id": "f012a88f-44db-4e17-ba57-7f60bb7b5719",
+          "label": "Gold and silver couple costume"
+        },
+        {
+          "product_id": "057fbd51-52f5-4404-b126-e5d75b8599f4",
+          "label": "Gold matching couple outfits"
+        }
+      ]
+    }
+  ],
+  "related_link_version": "winter-collections-20261130",
+  "related_links": [
+    {
+      "href": "/collections/costume-headpieces",
+      "anchor": "Costume headpieces"
+    },
+    {
+      "href": "/collections/performance-costumes",
+      "anchor": "Performance costumes"
+    },
+    {
+      "href": "/collections/festival-skirts",
+      "anchor": "Festival skirts"
+    }
+  ],
+  "faq": [
+    {
+      "q": "How early should I order for Mardi Gras or carnival?",
+      "a": "Order about four weeks before you travel. Production usually takes 3–5 days, and standard shipping takes 10–14 business days. Express shipping takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+    }
+  ],
+  "content_status": "CQA_PASS",
+  "release_status": "HOLD"
+}

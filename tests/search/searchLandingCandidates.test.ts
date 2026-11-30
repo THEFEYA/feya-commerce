@@ -6,14 +6,14 @@ import {
   getSearchLandingCandidate,
 } from '../../config/searchLandingCandidates.ts';
 
-test('commercial landing candidates include the approved men’s harness selection',()=>{
+test('commercial landing candidates include the approved men’s harness and winter collections',()=>{
   const business=getBusinessCaseLandingCandidates();
-  assert.equal(business.length,11);
+  assert.equal(business.length,14);
   assert.deepEqual(
     business.map((x)=>x.slug).sort(),
     [
-      'bodysuits','burning-man-outfits','costume-belts','costume-headpieces','costume-masks',
-      'festival-outfits','festival-skirts','mens-chest-harnesses','performance-costumes','rave-outfits','shoulder-armor',
+      'bodysuits','burning-man-outfits','carnival-costumes','costume-belts','costume-headpieces','costume-masks','edc-outfits',
+      'festival-outfits','festival-skirts','mens-chest-harnesses','mens-rave-outfits','performance-costumes','rave-outfits','shoulder-armor',
     ].sort(),
   );
   assert.ok(business.every((x)=>x.searchStatus==='business_case_noindex'));
