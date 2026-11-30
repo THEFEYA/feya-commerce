@@ -13,6 +13,9 @@ export type SearchOwnerRouteCode = Extract<
   | 'FESTIVAL_SKIRTS'
   | 'COSTUME_BELTS'
   | 'MENS_CHEST_HARNESSES'
+  | 'MENS_RAVE_OUTFITS'
+  | 'EDC_OUTFITS'
+  | 'CARNIVAL_COSTUMES'
 >;
 
 export type SearchOwnerRoute = {
@@ -35,6 +38,9 @@ export const SEARCH_OWNER_ROUTES: readonly SearchOwnerRoute[] = [
   {code:'FESTIVAL_SKIRTS',currentPath:'/collections/festival-skirts',preferredPath:'/collections/festival-skirts',renameDecision:'not_required'},
   {code:'COSTUME_BELTS',currentPath:'/collections/costume-belts',preferredPath:'/collections/costume-belts',renameDecision:'not_required'},
   {code:'MENS_CHEST_HARNESSES',currentPath:'/collections/mens-chest-harnesses',preferredPath:'/collections/mens-chest-harnesses',renameDecision:'not_required'},
+  {code:'MENS_RAVE_OUTFITS',currentPath:'/collections/mens-rave-outfits',preferredPath:'/collections/mens-rave-outfits',renameDecision:'not_required'},
+  {code:'EDC_OUTFITS',currentPath:'/collections/edc-outfits',preferredPath:'/collections/edc-outfits',renameDecision:'not_required'},
+  {code:'CARNIVAL_COSTUMES',currentPath:'/collections/carnival-costumes',preferredPath:'/collections/carnival-costumes',renameDecision:'not_required'},
 ] as const;
 
 export const PENDING_SEARCH_OWNER_RENAMES = SEARCH_OWNER_ROUTES.filter(

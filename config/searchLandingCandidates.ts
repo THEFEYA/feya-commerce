@@ -13,6 +13,9 @@ export type SearchLandingCandidate = {
     | 'FESTIVAL_SKIRTS'
     | 'COSTUME_BELTS'
     | 'MENS_CHEST_HARNESSES'
+    | 'MENS_RAVE_OUTFITS'
+    | 'EDC_OUTFITS'
+    | 'CARNIVAL_COSTUMES'
     | 'FASHION_HARNESS_HOLD'
     | 'GENERIC_OUTFITS_HOLD';
   slug: string;
@@ -135,6 +138,36 @@ export const SEARCH_LANDING_CANDIDATES: SearchLandingCandidate[] = [
     intent: 'Compare men’s fashion chest harnesses by cut, material and matching pieces.',
     searchStatus: 'business_case_noindex',
     primaryCluster: 'QC_US_EN_MENS_CHEST_HARNESS',
+  },
+  {
+    code: 'MENS_RAVE_OUTFITS',
+    slug: 'mens-rave-outfits',
+    title: 'Men’s Rave Outfits',
+    eyebrow: 'Men’s rave & festival',
+    description: 'Shop men’s rave outfits made to order: gold and silver armor sets, desert warrior looks and leather harnesses for EDC, raves and desert festivals.',
+    intent: 'Compare men’s rave outfits by armor coverage, look and harness layers.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_MENS_RAVE_OUTFITS',
+  },
+  {
+    code: 'EDC_OUTFITS',
+    slug: 'edc-outfits',
+    title: 'EDC Outfits',
+    eyebrow: 'Event · Electric Daisy Carnival',
+    description: 'Shop EDC outfits made to order: holographic, gold and silver rave sets, bodysuits and matching couple looks for long nights under the Las Vegas lights.',
+    intent: 'Choose an outfit for EDC Las Vegas without collapsing the event intent into the broader rave owner.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_EDC_OUTFITS',
+  },
+  {
+    code: 'CARNIVAL_COSTUMES',
+    slug: 'carnival-costumes',
+    title: 'Carnival Costumes',
+    eyebrow: 'Event · Carnival & Mardi Gras',
+    description: 'Shop carnival costumes made to order: feather headpieces, gold and silver showgirl sets and matching couple looks for Mardi Gras, samba and costume balls.',
+    intent: 'Choose a carnival or Mardi Gras costume; Mardi Gras stays a secondary key because its SERP is marketplace-led.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_CARNIVAL_COSTUMES',
   },
   {
     code: 'FASHION_HARNESS_HOLD',

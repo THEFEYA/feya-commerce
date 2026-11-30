@@ -15,6 +15,9 @@ import {readSearchReleasePathState} from '@/lib/searchReleaseIndexationServer';
 import {attachStorefrontFacets} from '@/lib/storefrontFacetsServer';
 import {STOREFRONT_CACHE_TAGS, storefrontCacheTagForCollection} from '@/lib/storefrontCacheInvalidation';
 
+// Owner-scoped collections read their cards from the approved storefront catalog (same source as /shop).
+const APPROVED_CATALOG_CANDIDATE_CODES = new Set<string>(['MENS_CHEST_HARNESSES','MENS_RAVE_OUTFITS','EDC_OUTFITS','CARNIVAL_COSTUMES']);
+
 export type SearchLandingContentModule = {
   heading: string;
   body: string;
@@ -387,7 +390,7 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
   let products: StorefrontProduct[] = [];
   if (ids.length) {
     let typedRows: StorefrontProduct[];
-    if (candidate.code === 'MENS_CHEST_HARNESSES') {
+    if (APPROVED_CATALOG_CANDIDATE_CODES.has(candidate.code)) {
       typedRows = await readCachedApprovedStorefrontCatalogV1();
     } else {
       const {data: rows, error: productError} = await service

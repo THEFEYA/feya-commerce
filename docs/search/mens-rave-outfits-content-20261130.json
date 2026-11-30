@@ -1,0 +1,114 @@
+{
+  "path": "/collections/mens-rave-outfits",
+  "primary_cluster": "QC_US_EN_MENS_RAVE_OUTFITS",
+  "seo_title": "Men’s Rave Outfits & Festival Armor | TheFEYA",
+  "h1": "Men’s Rave Outfits",
+  "meta_description": "Shop men’s rave outfits made to order: gold and silver armor sets, desert warrior looks and leather harnesses for EDC, raves and desert festivals.",
+  "intro": "Our men’s rave outfits are armor sets and harnesses that you wear over bare skin or a tank top. Pick a full set with shoulders, arm bracers and leg covers, or start with one piece and build up. Each piece is made to order in gold, silver, white or black. Production usually takes 3–5 days. Standard shipping then takes 10–14 business days.",
+  "chips": [],
+  "modules": [
+    {
+      "heading": "Armor sets for EDC and big rave nights",
+      "body": "A full set covers your shoulders and arms, and some add leg covers. One order gives you a finished look. Gold and silver plates catch the stage lights. The white set stands out in night photos.",
+      "picks": [
+        {
+          "product_id": "0395cb11-424f-407f-a849-7ee3b617ab57",
+          "label": "Gold armor set with arm bracers"
+        },
+        {
+          "product_id": "e2d129b4-eb97-4ab4-ad6b-dfaef040b5fa",
+          "label": "White festival outfit"
+        },
+        {
+          "product_id": "13300fb8-c39d-476f-9485-75747c4e6599",
+          "label": "Silver robot costume with modular armor"
+        }
+      ]
+    },
+    {
+      "heading": "Desert warrior looks for dusty festivals",
+      "body": "Layered gold plates, armor skirts and segmented shoulders give you a post-apocalyptic look. These sets suit Burning Man and any outdoor rave in the desert. If you plan to dance for hours, start with the compact set.",
+      "picks": [
+        {
+          "product_id": "f746beae-43c9-4f4f-8307-301d136eda58",
+          "label": "Compact gold warrior armor"
+        },
+        {
+          "product_id": "1eb4b55c-dedf-4399-92fd-c94c8d962091",
+          "label": "Gold post-apocalyptic warrior costume"
+        },
+        {
+          "product_id": "8635ab3f-cf01-42fb-a4da-508c7fd0db65",
+          "label": "Gold desert warrior costume with armor skirt"
+        }
+      ]
+    },
+    {
+      "heading": "Cyberpunk and sci-fi armor",
+      "body": "Silver pauldrons, chest plates and modular arm pieces give a robot or space captain look. They work for themed raves, light shows and photo shoots.",
+      "picks": [
+        {
+          "product_id": "4da73818-2f50-43de-b326-8b2c63b17983",
+          "label": "Gold cyberpunk armor with leg covers"
+        },
+        {
+          "product_id": "e51e0a66-8358-41f9-bd51-2ab4833b24b3",
+          "label": "Silver cyberpunk captain armor"
+        },
+        {
+          "product_id": "85752f94-b2d7-465e-ace2-40bb77977461",
+          "label": "Silver sci-fi armor with pauldrons"
+        }
+      ]
+    },
+    {
+      "heading": "Harnesses to layer or to start small",
+      "body": "A chest harness is the lightest way into rave style. Wear it over a mesh shirt, a tank or nothing at all. The harness sets add a matching choker and leg garters.",
+      "picks": [
+        {
+          "product_id": "88d4332c-95bc-4859-a31e-33d6ee89fb4d",
+          "label": "Black leather chest harness"
+        },
+        {
+          "product_id": "f3f7a334-3b77-44ce-bb2a-b0daff184ab1",
+          "label": "Black leather harness outfit"
+        },
+        {
+          "product_id": "596c5ec2-e59e-484f-8f73-89221f2b4171",
+          "label": "Black studded chest harness set"
+        }
+      ]
+    }
+  ],
+  "related_link_version": "winter-collections-20261130",
+  "related_links": [
+    {
+      "href": "/collections/rave-outfits",
+      "anchor": "All rave outfits"
+    },
+    {
+      "href": "/collections/edc-outfits",
+      "anchor": "EDC outfits"
+    },
+    {
+      "href": "/collections/burning-man-outfits",
+      "anchor": "Burning Man outfits"
+    },
+    {
+      "href": "/collections/mens-chest-harnesses",
+      "anchor": "Men’s chest harnesses"
+    }
+  ],
+  "faq": [
+    {
+      "q": "How far ahead should I order for a festival?",
+      "a": "Order at least four weeks before you travel. Production usually takes 3–5 days, and standard shipping takes 10–14 business days. Express shipping takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+    },
+    {
+      "q": "Is armor comfortable for dancing all night?",
+      "a": "The plates are vegan leather or leather, not metal, so they move with you. For a long night, a compact set or a harness is the easiest to wear. Check the size guide on each product page before you order."
+    }
+  ],
+  "content_status": "CQA_PASS",
+  "release_status": "HOLD"
+}
