@@ -199,6 +199,33 @@ test('actual pinned ACTIVE Search v14 fixture (226 index = v13 + Men\'s Chest Ha
   assert.ok(projectG2cOriginEvidence(g).reasonCodes.includes('EXPECTED_RELEASE_MANIFEST_INVALID'));
 });
 
+test('actual pinned ACTIVE Search v15 fixture (229 index = v14 + three winter collections) is verified',()=>{
+  const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v15-production-crawl.json','utf8'));
+  const shopPdps=manifest.indexCandidates.filter((p:string)=>p.startsWith('/shop/'));
+  const f=fixture();
+  f.manifest=manifest;
+  const crawl=f.crawl as any;
+  crawl.release=manifest.release;
+  crawl.indexCandidates=manifest.indexCandidates.map((path:string)=>({
+    path,status:200,noindex:false,canonical:indexUrl(path),expectedCanonical:indexUrl(path),pass:true,
+  }));
+  crawl.summary={...crawl.summary,indexCandidatesChecked:229,indexCandidatesPassed:229,
+    productNoindexManifestExpected:0,productNoindexChecked:0,productNoindexPassed:0};
+  crawl.productNoindex={manifestExpected:0,httpSampleExpected:0,samplePaths:[],checked:0,passed:0,failed:[],observations:[]};
+  crawl.sitemap={pass:true,urlCount:229,locs:manifest.indexCandidates.map(indexUrl)};
+  (f.pdp as any).samples=shopPdps.slice(0,5).map((path:string)=>({path,pass:true,status:200,errors:[]}));
+  const r=projectG2cOriginEvidence(f);
+  assert.equal(manifest.release.version,15);
+  assert.equal(manifest.release.id,'dd2cdade-9c1f-5085-88d6-be4b48b0af02');
+  assert.equal(shopPdps.length,207);
+  assert.equal(r.verdict,'PRODUCTION_HTTP_OBSERVED',r.reasonCodes.join(','));
+  assert.equal(r.coverage.indexIntent.verified,229);
+  // A v15 manifest missing any of the three added collections is not the approved v15 shape.
+  const bad=clone(manifest); bad.indexCandidates=bad.indexCandidates.filter((p:string)=>p!=='/collections/edc-outfits');
+  const g=fixture(); g.manifest=bad; (g.crawl as any).release=bad.release;
+  assert.ok(projectG2cOriginEvidence(g).reasonCodes.includes('EXPECTED_RELEASE_MANIFEST_INVALID'));
+});
+
 test('a v13 manifest with a wrong shape or non-PDP samples is never production proof',()=>{
   const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v13-production-crawl.json','utf8'));
   const bad=clone(manifest); bad.indexCandidates=bad.indexCandidates.slice(1);
