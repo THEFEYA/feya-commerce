@@ -1,0 +1,139 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), issue 145",
+ "supersedes": {
+  "path": "/collections/costume-headpieces",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v18 (rebinds this path to v4; all other items carried from v17)",
+ "path": "/collections/costume-headpieces",
+ "primary_cluster": "QC_US_EN_COSTUME_HEADPIECE",
+ "seo_title": "Costume Headpieces: Horns, Showgirl & Goddess Looks | TheFEYA",
+ "h1": "Costume Headpieces",
+ "meta_description": "Shop costume headpieces made to order: horned witch and dragon headpieces, gold showgirl and goddess headdresses for stage, carnival, cosplay and Halloween.",
+ "intro": "Our costume headpieces are horns, headdresses and character pieces that finish a look from the top. Most are designed with a matching bodysuit, top or skirt, and each product page shows whether the headpiece can be ordered on its own. Choose horns for witch and dragon characters, a gold headdress for showgirl and goddess looks, or a bunny or cat set. Each piece is made to order.",
+ "chips": [
+  "Glam",
+  "Fantasy",
+  "Futuristic",
+  "Gold",
+  "Silver",
+  "Mirror"
+ ],
+ "modules": [
+  {
+   "heading": "Horned headpieces",
+   "body": "Tall horns turn a gold or black bodysuit into a witch, dark queen or dragon character. They are popular for Halloween, cosplay and drag.",
+   "picks": [
+    {
+     "product_id": "a3aa7148-889a-42de-9d2d-2e0fca631ed4",
+     "label": "Gold bodysuit with horn headpiece"
+    },
+    {
+     "product_id": "340b160f-93e3-4389-866f-df79cc14dea8",
+     "label": "Dark witch costume with horns"
+    },
+    {
+     "product_id": "8b4e23fd-456e-462b-a6b3-8aaa0333debe",
+     "label": "Gold horn costume for men"
+    }
+   ]
+  },
+  {
+   "heading": "Showgirl and goddess headdresses",
+   "body": "Gold headdresses add height for carnival parades, Mardi Gras balls and cabaret shows.",
+   "picks": [
+    {
+     "product_id": "3ff937a2-838f-4986-be64-07b11faf8d17",
+     "label": "Gold stage outfit with headpiece"
+    },
+    {
+     "product_id": "5e034423-6c04-459b-b7d7-0d10ad564c4e",
+     "label": "Gold goddess outfit with headpiece"
+    },
+    {
+     "product_id": "2b8d122f-5830-4bc6-8e11-7e3ae594c9b2",
+     "label": "Gold headpiece and costume set"
+    }
+   ]
+  },
+  {
+   "heading": "Fantasy and sci-fi characters",
+   "body": "Wings, alien headpieces and armor helmets build a full character for stage and cosplay events.",
+   "picks": [
+    {
+     "product_id": "12a0faf1-9c3c-44e2-bbf1-1583ac309a46",
+     "label": "Holographic alien costume with wings"
+    },
+    {
+     "product_id": "c661cd70-55e4-445e-97ab-591e22d02221",
+     "label": "Cyber warrior armor with wings"
+    },
+    {
+     "product_id": "9d368368-12e9-4d61-9a5d-2ba9c4508861",
+     "label": "Gold warrior armor with headpiece"
+    }
+   ]
+  },
+  {
+   "heading": "Bunny and cat looks",
+   "body": "Mirror and gold animal masks pair with fitted tops and corsets for a playful stage character.",
+   "picks": [
+    {
+     "product_id": "72d8461a-1f64-40eb-b3f7-959a19a0c8fa",
+     "label": "Mirror bunny costume"
+    },
+    {
+     "product_id": "c7b07eb1-d003-471b-a3f9-40b1c98edc19",
+     "label": "Gold cat costume"
+    },
+    {
+     "product_id": "c9ec5047-d7ca-4a97-9247-8d3fb56a3953",
+     "label": "Gold bunny costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/costume-masks",
+   "anchor": "Costume masks"
+  },
+  {
+   "href": "/collections/performance-costumes",
+   "anchor": "Stage & performance costumes"
+  },
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/carnival-costumes",
+   "anchor": "Carnival costumes"
+  }
+ ],
+ "faq": [
+  {
+   "q": "How does a headpiece attach?",
+   "a": "It depends on the design. The product page describes how each headpiece is built and fitted."
+  },
+  {
+   "q": "Can I order only the headpiece?",
+   "a": "Yes, when the product page offers a headpiece-only option. Some designs are sold only with the full costume."
+  },
+  {
+   "q": "Which headpieces suit Mardi Gras?",
+   "a": "Gold showgirl and goddess headdresses fit parades and masquerade balls. Our carnival collection, linked below, shows full looks."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}

@@ -1,0 +1,138 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), issue 145",
+ "supersedes": {
+  "path": "/collections/shoulder-armor",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v18 (rebinds this path to v4; all other items carried from v17)",
+ "path": "/collections/shoulder-armor",
+ "primary_cluster": "QC_US_EN_SHOULDER_ARMOR",
+ "seo_title": "Shoulder Armor for Costumes, Raves & Stage | TheFEYA",
+ "h1": "Shoulder Armor",
+ "meta_description": "Shop decorative shoulder armor made to order: gold and silver pauldrons, futuristic and warrior shoulder pieces, and full armor sets for women and men.",
+ "intro": "Our shoulder armor is decorative costume armor in vegan leather: gold, silver, red and white pauldrons that frame the upper body. Wear a shoulder piece over a top or bodysuit, or order a full warrior set with arm guards. There are designs for women and for men. This is costume armor, not protective gear, and each piece is made to order.",
+ "chips": [
+  "Gold",
+  "Silver",
+  "Futuristic",
+  "Glam",
+  "Warrior"
+ ],
+ "modules": [
+  {
+   "heading": "Gold warrior shoulders",
+   "body": "Layered gold plates give a warrior or goddess outline for Burning Man, raves and photo shoots.",
+   "picks": [
+    {
+     "product_id": "a7109e93-df1f-43a6-bb6f-62bdf74e4c4f",
+     "label": "Gold warrior armor with shoulder and arm covers"
+    },
+    {
+     "product_id": "0b7e5ccd-f5a3-4dd7-877f-1e21fbda9486",
+     "label": "Gold warrior armor for women"
+    },
+    {
+     "product_id": "043406cd-0a96-45c5-8796-57c5cc4b276e",
+     "label": "Gold warrior armor for photo shoots"
+    }
+   ]
+  },
+  {
+   "heading": "Silver and futuristic pauldrons",
+   "body": "Silver shoulders suit sci-fi, robot and cyberpunk characters on stage and at night events.",
+   "picks": [
+    {
+     "product_id": "2973f3ae-6097-49c0-ab91-21a9697560cc",
+     "label": "Silver sci-fi shoulder pieces"
+    },
+    {
+     "product_id": "5f0df65c-4b04-4905-80c5-53bd7e807063",
+     "label": "Silver armor with shoulders and arm guards"
+    },
+    {
+     "product_id": "f3d4bdd8-9ba0-400b-9cfc-e4a8097707fc",
+     "label": "Silver futuristic armor for stage"
+    }
+   ]
+  },
+  {
+   "heading": "Shoulder armor for men",
+   "body": "Men’s sets sit on bare skin or over a tank top, often with arm bracers. Gold, silver and white versions are available.",
+   "picks": [
+    {
+     "product_id": "0395cb11-424f-407f-a849-7ee3b617ab57",
+     "label": "Gold futuristic armor for men"
+    },
+    {
+     "product_id": "85752f94-b2d7-465e-ace2-40bb77977461",
+     "label": "Silver futuristic armor for men"
+    },
+    {
+     "product_id": "b0b2a75c-f301-45d6-857c-dd6575862619",
+     "label": "White futuristic armor for men"
+    }
+   ]
+  },
+  {
+   "heading": "Shoulders as part of a full outfit",
+   "body": "Some designs pair the shoulders with a skirt and top, so one order gives you a complete festival or stage look.",
+   "picks": [
+    {
+     "product_id": "453ffb2e-2ed9-4e8d-b74c-e891604f9644",
+     "label": "Gold outfit with skirt and shoulder armor"
+    },
+    {
+     "product_id": "ca33ac05-47a1-49c8-9782-a78e0fa552b9",
+     "label": "Gold outfit with metallic shoulders"
+    },
+    {
+     "product_id": "28c6558b-2738-4c60-ad55-6d4dbd14d698",
+     "label": "Gold outfit with skirt and shoulders"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/performance-costumes",
+   "anchor": "Stage & performance costumes"
+  },
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/burning-man-outfits",
+   "anchor": "Burning Man looks"
+  },
+  {
+   "href": "/collections/mens-rave-outfits",
+   "anchor": "Men’s rave outfits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is this protective shoulder armor?",
+   "a": "No. Our shoulder pieces are decorative costume pieces. They are not tactical, motorcycle or sports protection."
+  },
+  {
+   "q": "Can I buy just the shoulders?",
+   "a": "Yes, when the product page offers a shoulders-only option. Other designs come only as part of a set."
+  },
+  {
+   "q": "How do I choose my size?",
+   "a": "Use the measurements on the product page and our size guide. If you need a different size or length, contact us before production."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}

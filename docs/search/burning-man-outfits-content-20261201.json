@@ -1,0 +1,142 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), issue 145",
+ "supersedes": {
+  "path": "/collections/burning-man-outfits",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v18 (rebinds this path to v4; all other items carried from v17)",
+ "path": "/collections/burning-man-outfits",
+ "primary_cluster": "QC_US_EN_BURNING_MAN_OUTFITS",
+ "secondary_clusters": [
+  "QC_US_EN_BURNING_MAN_COSTUMES"
+ ],
+ "seo_title": "Burning Man Outfits: Desert Warrior & Goddess Looks | TheFEYA",
+ "h1": "Burning Man Outfits",
+ "meta_description": "Shop Burning Man outfits made to order: gold and silver desert warrior armor, goddess skirt sets, couple costumes and men’s armor for the playa and desert raves.",
+ "intro": "Our Burning Man outfits are desert costume looks for women, men and couples: gold and silver warrior armor, goddess skirt sets and futuristic pieces. Pick a full set, or start with shoulders and add pieces over time. Each one is made to order, so plan well ahead of your trip. We are an independent studio, not affiliated with Burning Man.",
+ "chips": [
+  "Futuristic",
+  "Post-Apocalyptic",
+  "Desert",
+  "Gold",
+  "Shoulders",
+  "Skirts"
+ ],
+ "modules": [
+  {
+   "heading": "Desert warrior armor",
+   "body": "Layered shoulders, arm guards and segmented plates create a post-apocalyptic warrior look. Gold catches sunset light, and silver reads well at night.",
+   "picks": [
+    {
+     "product_id": "a875757c-140d-4fea-83f9-93098406c3b1",
+     "label": "Silver warrior armor"
+    },
+    {
+     "product_id": "8b321ebd-25ab-4d9b-ba30-2cfc3ba18094",
+     "label": "Gold warrior armor"
+    },
+    {
+     "product_id": "d2a3b40c-fd74-4e25-93f5-cfce92b2d88b",
+     "label": "Silver futuristic armor"
+    }
+   ]
+  },
+  {
+   "heading": "Goddess and skirt sets",
+   "body": "Gold skirts and tops with fringe or shoulder details give a goddess look that moves when you dance.",
+   "picks": [
+    {
+     "product_id": "5cd806f8-8aaa-4b6e-ae6a-4acc716677a2",
+     "label": "Gold desert goddess costume"
+    },
+    {
+     "product_id": "df2227dc-3d74-4b19-848f-f9210e46dccd",
+     "label": "Gold skirt and top set"
+    },
+    {
+     "product_id": "457416ed-92b3-4450-a5b0-ff4e27ee11a2",
+     "label": "Gold outfit for women"
+    }
+   ]
+  },
+  {
+   "heading": "Men’s Burning Man costumes",
+   "body": "Men’s sets combine shoulders, arm pieces and chest armor. Some add a hood or mask for a full character.",
+   "picks": [
+    {
+     "product_id": "09d41ed1-51be-43b0-aace-fc80e6e50f99",
+     "label": "Men’s costume with segmented armor"
+    },
+    {
+     "product_id": "3ba4ec57-7b0f-41ea-911d-5988b5088f1b",
+     "label": "Men’s gold outfit with armor details"
+    },
+    {
+     "product_id": "7bf47f01-8114-4e8f-ba96-632f0fdd8d7d",
+     "label": "Silver and black warrior costume for men"
+    }
+   ]
+  },
+  {
+   "heading": "Couple costumes",
+   "body": "Matching couple sets use the same finish, so you read as a pair at the burn and in photos.",
+   "picks": [
+    {
+     "product_id": "f012a88f-44db-4e17-ba57-7f60bb7b5719",
+     "label": "Gold and silver couple costume set"
+    },
+    {
+     "product_id": "fefd1c3e-2fd1-47c9-970f-c30962c1a737",
+     "label": "Gold and black couple costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/shoulder-armor",
+   "anchor": "Shoulder armor"
+  },
+  {
+   "href": "/collections/costume-headpieces",
+   "anchor": "Costume headpieces"
+  },
+  {
+   "href": "/collections/festival-skirts",
+   "anchor": "Festival skirts"
+  },
+  {
+   "href": "/collections/mens-rave-outfits",
+   "anchor": "Men’s rave outfits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is delivery guaranteed before my event?",
+   "a": "No event date is guaranteed unless we accept that deadline in writing for your order. Our Shipping page shows current production and delivery estimates."
+  },
+  {
+   "q": "Are these official Burning Man products?",
+   "a": "No. TheFEYA is an independent studio. Burning Man only describes the event these looks are made for."
+  },
+  {
+   "q": "Can I wear these looks at other festivals?",
+   "a": "Yes. The same sets work for desert raves, outdoor festivals, themed parties and photo shoots."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}
