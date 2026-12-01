@@ -1,0 +1,150 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 Europe/Madrid (plan doc section 7d), issue 145",
+ "supersedes": {
+  "path": "/collections/rave-outfits",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v16 (rebinds this path to v4; all other items carried from v15)",
+ "path": "/collections/rave-outfits",
+ "primary_cluster": "QC_US_EN_RAVE_OUTFITS",
+ "secondary_clusters": [
+  "QC_US_EN_RAVE_COSTUMES"
+ ],
+ "seo_title": "Rave Outfits & Rave Wear, Made to Order | TheFEYA",
+ "h1": "Rave Outfits",
+ "meta_description": "Shop rave outfits made to order: metallic, chrome and holographic rave wear, futuristic armor and two-piece sets for raves, EDM festivals and NYE parties.",
+ "intro": "Our rave outfits are bold rave wear made to order: metallic and holographic two-piece sets, chrome tops and skirts, bodysuits and futuristic armor. Pick a full look, or start with one piece, like shoulders or a harness, and build around it. For a custom color, size or length, contact us before production. Production usually takes 3–5 days. Standard shipping then takes 10–14 business days.",
+ "chips": [
+  "Metallic",
+  "Mirror",
+  "Holographic",
+  "Skirts",
+  "Shoulders",
+  "Tops"
+ ],
+ "modules": [
+  {
+   "heading": "Metallic, chrome and silver rave sets",
+   "body": "Silver and chrome finishes reflect lasers and stage lights, so they read clearly in photos. Choose a top and skirt for dancing, or add shoulders for a bolder outline.",
+   "picks": [
+    {
+     "product_id": "158e7824-4876-4991-b506-e3f6f4aa8371",
+     "label": "Silver metallic top and skirt set"
+    },
+    {
+     "product_id": "0403df9f-3ff9-498d-b3d9-69ad64b3dd4c",
+     "label": "Silver cosmic top and skirt set"
+    },
+    {
+     "product_id": "11d2b7ca-3a13-4bcb-b1f2-b91565a20e7e",
+     "label": "Silver set with top, shoulders and skirt"
+    }
+   ]
+  },
+  {
+   "heading": "Holographic rave wear",
+   "body": "Holographic vegan leather shifts color as you move. It suits indoor raves and night festivals, where the light changes all the time.",
+   "picks": [
+    {
+     "product_id": "256c75b4-f378-4b21-8321-9d5766bd209c",
+     "label": "Holographic top and skirt set"
+    },
+    {
+     "product_id": "dfd36bcb-88f9-40fb-95c9-8e6e4c609fdd",
+     "label": "Holographic outfit with fringe skirt"
+    },
+    {
+     "product_id": "c40e0895-a55a-4825-9592-cf6c23a14fe7",
+     "label": "Holographic set with top, shoulders and skirt"
+    }
+   ]
+  },
+  {
+   "heading": "Futuristic, cyberpunk and armor looks",
+   "body": "Armor shoulders, arm pieces and leg covers turn an outfit into a character. These looks fit cyberpunk nights, desert raves and themed parties. Men’s armor sets have their own collection, linked below.",
+   "picks": [
+    {
+     "product_id": "51a30d6f-a588-49b9-b077-5f33488efd36",
+     "label": "Holographic cyberpunk armor with leg covers"
+    },
+    {
+     "product_id": "2973f3ae-6097-49c0-ab91-21a9697560cc",
+     "label": "Silver shoulder armor with arm bracelets"
+    },
+    {
+     "product_id": "39d33dfd-1a01-458a-94c7-8372f344bce5",
+     "label": "Gold and black armor set with skirt"
+    }
+   ]
+  },
+  {
+   "heading": "Outfits for New Year’s Eve and indoor winter raves",
+   "body": "A metallic set under an open coat keeps you warm in line and bright on the dance floor. Bodysuits and leg covers add coverage for colder nights.",
+   "picks": [
+    {
+     "product_id": "fba170e8-582d-45fa-b954-f9136e733950",
+     "label": "Black and gold corset set with skirt"
+    },
+    {
+     "product_id": "a97ca78f-ed0d-4f17-a18d-8d54efd2679a",
+     "label": "Holographic bodysuit with sleeves and leg covers"
+    },
+    {
+     "product_id": "6bfcc9e6-3d45-4ef4-934f-12dd9dfc4532",
+     "label": "Black armor set with arm and leg covers"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "winter-collections-20261130",
+ "related_links": [
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/bodysuits",
+   "anchor": "Costume bodysuits"
+  },
+  {
+   "href": "/collections/shoulder-armor",
+   "anchor": "Shoulder armor"
+  },
+  {
+   "href": "/collections/festival-skirts",
+   "anchor": "Festival skirts"
+  },
+  {
+   "href": "/collections/edc-outfits",
+   "anchor": "EDC outfits"
+  },
+  {
+   "href": "/collections/mens-rave-outfits",
+   "anchor": "Men’s rave outfits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What do you wear to a rave?",
+   "a": "Wear something you can dance in for hours: a two-piece set, a bodysuit or a harness over a top. Add comfortable closed shoes. Reflective and holographic pieces catch the lights. Check the event rules for bags and accessories before you go."
+  },
+  {
+   "q": "Can I order a custom rave outfit?",
+   "a": "Yes, within our studio style. Every piece is made to order, so small changes are possible. Contact us before production to change the color, size, length or coverage. Production usually takes 3–5 days."
+  },
+  {
+   "q": "What is included with each outfit?",
+   "a": "Each product page lists the pieces you can order, from one item to a full set. Items that appear only for styling in photos are not included unless they are listed."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}
