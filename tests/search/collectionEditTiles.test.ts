@@ -47,6 +47,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(page,/id=\{tile\.id\}/);
   assert.match(page,/collectionEditTilesWithCover\(editEntries\)\.slice\(0,4\)/);
   const intro=readFileSync('components/CollectionIntroText.tsx','utf8');
-  assert.match(intro,/line-clamp-3 sm:line-clamp-none/);
+  assert.match(intro,/max-sm:line-clamp-3/);
+  assert.doesNotMatch(intro,/sm:line-clamp-none/);
   assert.match(intro,/\{text\}/);
 });
