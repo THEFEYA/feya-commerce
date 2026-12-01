@@ -55,8 +55,8 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
           return <Link className={`${styles.tile} ${styles[id]}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
               <div className={styles.pictures}>
-                <Image className={styles.baseImage} src={ASSETS+id+((id==='silver'||id==='full')?'-default-v3.webp':'-default-v2.webp')} alt={tile.label} width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized/>
-                <Image className={styles.hoverImage} src={ASSETS+id+(id==='full'?'-hover-v3.webp':'-hover-v2.webp')} alt="" width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized loading="lazy"/>
+                <Image className={styles.baseImage} src={ASSETS+id+(id==='men'?'-hover-v2.webp':(id==='silver'||id==='full')?'-default-v3.webp':'-default-v2.webp')} alt={tile.label} width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized/>
+                <Image className={styles.hoverImage} src={ASSETS+id+(id==='men'?'-default-v2.webp':id==='full'?'-hover-v3.webp':'-hover-v2.webp')} alt="" width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized loading="lazy"/>
               </div>
               <div className={styles.tileText}><span>{label}</span><small>{sub}</small><ArrowUpRight size={17} aria-hidden="true"/></div>
             </div>
