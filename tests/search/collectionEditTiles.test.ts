@@ -73,9 +73,9 @@ test('armor edits crop to the shoulders and arm guards',()=>{
 
 test('hero tiles: thin bottom caption, one line, gold arrow, governed related tile',()=>{
   const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
-  assert.match(page,/absolute inset-x-0 bottom-0 z-10 flex h-10/);
+  assert.match(page,/absolute inset-x-0 bottom-0 z-10 flex h-8 /);
   assert.match(page,/font-tall min-w-0 truncate/);
-  assert.match(page,/<ArrowUpRight size=\{15\}/);
+  assert.match(page,/<ArrowUpRight size=\{14\}/);
   assert.doesNotMatch(page,/rounded-full bg-\[#f1ecdf\]/);
   assert.match(page,/relatedLinks\.some\(link=>link\.href===relatedTile\.href\)/);
   assert.match(page,/'festival-outfits':\{href:'\/collections\/burning-man-outfits'/);

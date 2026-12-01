@@ -202,13 +202,13 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           </div>:null}
         </div>
 
-        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[340px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[320px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
           {heroTiles.map((tile,index)=>(
             <a key={tile.key} href={tile.href} title={tile.label} className={`group relative block overflow-hidden rounded-[13px] border border-[rgba(216,181,109,.15)] bg-[#111117] shadow-[0_18px_36px_-22px_rgba(0,0,0,.95)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgba(216,181,109,.42)] hover:shadow-[0_26px_44px_-22px_rgba(0,0,0,.95)] sm:h-full ${bentoTileClass(heroTiles.length,index)}`}>
               <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" style={{objectPosition:tile.objectPosition}}/>
-              <span className="absolute inset-x-0 bottom-0 z-10 flex h-10 items-center justify-between gap-2 border-t border-white/[.06] bg-[rgba(11,10,13,.66)] px-3 backdrop-blur-md sm:h-11 sm:px-3.5">
-                <span className="font-tall min-w-0 truncate text-[14px] leading-none text-[#f7f3ec] sm:text-[17px] xl:text-[18px]">{tile.label}</span>
-                <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#d4b26a] drop-shadow-[0_1px_3px_rgba(0,0,0,.7)] transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px"/>
+              <span className="absolute inset-x-0 bottom-0 z-10 flex h-8 items-center justify-between gap-1.5 border-t border-white/[.06] bg-[rgba(11,10,13,.66)] px-2.5 backdrop-blur-md sm:h-10 sm:gap-2 sm:px-3 xl:h-11">
+                <span className="font-tall min-w-0 truncate text-[13px] leading-none tracking-[.01em] text-[#f7f3ec] sm:text-[15px] xl:text-[15.5px]">{tile.label}</span>
+                <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#d4b26a] drop-shadow-[0_1px_3px_rgba(0,0,0,.7)] transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px"/>
               </span>
             </a>
           ))}
