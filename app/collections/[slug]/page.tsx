@@ -202,7 +202,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           </div>:null}
         </div>
 
-        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[340px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[320px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
           {heroTiles.map((tile,index)=>(
             <a key={tile.key} href={tile.href} title={tile.label} className={`group relative block overflow-hidden rounded-[13px] border border-[rgba(216,181,109,.15)] bg-[#111117] shadow-[0_18px_36px_-22px_rgba(0,0,0,.95)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgba(216,181,109,.42)] hover:shadow-[0_26px_44px_-22px_rgba(0,0,0,.95)] sm:h-full ${bentoTileClass(heroTiles.length,index)}`}>
               <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" style={{objectPosition:tile.objectPosition}}/>
