@@ -170,7 +170,9 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
   // v13 (ACTIVE since 2026-10-29): the same 18 landings + the 207 PDPs promoted to
   // index (225), no product noindex dependencies.
   // v14 (ACTIVE since 2026-11-29, PR #270): v13 + /collections/mens-chest-harnesses (226).
+  // v15 (ACTIVE since 2026-11-30, PRs #282/#283): v14 + mens-rave-outfits, edc-outfits, carnival-costumes (229).
   // Any other shape is invalid.
+  const WINTER_COLLECTIONS_V15=['/collections/mens-rave-outfits','/collections/edc-outfits','/collections/carnival-costumes'];
   const shopIndexPaths=indexPaths.filter(p=>p.startsWith('/shop/'));
   const contractShapeOk=
     (manifest?.contract==='phase12_wave_a_v12_active_production_crawl_v1' &&
@@ -180,7 +182,10 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
       shopIndexPaths.length===207) ||
     (manifest?.contract==='search_release_v14_active_production_crawl_v1' &&
       release?.version===14 && indexPaths.length===226 && productPaths.length===0 &&
-      shopIndexPaths.length===207 && indexPaths.includes('/collections/mens-chest-harnesses'));
+      shopIndexPaths.length===207 && indexPaths.includes('/collections/mens-chest-harnesses')) ||
+    (manifest?.contract==='search_release_v15_active_production_crawl_v1' &&
+      release?.version===15 && indexPaths.length===229 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && WINTER_COLLECTIONS_V15.every(path=>indexPaths.includes(path)));
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
