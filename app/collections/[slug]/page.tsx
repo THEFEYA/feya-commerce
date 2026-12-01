@@ -13,6 +13,7 @@ import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
+import {ShoulderArmorLooks,hasShoulderLookLayout} from '@/components/ShoulderArmorLooks';
 import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
 import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
 import {collectionEditFilters} from '@/lib/collectionEditFilters';
@@ -280,7 +281,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
-      {hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
