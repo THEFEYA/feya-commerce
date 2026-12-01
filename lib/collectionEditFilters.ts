@@ -55,8 +55,8 @@ function withValues(key:FilterKey,values:string[],colorMode:'photo'|'available'=
   return filters;
 }
 
-export function collectionEditFilter(heading:string,pickIds:string[],products:StorefrontProduct[],collectionName=''):CollectionEditFilter|null{
-  if(products.length<4)return null;
+export function collectionEditFilterCandidates(heading:string,pickIds:string[],products:StorefrontProduct[],collectionName=''):CollectionEditFilter[]{
+  if(products.length<4)return [];
   const words=editTokens(heading);
   // The collection's own defining term (Rave, Skirt, Mask...) never narrows it.
   const own=editTokens(collectionName);
@@ -73,7 +73,7 @@ export function collectionEditFilter(heading:string,pickIds:string[],products:St
       }else candidates.push({filters:withValues(key,values),key,values});
     }
   }
-  let best:(CollectionEditFilter&{score:number})|null=null;
+  const ranked:(CollectionEditFilter&{score:number})[]=[];
   for(const candidate of candidates){
     const result=filterShopProducts(products,candidate.filters);
     if(result.length<3||result.length>products.length*0.9)continue;
@@ -82,8 +82,25 @@ export function collectionEditFilter(heading:string,pickIds:string[],products:St
     if(picks.size&&matched*2<picks.size)continue;
     const coverage=picks.size?matched/picks.size:1;
     const score=coverage*100-(result.length/products.length)*20-KEY_ORDER.indexOf(candidate.key)*0.1-candidate.values.length*0.05;
-    if(!best||score>best.score)best={...candidate,matched,picks:picks.size,score};
+    ranked.push({...candidate,matched,picks:picks.size,score});
   }
-  if(!best)return null;
-  return {filters:best.filters,key:best.key,values:best.values,matched:best.matched,picks:best.picks};
+  ranked.sort((a,b)=>b.score-a.score);
+  return ranked.map(item=>({filters:item.filters,key:item.key,values:item.values,matched:item.matched,picks:item.picks}));
+}
+
+export function collectionEditFilter(heading:string,pickIds:string[],products:StorefrontProduct[],collectionName=''):CollectionEditFilter|null{
+  return collectionEditFilterCandidates(heading,pickIds,products,collectionName)[0]||null;
+}
+
+/** One filter per look on a page: a look whose best filter is already taken by an
+ * earlier look gets its next qualifying filter, or keeps its in-page anchor. */
+export function collectionEditFilters(entries:{id:string;heading:string;pickIds:string[]}[],products:StorefrontProduct[],collectionName='',href:(filters:ShopFilters)=>string=()=>''):Map<string,CollectionEditFilter|null>{
+  const used=new Set<string>();
+  const out=new Map<string,CollectionEditFilter|null>();
+  for(const entry of entries){
+    const choice=collectionEditFilterCandidates(entry.heading,entry.pickIds,products,collectionName).find(candidate=>!used.has(href(candidate.filters)||JSON.stringify(candidate.filters)))||null;
+    if(choice)used.add(href(choice.filters)||JSON.stringify(choice.filters));
+    out.set(entry.id,choice);
+  }
+  return out;
 }

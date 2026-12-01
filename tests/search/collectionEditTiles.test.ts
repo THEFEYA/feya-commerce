@@ -83,7 +83,7 @@ test('hero tiles: thin bottom caption, one line, gold arrow, governed related ti
 
 test('looks: tiles and look headings re-assemble the catalog; picks use catalog cards',()=>{
   const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
-  assert.match(page,/collectionEditFilter\(entry\.heading,entry\.picks\.map\(pick=>pick\.productId\),products,content\?\.h1\|\|candidate\.title\)/);
+  assert.match(page,/collectionEditFilters\(editEntries\.map\(entry=>\(\{id:entry\.id,heading:entry\.heading,pickIds:entry\.picks\.map\(pick=>pick\.productId\)\}\)\),products,content\?\.h1\|\|candidate\.title/);
   assert.match(page,/catalogPageHref\(1,filter\.filters,path\)\}#catalog/);
   assert.match(page,/<section id="catalog" className="container-feya scroll-mt-24/);
   assert.match(page,/<ProductCard product=\{product\} index=\{index\}\/>/);
