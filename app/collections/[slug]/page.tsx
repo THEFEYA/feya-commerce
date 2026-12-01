@@ -1,6 +1,7 @@
 export const instant = false;
 
 import type {Metadata} from 'next';
+import type {StorefrontProduct} from '@/lib/types';
 import {notFound,redirect} from 'next/navigation';
 import {connection} from 'next/server';
 import Link from 'next/link';
@@ -11,7 +12,9 @@ import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
-import {buildCollectionEditTiles,collectionEditTilesWithCover} from '@/lib/collectionEditTiles';
+import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
+import {collectionEditFilter} from '@/lib/collectionEditFilters';
+import {ProductCard} from '@/components/ProductCard';
 import {isApprovedV13Presentation} from '@/lib/approvedV13Presentation';
 import {ShopClient} from '@/components/ShopClient';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
@@ -90,7 +93,24 @@ const HERO_RELATED_TILES:Record<string,{href:string;label:string;event:string}>=
   'festival-outfits':{href:'/collections/burning-man-outfits',label:'Burning Man outfits',event:'Burning Man'},
 };
 
-type HeroTile={key:string;href:string;label:string;imageUrl:string;imageAlt:string;objectPosition:string};
+type HeroTile={key:string;href:string;filter:string;label:string;imageUrl:string;imageAlt:string;objectPosition:string};
+
+// Owner choice 2026-12-01 (variant 4): each look keeps its heading and copy; its
+// picks render as the same product cards as the catalog. The heading re-assembles
+// the catalog with the look's filters when a clean filter exists.
+function CollectionLook({tile,href,products}:{tile:CollectionEditTile;href:string|null;products:StorefrontProduct[]}){
+  const byId=new Map(products.map(product=>[product.canonical_product_id,product]));
+  const picks=tile.picks.map(pick=>byId.get(pick.productId)).filter((product):product is StorefrontProduct=>Boolean(product));
+  return <article id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
+    <h2 className="feya-serif text-bone text-[24px] leading-[1.1] lg:text-[28px]">
+      {href?<Link href={href} prefetch={false} className="group inline-flex items-baseline gap-2 transition-colors hover:text-[var(--gold-warm)]">{tile.heading}<ArrowUpRight size={18} aria-hidden="true" className="shrink-0 translate-y-[2px] text-[var(--gold)] transition-transform group-hover:-translate-y-px group-hover:translate-x-px"/></Link>:tile.heading}
+    </h2>
+    <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
+    {picks.length?<ul className="mt-5 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none] sm:grid sm:grid-cols-3 sm:gap-3 sm:overflow-visible sm:pb-0">
+      {picks.map((product,index)=><li key={product.canonical_product_id} className="w-[46%] shrink-0 sm:w-auto"><ProductCard product={product} index={index}/></li>)}
+    </ul>:null}
+  </article>;
+}
 
 function CollectionRouteFallback(){
   return <main className="visual-commerce-shell relative min-h-screen" aria-busy="true">
@@ -134,12 +154,18 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // At most four tiles keep the 2x2 grid beside the title; every module still
   // appears in "Shop by look". Three tiles: the first spans the full row.
   const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
-  const heroTiles:HeroTile[]=editTiles.map(tile=>({key:tile.id,href:`#${tile.id}`,label:tile.heading,imageUrl:tile.imageUrl,imageAlt:tile.imageAlt,objectPosition:tile.objectPosition}));
+  // Owner 2026-12-01 16:25: a look tile re-assembles the catalog with that look's
+  // sidebar filters and scrolls to it; a look without a clean filter keeps its anchor.
+  const lookHrefs=new Map(editEntries.map(entry=>{
+    const filter=collectionEditFilter(entry.heading,entry.picks.map(pick=>pick.productId),products,content?.h1||candidate.title);
+    return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,label:`${filter.key}:${filter.values.join(',')}`}:null] as const;
+  }));
+  const heroTiles:HeroTile[]=editTiles.map(tile=>({key:tile.id,href:lookHrefs.get(tile.id)?.href||`#${tile.id}`,filter:lookHrefs.get(tile.id)?.label||'anchor',label:tile.heading,imageUrl:tile.imageUrl,imageAlt:tile.imageAlt,objectPosition:tile.objectPosition}));
   const relatedTile=HERO_RELATED_TILES[candidate.slug];
   if(relatedTile&&heroTiles.length>=2&&relatedLinks.some(link=>link.href===relatedTile.href)){
     const usedImages=new Set(heroTiles.map(tile=>tile.imageUrl));
     const cover=products.find(product=>product.primary_image_url&&!usedImages.has(product.primary_image_url)&&product.facets?.events?.includes(relatedTile.event));
-    if(cover?.primary_image_url)heroTiles.splice(1,0,{key:'related-'+relatedTile.href,href:relatedTile.href,label:relatedTile.label,imageUrl:cover.primary_image_url,imageAlt:cover.primary_image_alt||relatedTile.label,objectPosition:'50% 24%'});
+    if(cover?.primary_image_url)heroTiles.splice(1,0,{key:'related-'+relatedTile.href,href:relatedTile.href,filter:'collection',label:relatedTile.label,imageUrl:cover.primary_image_url,imageAlt:cover.primary_image_alt||relatedTile.label,objectPosition:'50% 24%'});
   }
   const hasEditTiles=heroTiles.length>=2;
 
@@ -204,13 +230,13 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
         {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[320px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
           {heroTiles.map((tile,index)=>(
-            <a key={tile.key} href={tile.href} title={tile.label} className={`group relative block overflow-hidden rounded-[13px] border border-[rgba(216,181,109,.15)] bg-[#111117] shadow-[0_18px_36px_-22px_rgba(0,0,0,.95)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgba(216,181,109,.42)] hover:shadow-[0_26px_44px_-22px_rgba(0,0,0,.95)] sm:h-full ${bentoTileClass(heroTiles.length,index)}`}>
+            <Link key={tile.key} href={tile.href} prefetch={false} data-edit-filter={tile.filter} title={tile.label} className={`group relative block overflow-hidden rounded-[13px] border border-[rgba(216,181,109,.15)] bg-[#111117] shadow-[0_18px_36px_-22px_rgba(0,0,0,.95)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgba(216,181,109,.42)] hover:shadow-[0_26px_44px_-22px_rgba(0,0,0,.95)] sm:h-full ${bentoTileClass(heroTiles.length,index)}`}>
               <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" style={{objectPosition:tile.objectPosition}}/>
               <span className="absolute inset-x-0 bottom-0 z-10 flex h-8 items-center justify-between gap-1.5 border-t border-white/[.06] bg-[rgba(11,10,13,.66)] px-2.5 backdrop-blur-md sm:h-10 sm:gap-2 sm:px-3 xl:h-11">
                 <span className="font-tall min-w-0 truncate text-[13px] leading-none tracking-[.01em] text-[#f7f3ec] sm:text-[15px] xl:text-[15.5px]">{tile.label}</span>
                 <ArrowUpRight size={14} aria-hidden="true" className="shrink-0 text-[#d4b26a] drop-shadow-[0_1px_3px_rgba(0,0,0,.7)] transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px"/>
               </span>
-            </a>
+            </Link>
           ))}
         </nav>:null}
       </div>
@@ -228,28 +254,11 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       {!hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide-top">
         <div className="eyebrow-gold" id="collection-style-guide-top">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
-          {editEntries.map((tile)=>(
-            <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
-              <h2 className="feya-serif text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
-              <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
-              {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
-                {tile.picks.map(pick=>(
-                  <li key={pick.productId} className="min-w-0">
-                    <Link href={`/shop/${pick.slug}`} className="group block">
-                      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-[#0b0b10]">
-                        {pick.imageUrl?<Image src={pick.imageUrl} alt={pick.imageAlt} fill sizes="(min-width: 1024px) 180px, 30vw" loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"/>:null}
-                      </span>
-                      <span className="mt-2 block text-[12px] leading-[1.35] text-bone underline-offset-4 group-hover:underline lg:text-[13px]">{pick.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>:null}
-            </article>
-          ))}
+          {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
         </div>
       </section>:null}
 
-      <section className="container-feya pb-5 sm:pb-12 lg:pb-16">
+      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16">
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
@@ -260,24 +269,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       {hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
-          {editEntries.map((tile)=>(
-            <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
-              <h2 className="feya-serif text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
-              <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
-              {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
-                {tile.picks.map(pick=>(
-                  <li key={pick.productId} className="min-w-0">
-                    <Link href={`/shop/${pick.slug}`} className="group block">
-                      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-[#0b0b10]">
-                        {pick.imageUrl?<Image src={pick.imageUrl} alt={pick.imageAlt} fill sizes="(min-width: 1024px) 180px, 30vw" loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"/>:null}
-                      </span>
-                      <span className="mt-2 block text-[12px] leading-[1.35] text-bone underline-offset-4 group-hover:underline lg:text-[13px]">{pick.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>:null}
-            </article>
-          ))}
+          {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
         </div>
       </section>:null}
 
