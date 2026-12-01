@@ -4,10 +4,13 @@ import type {Metadata} from 'next';
 import {notFound,redirect} from 'next/navigation';
 import {connection} from 'next/server';
 import Link from 'next/link';
+import Image from 'next/image';
 import {Suspense} from 'react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
+import {CollectionIntroText} from '@/components/CollectionIntroText';
+import {buildCollectionEditTiles,collectionEditTilesWithCover} from '@/lib/collectionEditTiles';
 import {isApprovedV13Presentation} from '@/lib/approvedV13Presentation';
 import {ShopClient} from '@/components/ShopClient';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
@@ -85,7 +88,6 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
   const {candidate,content,products,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
   const facetedProducts=products;
-  const memberSlugs=new Map(products.map(product=>[product.canonical_product_id,product.product_slug]));
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
   const path=`/collections/${candidate.slug}`;
@@ -101,6 +103,11 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     :products;
   const showSearchPreviewStatus=process.env.VERCEL_ENV!=='production'||process.env.FEYA_SHOW_SEARCH_PREVIEW_STATUS==='true';
   const visualFaqPreview=isApprovedV13Presentation(process.env);
+  // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
+  // their copy and picks below the catalog, so products stay in the first screen.
+  const editEntries=content?buildCollectionEditTiles(content.modules,products):[];
+  const editTiles=collectionEditTilesWithCover(editEntries);
+  const hasEditTiles=editTiles.length>=2;
 
   const breadcrumbLd={
     '@context':'https://schema.org',
@@ -150,15 +157,33 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    <section className="container-feya pb-10 lg:pb-14">
-      <div className="max-w-4xl">
-        <div className="eyebrow-gold mb-5">{candidate.eyebrow}</div>
-        <h1 className="visual-display text-[clamp(48px,6vw,86px)] font-medium leading-[.94] tracking-[-.045em] text-[#f7f3ec]">{content?.h1 || candidate.title}</h1>
-        <p className="mt-6 max-w-3xl text-[16px] leading-7 text-[#aaa2a0]">{content?.intro || candidate.description}</p>
+    <section className="container-feya pb-8 lg:pb-12">
+      <div className={hasEditTiles?'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:items-start lg:gap-12':'max-w-4xl'}>
+        <div className="min-w-0">
+          <div className="eyebrow-gold mb-4 lg:mb-5">{candidate.eyebrow}</div>
+          <h1 className={`visual-display font-medium leading-[.94] tracking-[-.045em] text-[#f7f3ec] ${hasEditTiles?'text-[clamp(40px,5vw,72px)]':'text-[clamp(44px,6vw,86px)]'}`}>{content?.h1 || candidate.title}</h1>
+          <CollectionIntroText text={content?.intro || candidate.description}/>
 
-        {content?.chips?.length?<div className="mt-7 flex flex-wrap gap-2" aria-label="Collection themes">
-          {content.chips.map((chip)=><span key={chip} className="rounded-full border border-[rgba(216,214,211,.18)] px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--bone-dim)]">{chip}</span>)}
-        </div>:null}
+          {content?.chips?.length?<div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible lg:mt-7" aria-label="Collection themes">
+            {content.chips.map((chip)=><span key={chip} className="shrink-0 rounded-full border border-[rgba(216,214,211,.18)] px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--bone-dim)]">{chip}</span>)}
+          </div>:null}
+        </div>
+
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          {editTiles.map((tile)=>(
+            <a key={tile.id} href={`#${tile.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] lg:aspect-[16/10]">
+              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
+              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-35% to-[rgba(7,7,10,.88)]"/>
+              <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-4 lg:bottom-4">
+                <span className="min-w-0">
+                  <span className="block text-[9px] uppercase tracking-[0.22em] text-[var(--gold)]">{tile.picks.length} {tile.picks.length===1?'look':'looks'}</span>
+                  <span className="product-card-title mt-1 block text-[16px] leading-[1.05] text-bone sm:text-[19px] lg:text-[22px]">{tile.heading}</span>
+                </span>
+                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(241,236,223,.45)] text-bone transition-colors duration-300 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[#07070a] sm:flex">→</span>
+              </span>
+            </a>
+          ))}
+        </nav>:null}
       </div>
     </section>
 
@@ -171,24 +196,29 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     </section>:null}
 
     {content?<>
-      <section className="container-feya pb-10">
-        <div className="grid gap-4 lg:grid-cols-2">
-          {content.modules.map((module)=>(
-            <article key={module.heading} className="rounded-xl border border-white/[.08] bg-[#111117] p-6 lg:p-7">
-              <h2 className="text-bone text-xl">{module.heading}</h2>
-              <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">{module.body}</p>
-              {module.picks?.length ? <ul className="mt-4 space-y-2">
-                {module.picks.map(pick=>{
-                  const slug=memberSlugs.get(pick.product_id);
-                  return slug ? <li key={pick.product_id}>
-                    <Link className="text-sm text-bone underline underline-offset-4" href={`/shop/${slug}`}>{pick.label}</Link>
-                  </li> : null;
-                })}
-              </ul> : null}
+      {!hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide-top">
+        <div className="eyebrow-gold" id="collection-style-guide-top">Shop by look</div>
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
+          {editEntries.map((tile)=>(
+            <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
+              <h2 className="product-card-title text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
+              <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
+              {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
+                {tile.picks.map(pick=>(
+                  <li key={pick.productId} className="min-w-0">
+                    <Link href={`/shop/${pick.slug}`} className="group block">
+                      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-[#0b0b10]">
+                        {pick.imageUrl?<Image src={pick.imageUrl} alt={pick.imageAlt} fill sizes="(min-width: 1024px) 180px, 30vw" loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"/>:null}
+                      </span>
+                      <span className="mt-2 block text-[12px] leading-[1.35] text-bone underline-offset-4 group-hover:underline lg:text-[13px]">{pick.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>:null}
             </article>
           ))}
         </div>
-      </section>
+      </section>:null}
 
       <section className="container-feya pb-5 sm:pb-12 lg:pb-16">
         <div data-testid="collection-snapshot-summary" className="mb-4 flex items-end justify-between gap-3 lg:mb-7 lg:items-end lg:gap-4">
@@ -203,6 +233,30 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
+
+      {hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+        <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
+        <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
+          {editEntries.map((tile)=>(
+            <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
+              <h2 className="product-card-title text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
+              <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
+              {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
+                {tile.picks.map(pick=>(
+                  <li key={pick.productId} className="min-w-0">
+                    <Link href={`/shop/${pick.slug}`} className="group block">
+                      <span className="relative block aspect-[4/5] overflow-hidden rounded-lg bg-[#0b0b10]">
+                        {pick.imageUrl?<Image src={pick.imageUrl} alt={pick.imageAlt} fill sizes="(min-width: 1024px) 180px, 30vw" loading="lazy" className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"/>:null}
+                      </span>
+                      <span className="mt-2 block text-[12px] leading-[1.35] text-bone underline-offset-4 group-hover:underline lg:text-[13px]">{pick.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>:null}
+            </article>
+          ))}
+        </div>
+      </section>:null}
 
       <section className="container-feya pb-3 sm:pb-12 lg:pb-16">
         <div className="rounded-xl border border-[rgba(216,214,211,.14)] bg-[rgba(255,255,255,.02)] p-4 sm:p-6 lg:p-8">
