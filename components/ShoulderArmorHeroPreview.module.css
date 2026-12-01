@@ -1,0 +1,39 @@
+.wrap{width:100%;margin:0 auto 30px;max-width:1920px;padding-inline:clamp(16px,3.8vw,64px)}
+.hero{position:relative;isolation:isolate;min-height:clamp(395px,31vw,510px);overflow:hidden;border-bottom:1px solid rgba(218,175,102,.40);background:radial-gradient(ellipse at 38% 58%,#5a3d28 0%,#2b211e 27%,#131112 52%,#09090b 90%);display:flex;align-items:stretch}
+.arc{position:absolute;z-index:-1;left:25%;top:-17%;width:35%;height:130%;border-radius:50%;border:1px solid rgba(244,181,96,.86);box-shadow:0 0 14px #f4ad62,0 0 50px #aa5a25,inset 0 0 32px #8b511b66;transform:rotate(24deg);opacity:.87;pointer-events:none}
+.copy{position:relative;z-index:5;flex:0 0 28%;padding:clamp(22px,2.1vw,36px) 8px clamp(22px,2vw,34px) clamp(6px,1.1vw,20px);display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#f7f3ec}
+.eyebrow{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#d9b670;margin-bottom:13px;font-weight:600}
+.copy h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(48px,5.1vw,88px);line-height:.88;letter-spacing:-.055em;font-weight:400;margin:0 0 20px;max-width:370px}
+.copy p{font-size:clamp(11px,.94vw,15px);line-height:1.55;max-width:350px;color:#ded6cf;margin:0 0 19px}
+.cta{display:inline-flex;align-items:center;gap:12px;min-height:36px;border:1px solid #e8bb7e;border-radius:28px;padding:8px 15px;color:#fff4e1;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.095em;background:linear-gradient(110deg,#352518,#1a1412);box-shadow:0 0 14px #e6a14a55,inset 0 0 10px #dca15833;transition:box-shadow .3s ease;text-decoration:none}
+.cta:hover,.cta:focus-visible{box-shadow:0 0 18px #efb86eaa,inset 0 0 13px #dca15866}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:18px}
+.chips a{display:block;padding:5px 9px;border:1px solid #ffffff27;border-radius:30px;font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:#e3ddd5;text-decoration:none;background:#171413a8}
+.chips a:hover,.chips a:focus-visible{border-color:#e6bc76;color:#ffe4ad}
+.tiles{position:absolute;z-index:2;inset:23px 13px 20px 49%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:7px;transform:skewX(-11deg);padding:0 22px 0 0}
+.tile{position:relative;overflow:hidden;border:1px solid #bb8e4e74;border-radius:15px;background:#1a1718;display:block;transition:box-shadow .4s,border-color .4s;outline-offset:3px;min-height:0}
+.tile:hover,.tile:focus-visible{border-color:#ffe2ae;box-shadow:0 0 5px #ffe2ae,0 0 19px #eea64aab,inset 0 0 9px #fbd395;z-index:3}
+.tileInner{position:absolute;inset:0 -8%;transform:skewX(11deg);overflow:hidden}
+.pictures{position:absolute;inset:0;overflow:hidden}
+.pictures::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,11,11,.96) 1%,rgba(16,12,10,.88) 17%,rgba(16,12,10,.48) 37%,transparent 66%);pointer-events:none}
+.pictures img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:55% 40%;transition:opacity .55s ease,transform .9s cubic-bezier(.2,.7,.25,1)}
+.baseImage{opacity:1}.hoverImage{opacity:0}
+.tile:hover .hoverImage,.tile:focus-visible .hoverImage{opacity:1;transform:scale(1.025)}
+.tileText{position:absolute;z-index:2;left:12%;bottom:11%;width:48%;color:#fbf6ef;text-shadow:0 2px 6px #000b;display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+.tileText span{font-family:Georgia,'Times New Roman',serif;font-size:clamp(15px,1.65vw,27px);line-height:1.02;letter-spacing:-.02em}
+.tileText small{font-size:8px;letter-spacing:.16em;color:#e4d7c6;line-height:1.2}
+.tileText svg{color:#f3c779;margin-top:2px}
+.figure{position:absolute;z-index:4;bottom:0;left:25%;width:28%;height:100%;pointer-events:none}
+.portrait,.motionCanvas{position:absolute!important;inset:0;width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 0 14px #f0ad6840)}
+.hit{position:absolute;z-index:4;top:5%;left:29%;width:17%;height:89%;pointer-events:auto}
+.review{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 0;color:#a9a09a;font-size:11px}
+.review>div{display:flex;gap:5px;flex-wrap:wrap}
+.review button{border:1px solid #ffffff25;background:#161316;border-radius:6px;padding:5px 11px;color:#ddd0bb;cursor:pointer;font-size:11px}
+.review button[aria-pressed=true]{border-color:#c49c64;color:#ffe1ac;background:#312419}
+.review button:disabled{opacity:.35;cursor:not-allowed}
+.note{font-size:10px;color:#a29a94}
+@media(min-width:1450px){.hero{min-height:460px}}
+@media(max-width:1190px) and (min-width:900px){.copy{flex-basis:30%}.copy h1{font-size:clamp(43px,5vw,63px)}.copy p{font-size:12px}.figure{left:28%;width:27%}.tiles{left:51%}.tileText span{font-size:19px}}
+@media(max-width:899px){.wrap{padding-inline:16px;margin-bottom:12px}.hero{min-height:0;display:grid;grid-template-columns:1fr;overflow:hidden}.arc{left:48%;top:-8%;width:50%;height:65%}.copy{padding:22px 12px 20px;max-width:61%;min-height:310px}.copy h1{font-size:clamp(37px,7vw,65px);margin-bottom:13px}.copy p{font-size:12px;line-height:1.5}.eyebrow{font-size:9px}.chips{margin-top:11px}.figure{left:48%;width:53%;height:310px;top:3px;bottom:auto}.hit{display:none}.tiles{position:relative;inset:auto;transform:none;padding:0;gap:7px;grid-template-rows:repeat(2,auto);margin:7px 0 14px}.tile{aspect-ratio:2.05;min-height:108px;border-radius:10px}.tileInner{inset:0;transform:none}.tileText{left:7%;width:54%;bottom:9%;gap:4px}.tileText span{font-size:clamp(13px,3vw,20px)}.tileText small{font-size:7px}.tileText svg{width:13px;height:13px}.review{font-size:10px}.note{display:none}}
+@media(max-width:480px){.copy{min-height:370px;max-width:62%;padding:18px 4px 12px}.copy p{font-size:11px;line-height:1.42}.copy h1{font-size:38px;line-height:.95}.figure{height:320px;left:44%;width:68%;top:0}.cta{font-size:9px;padding:7px 9px;gap:4px;min-height:32px}.chips a{font-size:8px;padding:4px 6px}.tileText small{letter-spacing:.08em}.tileText span{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.pictures img,.tile,.cta{transition:none!important}.tile:hover .hoverImage,.tile:focus-visible .hoverImage{transform:none}}
