@@ -13,7 +13,7 @@ import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
-import {collectionEditFilter} from '@/lib/collectionEditFilters';
+import {collectionEditFilters} from '@/lib/collectionEditFilters';
 import {ProductCard} from '@/components/ProductCard';
 import {isApprovedV13Presentation} from '@/lib/approvedV13Presentation';
 import {ShopClient} from '@/components/ShopClient';
@@ -156,8 +156,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
   // Owner 2026-12-01 16:25: a look tile re-assembles the catalog with that look's
   // sidebar filters and scrolls to it; a look without a clean filter keeps its anchor.
+  const lookFilters=collectionEditFilters(editEntries.map(entry=>({id:entry.id,heading:entry.heading,pickIds:entry.picks.map(pick=>pick.productId)})),products,content?.h1||candidate.title,(filters)=>catalogPageHref(1,filters,path));
   const lookHrefs=new Map(editEntries.map(entry=>{
-    const filter=collectionEditFilter(entry.heading,entry.picks.map(pick=>pick.productId),products,content?.h1||candidate.title);
+    const filter=lookFilters.get(entry.id);
     return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,label:`${filter.key}:${filter.values.join(',')}`}:null] as const;
   }));
   const heroTiles:HeroTile[]=editTiles.map(tile=>({key:tile.id,href:lookHrefs.get(tile.id)?.href||`#${tile.id}`,filter:lookHrefs.get(tile.id)?.label||'anchor',label:tile.heading,imageUrl:tile.imageUrl,imageAlt:tile.imageAlt,objectPosition:tile.objectPosition}));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {collectionEditFilter,editTokens} from '../../lib/collectionEditFilters.ts';
+import {collectionEditFilter,collectionEditFilters,editTokens} from '../../lib/collectionEditFilters.ts';
 import {catalogPageHref} from '../../lib/shopCatalogNavigation.ts';
 
 const facets=(extra:Record<string,string[]>={})=>({parts:[],subtypes:[],events:['Rave'],performance:[],dance:[],styles:[],personas:[],audience:['Women'],materials:[],effects:[],colors:[],mappingVersion:'t',...extra});
@@ -37,4 +37,20 @@ test('heading tokens are singular and apostrophe-safe',()=>{
   assert.deepEqual([...editTokens('Men’s harnesses for guys')],['men','harness','for']);
   assert.ok(editTokens('Horned headdresses').has('horn'));
   assert.ok(editTokens('Horned headdresses').has('headpiece'));
+});
+
+test('two looks never share one filter: the second takes its next option or its anchor',()=>{
+  const masks=[
+    product('b1',['Silver'],{personas:['Bunny'],effects:['Mirror']}),product('b2',['Silver'],{personas:['Bunny'],effects:['Mirror']}),product('b3',['Gold'],{personas:['Bunny']}),
+    product('b4',['Gold'],{personas:['Bunny']}),product('w1',['Gold'],{personas:['Warrior']}),product('w2',['Black'],{personas:['Warrior']}),
+    product('w3',['Black'],{personas:['Warrior']}),product('f1',['Silver'],{styles:['Futuristic'],effects:['Mirror']}),
+  ];
+  const href=(filters:any)=>catalogPageHref(1,filters,'/collections/costume-masks');
+  const out=collectionEditFilters([
+    {id:'a',heading:'Mirror bunny masks',pickIds:['b1','b2']},
+    {id:'b',heading:'Gold cat and bunny masks',pickIds:['b3','b4']},
+  ],masks,'Costume Masks',href);
+  const a=out.get('a'),b=out.get('b');
+  assert.ok(a&&b);
+  assert.notEqual(href(a!.filters),href(b!.filters));
 });
