@@ -1,0 +1,134 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), issue 145",
+ "supersedes": {
+  "path": "/collections/costume-belts",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v18 (rebinds this path to v4; all other items carried from v17)",
+ "path": "/collections/costume-belts",
+ "primary_cluster": "QC_US_EN_COSTUME_BELT",
+ "seo_title": "Costume Belts: Futuristic, Armor & Showgirl | TheFEYA",
+ "h1": "Costume Belts",
+ "meta_description": "Shop decorative costume belts made to order: silver futuristic belts, armor belts and gold showgirl waist pieces, some sold alone and some with matching tops.",
+ "intro": "Our costume belts are decorative waist pieces in silver and gold vegan leather: futuristic belts, armor belts and showgirl waist details. Some come with a matching top or necklace, and others are part of a full armor costume. Each product page shows whether the belt can be ordered alone. These are styling pieces, not utility belts.",
+ "chips": [
+  "Silver",
+  "Gold",
+  "Metallic",
+  "Futuristic",
+  "Glam"
+ ],
+ "modules": [
+  {
+   "heading": "Futuristic silver belts",
+   "body": "Silver belts with angular details define the waist of a sci-fi or cyber look. A matching top completes the set.",
+   "picks": [
+    {
+     "product_id": "28c84d65-57b4-4b83-a2bc-6e4370ac188a",
+     "label": "Silver futuristic top and belt set"
+    },
+    {
+     "product_id": "dc6e07c7-f758-4a6c-8f09-fa3f2d9f99cc",
+     "label": "Silver top and belt set"
+    },
+    {
+     "product_id": "abf11fbb-9794-484d-b93c-1449fa3a9a44",
+     "label": "Silver belt and necklace set"
+    }
+   ]
+  },
+  {
+   "heading": "Armor belts for warrior costumes",
+   "body": "An armor belt holds the lower line of a full armor costume together, for stage, cosplay and desert festivals.",
+   "picks": [
+    {
+     "product_id": "f27fdb4d-d007-4d4c-899c-a50728c1ea4d",
+     "label": "Silver futuristic armor for women"
+    },
+    {
+     "product_id": "e51e0a66-8358-41f9-bd51-2ab4833b24b3",
+     "label": "Silver futuristic armor for men"
+    },
+    {
+     "product_id": "a3db3d94-aa6f-4d57-abce-905b31e14b4a",
+     "label": "Gold goddess armor"
+    }
+   ]
+  },
+  {
+   "heading": "Gold showgirl waist pieces",
+   "body": "Gold waist details add shine at the center of a stage costume and catch the light as you move.",
+   "picks": [
+    {
+     "product_id": "ca291096-219d-4269-981c-97f6929da308",
+     "label": "Gold showgirl costume"
+    },
+    {
+     "product_id": "56ac8372-da2a-444d-8b8e-4dc196520bf7",
+     "label": "Gold performance costume"
+    }
+   ]
+  },
+  {
+   "heading": "Robot and sci-fi costumes",
+   "body": "Robot costumes use belts and plates to build a mechanical outline for themed shows and parties.",
+   "picks": [
+    {
+     "product_id": "13300fb8-c39d-476f-9485-75747c4e6599",
+     "label": "Silver robot armor for men"
+    },
+    {
+     "product_id": "29ebbf71-cd02-42fb-8372-55002ca56495",
+     "label": "Gold futuristic robot costume"
+    },
+    {
+     "product_id": "3013d058-8299-4c10-ba42-3c553799255b",
+     "label": "Silver sci-fi costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/rave-outfits",
+   "anchor": "Rave outfits"
+  },
+  {
+   "href": "/collections/performance-costumes",
+   "anchor": "Stage & performance costumes"
+  },
+  {
+   "href": "/collections/shoulder-armor",
+   "anchor": "Shoulder armor"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Is the belt sold separately?",
+   "a": "Yes, when the product page offers a belt-only option. Other belts come only as part of a set."
+  },
+  {
+   "q": "Are these utility belts?",
+   "a": "No. They are decorative costume pieces, not tool, weapon or safety belts."
+  },
+  {
+   "q": "How do I choose my size?",
+   "a": "Use the measurements on the product page and our size guide. If you need a different size or length, contact us before production."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}
