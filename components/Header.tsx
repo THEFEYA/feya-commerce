@@ -74,6 +74,8 @@ function MegaLeaf({
 
 export function Header() {
   const pathname = usePathname();
+  // Scoped owner review: use the existing approved brand asset, not a redrawn mark.
+  const compactShoulder=pathname==='/collections/shoulder-armor';
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [count, setCount] = useState(0);
@@ -253,16 +255,18 @@ export function Header() {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenPanel(null);
       }}
     >
-      <div className={`overflow-hidden transition-all duration-500 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'}`}>
+      {!compactShoulder?<div className={`overflow-hidden transition-all duration-500 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'}`}>
         <div className="bg-gradient-to-r from-transparent via-[rgba(212,178,106,0.10)] to-transparent text-center py-2 text-[10px] tracking-[0.32em] uppercase text-silver">
           Express DHL · Worldwide shipping · Made to order in our atelier
         </div>
-      </div>
+      </div>:null}
 
       <div className="container-feya flex items-center justify-between py-3 lg:py-3.5">
         <Link href="/" data-testid="logo-link" className="flex items-center gap-2.5 group">
-          <FeyaButterfly width={30} className="hidden sm:block opacity-90 transition-transform duration-500 group-hover:scale-[1.05]" />
-          <FeyaMark variant="chrome" width={78} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+          {compactShoulder?<Image src="/thefeya-approved-logo-transparent.webp" alt="TheFEYA" width={144} height={48} className="h-8 w-auto object-contain sm:h-9" unoptimized priority/>:<>
+            <FeyaButterfly width={30} className="hidden sm:block opacity-90 transition-transform duration-500 group-hover:scale-[1.05]" />
+            <FeyaMark variant="chrome" width={78} className="transition-transform duration-500 group-hover:scale-[1.03]" />
+          </>}
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block" data-testid="primary-nav">

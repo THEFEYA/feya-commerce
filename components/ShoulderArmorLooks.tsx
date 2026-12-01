@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowUpRight,ArrowRight} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,ChevronDown} from 'lucide-react';
 import {ProductCard} from '@/components/ProductCard';
 import type {StorefrontProduct} from '@/lib/types';
 import type {CollectionEditTile} from '@/lib/collectionEditTiles';
@@ -69,6 +69,23 @@ export function ShoulderArmorLooks({entries,products,catalogPath}:{entries:Colle
           </ul>
         </article>;
       })}
+    </div>
+  </section>;
+}
+
+/** Same original question/answer copy, rendered on the server and disclosed
+ * with native details. No JS required and no hidden/rewritten SEO content. */
+export function ShoulderArmorFaq({faq}:{faq:readonly {q:string;a:string}[]}){
+  const midpoint=Math.ceil(faq.length/2);
+  return <section className={`container-feya ${styles.faqSection}`} aria-labelledby="shoulder-questions" data-testid="shoulder-faq">
+    <div className={styles.headingRow}><h2 id="shoulder-questions" className={styles.eyebrow}>Questions</h2><span aria-hidden="true"/></div>
+    <div className={styles.faqGrid}>
+      {[faq.slice(0,midpoint),faq.slice(midpoint)].filter(items=>items.length>0).map((items,column)=><div className={styles.faqColumn} key={column}>
+        {items.map((item,index)=><details className={styles.question} key={item.q+'-'+index}>
+          <summary><span>{item.q}</span><ChevronDown size={18} strokeWidth={1.7} aria-hidden="true"/></summary>
+          <p>{item.a}</p>
+        </details>)}
+      </div>)}
     </div>
   </section>;
 }

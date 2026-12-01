@@ -429,6 +429,7 @@ export function ShopClient({
   embedded?: boolean;
   catalogPath?: string;
 }) {
+  const compactShoulder=embedded&&catalogPath==='/collections/shoulder-armor';
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
@@ -656,7 +657,7 @@ export function ShopClient({
         </p>
       </section> : null}
 
-      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
+      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-6 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
         <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
           <CatalogFilterPanel {...panelProps} />
         </aside>
@@ -747,7 +748,7 @@ export function ShopClient({
           {navigation ? (
             <ShopPagination page={page} count={filtered.length} filters={filters} basePath={catalogPath} />
           ) : canLoadMore ? (
-            <div className="flex justify-center pt-10">
+            <div className={`flex justify-center ${compactShoulder ? "pt-5" : "pt-10"}`} data-testid="collection-load-more">
               {embedded && catalogPath === '/shop' ? (
                 <button onClick={() => setVisibleCount((count) => Math.min(count + PAGE_SIZE, filtered.length))} className="btn-ghost">
                   Show 20 more
@@ -763,6 +764,7 @@ export function ShopClient({
                     setVisibleCount((count) => Math.min(count + PAGE_SIZE, filtered.length));
                   }}
                   className="btn-ghost"
+                  style={compactShoulder?{padding:"10px 20px",fontSize:"11px",letterSpacing:".16em"}:undefined}
                 >
                   Show 20 more
                 </a>
