@@ -28,7 +28,7 @@ async function readCollectionContentPacks(){
   // Owner request 2026-12-01: longer panel intros replace only the intro field.
   const panel=JSON.parse(await readFile(new URL('../../docs/search/collection-panel-intros-20261201.json',import.meta.url),'utf8'));
   const intros=new Map(panel.pages.map((page:any)=>[page.path,page.intro]));
-  const current=new Map(APPROVED_SEARCH_OWNER_RENAMES.map((route)=>[route.previousPath,route.currentPath]));
+  const current=new Map<string,string>(APPROVED_SEARCH_OWNER_RENAMES.map((route)=>[route.previousPath,route.currentPath]));
   const livePath=(path:string)=>current.get(path)||path;
   const all=[...pages,mensHarness,...winter].map((page:any)=>intros.has(livePath(page.path))?{...page,intro:intros.get(livePath(page.path))}:page);
   assert.equal(all.filter((page:any)=>intros.has(livePath(page.path))).length,panel.pages.length);
