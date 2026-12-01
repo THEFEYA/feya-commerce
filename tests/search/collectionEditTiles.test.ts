@@ -45,6 +45,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
   assert.match(page,/href=\{`#\$\{tile\.id\}`\}/);
   assert.match(page,/id=\{tile\.id\}/);
+  assert.match(page,/collectionEditTilesWithCover\(editEntries\)\.slice\(0,4\)/);
   const intro=readFileSync('components/CollectionIntroText.tsx','utf8');
   assert.match(intro,/line-clamp-3 sm:line-clamp-none/);
   assert.match(intro,/\{text\}/);

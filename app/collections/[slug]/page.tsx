@@ -106,7 +106,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
   const editEntries=content?buildCollectionEditTiles(content.modules,products):[];
-  const editTiles=collectionEditTilesWithCover(editEntries);
+  // At most four tiles keep the 2x2 grid beside the title; every module still
+  // appears in "Shop by look". Three tiles: the first spans the full row.
+  const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
   const hasEditTiles=editTiles.length>=2;
 
   const breadcrumbLd={
@@ -170,8 +172,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
 
         {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className="grid grid-cols-2 gap-2.5 sm:gap-3">
-          {editTiles.map((tile)=>(
-            <a key={tile.id} href={`#${tile.id}`} className="group relative block aspect-[4/3] overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] lg:aspect-[16/10]">
+          {editTiles.map((tile,index)=>(
+            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] ${editTiles.length===3&&index===0?'col-span-2 aspect-[8/3] lg:aspect-[32/10]':'aspect-[4/3] lg:aspect-[16/10]'}`}>
               <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-35% to-[rgba(7,7,10,.88)]"/>
               <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-4 lg:bottom-4">
