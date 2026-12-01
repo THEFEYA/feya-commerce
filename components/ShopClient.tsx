@@ -419,7 +419,6 @@ export function ShopClient({
   initialNavigation,
   defaultOpenFilterSections = [],
   embedded = false,
-  filterLayout = 'sidebar',
   catalogPath = '/shop',
 }: {
   products: StorefrontProduct[];
@@ -428,11 +427,8 @@ export function ShopClient({
   initialNavigation?: ShopNavigation;
   defaultOpenFilterSections?: string[];
   embedded?: boolean;
-  // 'drawer': no desktop sidebar; the filter panel opens from the toolbar at every width.
-  filterLayout?: 'sidebar' | 'drawer';
   catalogPath?: string;
 }) {
-  const drawerFilters = filterLayout === 'drawer';
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
@@ -660,12 +656,12 @@ export function ShopClient({
         </p>
       </section> : null}
 
-      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${drawerFilters ? 'pt-2 pb-10' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
-        {drawerFilters ? null : <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
+      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
+        <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
           <CatalogFilterPanel {...panelProps} />
-        </aside>}
+        </aside>
 
-        <main className={drawerFilters ? 'col-span-12' : 'col-span-12 lg:col-span-9 xl:col-span-10'}>
+        <main className="col-span-12 lg:col-span-9 xl:col-span-10">
           <div className="relative flex items-center justify-between gap-4 mb-5 border-b border-white/10 pb-4">
             <div className="eyebrow-dim">Showing {visibleProducts.length} of {filtered.length} pieces</div>
 
@@ -673,7 +669,7 @@ export function ShopClient({
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(true)}
-                className={`chip flex items-center gap-2 ${drawerFilters ? '' : 'lg:hidden'}`}
+                className="chip flex items-center gap-2 lg:hidden"
               >
                 <SlidersHorizontal size={13} /> Filters{activeCount ? ` · ${activeCount}` : ''}
               </button>
@@ -744,7 +740,7 @@ export function ShopClient({
             </button> : null}
           </div> : null}
 
-          <div className={`grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 ${drawerFilters ? 'lg:grid-cols-4' : 'lg:grid-cols-3 xl:grid-cols-4'}`}>
+          <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
           </div>
 
@@ -777,7 +773,7 @@ export function ShopClient({
       </section>
 
       {mobileFiltersOpen ? (
-        <div className={`fixed inset-0 z-[90] ${drawerFilters ? '' : 'lg:hidden'}`}>
+        <div className="fixed inset-0 z-[90] lg:hidden">
           <button
             aria-label="Close filters"
             className="absolute inset-0 bg-black/70 backdrop-blur-sm"

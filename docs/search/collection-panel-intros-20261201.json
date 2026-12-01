@@ -1,0 +1,70 @@
+{
+ "contract": "search_landing_intro_panel_rewrite_v1",
+ "created": "2026-12-01",
+ "status": "OWNER_REQUESTED",
+ "owner_request": "2026-12-01 13:14 and 14:15: replace the order-fact boxes with longer intro text that fills the collection panel; important buyer facts from the passports, no filler.",
+ "sources": [
+  "lib/thefeyaSeoDoctrine.ts THEFEYA_CANONICAL_RIGHT_PDP_PANEL (sizing, production, shipping, material, care, customization)",
+  "lib/thefeyaSeoDoctrine.ts THEFEYA_CUSTOMER_USE_CASE_MAP",
+  "existing approved modules and FAQ of each page",
+  "Mardi Gras 2027 = 2027-02-09 (Easter 2027-03-28)"
+ ],
+ "pages": [
+  {
+   "path": "/collections/bodysuits",
+   "intro": "Our costume bodysuits are fitted one-piece bases for stage shows, dance, cosplay and Halloween. Some come alone; others are full costumes with horns, wings, arm guards or leg pieces. Finishes include gold, silver, holographic and black vegan leather. A bodysuit sits close to the body, so fit matters most: pick your standard size from the size chart, or add your own measurements to the order note. Before production we can also change the color, the length or the coverage. The material feels comfortable on the skin and holds its shape from one wear to the next. Each bodysuit is made to order, so plan about four weeks ahead."
+  },
+  {
+   "path": "/collections/burning-man-outfits",
+   "intro": "Our Burning Man outfits are desert costume looks for women, men and couples: gold and silver warrior armor, goddess skirt sets and futuristic pieces. Pick a full set, or start with shoulders and add pieces over time. Most pieces are vegan leather with a glossy, mirror-like coating, and playa dust wipes off with alcohol wipes or a mild cleaner. Straps adjust where the design uses them, and custom measurements go in your order note. Want another color, a different length or more coverage? Ask us before production. Each one is made to order, so plan well ahead of your trip. We are an independent studio, not affiliated with Burning Man."
+  },
+  {
+   "path": "/collections/carnival-costumes",
+   "intro": "Our carnival costumes are showgirl sets, feather headpieces and gold looks for Mardi Gras parades, samba nights and costume balls. Each piece is made to order in metallic or mirror-finish vegan leather, so plan about four weeks ahead. Mardi Gras falls on the Tuesday before Ash Wednesday, in February or early March. In 2027 it is on February 9, so order by early January to leave time for production and shipping. Many headpieces are designed together with a top or skirt, and each product page shows which pieces you can order on their own. Couples can match the same gold or silver finish. For a custom fit, send your measurements with the order."
+  },
+  {
+   "path": "/collections/costume-belts",
+   "intro": "Our costume belts are decorative waist pieces in silver and gold vegan leather: futuristic belts, armor belts and showgirl waist details. Some come with a matching top or necklace, and others are part of a full armor costume. Each product page shows whether the belt can be ordered alone. These are styling pieces, not utility belts. A belt sits exactly at your waist, so compare the measurements on the product page with our size guide; if you need another size or length, tell us before production. The glossy coated finish keeps its shape between wears and cleans with alcohol wipes. Each belt is made to order, so plan about four weeks before your event."
+  },
+  {
+   "path": "/collections/costume-headpieces",
+   "intro": "Our costume headpieces are horns, headdresses and character pieces that finish a look from the top. Most are designed with a matching bodysuit, top or skirt, and each product page shows whether the headpiece can be ordered on its own. Choose horns for witch and dragon characters, a gold headdress for showgirl and goddess looks, or a bunny or cat set. Every product page also explains how that headpiece is built and worn, so check it before you choose. If you need a different color, ask us before production. Each piece is made to order; for Mardi Gras on February 9, 2027, order by early January."
+  },
+  {
+   "path": "/collections/costume-masks",
+   "intro": "Our costume masks are decorative masks designed with a full character look: mirror bunny, gold cat and warrior. Wear them to carnival and Mardi Gras parties, stage shows, cosplay events and Halloween. Most masks have a matching top, corset or armor, and each product page lists the pieces you can order. The masks are for costume use only. The mirror bunny masks are mirror-coated acrylic, while the corsets, tops and armor that complete them are vegan leather. Photos show the whole look, but only the pieces you select on the product page are included. Each mask is made to order, so plan about four weeks before your party or parade."
+  },
+  {
+   "path": "/collections/edc-outfits",
+   "intro": "Our EDC outfits are two-piece rave sets, bodysuits and matching looks for long nights at Las Vegas Motor Speedway. Holographic, gold and silver finishes reflect the stage lights. Las Vegas nights in May average about 66°F, so a light set plus one layer works well. Every piece is made to order, so plan about four weeks ahead. Production usually takes 3–5 days and standard shipping 10–14 business days, so for EDC in May, order in April or earlier; express shipping takes 6–9 business days after dispatch. Guys and couples can match the same finish. Straps adjust where the design uses them, and your own measurements can go in the order note."
+  },
+  {
+   "path": "/collections/festival-outfits",
+   "intro": "Our festival outfits are full costume sets and single pieces for music festivals, desert events and themed parties. Choose a gold or silver set, a holographic look or warrior armor, then add accessories. There are looks for women, men and couples. Some sets can also be ordered piece by piece, so you can start with a top or shoulders and complete the look before your next event. Use the size chart for a standard size, or add your measurements to the order note for a custom fit. Every piece is made to order, so plan about four weeks ahead; if your festival is closer, ask about rush production before you order."
+  },
+  {
+   "path": "/collections/festival-skirts",
+   "intro": "Our festival skirts are vegan leather skirts, and most come with a top in the same finish. Pick a short metallic skirt, a fringe skirt with movement, or a segmented armor skirt. Some skirts can be ordered on their own, so you can wear one with a top you already own. Length is one detail we can change: tell us before production if you want a shorter or longer cut, or more coverage. Check your size on the size chart, or add your own measurements to the order note. The vegan leather keeps its shape between festivals and wipes clean by hand. Each piece is made to order, so plan about four weeks ahead."
+  },
+  {
+   "path": "/collections/mens-chest-harnesses",
+   "intro": "Our men’s chest harnesses are strap pieces for raves, Pride, stage shows and nights out. Choose a suspender-style harness to wear over a shirt, a chest harness with a front buckle, or a matching set with a choker and leg garters. For the black cross-strap design, you can choose natural or vegan leather on the product page. The straps adjust for a secure fit, and a harness works over a mesh shirt, a tank top or bare skin. For a custom size, add your measurements to the order note. Each harness is made to order: production usually takes 3–5 days, and standard shipping takes 10–14 business days."
+  },
+  {
+   "path": "/collections/mens-rave-outfits",
+   "intro": "Our men’s rave outfits are armor sets and harnesses that you wear over bare skin or a tank top. Pick a full set with shoulders, arm bracers and leg covers, or start with one piece and build up. Each piece is made to order in gold, silver, white or black. Production usually takes 3–5 days. Standard shipping then takes 10–14 business days. The plates are leather or vegan leather rather than metal, so the armor bends with you when you dance, and straps adjust where the design uses them. If you need a different size or length, add your measurements to the order note. Couples can order matching sets in the same finish."
+  },
+  {
+   "path": "/collections/performance-costumes",
+   "intro": "Our stage and performance costumes are made for dancers, singers, go-go performers, drag artists and show crews. Choose a showgirl set with a headpiece, a dance costume that moves with you, or robot and armor looks for themed shows. Each costume is made to order. For a group or a fixed show date, contact us before you order. Before production we can adjust color, size, length or coverage, and custom measurements go in the order note. The vegan leather holds its shape from show to show and wipes clean after a performance. If the show date is close, ask about rush production; express shipping takes 6–9 business days after dispatch."
+  },
+  {
+   "path": "/collections/rave-outfits",
+   "intro": "Our rave outfits are bold rave wear made to order: metallic and holographic two-piece sets, chrome tops and skirts, bodysuits and futuristic armor. Pick a full look, or start with one piece, like shoulders or a harness, and build around it. For a custom color, size or length, contact us before production. Production usually takes 3–5 days. Standard shipping then takes 10–14 business days. The vegan leather feels comfortable against the body, and straps adjust for a secure fit on the dance floor. After the night, marks come off with alcohol wipes; machine washing is not recommended. Short on time? Express shipping takes 6–9 business days after dispatch."
+  },
+  {
+   "path": "/collections/shoulder-armor",
+   "intro": "Our shoulder armor is decorative costume armor in vegan leather: gold, silver, red and white pauldrons that frame the upper body. Wear a shoulder piece over a top or bodysuit, or order a full warrior set with arm guards. There are designs for women and for men. Straps adjust where the design uses them, so the shoulders sit securely as you move, and each product page lists the measurements for choosing a size. The coated vegan leather keeps its shape between wears. Want another color or a longer piece? Ask us before production. This is costume armor, not protective gear, and each piece is made to order."
+  }
+ ]
+}

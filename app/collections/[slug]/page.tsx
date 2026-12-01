@@ -6,6 +6,7 @@ import {connection} from 'next/server';
 import Link from 'next/link';
 import Image from 'next/image';
 import {Suspense} from 'react';
+import {ArrowUpRight} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
@@ -67,25 +68,29 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
   </Suspense>;
 }
 
-// Approved fulfilment facts (THEFEYA_APPROVED_FULFILLMENT_COPY and the canonical PDP
-// panel), shortened for the collection panel. No new claims.
-const ORDER_FACTS=[
-  {label:'Made to order',value:'Production 3–5 days'},
-  {label:'Custom fit',value:'Measurements in your order note'},
-  {label:'Express',value:'6–9 business days after dispatch'},
-] as const;
-
 // Internal governance labels are not customer copy.
 function publicEyebrow(eyebrow:string){
   return /^Collection (business case|hold)/i.test(eyebrow)?'TheFEYA collection':eyebrow;
 }
 
-// Bento placement: 4 tiles = one tall + two small + one wide; 3 tiles = one tall + two wide.
+// Bento placement. 5 tiles: one tall + a 2x2 block; 4: tall + two small + one wide;
+// 3: tall + two wide. Phones get a 2-column grid; the first tile spans the row when
+// the count is odd so no cell stays empty.
 function bentoTileClass(count:number,index:number){
-  if(count>=4)return ['aspect-[4/3] sm:row-span-2','aspect-[4/3]','aspect-[4/3]','aspect-[4/3] sm:col-span-2'][index]||'aspect-[4/3]';
-  if(count===3)return ['col-span-2 aspect-[16/7] sm:col-span-1 sm:row-span-2','aspect-[4/3] sm:col-span-2','aspect-[4/3] sm:col-span-2'][index]||'aspect-[4/3]';
-  return 'aspect-[4/3]';
+  if(count>=5)return index===0?'col-span-2 aspect-[16/7] sm:col-span-1 sm:row-span-2 sm:aspect-auto':'aspect-[4/3] sm:aspect-auto';
+  if(count===4)return ['aspect-[4/3] sm:row-span-2 sm:aspect-auto','aspect-[4/3] sm:aspect-auto','aspect-[4/3] sm:aspect-auto','aspect-[4/3] sm:col-span-2 sm:aspect-auto'][index]||'aspect-[4/3]';
+  if(count===3)return ['col-span-2 aspect-[16/7] sm:col-span-1 sm:row-span-2 sm:aspect-auto','aspect-[4/3] sm:col-span-2 sm:aspect-auto','aspect-[4/3] sm:col-span-2 sm:aspect-auto'][index]||'aspect-[4/3]';
+  return 'aspect-[4/3] sm:aspect-auto';
 }
+
+// A governed related collection may also appear as a photo tile in the hero
+// (owner request 2026-12-01: Burning Man inside Festival outfits). The tile only
+// renders when the link already exists in the page's approved related links.
+const HERO_RELATED_TILES:Record<string,{href:string;label:string;event:string}>={
+  'festival-outfits':{href:'/collections/burning-man-outfits',label:'Burning Man outfits',event:'Burning Man'},
+};
+
+type HeroTile={key:string;href:string;label:string;imageUrl:string;imageAlt:string;objectPosition:string};
 
 function CollectionRouteFallback(){
   return <main className="visual-commerce-shell relative min-h-screen" aria-busy="true">
@@ -129,7 +134,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // At most four tiles keep the 2x2 grid beside the title; every module still
   // appears in "Shop by look". Three tiles: the first spans the full row.
   const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
-  const hasEditTiles=editTiles.length>=2;
+  const heroTiles:HeroTile[]=editTiles.map(tile=>({key:tile.id,href:`#${tile.id}`,label:tile.heading,imageUrl:tile.imageUrl,imageAlt:tile.imageAlt,objectPosition:tile.objectPosition}));
+  const relatedTile=HERO_RELATED_TILES[candidate.slug];
+  if(relatedTile&&heroTiles.length>=2&&relatedLinks.some(link=>link.href===relatedTile.href)){
+    const usedImages=new Set(heroTiles.map(tile=>tile.imageUrl));
+    const cover=products.find(product=>product.primary_image_url&&!usedImages.has(product.primary_image_url)&&product.facets?.events?.includes(relatedTile.event));
+    if(cover?.primary_image_url)heroTiles.splice(1,0,{key:'related-'+relatedTile.href,href:relatedTile.href,label:relatedTile.label,imageUrl:cover.primary_image_url,imageAlt:cover.primary_image_alt||relatedTile.label,objectPosition:'50% 24%'});
+  }
+  const hasEditTiles=heroTiles.length>=2;
 
   const breadcrumbLd={
     '@context':'https://schema.org',
@@ -180,35 +192,23 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     </section>
 
     <section className="container-feya pb-4 lg:pb-6">
-      <div className={hasEditTiles?'grid gap-4 rounded-[22px] border border-white/[.07] bg-[linear-gradient(135deg,rgba(212,178,106,.085),rgba(17,17,23,.94)_42%)] p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.95)] sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,620px)] xl:gap-8':'max-w-4xl'}>
+      <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
           <h1 className={`visual-display font-medium leading-[.94] tracking-[-.04em] text-[#f7f3ec] ${hasEditTiles?'text-[clamp(36px,4.4vw,60px)]':'text-[clamp(44px,6vw,86px)]'}`}>{content?.h1 || candidate.title}</h1>
           <CollectionIntroText text={content?.intro || candidate.description}/>
-          {hasEditTiles?<ul aria-label="How ordering works" className="mt-4 grid grid-cols-3 gap-2 lg:mt-5">
-            {ORDER_FACTS.map((fact)=>(
-              <li key={fact.label} className="rounded-xl border border-white/[.07] bg-white/[.025] px-2.5 py-2 sm:px-3 sm:py-2.5">
-                <span className="block text-[8.5px] uppercase tracking-[0.18em] text-[var(--gold)] sm:text-[9px]">{fact.label}</span>
-                <span className="mt-1 block text-[11.5px] leading-[1.3] text-[var(--bone-dim)] sm:text-[12.5px]">{fact.value}</span>
-              </li>
-            ))}
-          </ul>:null}
           {content?.chips?.length?<div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible lg:mt-5" aria-label="Collection themes">
             {content.chips.map((chip)=><span key={chip} className="shrink-0 rounded-full border border-[rgba(216,214,211,.16)] bg-white/[.02] px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] text-[var(--bone-dim)]">{chip}</span>)}
           </div>:null}
         </div>
 
-        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[320px] ${editTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
-          {editTiles.map((tile,index)=>(
-            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-[14px] bg-[#111117] shadow-[0_18px_40px_-20px_rgba(0,0,0,.9),inset_0_0_0_1px_rgba(255,255,255,.08)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_26px_50px_-22px_rgba(0,0,0,.95),inset_0_0_0_1px_rgba(212,178,106,.45)] sm:aspect-auto sm:h-full sm:rounded-2xl ${bentoTileClass(editTiles.length,index)}`}>
-              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 220px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 220px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[rgba(7,7,10,.72)] to-transparent"/>
-              <span className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-[10px] border border-white/[.14] bg-[rgba(14,14,19,.46)] py-1.5 pl-2.5 pr-1.5 backdrop-blur-md backdrop-saturate-150 sm:inset-x-2.5 sm:bottom-2.5 sm:rounded-xl sm:py-2 sm:pl-3 sm:pr-2">
-                <span className="min-w-0">
-                  <span className="block text-[8px] uppercase tracking-[0.22em] text-[var(--gold)] sm:text-[9px]">{tile.picks.length} {tile.picks.length===1?'look':'looks'}</span>
-                  <span className="feya-serif mt-0.5 line-clamp-2 block text-[15px] font-semibold leading-[1.05] text-bone sm:text-[16px] lg:text-[18px]">{tile.heading}</span>
-                </span>
-                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1ecdf] text-[11px] text-[#07070a] transition-colors duration-300 group-hover:bg-[var(--gold)] sm:h-8 sm:w-8 sm:text-[13px]">→</span>
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[340px] ${heroTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
+          {heroTiles.map((tile,index)=>(
+            <a key={tile.key} href={tile.href} title={tile.label} className={`group relative block overflow-hidden rounded-[13px] border border-[rgba(216,181,109,.15)] bg-[#111117] shadow-[0_18px_36px_-22px_rgba(0,0,0,.95)] transition-[border-color,box-shadow,transform] duration-300 ease-out hover:-translate-y-0.5 hover:border-[rgba(216,181,109,.42)] hover:shadow-[0_26px_44px_-22px_rgba(0,0,0,.95)] sm:h-full ${bentoTileClass(heroTiles.length,index)}`}>
+              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 230px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" style={{objectPosition:tile.objectPosition}}/>
+              <span className="absolute inset-x-0 bottom-0 z-10 flex h-10 items-center justify-between gap-2 border-t border-white/[.06] bg-[rgba(11,10,13,.66)] px-3 backdrop-blur-md sm:h-11 sm:px-3.5">
+                <span className="font-tall min-w-0 truncate text-[14px] leading-none text-[#f7f3ec] sm:text-[17px] xl:text-[18px]">{tile.label}</span>
+                <ArrowUpRight size={15} aria-hidden="true" className="shrink-0 text-[#d4b26a] drop-shadow-[0_1px_3px_rgba(0,0,0,.7)] transition-transform duration-300 group-hover:-translate-y-px group-hover:translate-x-px"/>
               </span>
             </a>
           ))}
@@ -253,7 +253,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
-          ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation} filterLayout="drawer"/>
+          ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 

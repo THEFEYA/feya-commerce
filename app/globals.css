@@ -5363,3 +5363,23 @@ a.owner-list-row:hover {
   font-family: 'Cormorant Garamond', Italiana, serif;
   letter-spacing: .01em;
 }
+
+/* Collection hero panel: lifted off the page with layered shadows and a soft
+   gold edge; it rises into place on load (transform only, so the LCP image and
+   text are painted immediately). */
+.feya-collection-panel {
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.05) inset,
+    0 0 0 1px rgba(0,0,0,.35),
+    0 24px 48px -18px rgba(0,0,0,.85),
+    0 60px 120px -40px rgba(0,0,0,.9),
+    0 0 90px -40px rgba(212,178,106,.22);
+  animation: feya-panel-rise .7s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes feya-panel-rise {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feya-collection-panel { animation: none; }
+}
