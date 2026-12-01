@@ -160,7 +160,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     </section>
 
     <section className="container-feya pb-8 lg:pb-12">
-      <div className={hasEditTiles?'grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:items-start lg:gap-12':'max-w-4xl'}>
+      <div className={hasEditTiles?'grid gap-6 lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,580px)] xl:items-start xl:gap-12':'max-w-4xl'}>
         <div className="min-w-0">
           <div className="eyebrow-gold mb-4 lg:mb-5">{candidate.eyebrow}</div>
           <h1 className={`visual-display font-medium leading-[.94] tracking-[-.045em] text-[#f7f3ec] ${hasEditTiles?'text-[clamp(40px,5vw,72px)]':'text-[clamp(44px,6vw,86px)]'}`}>{content?.h1 || candidate.title}</h1>
@@ -171,17 +171,17 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           </div>:null}
         </div>
 
-        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 xl:grid-cols-2">
           {editTiles.map((tile,index)=>(
-            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] ${editTiles.length===3&&index===0?'col-span-2 aspect-[8/3] lg:aspect-[32/10]':'aspect-[4/3] lg:aspect-[16/10]'}`}>
-              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(min-width: 1024px) 300px, 50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
+            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] ${editTiles.length===3&&index===0?'col-span-2 aspect-[8/3] sm:aspect-[8/5] xl:aspect-[32/10]':'aspect-[4/3] sm:aspect-[4/5] xl:aspect-[16/10]'}`}>
+              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(min-width: 1280px) 290px, (min-width: 640px) 25vw, 50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
               <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-35% to-[rgba(7,7,10,.88)]"/>
               <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-4 lg:bottom-4">
                 <span className="min-w-0">
                   <span className="block text-[9px] uppercase tracking-[0.22em] text-[var(--gold)]">{tile.picks.length} {tile.picks.length===1?'look':'looks'}</span>
-                  <span className="product-card-title mt-1 block text-[16px] leading-[1.05] text-bone sm:text-[19px] lg:text-[22px]">{tile.heading}</span>
+                  <span className="product-card-title mt-1 block text-[16px] leading-[1.05] text-bone sm:text-[17px] lg:text-[20px] xl:text-[22px]">{tile.heading}</span>
                 </span>
-                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(241,236,223,.45)] text-bone transition-colors duration-300 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[#07070a] sm:flex">→</span>
+                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(241,236,223,.45)] text-bone transition-colors duration-300 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[#07070a] lg:flex">→</span>
               </span>
             </a>
           ))}
