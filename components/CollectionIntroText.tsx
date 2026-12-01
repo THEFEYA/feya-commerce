@@ -9,7 +9,7 @@ export function CollectionIntroText({text}:{text:string}){
   return <div className="mt-5 lg:mt-6">
     <p
       data-testid="collection-intro"
-      className={`max-w-3xl text-[15px] leading-[1.6] text-[#aaa2a0] lg:text-[16px] lg:leading-7 ${open?'':'line-clamp-3 sm:line-clamp-none'}`}
+      className={`max-w-3xl text-[15px] leading-[1.6] text-[#aaa2a0] lg:text-[16px] lg:leading-7 ${open?'':'max-sm:line-clamp-3'}`}
     >{text}</p>
     {open?null:<button
       type="button"
