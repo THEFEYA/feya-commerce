@@ -1,0 +1,138 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), plan doc section 7e, issue 145",
+ "supersedes": {
+  "path": "/collections/bodysuits",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v17 (rebinds this path to v4; all other items carried from v16)",
+ "path": "/collections/bodysuits",
+ "primary_cluster": "QC_US_EN_COSTUME_BODYSUIT",
+ "seo_title": "Costume Bodysuits: Metallic, Holographic & Stage | TheFEYA",
+ "h1": "Costume Bodysuits",
+ "meta_description": "Shop costume bodysuits made to order: metallic and holographic bodysuits, fantasy costumes with horns and wings, and dance bodysuits for stage and Halloween.",
+ "intro": "Our costume bodysuits are fitted one-piece bases for stage shows, dance, cosplay and Halloween. Some come alone; others are full costumes with horns, wings, arm guards or leg pieces. Finishes include gold, silver, holographic and black vegan leather. Each bodysuit is made to order, so plan about four weeks ahead.",
+ "chips": [
+  "Glam",
+  "Fantasy",
+  "Futuristic",
+  "Vegan Leather",
+  "Holographic"
+ ],
+ "modules": [
+  {
+   "heading": "Metallic and armor bodysuits",
+   "body": "High-gloss silver and gold panels give a futuristic warrior or robot look. Arm guards and armor details sharpen the outline on stage.",
+   "picks": [
+    {
+     "product_id": "65e36680-71ca-44ba-9873-f7c962928642",
+     "label": "Silver metallic bodysuit with armor"
+    },
+    {
+     "product_id": "f81adf93-49a7-489c-b3a8-02520accce59",
+     "label": "White and gold bodysuit with arm guards"
+    },
+    {
+     "product_id": "6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f",
+     "label": "Gold sci-fi armor costume"
+    }
+   ]
+  },
+  {
+   "heading": "Holographic bodysuits",
+   "body": "Holographic panels shift color as the light moves. They suit raves, Pride events and drag shows.",
+   "picks": [
+    {
+     "product_id": "a97ca78f-ed0d-4f17-a18d-8d54efd2679a",
+     "label": "Holographic rave bodysuit"
+    },
+    {
+     "product_id": "81224290-77db-4738-923b-65a16d1c691a",
+     "label": "Pink holographic bodysuit for drag"
+    },
+    {
+     "product_id": "8242d255-f77f-4e9f-88a2-a5db326fa297",
+     "label": "Black holographic bodysuit"
+    }
+   ]
+  },
+  {
+   "heading": "Fantasy bodysuits with horns, wings and tails",
+   "body": "A horn headpiece, wings or a spine with a tail turn a bodysuit into a character: witch, dragon, alien or dark queen. These looks are popular for Halloween and cosplay.",
+   "picks": [
+    {
+     "product_id": "a3aa7148-889a-42de-9d2d-2e0fca631ed4",
+     "label": "Gold bodysuit with horn headpiece"
+    },
+    {
+     "product_id": "74634519-add3-490f-8ef3-3b4d74a7ca7d",
+     "label": "Holographic wings costume"
+    },
+    {
+     "product_id": "27786636-7021-4809-8e81-7f566a3436ae",
+     "label": "Red dragon costume with spine and tail"
+    }
+   ]
+  },
+  {
+   "heading": "Bodysuits for dance and go-go",
+   "body": "Fabric bases with vegan leather or acrylic details move with you through a dance number. Black with red or gold keeps the stage line clean.",
+   "picks": [
+    {
+     "product_id": "09f51ad4-6b90-4311-aa5a-54f91cf4b7bf",
+     "label": "Black and red futuristic bodysuit"
+    },
+    {
+     "product_id": "ffa74da5-c2e1-4c3a-b460-50d1aae09f56",
+     "label": "Gold and black dance costume"
+    },
+    {
+     "product_id": "0e75d2f2-c345-440e-88e4-333b63caed09",
+     "label": "Mirror dance costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/performance-costumes",
+   "anchor": "Stage & performance costumes"
+  },
+  {
+   "href": "/collections/rave-outfits",
+   "anchor": "Rave outfits"
+  },
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/costume-headpieces",
+   "anchor": "Costume headpieces"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Does a bodysuit come with the accessories in the photos?",
+   "a": "Only if you choose them. Each product page shows whether you can order the bodysuit alone or with its headpiece, wings, arm or leg pieces."
+  },
+  {
+   "q": "How do I choose my size?",
+   "a": "Use the measurements on the product page and our size guide. If you are between sizes or need a different length, contact us before production."
+  },
+  {
+   "q": "What is your return policy for bodysuits?",
+   "a": "Returns depend on the order type, the condition of the item and your local consumer rights. Our Returns & Exchanges page explains the current rules."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}

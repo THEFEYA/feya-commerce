@@ -1,0 +1,143 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), plan doc section 7e, issue 145",
+ "supersedes": {
+  "path": "/collections/performance-costumes",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v17 (rebinds this path to v4; all other items carried from v16)",
+ "path": "/collections/performance-costumes",
+ "primary_cluster": "QC_US_EN_PERFORMANCE_COSTUMES",
+ "seo_title": "Stage & Performance Costumes, Made to Order | TheFEYA",
+ "h1": "Stage & Performance Costumes",
+ "meta_description": "Shop stage outfits and performance costumes made to order: showgirl sets, go-go and dance costumes, robot and armor looks and drag stagewear for live shows.",
+ "intro": "Our stage and performance costumes are made for dancers, singers, go-go performers, drag artists and show crews. Choose a showgirl set with a headpiece, a dance costume that moves with you, or robot and armor looks for themed shows. Each costume is made to order. For a group or a fixed show date, contact us before you order.",
+ "chips": [
+  "Performer",
+  "Showgirl",
+  "Bodysuits",
+  "Headpieces",
+  "Gold",
+  "Silver"
+ ],
+ "modules": [
+  {
+   "heading": "Showgirl and headpiece sets",
+   "body": "Gold tops, skirts and tall headpieces build a classic showgirl image for cabaret, carnival and New Year’s Eve shows.",
+   "picks": [
+    {
+     "product_id": "3ff937a2-838f-4986-be64-07b11faf8d17",
+     "label": "Gold stage outfit with headpiece, top and skirt"
+    },
+    {
+     "product_id": "2b8d122f-5830-4bc6-8e11-7e3ae594c9b2",
+     "label": "Gold headpiece and stage costume set"
+    },
+    {
+     "product_id": "ca291096-219d-4269-981c-97f6929da308",
+     "label": "Gold showgirl costume"
+    }
+   ]
+  },
+  {
+   "heading": "Dance and go-go costumes",
+   "body": "Fitted tops, skirts and bodysuits stay in place through spins and floor work. Silver and mirror details catch the stage lights from every angle.",
+   "picks": [
+    {
+     "product_id": "e46d7064-6d80-42db-b321-beb8bbdccc69",
+     "label": "Silver go-go dancer outfit"
+    },
+    {
+     "product_id": "1a8545eb-f997-4ddf-b6c9-c3c0afa1bd7c",
+     "label": "Gold dance costume"
+    },
+    {
+     "product_id": "e7238b1d-565c-4c4d-a7ae-a4402de80720",
+     "label": "Red dance costume"
+    }
+   ]
+  },
+  {
+   "heading": "Robot, sci-fi and armor looks",
+   "body": "Metallic armor turns a performer into a robot, cyborg or space warrior. These costumes suit themed shows, music videos and brand events.",
+   "picks": [
+    {
+     "product_id": "e39f9164-4001-4f63-9407-a1ddd3d962dd",
+     "label": "Silver robot armor costume"
+    },
+    {
+     "product_id": "29ebbf71-cd02-42fb-8372-55002ca56495",
+     "label": "Gold futuristic robot costume"
+    },
+    {
+     "product_id": "13300fb8-c39d-476f-9485-75747c4e6599",
+     "label": "Silver robot armor costume for men"
+    }
+   ]
+  },
+  {
+   "heading": "Drag and character costumes",
+   "body": "Pointed shapes, horns and holographic panels give drag artists and character performers a clear silhouette. Many sets combine a bodysuit with a headpiece.",
+   "picks": [
+    {
+     "product_id": "81224290-77db-4738-923b-65a16d1c691a",
+     "label": "Pink holographic bodysuit for drag"
+    },
+    {
+     "product_id": "a74a2415-92a4-488c-b4d2-7bdeb601a0c4",
+     "label": "Gold costume with horned headpiece"
+    },
+    {
+     "product_id": "98600aa8-307b-4165-a8ae-38e347c114bd",
+     "label": "Mirror plague doctor costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/shoulder-armor",
+   "anchor": "Shoulder armor"
+  },
+  {
+   "href": "/collections/bodysuits",
+   "anchor": "Costume bodysuits"
+  },
+  {
+   "href": "/collections/costume-headpieces",
+   "anchor": "Costume headpieces"
+  },
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/carnival-costumes",
+   "anchor": "Carnival costumes"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Do you make costumes for dance teams and shows?",
+   "a": "Yes, once we confirm the request. Contact us before you order if you need several matching costumes, custom measurements or a fixed show date."
+  },
+  {
+   "q": "Are these dance competition costumes?",
+   "a": "Some designs can work for competitions, but we do not make them to any competition’s rules. Check your event’s rules on coverage and materials first."
+  },
+  {
+   "q": "Can I change the color or size?",
+   "a": "Every costume is made to order, so small changes are possible within our studio style. Tell us before production."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}

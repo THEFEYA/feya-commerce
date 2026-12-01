@@ -1,0 +1,139 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), plan doc section 7e, issue 145",
+ "supersedes": {
+  "path": "/collections/festival-skirts",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v17 (rebinds this path to v4; all other items carried from v16)",
+ "path": "/collections/festival-skirts",
+ "primary_cluster": "QC_US_EN_FESTIVAL_SKIRT",
+ "seo_title": "Festival Skirts & Skirt Sets, Made to Order | TheFEYA",
+ "h1": "Festival Skirts",
+ "meta_description": "Shop festival skirts and skirt sets made to order: gold, silver and holographic vegan leather skirts, fringe skirts and armor skirts with matching tops.",
+ "intro": "Our festival skirts are vegan leather skirts, and most come with a top in the same finish. Pick a short metallic skirt, a fringe skirt with movement, or a segmented armor skirt. Some skirts can be ordered on their own, so you can wear one with a top you already own. Each piece is made to order.",
+ "chips": [
+  "Gold",
+  "Silver",
+  "Mirror",
+  "Holographic",
+  "Glam",
+  "Futuristic"
+ ],
+ "modules": [
+  {
+   "heading": "Metallic skirt and top sets",
+   "body": "Start with the skirt and its top in one order. Later you can layer extra pieces over it.",
+   "picks": [
+    {
+     "product_id": "657bd6d8-fbe1-4441-abad-f574e3380897",
+     "label": "Silver metallic top and skirt set"
+    },
+    {
+     "product_id": "d06ab9d9-52c5-4f8c-b583-d9e5316eb69c",
+     "label": "Gold skirt and top set"
+    },
+    {
+     "product_id": "b7003343-6537-437d-9dab-cdf902d37b7e",
+     "label": "Silver skirt and top set"
+    }
+   ]
+  },
+  {
+   "heading": "Fringe skirts that move",
+   "body": "Fringe moves with each step and turn, which makes dance videos more lively.",
+   "picks": [
+    {
+     "product_id": "afdb0aea-7a68-45e8-bbdb-5b7b03ec71ea",
+     "label": "Gold outfit with long fringe skirt"
+    },
+    {
+     "product_id": "dfd36bcb-88f9-40fb-95c9-8e6e4c609fdd",
+     "label": "Holographic outfit with fringe skirt"
+    },
+    {
+     "product_id": "7c220537-de7c-4157-99c3-ba1f9144d113",
+     "label": "Holographic festival outfit with fringe"
+    }
+   ]
+  },
+  {
+   "heading": "Holographic and white skirts",
+   "body": "Iridescent finishes shift from pink to blue in club lighting. White looks crisp in daytime pictures.",
+   "picks": [
+    {
+     "product_id": "a6239781-34bb-42a1-85ae-91a733f7df65",
+     "label": "Holographic top and skirt set"
+    },
+    {
+     "product_id": "c35b5b75-7e6e-492b-9528-6a126384086e",
+     "label": "Holographic petal skirt and top set"
+    },
+    {
+     "product_id": "04099215-8328-4238-82dd-876bc3f2afdb",
+     "label": "White outfit with open skirt"
+    }
+   ]
+  },
+  {
+   "heading": "Armor skirts",
+   "body": "Segmented panels give a skirt the look of plate armor. Pair one with pauldrons or bracers for a battle-ready look at outdoor raves.",
+   "picks": [
+    {
+     "product_id": "453ffb2e-2ed9-4e8d-b74c-e891604f9644",
+     "label": "Gold skirt with shoulder armor"
+    },
+    {
+     "product_id": "764debf0-4d46-4d1d-a17b-2bb6f2dc5702",
+     "label": "Red skirt outfit with armor details"
+    },
+    {
+     "product_id": "a875757c-140d-4fea-83f9-93098406c3b1",
+     "label": "Silver warrior armor costume"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/festival-outfits",
+   "anchor": "Festival outfits"
+  },
+  {
+   "href": "/collections/rave-outfits",
+   "anchor": "Rave outfits"
+  },
+  {
+   "href": "/collections/burning-man-outfits",
+   "anchor": "Burning Man looks"
+  },
+  {
+   "href": "/collections/edc-outfits",
+   "anchor": "EDC outfits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Can I buy only the skirt?",
+   "a": "Yes, when the product page offers a skirt-only option. Some designs are sold only as a set with the top."
+  },
+  {
+   "q": "Does a matching top come with the skirt?",
+   "a": "Only if you choose that option. The product page lists exactly what is included."
+  },
+  {
+   "q": "How do I choose my size?",
+   "a": "Use the measurements on the product page and our size guide. If you need a different length, contact us before production."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}
