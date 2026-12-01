@@ -5,10 +5,10 @@
  "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), issue 145",
  "supersedes": {
   "path": "/collections/burning-man-outfits",
-  "page_version": 3
+  "page_version": 4
  },
- "page_version": 4,
- "release": "Search Release v18 (rebinds this path to v4; all other items carried from v17)",
+ "page_version": 5,
+ "release": "Search Release v19 (rebinds this path to v5: edit heading without the collection name; owner feedback 2026-12-01 12:20)",
  "path": "/collections/burning-man-outfits",
  "primary_cluster": "QC_US_EN_BURNING_MAN_OUTFITS",
  "secondary_clusters": [
@@ -64,7 +64,7 @@
    ]
   },
   {
-   "heading": "Men’s Burning Man costumes",
+   "heading": "Men’s desert armor",
    "body": "Men’s sets combine shoulders, arm pieces and chest armor. Some add a hood or mask for a full character.",
    "picks": [
     {
