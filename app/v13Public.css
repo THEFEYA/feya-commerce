@@ -248,33 +248,13 @@
     letter-spacing:.075em;
     white-space:nowrap;
   }
-  /* 2 columns, readable short buttons; four related destinations form 2×2. */
-  .owner-visual-v2-root [data-testid="collection-related-links"],
-  .owner-visual-v2-root [data-testid="collection-preorder-links"] {
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:.55rem;
+  /* Related collections: one compact dot-led row of text links (owner 2026-12-01). */
+  .owner-visual-v2-root [data-testid="collection-related-links"] {
+    column-gap:1rem;
   }
-  .owner-visual-v2-root [data-testid="collection-related-links"] > a,
-  .owner-visual-v2-root [data-testid="collection-preorder-links"] > a {
-    min-width:0;
-    min-height:44px;
-    width:100%;
-    justify-content:center;
-    padding:.6rem .45rem;
-    border-radius:12px;
-    border-color:rgba(216,214,211,.19);
+  .owner-visual-v2-root [data-testid="collection-related-links"] > a {
     font-size:10px;
-    font-weight:600;
-    line-height:1.35;
-    letter-spacing:.065em;
-    text-align:center;
-    white-space:normal;
-    overflow-wrap:break-word;
-  }
-  .owner-visual-v2-root [data-testid="collection-preorder-links"] > a:last-child:nth-child(odd) {
-    grid-column:1/-1;
-    width:min(100%,16rem);
-    justify-self:center;
+    letter-spacing:.12em;
   }
   /* Compact two-up About calls to action, not two full-width pills. */
   .owner-visual-v2-root [data-testid="about-review-actions"] > a {

@@ -47,7 +47,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
   assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
-  assert.match(page,/href:`#\$\{tile\.id\}`/);
+  assert.match(page,/href:lookHrefs\.get\(tile\.id\)\?\.href\|\|`#\$\{tile\.id\}`/);
   assert.match(page,/href=\{tile\.href\}/);
   assert.match(page,/id=\{tile\.id\}/);
   assert.match(page,/collectionEditTilesWithCover\(editEntries\)\.slice\(0,4\)/);
@@ -79,4 +79,14 @@ test('hero tiles: thin bottom caption, one line, gold arrow, governed related ti
   assert.doesNotMatch(page,/rounded-full bg-\[#f1ecdf\]/);
   assert.match(page,/relatedLinks\.some\(link=>link\.href===relatedTile\.href\)/);
   assert.match(page,/'festival-outfits':\{href:'\/collections\/burning-man-outfits'/);
+});
+
+test('looks: tiles and look headings re-assemble the catalog; picks use catalog cards',()=>{
+  const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
+  assert.match(page,/collectionEditFilter\(entry\.heading,entry\.picks\.map\(pick=>pick\.productId\),products,content\?\.h1\|\|candidate\.title\)/);
+  assert.match(page,/catalogPageHref\(1,filter\.filters,path\)\}#catalog/);
+  assert.match(page,/<section id="catalog" className="container-feya scroll-mt-24/);
+  assert.match(page,/<ProductCard product=\{product\} index=\{index\}\/>/);
+  assert.doesNotMatch(page,/group-hover:underline/);
+  assert.equal((page.match(/<CollectionLook /g)||[]).length,2);
 });
