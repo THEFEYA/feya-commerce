@@ -6,15 +6,15 @@ import {useState} from 'react';
 // On phones it is clamped to three lines so the edits and the catalog stay near the top.
 export function CollectionIntroText({text}:{text:string}){
   const [open,setOpen]=useState(false);
-  return <div className="mt-5 lg:mt-6">
+  return <div className="mt-3 lg:mt-4">
     <p
       data-testid="collection-intro"
-      className={`max-w-3xl text-[15px] leading-[1.6] text-[#aaa2a0] lg:text-[16px] lg:leading-7 ${open?'':'max-sm:line-clamp-3'}`}
+      className={`max-w-3xl text-[14.5px] leading-[1.6] text-[#b3aba6] lg:text-[15.5px] lg:leading-[1.65] ${open?'':'max-sm:line-clamp-3'}`}
     >{text}</p>
     {open?null:<button
       type="button"
       onClick={()=>setOpen(true)}
-      className="mt-2 min-h-[44px] text-[11px] uppercase tracking-[0.16em] text-[var(--gold)] sm:hidden"
+      className="-mb-2 min-h-[40px] text-[11px] uppercase tracking-[0.16em] text-[var(--gold)] sm:hidden"
       aria-label="Read the full collection introduction"
     >Read more</button>}
   </div>;

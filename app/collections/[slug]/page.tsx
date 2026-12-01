@@ -67,6 +67,26 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
   </Suspense>;
 }
 
+// Approved fulfilment facts (THEFEYA_APPROVED_FULFILLMENT_COPY and the canonical PDP
+// panel), shortened for the collection panel. No new claims.
+const ORDER_FACTS=[
+  {label:'Made to order',value:'Production 3–5 days'},
+  {label:'Custom fit',value:'Measurements in your order note'},
+  {label:'Express',value:'6–9 business days after dispatch'},
+] as const;
+
+// Internal governance labels are not customer copy.
+function publicEyebrow(eyebrow:string){
+  return /^Collection (business case|hold)/i.test(eyebrow)?'TheFEYA collection':eyebrow;
+}
+
+// Bento placement: 4 tiles = one tall + two small + one wide; 3 tiles = one tall + two wide.
+function bentoTileClass(count:number,index:number){
+  if(count>=4)return ['aspect-[4/3] sm:row-span-2','aspect-[4/3]','aspect-[4/3]','aspect-[4/3] sm:col-span-2'][index]||'aspect-[4/3]';
+  if(count===3)return ['col-span-2 aspect-[16/7] sm:col-span-1 sm:row-span-2','aspect-[4/3] sm:col-span-2','aspect-[4/3] sm:col-span-2'][index]||'aspect-[4/3]';
+  return 'aspect-[4/3]';
+}
+
 function CollectionRouteFallback(){
   return <main className="visual-commerce-shell relative min-h-screen" aria-busy="true">
     <Suspense fallback={null}><Header/></Suspense>
@@ -146,7 +166,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)}/>
     {collectionLd?<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collectionLd)}/>:null}
 
-    <section className="container-feya pt-32 pb-6 lg:pt-40">
+    <section className="container-feya pt-24 pb-3 lg:pt-28 lg:pb-4">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[var(--smoke)]">
         {breadcrumbs.map((crumb,index)=>(
           <span key={crumb.href} className="inline-flex items-center gap-2">
@@ -159,29 +179,36 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    <section className="container-feya pb-8 lg:pb-12">
-      <div className={hasEditTiles?'grid gap-6 lg:gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,580px)] xl:items-start xl:gap-12':'max-w-4xl'}>
-        <div className="min-w-0">
-          <div className="eyebrow-gold mb-4 lg:mb-5">{candidate.eyebrow}</div>
-          <h1 className={`visual-display font-medium leading-[.94] tracking-[-.045em] text-[#f7f3ec] ${hasEditTiles?'text-[clamp(40px,5vw,72px)]':'text-[clamp(44px,6vw,86px)]'}`}>{content?.h1 || candidate.title}</h1>
+    <section className="container-feya pb-4 lg:pb-6">
+      <div className={hasEditTiles?'grid gap-4 rounded-[22px] border border-white/[.07] bg-[linear-gradient(135deg,rgba(212,178,106,.085),rgba(17,17,23,.94)_42%)] p-3.5 shadow-[0_30px_60px_-30px_rgba(0,0,0,.95)] sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,620px)] xl:gap-8':'max-w-4xl'}>
+        <div className="flex min-w-0 flex-col">
+          <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
+          <h1 className={`visual-display font-medium leading-[.94] tracking-[-.04em] text-[#f7f3ec] ${hasEditTiles?'text-[clamp(36px,4.4vw,60px)]':'text-[clamp(44px,6vw,86px)]'}`}>{content?.h1 || candidate.title}</h1>
           <CollectionIntroText text={content?.intro || candidate.description}/>
-
-          {content?.chips?.length?<div className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible lg:mt-7" aria-label="Collection themes">
-            {content.chips.map((chip)=><span key={chip} className="shrink-0 rounded-full border border-[rgba(216,214,211,.18)] px-3 py-1.5 text-[10px] uppercase tracking-[0.16em] text-[var(--bone-dim)]">{chip}</span>)}
+          {hasEditTiles?<ul aria-label="How ordering works" className="mt-4 grid grid-cols-3 gap-2 lg:mt-5">
+            {ORDER_FACTS.map((fact)=>(
+              <li key={fact.label} className="rounded-xl border border-white/[.07] bg-white/[.025] px-2.5 py-2 sm:px-3 sm:py-2.5">
+                <span className="block text-[8.5px] uppercase tracking-[0.18em] text-[var(--gold)] sm:text-[9px]">{fact.label}</span>
+                <span className="mt-1 block text-[11.5px] leading-[1.3] text-[var(--bone-dim)] sm:text-[12.5px]">{fact.value}</span>
+              </li>
+            ))}
+          </ul>:null}
+          {content?.chips?.length?<div className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible lg:mt-5" aria-label="Collection themes">
+            {content.chips.map((chip)=><span key={chip} className="shrink-0 rounded-full border border-[rgba(216,214,211,.16)] bg-white/[.02] px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] text-[var(--bone-dim)]">{chip}</span>)}
           </div>:null}
         </div>
 
-        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3 xl:grid-cols-2">
+        {hasEditTiles?<nav aria-label="Shop by look" data-testid="collection-edit-tiles" className={`grid grid-cols-2 gap-2 sm:h-[300px] sm:gap-2.5 lg:h-[330px] xl:h-full xl:min-h-[320px] ${editTiles.length===2?'sm:grid-cols-2':'sm:grid-cols-3 sm:grid-rows-2'}`}>
           {editTiles.map((tile,index)=>(
-            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-xl border border-white/[.10] bg-[#111117] ${editTiles.length===3&&index===0?'col-span-2 aspect-[8/3] sm:aspect-[8/5] xl:aspect-[32/10]':'aspect-[4/3] sm:aspect-[4/5] xl:aspect-[16/10]'}`}>
-              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(min-width: 1280px) 290px, (min-width: 640px) 25vw, 50vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
-              <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-b from-transparent from-35% to-[rgba(7,7,10,.88)]"/>
-              <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 lg:inset-x-4 lg:bottom-4">
+            <a key={tile.id} href={`#${tile.id}`} className={`group relative block overflow-hidden rounded-[14px] bg-[#111117] shadow-[0_18px_40px_-20px_rgba(0,0,0,.9),inset_0_0_0_1px_rgba(255,255,255,.08)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-[0_26px_50px_-22px_rgba(0,0,0,.95),inset_0_0_0_1px_rgba(212,178,106,.45)] sm:aspect-auto sm:h-full sm:rounded-2xl ${bentoTileClass(editTiles.length,index)}`}>
+              <Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes={index===0?'(min-width: 1280px) 220px, (min-width: 640px) 33vw, 100vw':'(min-width: 1280px) 220px, (min-width: 640px) 33vw, 50vw'} className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045]" style={{objectPosition:tile.objectPosition}}/>
+              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[rgba(7,7,10,.72)] to-transparent"/>
+              <span className="absolute inset-x-2 bottom-2 flex items-center justify-between gap-2 rounded-[10px] border border-white/[.14] bg-[rgba(14,14,19,.46)] py-1.5 pl-2.5 pr-1.5 backdrop-blur-md backdrop-saturate-150 sm:inset-x-2.5 sm:bottom-2.5 sm:rounded-xl sm:py-2 sm:pl-3 sm:pr-2">
                 <span className="min-w-0">
-                  <span className="block text-[9px] uppercase tracking-[0.22em] text-[var(--gold)]">{tile.picks.length} {tile.picks.length===1?'look':'looks'}</span>
-                  <span className="product-card-title mt-1 block text-[16px] leading-[1.05] text-bone sm:text-[17px] lg:text-[20px] xl:text-[22px]">{tile.heading}</span>
+                  <span className="block text-[8px] uppercase tracking-[0.22em] text-[var(--gold)] sm:text-[9px]">{tile.picks.length} {tile.picks.length===1?'look':'looks'}</span>
+                  <span className="feya-serif mt-0.5 line-clamp-2 block text-[15px] font-semibold leading-[1.05] text-bone sm:text-[16px] lg:text-[18px]">{tile.heading}</span>
                 </span>
-                <span aria-hidden="true" className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[rgba(241,236,223,.45)] text-bone transition-colors duration-300 group-hover:border-[var(--gold)] group-hover:bg-[var(--gold)] group-hover:text-[#07070a] lg:flex">→</span>
+                <span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#f1ecdf] text-[11px] text-[#07070a] transition-colors duration-300 group-hover:bg-[var(--gold)] sm:h-8 sm:w-8 sm:text-[13px]">→</span>
               </span>
             </a>
           ))}
@@ -203,7 +230,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=>(
             <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
-              <h2 className="product-card-title text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
+              <h2 className="feya-serif text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
               <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
               {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
                 {tile.picks.map(pick=>(
@@ -223,16 +250,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </section>:null}
 
       <section className="container-feya pb-5 sm:pb-12 lg:pb-16">
-        <div data-testid="collection-snapshot-summary" className="mb-4 flex items-end justify-between gap-3 lg:mb-7 lg:items-end lg:gap-4">
-          <div>
-            <div className="eyebrow-gold">Current collection snapshot</div>
-            <h2 className="mt-1 text-[11px] leading-5 tracking-[.12em] uppercase text-[var(--bone-dim)] lg:mt-3 lg:text-2xl lg:normal-case lg:tracking-normal lg:text-bone">{membershipCount} orderable pieces</h2>
-          </div>
-          <Link href="/shop" data-testid="collection-snapshot-shop-all" className="btn-ghost">Shop all</Link>
-        </div>
+        <h2 data-testid="collection-snapshot-summary" className="sr-only">{membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
-          ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>
+          ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation} filterLayout="drawer"/>
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
@@ -241,7 +262,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=>(
             <article key={tile.id} id={tile.id} className="scroll-mt-28 rounded-xl border border-white/[.08] bg-[#111117] p-5 lg:p-7">
-              <h2 className="product-card-title text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
+              <h2 className="feya-serif text-bone text-[24px] leading-[1.1] lg:text-[28px]">{tile.heading}</h2>
               <p className="mt-3 text-[15px] leading-7 text-[var(--bone-dim)]">{tile.body}</p>
               {tile.picks.length?<ul className="mt-5 grid grid-cols-3 gap-2.5 lg:gap-3">
                 {tile.picks.map(pick=>(

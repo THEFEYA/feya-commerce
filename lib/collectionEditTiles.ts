@@ -31,7 +31,7 @@ export function collectionEditAnchor(heading:string):string{
 export function collectionEditObjectPosition(heading:string):string{
   if(/skirt|fringe|belt|waist|leg/i.test(heading))return '50% 68%';
   if(/mask|headpiece|headdress|horn|hood|helmet|crown/i.test(heading))return '50% 12%';
-  if(/shoulder|pauldron|harness|corset|top/i.test(heading))return '50% 24%';
+  if(/armou?r|warrior|bracer|gauntlet|shoulder|pauldron|harness|corset|top/i.test(heading))return '50% 24%';
   return '50% 30%';
 }
 

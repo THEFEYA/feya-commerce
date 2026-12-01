@@ -4862,6 +4862,14 @@ a.owner-list-row:hover {
   }
 }
 
+/* Two cards per row on phones: compact serif title. */
+@media (max-width: 639px) {
+  .visual-commerce-shell .product-card-title {
+    font-size: 15.5px;
+    line-height: 1.18;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .visual-commerce-shell *,
   .visual-commerce-shell *::before,
@@ -5348,4 +5356,10 @@ a.owner-list-row:hover {
   border-color: rgba(216,181,109,.20);
   background: linear-gradient(90deg, rgba(216,181,109,.12), rgba(216,181,109,.035) 64%, transparent);
   box-shadow: 0 8px 22px -20px rgba(216,181,109,.34) inset;
+}
+
+/* Serif display for collection edit headings (independent of card title sizing). */
+.feya-serif {
+  font-family: 'Cormorant Garamond', Italiana, serif;
+  letter-spacing: .01em;
 }

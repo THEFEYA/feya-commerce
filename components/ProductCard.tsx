@@ -128,7 +128,7 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
       router.prefetch(href);
     }
   };
-  const cardSizes = '(max-width: 639px) calc(100vw - 48px), (max-width: 1023px) calc(50vw - 32px), (max-width: 1279px) calc(25vw - 28px), (max-width: 1600px) calc(20vw - 20px), 285px';
+  const cardSizes = '(max-width: 639px) calc(50vw - 26px), (max-width: 1023px) calc(50vw - 32px), (max-width: 1279px) calc(25vw - 28px), (max-width: 1600px) calc(20vw - 20px), 285px';
 
   return (
     <Link
@@ -150,7 +150,7 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
         {primary ? <Image src={primary} alt={p.primary_image_alt || title} fill sizes={cardSizes} loading="lazy" className={primaryClassName} /> : <div className="h-full grid place-items-center text-sm text-[var(--smoke)]">Missing image</div>}
         {hoverRequested && video ? <video src={video} muted playsInline loop preload="metadata" onCanPlay={() => setHoverReady(true)} className="hover-media absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> : hoverRequested && cleanSwap ? <Image src={cleanSwap} alt="" fill sizes={cardSizes} loading="lazy" onLoad={() => setHoverReady(true)} className="hover-media absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" /> : null}
       </div>
-      <div className="flex flex-col gap-1.5 px-4 py-4 lg:px-5 lg:py-5">
+      <div className="flex flex-col gap-1.5 px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-5">
         <h3 className="product-card-title text-bone text-[18px] lg:text-[19px] leading-[1.15] line-clamp-2 min-h-[2.45em]" title={title}>{title}</h3>
         <div className="flex items-center justify-between gap-2 mt-0.5">
           <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-[var(--smoke)] min-w-0"><span className="truncate">{worldLabel(p)}</span></div>
@@ -165,7 +165,7 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
           </div>
         </div> : null}
         {requiresExplanation ? <div className="text-[10px] tracking-[0.04em] text-[#d4bb85]">Available in {availableNotShown.join(' or ')}</div> : null}
-        <div className="flex items-end justify-between mt-2.5 pt-2.5 border-t border-[rgba(216,214,211,0.10)] gap-2"><SalePrice regular={regular} sale={sale} currency={currency} variant="card" testidPrefix={`card-price-${slug}`} /><span className="inline-flex items-center gap-1 text-[10.5px] tracking-[0.22em] uppercase text-[#C8C2B5] group-hover:text-white group-hover:gap-1.5 transition-all shrink-0">View <ArrowUpRight size={12} /></span></div>
+        <div className="flex items-end justify-between mt-1.5 pt-2 sm:mt-2.5 sm:pt-2.5 border-t border-[rgba(216,214,211,0.10)] gap-2"><SalePrice regular={regular} sale={sale} currency={currency} variant="card" testidPrefix={`card-price-${slug}`} /><span className="max-sm:hidden inline-flex items-center gap-1 text-[10.5px] tracking-[0.22em] uppercase text-[#C8C2B5] group-hover:text-white group-hover:gap-1.5 transition-all shrink-0">View <ArrowUpRight size={12} /></span></div>
       </div>
     </Link>
   );

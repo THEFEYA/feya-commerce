@@ -29,7 +29,7 @@ test('anchors are stable ASCII slugs and tile crops follow the edited garment',(
   assert.equal(collectionEditAnchor('Outfits for New Year’s Eve and indoor winter raves'),'edit-outfits-for-new-years-eve-and-indoor-winter-raves');
   assert.equal(collectionEditObjectPosition('Goddess and skirt sets'),'50% 68%');
   assert.equal(collectionEditObjectPosition('Horned headpieces'),'50% 12%');
-  assert.equal(collectionEditObjectPosition('Desert warrior armor'),'50% 30%');
+  assert.equal(collectionEditObjectPosition('Electric glow pieces'),'50% 30%');
 });
 
 test('collection layout D: tiles beside the title, edit copy below the catalog, nothing dropped',()=>{
@@ -40,6 +40,10 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
   const related=page.indexOf('data-testid="collection-related-links"');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
+  assert.match(page,/filterLayout="drawer"/);
+  assert.match(page,/ORDER_FACTS/);
+  assert.match(page,/publicEyebrow\(candidate\.eyebrow\)/);
+  assert.doesNotMatch(page,/Current collection snapshot/);
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
   assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
@@ -50,4 +54,27 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(intro,/max-sm:line-clamp-3/);
   assert.doesNotMatch(intro,/sm:line-clamp-none/);
   assert.match(intro,/\{text\}/);
+});
+
+test('collection panel facts reuse approved fulfilment copy only',()=>{
+  const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
+  const doctrine=readFileSync('lib/thefeyaSeoDoctrine.ts','utf8');
+  assert.match(doctrine,/Production usually takes 3–5 days\./);
+  assert.match(page,/Production 3–5 days/);
+  assert.match(doctrine,/For custom measurements or a special fit request, add the details to your order note\./);
+  assert.match(page,/Measurements in your order note/);
+  assert.match(page,/6–9 business days after dispatch/);
+});
+
+test('ShopClient drawer layout and compact filtered hero',()=>{
+  const shop=readFileSync('components/ShopClient.tsx','utf8');
+  assert.match(shop,/filterLayout = 'sidebar'/);
+  assert.match(shop,/drawerFilters \? null : <aside/);
+  assert.match(shop,/data-testid="shop-filtered-hero"/);
+  assert.match(shop,/Find your piece\./);
+});
+
+test('armor edits crop to the shoulders and arm guards',()=>{
+  assert.equal(collectionEditObjectPosition('Desert warrior armor'),'50% 24%');
+  assert.equal(collectionEditObjectPosition('Men’s desert armor'),'50% 24%');
 });
