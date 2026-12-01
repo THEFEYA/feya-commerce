@@ -21,7 +21,7 @@ async function readCollectionContentPacks(){
   const winter=await Promise.all(['mens-rave-outfits','edc-outfits','carnival-costumes'].map(async(slug)=>
     JSON.parse(await readFile(new URL(`../../docs/search/${slug}-content-20261130.json`,import.meta.url),'utf8'))));
   // Owner-approved copy rewrites replace the Phase E draft for the same path (the live page version follows the rewrite).
-  const rewrites=await Promise.all(['rave-outfits-content-20261201'].map(async(file)=>
+  const rewrites=await Promise.all(['rave-outfits-content-20261201','festival-outfits-content-20261201','costume-masks-content-20261201','bodysuits-content-20261201','performance-costumes-content-20261201','festival-skirts-content-20261201'].map(async(file)=>
     JSON.parse(await readFile(new URL(`../../docs/search/${file}.json`,import.meta.url),'utf8'))));
   const rewritten=new Map(rewrites.map((page:any)=>[page.path,page]));
   const pages=original.pages.map((page:any)=>rewritten.get(page.path)||page);

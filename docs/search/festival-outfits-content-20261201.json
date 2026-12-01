@@ -1,0 +1,143 @@
+{
+ "contract_version": "search_landing_copy_rewrite_v1",
+ "status": "OWNER_APPROVED",
+ "approved_on": "2026-12-01",
+ "approval": "owner chat 2026-12-01 10:37 (rewrite the other collections the same way) and 11:06 (publish without waiting for further approval), plan doc section 7e, issue 145",
+ "supersedes": {
+  "path": "/collections/festival-outfits",
+  "page_version": 3
+ },
+ "page_version": 4,
+ "release": "Search Release v17 (rebinds this path to v4; all other items carried from v16)",
+ "path": "/collections/festival-outfits",
+ "primary_cluster": "QC_US_EN_FESTIVAL_OUTFITS",
+ "seo_title": "Festival Outfits & Costume Sets, Made to Order | TheFEYA",
+ "h1": "Festival Outfits",
+ "meta_description": "Shop festival outfits made to order: gold and silver costume sets, holographic looks, warrior armor and accessories for music festivals, Burning Man and raves.",
+ "intro": "Our festival outfits are full costume sets and single pieces for music festivals, desert events and themed parties. Choose a gold or silver set, a holographic look or warrior armor, then add accessories. There are looks for women, men and couples. Every piece is made to order, so plan about four weeks ahead.",
+ "chips": [
+  "Shoulders",
+  "Skirts",
+  "Tops",
+  "Gold",
+  "Silver",
+  "Futuristic"
+ ],
+ "modules": [
+  {
+   "heading": "Gold and silver festival sets",
+   "body": "A metallic top, skirt and shoulders give you a finished look in one order. Gold reads warm in sunset photos, and silver suits night stages and light shows.",
+   "picks": [
+    {
+     "product_id": "330fd9bc-f3d0-4eec-8e98-b36fb490b486",
+     "label": "Gold skirt and top set"
+    },
+    {
+     "product_id": "9d1d101d-e1d1-48fd-ac41-65c07dd5ce05",
+     "label": "Silver skirt and top set"
+    },
+    {
+     "product_id": "481ca9fa-1100-439d-b52b-80caadba52a9",
+     "label": "Gold goddess skirt and top set"
+    }
+   ]
+  },
+  {
+   "heading": "Holographic and fringe looks",
+   "body": "Holographic panels change color with every move, and long fringe swings when you dance. Both come alive at night, under festival lights.",
+   "picks": [
+    {
+     "product_id": "5602d557-9d98-454b-bc98-9b9ea84b442f",
+     "label": "Holographic festival outfit"
+    },
+    {
+     "product_id": "ad0e3743-70cf-4b59-9da6-88080d7f3651",
+     "label": "White holographic skirt and top set"
+    },
+    {
+     "product_id": "ffbf1db6-6fae-4606-afbe-013415d6421d",
+     "label": "Gold fringe outfit"
+    }
+   ]
+  },
+  {
+   "heading": "Warrior armor for desert festivals",
+   "body": "Layered shoulders, arm guards and armor skirts create a warrior character for Burning Man and other desert events. Full sets are made for women and for men.",
+   "picks": [
+    {
+     "product_id": "b524764b-6dba-4c51-be55-f1ec92fc60cf",
+     "label": "Gold warrior armor for women"
+    },
+    {
+     "product_id": "f44cb59b-1632-4c86-b376-8afd205a6e63",
+     "label": "Gold warrior armor for men"
+    },
+    {
+     "product_id": "bffb3644-a34d-437d-accc-4a661d1cac6f",
+     "label": "White futuristic armor set"
+    }
+   ]
+  },
+  {
+   "heading": "Matching looks and accessories",
+   "body": "Couples can order matching outfits in the same finish. A harness, a belt or a headpiece adds detail to a simple top or bodysuit.",
+   "picks": [
+    {
+     "product_id": "057fbd51-52f5-4404-b126-e5d75b8599f4",
+     "label": "Gold matching couple outfits"
+    },
+    {
+     "product_id": "11bb0057-8c1f-4347-8c03-46856df0653c",
+     "label": "Black harness with garters"
+    },
+    {
+     "product_id": "2b8d122f-5830-4bc6-8e11-7e3ae594c9b2",
+     "label": "Gold headpiece and costume set"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "collection-copy-20261201",
+ "related_links": [
+  {
+   "href": "/collections/festival-skirts",
+   "anchor": "Festival skirts"
+  },
+  {
+   "href": "/collections/rave-outfits",
+   "anchor": "Rave outfits"
+  },
+  {
+   "href": "/collections/burning-man-outfits",
+   "anchor": "Burning Man looks"
+  },
+  {
+   "href": "/collections/shoulder-armor",
+   "anchor": "Shoulder armor"
+  },
+  {
+   "href": "/collections/edc-outfits",
+   "anchor": "EDC outfits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What should I wear to a music festival?",
+   "a": "Pick an outfit you can walk and dance in all day, then bring one layer for the night. Comfortable closed shoes help on grass, sand and dust. Metallic and holographic pieces look best in the evening, under stage lights."
+  },
+  {
+   "q": "Can I order a complete festival set?",
+   "a": "Yes. Many designs come as a full set, and others are sold as single pieces or smaller combinations. Each product page lists the pieces you can order."
+  },
+  {
+   "q": "Do all colors and materials cost the same?",
+   "a": "Most color and material choices do not change the price, but some do. The product page shows the price for the exact options you pick."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days. Standard shipping takes 10–14 business days, and express takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD"
+}
