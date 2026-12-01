@@ -12,6 +12,8 @@ import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
+import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
+import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
 import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
 import {collectionEditFilters} from '@/lib/collectionEditFilters';
 import {ProductCard} from '@/components/ProductCard';
@@ -169,6 +171,17 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     if(cover?.primary_image_url)heroTiles.splice(1,0,{key:'related-'+relatedTile.href,href:relatedTile.href,filter:'collection',label:relatedTile.label,imageUrl:cover.primary_image_url,imageAlt:cover.primary_image_alt||relatedTile.label,objectPosition:'50% 24%'});
   }
   const hasEditTiles=heroTiles.length>=2;
+  // This owner review stays preview-only, with the current governed look links.
+  const shoulderHeroPreview=candidate.slug==='shoulder-armor'&&heroTiles.length===4;
+  const previewChips=(content?.chips||[]).flatMap(label=>{
+    const f=defaultShopFilters();
+    if(label==='Gold'||label==='Silver')f.color=[label];
+    else if(label==='Futuristic'||label==='Glam')f.style=[label];
+    else if(label==='Warrior')f.persona=[label];
+    else return [];
+    return [{label,href:catalogPageHref(1,f,path)+'#catalog'}];
+  });
+
 
   const breadcrumbLd={
     '@context':'https://schema.org',
@@ -218,7 +231,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    <section className="container-feya pb-4 lg:pb-6">
+    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:<section className="container-feya pb-4 lg:pb-6">
       <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
@@ -241,7 +254,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           ))}
         </nav>:null}
       </div>
-    </section>
+    </section>}
 
     {showSearchPreviewStatus?<section className="container-feya pb-8">
       <div className="rounded-xl border border-[rgba(212,178,106,.24)] bg-[rgba(212,178,106,.055)] p-5 text-[13px] leading-6 text-[var(--bone-dim)]">
