@@ -25,7 +25,14 @@ async function readCollectionContentPacks(){
     JSON.parse(await readFile(new URL(`../../docs/search/${file}.json`,import.meta.url),'utf8'))));
   const rewritten=new Map(rewrites.map((page:any)=>[page.path,page]));
   const pages=original.pages.map((page:any)=>rewritten.get(page.path)||page);
-  return {...original,pages:[...pages,mensHarness,...winter]};
+  // Owner request 2026-12-01: longer panel intros replace only the intro field.
+  const panel=JSON.parse(await readFile(new URL('../../docs/search/collection-panel-intros-20261201.json',import.meta.url),'utf8'));
+  const intros=new Map(panel.pages.map((page:any)=>[page.path,page.intro]));
+  const current=new Map(APPROVED_SEARCH_OWNER_RENAMES.map((route)=>[route.previousPath,route.currentPath]));
+  const livePath=(path:string)=>current.get(path)||path;
+  const all=[...pages,mensHarness,...winter].map((page:any)=>intros.has(livePath(page.path))?{...page,intro:intros.get(livePath(page.path))}:page);
+  assert.equal(all.filter((page:any)=>intros.has(livePath(page.path))).length,panel.pages.length);
+  return {...original,pages:all};
 }
 
 test('Versioned content packs cover every and only current business-case collection',async()=>{
@@ -49,7 +56,8 @@ test('Phase E packs satisfy deterministic content-quality bounds without keyword
     assert.ok(page.seo_title.length>=25&&page.seo_title.length<=65,page.path+': title length');
     assert.ok(page.meta_description.length>=120&&page.meta_description.length<=170,page.path+': meta length');
     const introWords=String(page.intro).trim().split(/\s+/).length;
-    assert.ok(introWords>=40&&introWords<=100,page.path+': intro length');
+    // The collection panel intro fills the left column beside the photo tiles (owner, 2026-12-01).
+    assert.ok(introWords>=40&&introWords<=125,page.path+': intro length');
     assert.ok(page.modules.length>=2,page.path+': useful modules');
     assert.ok(page.related_links.length>=3,page.path+': related links');
     assert.ok(page.faq.length<=4,page.path+': FAQ is selective');

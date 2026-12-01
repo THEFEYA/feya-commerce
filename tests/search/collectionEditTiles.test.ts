@@ -40,14 +40,15 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
   const related=page.indexOf('data-testid="collection-related-links"');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
-  assert.match(page,/filterLayout="drawer"/);
-  assert.match(page,/ORDER_FACTS/);
+  assert.doesNotMatch(page,/filterLayout/);
+  assert.doesNotMatch(page,/ORDER_FACTS|How ordering works/);
   assert.match(page,/publicEyebrow\(candidate\.eyebrow\)/);
   assert.doesNotMatch(page,/Current collection snapshot/);
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
   assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
-  assert.match(page,/href=\{`#\$\{tile\.id\}`\}/);
+  assert.match(page,/href:`#\$\{tile\.id\}`/);
+  assert.match(page,/href=\{tile\.href\}/);
   assert.match(page,/id=\{tile\.id\}/);
   assert.match(page,/collectionEditTilesWithCover\(editEntries\)\.slice\(0,4\)/);
   const intro=readFileSync('components/CollectionIntroText.tsx','utf8');
@@ -56,20 +57,11 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(intro,/\{text\}/);
 });
 
-test('collection panel facts reuse approved fulfilment copy only',()=>{
-  const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
-  const doctrine=readFileSync('lib/thefeyaSeoDoctrine.ts','utf8');
-  assert.match(doctrine,/Production usually takes 3–5 days\./);
-  assert.match(page,/Production 3–5 days/);
-  assert.match(doctrine,/For custom measurements or a special fit request, add the details to your order note\./);
-  assert.match(page,/Measurements in your order note/);
-  assert.match(page,/6–9 business days after dispatch/);
-});
-
-test('ShopClient drawer layout and compact filtered hero',()=>{
+test('ShopClient keeps the filter sidebar and adds a compact filtered hero',()=>{
   const shop=readFileSync('components/ShopClient.tsx','utf8');
-  assert.match(shop,/filterLayout = 'sidebar'/);
-  assert.match(shop,/drawerFilters \? null : <aside/);
+  assert.doesNotMatch(shop,/filterLayout|drawerFilters/);
+  assert.match(shop,/<aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">/);
+  assert.match(shop,/grid grid-cols-2 gap-x-2\.5/);
   assert.match(shop,/data-testid="shop-filtered-hero"/);
   assert.match(shop,/Find your piece\./);
 });
@@ -77,4 +69,14 @@ test('ShopClient drawer layout and compact filtered hero',()=>{
 test('armor edits crop to the shoulders and arm guards',()=>{
   assert.equal(collectionEditObjectPosition('Desert warrior armor'),'50% 24%');
   assert.equal(collectionEditObjectPosition('Men’s desert armor'),'50% 24%');
+});
+
+test('hero tiles: thin bottom caption, one line, gold arrow, governed related tile',()=>{
+  const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
+  assert.match(page,/absolute inset-x-0 bottom-0 z-10 flex h-10/);
+  assert.match(page,/font-tall min-w-0 truncate/);
+  assert.match(page,/<ArrowUpRight size=\{15\}/);
+  assert.doesNotMatch(page,/rounded-full bg-\[#f1ecdf\]/);
+  assert.match(page,/relatedLinks\.some\(link=>link\.href===relatedTile\.href\)/);
+  assert.match(page,/'festival-outfits':\{href:'\/collections\/burning-man-outfits'/);
 });
