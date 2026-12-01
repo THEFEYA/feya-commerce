@@ -26,9 +26,14 @@ test('public trust shell uses confirmed store contact and does not invent seller
   assert.doesNotMatch(about,/Seller-Online LLC|contracting seller|legal entity/i);
 });
 
-test('collection previews expose crawlable pre-order trust links',async()=>{
+test('collection pages keep crawlable pre-order trust links (footer, owner 2026-12-01)',async()=>{
+  // The separate "Before you order" strip was removed at the owner's request; the
+  // same five links are rendered on every collection page by the shared Footer.
   const page=await readFile(new URL('../../app/collections/[slug]/page.tsx',import.meta.url),'utf8');
+  const footer=await readFile(new URL('../../components/Footer.tsx',import.meta.url),'utf8');
+  assert.match(page,/<Footer\/>/);
+  assert.doesNotMatch(page,/Before you order|collection-preorder-links/);
   for(const href of ['/size-guide','/care','/shipping','/returns','/contact']){
-    assert.ok(page.includes('href="'+href+'"'),'missing trust link '+href);
+    assert.ok(footer.includes("'"+href+"'"),'footer missing trust link '+href);
   }
 });
