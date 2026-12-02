@@ -14,8 +14,7 @@
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:clamp(13px,1.34vw,23px);width:max-content;max-width:min(calc(100vw - 32px),38vw)}
 .chips a,.chips span{display:block;padding:5px 10px;border:1px solid #ffffff36;border-radius:30px;font-size:clamp(8px,.59vw,10px);letter-spacing:.04em;text-transform:uppercase;color:#f0e9df;text-decoration:none;background:#171413a0;white-space:nowrap}
 .chips a:hover,.chips a:focus-visible{border-color:#e6bc76;color:#ffe4ad}
-.hero[data-long-lead] .copy{top:11%}
-.hero[data-long-lead] .intro{font-size:clamp(10.5px,.88vw,15px);line-height:1.4}
+@media(min-width:900px){.hero[data-long-lead] .intro{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
 
 .tiles{position:absolute;z-index:2;inset:0;pointer-events:none}
 .tile{position:absolute;display:block;min-width:0;min-height:0;pointer-events:none;outline-offset:3px;isolation:isolate}
@@ -70,7 +69,7 @@
   .hero{height:auto;min-height:0;display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:12px}
   .backdrop{width:150%;left:-24%;height:330px}
   .copy{position:relative;left:0;top:0;padding:24px 12px 17px;width:59%;min-height:300px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
-  .hero[data-long-lead] .copy{top:0}
+  .hero[data-long-lead] .intro{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
   .copy h1{font-size:calc(clamp(38px,7vw,65px) * var(--fit,1));margin-bottom:13px}
   .intro,.hero[data-long-lead] .intro{font-size:12px;line-height:1.42;max-width:100%;margin-bottom:14px}
   .eyebrow{font-size:9px;margin-bottom:10px}

@@ -105,7 +105,7 @@
 /* Template additions (owner canon 2026-12-02). */
 .portrait img{object-fit:cover}
 .panel:not(:has(.portrait)) {grid-template-columns:0 minmax(0,1fr) 42%}
-.wide{grid-column:1/-1;grid-template-columns:20% minmax(0,1fr) 58%;min-height:clamp(300px,20vw,360px)}
+.wide{grid-column:1/-1;grid-template-columns:22% minmax(0,1fr) 52%;min-height:clamp(300px,20vw,360px)}
 .wide .portrait{width:29%}
 .wide .products{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:650px) and (max-width:1279px){.wide{grid-template-columns:29% minmax(0,1fr) 40%}.wide .portrait{width:39%}.wide .products{grid-template-columns:repeat(2,minmax(0,1fr))}.wide .mini:nth-child(n+3){display:none}}

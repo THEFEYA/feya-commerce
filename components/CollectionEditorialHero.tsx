@@ -49,10 +49,13 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
   const layout=slots(shown.length);
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=split?.[1]||intro;
-  const rest=split?.[2]||'';
+  // A long first sentence is shown in three lines; the disclosure then carries
+  // the full governed intro so no copy is dropped from the page.
+  const longLead=lead.length>165;
+  const rest=longLead?intro:split?.[2]||'';
   const fit=titleFit(title);
   return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-editorial-hero">
-    <div className={styles.hero} data-long-lead={lead.length>165?'true':undefined}>
+    <div className={styles.hero} data-long-lead={longLead?'true':undefined}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
         <clipPath id="feya-ed-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>
