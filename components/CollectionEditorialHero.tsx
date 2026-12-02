@@ -1,0 +1,101 @@
+'use client';
+
+import Link from 'next/link';
+import Image from 'next/image';
+import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import styles from './CollectionEditorialHero.module.css';
+
+/**
+ * Owner canon 2026-12-02: every collection uses the approved Shoulder Armor
+ * editorial composition (slanted 2x2 look tiles with a glowing frame, image swap
+ * on hover, portrait between copy and tiles, quiet "More about" disclosure).
+ * Shoulder Armor itself keeps its locked component and artwork; this is the
+ * shared template for the other collections. Until editorial art exists, the
+ * tiles and portrait use the collection's own product photos.
+ */
+export type EditorialHeroTile={
+  key:string;href:string;filter:string;label:string;sub:string;
+  imageUrl:string;imageAlt:string;objectPosition:string;
+  hoverImageUrl?:string|null;
+};
+export type EditorialChip={label:string;href:string|null};
+export type EditorialPortrait={imageUrl:string;imageAlt:string;objectPosition?:string;cutout?:boolean};
+
+const SLANT_LEFT='M .13 .005 H .956 Q .997 .005 .986 .085 L .892 .918 Q .882 .995 .842 .995 H .043 Q .003 .995 .013 .915 L .107 .082 Q .116 .005 .13 .005 Z';
+const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955 .995 H .042 Q .003 .995 .013 .915 L .107 .082 Q .116 .005 .13 .005 Z';
+// A wide tile spans two slots: same slant angle, so half the relative offset.
+const SLANT_WIDE='M .065 .005 H .978 Q .998 .005 .998 .09 V .91 Q .998 .995 .978 .995 H .021 Q .002 .995 .007 .915 L .054 .082 Q .058 .005 .065 .005 Z';
+
+type Slot={cls:string;path:'left'|'right'|'wide'};
+// 4 tiles: the approved 2x2. 3 tiles: two on top, one wide below.
+// 2 tiles: two wide rows. Extra looks appear in "Shop by look" below the catalog.
+function slots(count:number):Slot[]{
+  if(count>=4)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'s2',path:'left'},{cls:'s3',path:'right'}];
+  if(count===3)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'wideBottom',path:'wide'}];
+  return [{cls:'wideTop',path:'wide'},{cls:'wideBottom',path:'wide'}];
+}
+
+// Titles keep the approved two-line display size; long words shrink to fit the column.
+function titleFit(title:string){
+  const words=title.trim().split(/\s+/);
+  let best=title.length;
+  for(let i=1;i<words.length;i++)best=Math.min(best,Math.max(words.slice(0,i).join(' ').length,words.slice(i).join(' ').length));
+  if(words.length===1)best=title.length;
+  return Math.max(.7,Math.min(1,9/best));
+}
+
+export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrait}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null}){
+  const shown=tiles.slice(0,4);
+  const layout=slots(shown.length);
+  const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
+  const lead=split?.[1]||intro;
+  const rest=split?.[2]||'';
+  const fit=titleFit(title);
+  return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-editorial-hero">
+    <div className={styles.hero} data-long-lead={lead.length>165?'true':undefined}>
+      <svg className={styles.clipDefs} aria-hidden="true"><defs>
+        <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
+        <clipPath id="feya-ed-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>
+        <clipPath id="feya-ed-slant-wide" clipPathUnits="objectBoundingBox"><path d={SLANT_WIDE}/></clipPath>
+      </defs></svg>
+      <svg className={styles.backdrop} viewBox="0 0 1672 440" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="feya-ed-arc-stroke" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#b77a38" stopOpacity=".15"/><stop offset=".40" stopColor="#f3aa55" stopOpacity=".65"/><stop offset=".83" stopColor="#fff0c5"/><stop offset="1" stopColor="#ba793c" stopOpacity=".15"/></linearGradient>
+          <filter id="feya-ed-arc-glow" x="-60%" y="-50%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+          <linearGradient id="feya-ed-bottom-glow"><stop stopColor="#ae6b30" stopOpacity="0"/><stop offset=".27" stopColor="#ffc777" stopOpacity=".8"/><stop offset=".50" stopColor="#d29650" stopOpacity=".25"/><stop offset="1" stopColor="#ae6b30" stopOpacity="0"/></linearGradient>
+        </defs>
+        <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="#ec9e4b" strokeWidth="15" opacity=".55" filter="url(#feya-ed-arc-glow)"/>
+        <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="url(#feya-ed-arc-stroke)" strokeWidth="2.3"/>
+        <path d="M0 439 H1672" stroke="url(#feya-ed-bottom-glow)" strokeWidth="3"/>
+      </svg>
+      <div className={styles.copy}>
+        <div className={styles.eyebrow}>{eyebrow}</div>
+        <h1 style={{['--fit' as string]:fit}}>{title}</h1>
+        <p className={styles.intro}>{lead}</p>
+        <a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>
+        {chips.length?<nav className={styles.chips} aria-label="Collection themes">{chips.map(c=>c.href?<Link key={c.label} href={c.href} prefetch={false}>{c.label}</Link>:<span key={c.label}>{c.label}</span>)}</nav>:null}
+      </div>
+      <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
+        {shown.map((tile,index)=>{
+          const slot=layout[index]||layout[layout.length-1];
+          return <Link className={`${styles.tile} ${styles[slot.cls]}`} data-slant={slot.path} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
+            <div className={styles.tileSurface}>
+              <div className={styles.pictures}>
+                <div className={styles.photo}>
+                  <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(max-width: 899px) 30vw, 16vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes="(max-width: 899px) 30vw, 16vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
+                </div>
+              </div>
+              <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>
+            </div>
+            <svg className={styles.frame} viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path d={slot.path==='wide'?SLANT_WIDE:slot.path==='right'?SLANT_RIGHT:SLANT_LEFT} fill="none" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke"/></svg>
+          </Link>;
+        })}
+      </nav>
+      {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} aria-hidden="true">
+        <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
+      </div>:null}
+    </div>
+    {rest?<details className={styles.more} data-testid="collection-editorial-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
+  </section>;
+}

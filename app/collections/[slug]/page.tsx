@@ -13,11 +13,13 @@ import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
+import {CollectionEditorialHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionEditorialHero';
+import {CollectionEditorialLooks,CollectionEditorialFaq,type EditorialLookPreset} from '@/components/CollectionEditorialLooks';
 import {ShoulderArmorLooks,ShoulderArmorFaq,hasShoulderLookLayout,shoulderLookPreset} from '@/components/ShoulderArmorLooks';
 import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
 import {shoulderCollectionProducts,clarifyShoulderFaq} from '@/lib/shoulderCollectionScope';
 import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
-import {collectionEditFilters} from '@/lib/collectionEditFilters';
+import {collectionEditFilters,collectionEditFilterCandidates} from '@/lib/collectionEditFilters';
 import {ProductCard} from '@/components/ProductCard';
 import {isApprovedV13Presentation} from '@/lib/approvedV13Presentation';
 import {ShopClient} from '@/components/ShopClient';
@@ -205,6 +207,32 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     else return [];
     return [{label,href:catalogPageHref(1,f,path)+'#catalog'}];
   });
+  // Owner canon 2026-12-02: every other collection with look tiles uses the
+  // approved Shoulder Armor editorial template (hero, Shop by look, FAQ).
+  const editorial=!shoulderHeroPreview&&!compactShoulder&&hasEditTiles&&editEntries.length>0;
+  const editorialPresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
+    const filter=lookFilters.get(entry.id);
+    return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,filters:filter.filters,labels:filter.values}:null];
+  }));
+  const editorialTiles:EditorialHeroTile[]=editorial?heroTiles.map(tile=>{
+    const entry=editEntries.find(item=>item.id===tile.key);
+    const preset=entry?editorialPresets.get(entry.id):null;
+    const count=preset?filterShopProducts(products,preset.filters).length:0;
+    const hover=entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
+    const sub=!entry?'Collection':preset?`${preset.labels.join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
+    return {...tile,sub,hoverImageUrl:hover};
+  }):[];
+  const editorialPortrait=(()=>{
+    if(!editorial)return null;
+    const used=new Set(editorialTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
+    const pick=products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
+    return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
+  })();
+  const editorialChips:EditorialChip[]=editorial?(content?.chips||[]).map(label=>{
+    const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
+    return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
+  }):[];
+  const quietLayout=compactShoulder||editorial;
 
 
   const breadcrumbLd={
@@ -241,7 +269,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)}/>
     {collectionLd?<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collectionLd)}/>:null}
 
-    <section className="container-feya pt-24 pb-3 lg:pt-28 lg:pb-4" style={compactShoulder?{paddingTop:76,paddingBottom:12}:undefined}>
+    <section className="container-feya pt-24 pb-3 lg:pt-28 lg:pb-4" style={quietLayout?{paddingTop:76,paddingBottom:12}:undefined}>
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[var(--smoke)]">
         {breadcrumbs.map((crumb,index)=>(
           <span key={crumb.href} className="inline-flex items-center gap-2">
@@ -254,7 +282,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:<section className="container-feya pb-4 lg:pb-6">
+    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorialTiles} chips={editorialChips} portrait={editorialPortrait}/>:<section className="container-feya pb-4 lg:pb-6">
       <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
@@ -279,7 +307,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </div>
     </section>}
 
-    {showSearchPreviewStatus?<section className="container-feya pb-8">
+    {showSearchPreviewStatus&&!editorial?<section className="container-feya pb-8">
       <div className="rounded-xl border border-[rgba(212,178,106,.24)] bg-[rgba(212,178,106,.055)] p-5 text-[13px] leading-6 text-[var(--bone-dim)]">
         <span className="text-bone">Preview:</span> 
         {`page version v${version} and its immutable product membership are rendered together.`}
@@ -295,7 +323,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={compactShoulder?{paddingBottom:8}:undefined}>
+      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={quietLayout?{paddingBottom:8}:undefined}>
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
@@ -303,14 +331,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
-      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks entries={editEntries} products={products} presets={editorialPresets}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
         </div>
       </section>:null}
 
-      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={compactShoulder?{paddingBottom:20}:undefined}>
+      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={quietLayout?{paddingBottom:20}:undefined}>
         <div className="rounded-xl border border-[rgba(216,214,211,.12)] bg-[rgba(255,255,255,.015)] px-4 py-3.5 sm:px-6 sm:py-4 lg:flex lg:items-center lg:gap-8">
           <div className="eyebrow-gold shrink-0">Explore related collections</div>
           <nav aria-label="Related collections" data-testid="collection-related-links" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0.5 lg:mt-0">
@@ -324,7 +352,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>
 
-      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:<section className={visualFaqPreview
+      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionEditorialFaq faq={content.faq}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'
         : 'container-feya pb-16 lg:pb-24'}>
         <div className="max-w-4xl">
@@ -344,5 +372,5 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
     <Footer/>
   </>;
-  return compactShoulder?pageBody:<main className="visual-commerce-shell relative min-h-screen"><Header/>{pageBody}</main>;
+  return compactShoulder?pageBody:<main className={`visual-commerce-shell relative min-h-screen ${editorial?'overflow-x-clip':''}`}><Header/>{pageBody}</main>;
 }
