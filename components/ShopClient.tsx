@@ -657,7 +657,7 @@ export function ShopClient({
         </p>
       </section> : null}
 
-      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-6 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
+      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-2 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
         <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
           <CatalogFilterPanel {...panelProps} />
         </aside>

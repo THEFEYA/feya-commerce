@@ -81,3 +81,16 @@
 @media(min-width:650px) and (max-width:1279px){.panel{grid-template-columns:29% minmax(0,1fr) 40%;min-height:315px;gap:16px;padding:17px}.portrait{width:39%}.body{font-size:14px}}
 @media(max-width:649px){.section{padding-block:6px 20px}.guide{margin-bottom:12px}.grid{gap:12px}.panel{grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(198px,auto) auto;min-height:0;gap:10px;padding:10px}.portrait{width:57%;height:216px}.copy{padding:8px 0 10px}.copy::before{inset:2px -2px 2px -9px}.body{font-size:12px;margin-bottom:9px}.products{grid-row:2;grid-column:1/-1}.faqGrid{grid-template-columns:1fr;gap:9px}.faqSection{padding-block:0 24px}.question summary{padding:12px;font-size:14px}.question p{padding:0 12px 13px}.title{margin-bottom:8px}}
 @media(prefers-reduced-motion:reduce){.question summary svg{transition:none}}
+
+/* Owner-approved FAQ: quiet horizontal rules, not outlined CTA buttons.
+ * Two independent columns retain native disclosure and the original answers. */
+.faqGrid{gap:28px;align-items:start}
+.faqSection .headingRow{margin-bottom:11px}
+.faqColumn{gap:0;border-top:1px solid rgba(216,214,211,.13)}
+.question,.question[open]{border:0;border-bottom:1px solid rgba(216,214,211,.13);border-radius:0;background:transparent;box-shadow:none}
+.question summary{min-height:48px;padding:12px 0;font-size:15px;line-height:1.4;color:#e3dfd9}
+.question summary:hover{color:#fff}
+.question summary svg{width:16px;height:16px;color:#b9a17c}
+.question summary:focus-visible{outline:1px solid #d4b26a;outline-offset:3px;border-radius:0}
+.question p{margin:0;padding:0 24px 14px 0;font-size:14px;line-height:1.55;color:#c7c0b9}
+@media(max-width:649px){.faqGrid{grid-template-columns:1fr;gap:0}.faqColumn+.faqColumn{border-top:0}.question summary{padding:11px 0;font-size:14px;min-height:46px}.question p{padding:0 20px 12px 0;font-size:13px}}
