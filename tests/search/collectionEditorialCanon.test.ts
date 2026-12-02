@@ -47,3 +47,23 @@ test('editorial canon is explicit and derives matching preset labels and product
   if(strict)assert.equal(strict.looks[0].href,null,'never silently broaden owner-approved filter');
 
 });
+
+
+test('performance editorial canon uses actual collection facets without leaking into other routes',()=>{
+  const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>)=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',facets:{subtypes:[],performance:[],dance:[],personas:[],...facets}} as unknown as StorefrontProduct);
+  const products=[p('head1',{subtypes:['Headpiece']}),p('head2',{subtypes:['Headpiece']}),p('dance1',{dance:['Go-Go Dancer']}),p('dance2',{dance:['Go-Go Dancer']}),p('robot1',{personas:['Robot']}),p('robot2',{personas:['Robot']}),p('drag1',{performance:['Drag Queen']}),p('drag2',{performance:['Drag Queen']}),p('other',{})];
+  const headings=['Showgirl and headpiece sets','Dance and go-go costumes','Robot, sci-fi and armor looks','Drag and character costumes'];
+  const picks=[['head1','head2'],['dance1','dance2'],['robot1','robot2'],['drag1','drag2']];
+  const entries=headings.map((heading,i)=>({id:'edit-stage-'+i,heading,body:'approved copy',picks:picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+  const model=buildCollectionEditorialCanon('performance-costumes',entries,products,'/collections/performance-costumes',new Map());
+  assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
+  assert.deepEqual(model.looks.map(l=>l.filterLabels),[['Headpiece'],['Go-Go Dancer'],['Robot'],['Drag Queen']]);
+  for(const [i,l] of model.looks.entries()){
+    assert.ok(l.href);assert.equal(model.heroTiles[i].href,l.href);
+    const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,'/collections/performance-costumes');assert.equal(url.hash,'#catalog');
+    const nav=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(nav);
+    assert.equal(filterShopProducts(products,nav.filters).length,2);assert.equal(l.shown.length,2);
+    assert.ok(l.shown.every(product=>filterShopProducts(products,nav.filters).includes(product)));
+  }
+  assert.equal(model.heroPhoto.theme,undefined,'stage must not inherit Cyberpunk neon');
+});

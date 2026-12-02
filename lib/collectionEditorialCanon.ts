@@ -26,6 +26,22 @@ const CANON:Record<string,CanonConfig>={
       {label:'Men',selection:{audience:['Men']}},
     ],
   },
+  'performance-costumes':{
+    heroProductId:'3ff937a2-838f-4986-be64-07b11faf8d17',
+    looks:[
+      {heading:'Showgirl and headpiece sets',tileTitle:'Showgirl &\nHeadpiece Sets',subtitle:'CABARET & STAGE',selections:[{piece:['Headpiece']}],strictSelection:true,portraitId:'2b8d122f-5830-4bc6-8e11-7e3ae594c9b2'},
+      {heading:'Dance and go-go costumes',tileTitle:'Dance & Go-Go\nCostumes',subtitle:'DANCE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'e7238b1d-565c-4c4d-a7ae-a4402de80720'},
+      {heading:'Robot, sci-fi and armor looks',tileTitle:'Robot & Sci-Fi\nArmor Looks',subtitle:'THEMED SHOWS',selections:[{persona:['Robot']}],strictSelection:true,portraitId:'13300fb8-c39d-476f-9485-75747c4e6599'},
+      {heading:'Drag and character costumes',tileTitle:'Drag & Character\nCostumes',subtitle:'DRAG & SHOWS',selections:[{performance:['Drag Queen']}],strictSelection:true,portraitId:'81224290-77db-4738-923b-65a16d1c691a'},
+    ],
+    chips:[
+      {label:'Showgirl',selection:{performance:['Showgirl']}},
+      {label:'Bodysuits',selection:{piece:['Bodysuit']}},
+      {label:'Headpieces',selection:{piece:['Headpiece']}},
+      {label:'Gold',selection:{color:['Gold']}},
+      {label:'Silver',selection:{color:['Silver']}},
+    ],
+  },
 };
 
 export function collectionUsesEditorialCanon(slug:string){return Object.prototype.hasOwnProperty.call(CANON,slug);}

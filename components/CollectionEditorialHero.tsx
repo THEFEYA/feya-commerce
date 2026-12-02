@@ -18,6 +18,7 @@ const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955
 export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'}}){
   // Preserve the complete governed copy; long introductory clauses are disclosed.
   const neon=heroPhoto.theme==='neon-blue';
+  const stageTitle=title==='Stage & Performance Costumes';
   const colon=intro.indexOf(': ');
   const sentence=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=colon>55&&colon<130?intro.slice(0,colon)+':':sentence?.[1]||intro;
@@ -38,7 +39,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
         <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="url(#feya-arc-stroke)" strokeWidth="2.3"/>
         <path d="M0 439 H1672" stroke="url(#feya-bottom-glow)" strokeWidth="3"/>
       </svg>
-      <div className={`${styles.copy} ${photoStyles.copy}`}>
+      <div className={`${styles.copy} ${photoStyles.copy}${stageTitle?' '+photoStyles.stageCopy:''}`}>
         <div className={styles.eyebrow}>{eyebrow}</div>
         <h1>{title}</h1>
         <p className={styles.intro}>{lead}</p>
