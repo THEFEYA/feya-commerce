@@ -52,9 +52,9 @@ function StageAtmosphere(){
    <filter id="cBloom" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
   </defs>
   <rect width="1600" height="900" fill="url(#cGlow)"/>
-  <g transform="rotate(-17 1010 330)">
-   <ellipse cx="1010" cy="330" rx="430" ry="300" fill="none" stroke="#e2b77c" strokeOpacity=".22" strokeWidth="16" filter="url(#cSoft)"/>
-   <ellipse cx="1010" cy="330" rx="430" ry="300" fill="none" stroke="url(#cHalo)" strokeWidth="1.6"/>
+  <g transform="rotate(-14 1030 318)">
+   <ellipse cx="1030" cy="318" rx="352" ry="252" fill="none" stroke="#e2b77c" strokeOpacity=".2" strokeWidth="14" filter="url(#cSoft)"/>
+   <ellipse cx="1030" cy="318" rx="352" ry="252" fill="none" stroke="url(#cHalo)" strokeWidth="1.5"/>
   </g>
   <g mask="url(#cMaskL)">
    <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510 L1000 572 C880 612 760 630 610 626 C360 620 170 548 -60 520Z" fill="url(#cRibbonL)"/>
