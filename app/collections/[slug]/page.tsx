@@ -246,7 +246,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     if(!image)return null;
     const product=productById.get(image.productId);
     const url=image.which==='secondary'?product?.secondary_image_url||product?.primary_image_url:product?.primary_image_url;
-    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,alt:product?.primary_image_alt||''}:null;
+    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX,alt:product?.primary_image_alt||''}:null;
   };
   const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const look=art?.looks?.[entry.id];const image=artImage(look?.lowerImage||look?.image);return image?[[entry.id,image] as const]:[];}));
   const templateTiles:EditorialHeroTile[]=template?heroTiles.map(tile=>{
@@ -273,7 +273,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const templateChips:EditorialChip[]=template?(content?.chips||[]).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>!art?.hiddenChips?.includes(label.toLowerCase())).map(label=>{
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
@@ -376,7 +376,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
-      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks looks={editorial.looks}/>:template?<CollectionTemplateLooks entries={editEntries} products={products} presets={templatePresets} art={templateArt}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks looks={editorial.looks}/>:template?<CollectionTemplateLooks entries={editEntries} products={products} presets={templatePresets} art={templateArt} lookConfig={art?.looks}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
