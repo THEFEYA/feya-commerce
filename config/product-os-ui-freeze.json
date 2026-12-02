@@ -52,7 +52,7 @@
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
     "components/ShoulderArmorHeroPreview.tsx": "281acaf3071613b35c9740ce5107401b639126a3",
     "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
-    "lib/collectionEditorialCanon.ts": "139e0db765d2c3445df8ea6093c43399367e35e9",
+    "lib/collectionEditorialCanon.ts": "f24a79d764aaa2b0dd5d2608985cad764911dacf",
     "components/CollectionEditorialCanon.module.css": "a5b45351578c25fab062818a7aa1b0b1ab079cd7",
     "components/CollectionEditorialHero.tsx": "32b7288159d3db018e4f682e1fe64e70ff2dc46a",
     "components/CollectionEditorialLooks.tsx": "98e74ba3b5954052d04991334b4e94847dae366f",

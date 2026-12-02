@@ -21,11 +21,9 @@ const CANON:Record<string,CanonConfig>={
     ],
     chips:[
       {label:'Shoulders',selection:{piece:['Shoulder']}},
-      {label:'Mirror',selection:{effect:['Mirror']}},
       {label:'Holographic',selection:{color:['Holographic']}},
       {label:'Cosplay',selection:{event:['Cosplay']}},
       {label:'Men',selection:{audience:['Men']}},
-      {label:'Couples',selection:{audience:['Couples']}},
     ],
   },
 };

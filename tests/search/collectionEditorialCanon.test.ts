@@ -40,6 +40,7 @@ test('editorial canon is explicit and derives matching preset labels and product
   assert.equal(entries[4].heading,'Black and gold post-apocalyptic sets','governed source unchanged');
   assert.equal(model.heroPhoto.src,'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp');
   assert.equal(model.heroPhoto.theme,'neon-blue');
+  assert.ok(!model.chips.some(chip=>['Mirror','Couples'].includes(chip.label)));
   const navSilver=()=>({...defaultShopFilters(),color:['Silver']});
   const noWomenCyberpunk=products.filter(p=>!['s1','s2'].includes(p.canonical_product_id));
   const strict=buildCollectionEditorialCanon('cyberpunk-outfits',entries,noWomenCyberpunk,'/collections/cyberpunk-outfits',new Map([['edit-0',{filters:navSilver()}]]));
