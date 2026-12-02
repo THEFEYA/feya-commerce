@@ -32,9 +32,10 @@ async function readCollectionContentPacks(){
   const livePath=(path:any):string=>current.get(path)||path;
   // 2026-12-02: new Showgirl Costumes owner; Carnival title/meta drop "showgirl" (one main query per page).
   const showgirl=JSON.parse(await readFile(new URL('../../docs/search/showgirl-costumes-content-20261202.json',import.meta.url),'utf8'));
+  const cyberpunk=JSON.parse(await readFile(new URL('../../docs/search/cyberpunk-outfits-content-20261202.json',import.meta.url),'utf8'));
   const metaUpdates=JSON.parse(await readFile(new URL('../../docs/search/collection-meta-updates-20261202.json',import.meta.url),'utf8'));
   const meta=new Map(metaUpdates.pages.map((page:any)=>[page.path,page]));
-  const all=[...pages,mensHarness,...winter,showgirl].map((page:any)=>intros.has(livePath(page.path))?{...page,intro:intros.get(livePath(page.path))}:page)
+  const all=[...pages,mensHarness,...winter,showgirl,cyberpunk].map((page:any)=>intros.has(livePath(page.path))?{...page,intro:intros.get(livePath(page.path))}:page)
     .map((page:any)=>{const update:any=meta.get(livePath(page.path));return update?{...page,seo_title:update.seo_title,meta_description:update.meta_description}:page;});
   assert.equal(all.filter((page:any)=>intros.has(livePath(page.path))).length,panel.pages.length);
   return {...original,pages:all};

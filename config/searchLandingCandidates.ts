@@ -17,6 +17,7 @@ export type SearchLandingCandidate = {
     | 'EDC_OUTFITS'
     | 'CARNIVAL_COSTUMES'
     | 'SHOWGIRL_COSTUMES'
+    | 'CYBERPUNK_OUTFITS'
     | 'FASHION_HARNESS_HOLD'
     | 'GENERIC_OUTFITS_HOLD';
   slug: string;
@@ -179,6 +180,16 @@ export const SEARCH_LANDING_CANDIDATES: SearchLandingCandidate[] = [
     intent: 'Choose a Las Vegas-style showgirl costume; carnival and general stage costumes keep their own owners.',
     searchStatus: 'business_case_noindex',
     primaryCluster: 'QC_US_EN_SHOWGIRL_COSTUMES',
+  },
+  {
+    code: 'CYBERPUNK_OUTFITS',
+    slug: 'cyberpunk-outfits',
+    title: 'Cyberpunk Outfits',
+    eyebrow: 'Style · Cyberpunk & sci-fi',
+    description: 'Shop cyberpunk outfits made to order: silver and chrome armor, robot and cyborg costumes, holographic cyber looks and men’s armor for raves, festivals and cosplay.',
+    intent: 'Choose a cyberpunk costume or rave look (armor, chrome, cyborg, holographic); everyday techwear is out of scope.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_CYBERPUNK_OUTFITS',
   },
   {
     code: 'FASHION_HARNESS_HOLD',
