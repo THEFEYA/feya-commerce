@@ -18,6 +18,7 @@ export type SearchLandingCandidate = {
     | 'CARNIVAL_COSTUMES'
     | 'SHOWGIRL_COSTUMES'
     | 'CYBERPUNK_OUTFITS'
+    | 'RAVE_TOPS'
     | 'FASHION_HARNESS_HOLD'
     | 'GENERIC_OUTFITS_HOLD';
   slug: string;
@@ -190,6 +191,16 @@ export const SEARCH_LANDING_CANDIDATES: SearchLandingCandidate[] = [
     intent: 'Choose a cyberpunk costume or rave look (armor, chrome, cyborg, holographic); everyday techwear is out of scope.',
     searchStatus: 'business_case_noindex',
     primaryCluster: 'QC_US_EN_CYBERPUNK_OUTFITS',
+  },
+  {
+    code: 'RAVE_TOPS',
+    slug: 'rave-tops',
+    title: 'Rave Tops',
+    eyebrow: 'Pieces · Tops',
+    description: 'Shop rave tops made to order: silver and gold metallic tops, holographic crop tops, corset and armor tops and bra tops, sold alone or with a matching skirt.',
+    intent: 'Choose a rave or festival top (metallic, holographic, corset, bra top), alone or with its matching skirt; everyday fashion tops are out of scope.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_RAVE_TOPS',
   },
   {
     code: 'FASHION_HARNESS_HOLD',

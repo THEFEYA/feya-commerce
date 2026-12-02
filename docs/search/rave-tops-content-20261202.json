@@ -1,0 +1,193 @@
+{
+ "path": "/collections/rave-tops",
+ "primary_cluster": "QC_US_EN_RAVE_TOPS",
+ "seo_title": "Rave Tops: Metallic, Holographic & Corset Tops | TheFEYA",
+ "h1": "Rave Tops",
+ "meta_description": "Shop rave tops made to order: silver and gold metallic tops, holographic crop tops, corset and armor tops and bra tops, sold alone or with a matching skirt.",
+ "intro": "Our rave tops are cropped metallic, mirror-finish and holographic tops, most of them in vegan leather and shaped to move with you on the dance floor. Many belong to a matching set: on those product pages, open Configuration and choose Top to order it without the skirt, or keep the full set. Others are top-led looks that come with a belt, briefs or arm pieces. Corset, bra-style and armor-plated tops sit alongside simple crop shapes. Straps adjust on most designs, and the Custom size option lets you send your own measurements. Allow about four weeks from order to event.",
+ "chips": [
+  "Silver",
+  "Gold",
+  "Holographic",
+  "Corset",
+  "Bra tops",
+  "Top only"
+ ],
+ "modules": [
+  {
+   "heading": "Silver and mirror metallic tops",
+   "body": "Mirror-bright silver panels throw back strobes and sunlight alike. Wear one with its own skirt, over a mesh bodysuit or with high-waisted shorts.",
+   "picks": [
+    {
+     "product_id": "657bd6d8-fbe1-4441-abad-f574e3380897",
+     "label": "Silver metallic top with skirt"
+    },
+    {
+     "product_id": "e247cf0a-cea9-4570-ab68-c8a5505a7845",
+     "label": "Silver top and skirt for festivals"
+    },
+    {
+     "product_id": "28c84d65-57b4-4b83-a2bc-6e4370ac188a",
+     "label": "Silver futuristic top with belt"
+    }
+   ]
+  },
+  {
+   "heading": "Gold tops with matching skirts",
+   "body": "Warm gold catches sunset light and stage spots. Every set here pairs the top with a skirt in the same finish, and the top can also be ordered alone.",
+   "picks": [
+    {
+     "product_id": "b5fbab09-1be1-439b-be72-582beceed09a",
+     "label": "Gold rave top and skirt"
+    },
+    {
+     "product_id": "9c845a5a-666a-47b4-99d6-9f0a393bfa1c",
+     "label": "Gold festival top and skirt"
+    },
+    {
+     "product_id": "a9fa4b69-4f79-4669-bd60-783a05d12296",
+     "label": "Gold top and skirt set"
+    }
+   ]
+  },
+  {
+   "heading": "Holographic tops for laser light",
+   "body": "Iridescent panels flip from pink to blue under lasers and UV. Choose a structured crop or a softer cut that sits above a flared skirt.",
+   "picks": [
+    {
+     "product_id": "c35b5b75-7e6e-492b-9528-6a126384086e",
+     "label": "Holographic rave top and skirt"
+    },
+    {
+     "product_id": "256c75b4-f378-4b21-8321-9d5766bd209c",
+     "label": "Holographic top and skirt set"
+    },
+    {
+     "product_id": "ad0e3743-70cf-4b59-9da6-88080d7f3651",
+     "label": "White holographic top and skirt"
+    }
+   ]
+  },
+  {
+   "heading": "Corset and armor tops",
+   "body": "Laced corset bodices and plated chest pieces sculpt the waist and add a bolder silhouette. Team them with leg covers or a bodysuit for stage and costume nights.",
+   "picks": [
+    {
+     "product_id": "4243eca2-4f2a-4a63-a352-b71e9fcb8256",
+     "label": "Gold corset costume"
+    },
+    {
+     "product_id": "a6beccc2-bbd3-4040-8e29-af06efd6dd97",
+     "label": "Silver armor costume with corset"
+    },
+    {
+     "product_id": "f36acd08-1591-4e15-8ad2-96bc22ec4b77",
+     "label": "Silver armor with corset top"
+    }
+   ]
+  },
+  {
+   "heading": "Bra tops and minimal sets",
+   "body": "Bra-style tops with matching briefs keep coverage light for hot crowds and summer festivals. Add the choker or belt from the same design for extra detail.",
+   "picks": [
+    {
+     "product_id": "fdd42158-087b-4190-9eb8-fda7f7460258",
+     "label": "Silver bra top and briefs"
+    },
+    {
+     "product_id": "b3910e41-9de7-483f-8d88-5783e8d90607",
+     "label": "Silver top and briefs"
+    },
+    {
+     "product_id": "4a4d2214-fc12-41a9-8ce3-f39272a8e22d",
+     "label": "Silver top, briefs and choker"
+    }
+   ]
+  }
+ ],
+ "related_link_version": "rave-tops-20261202",
+ "related_links": [
+  {
+   "href": "/collections/festival-skirts",
+   "anchor": "Festival skirts"
+  },
+  {
+   "href": "/collections/rave-outfits",
+   "anchor": "Rave outfits"
+  },
+  {
+   "href": "/collections/edc-outfits",
+   "anchor": "EDC outfits"
+  },
+  {
+   "href": "/collections/bodysuits",
+   "anchor": "Bodysuits"
+  }
+ ],
+ "faq": [
+  {
+   "q": "Can I buy just the top?",
+   "a": "Yes, when the product page lists Top under Configuration. Choose Top instead of Full Set and the price changes to the top alone. Some designs are sold only as a set."
+  },
+  {
+   "q": "What are the tops made of?",
+   "a": "Most are vegan leather with a metallic, mirror-like or holographic finish; a few use acrylic mirror pieces. Each product page lists the materials for that design."
+  },
+  {
+   "q": "How do I choose my size?",
+   "a": "Check the measurements and size guide on the product page. If you sit between sizes or want a closer fit, choose Custom and send your measurements."
+  },
+  {
+   "q": "How far ahead should I order?",
+   "a": "Order about four weeks before your event. Production usually takes 3–5 days, and standard shipping takes 10–14 business days. Express shipping takes 6–9 business days after dispatch. These are estimates, not a promise for your event date."
+  }
+ ],
+ "content_status": "CQA_PASS",
+ "release_status": "HOLD",
+ "members": [
+  "0403df9f-3ff9-498d-b3d9-69ad64b3dd4c",
+  "12111ddc-2364-4861-bd93-4bbc27ae4b28",
+  "158e7824-4876-4991-b506-e3f6f4aa8371",
+  "17de9c7b-53d0-4a7d-90d0-3e79f26e3489",
+  "187f01a3-40e0-4820-b3aa-1bccc1eea6d2",
+  "1fc815c5-0165-468a-a6d8-e91c1cefcd61",
+  "256c75b4-f378-4b21-8321-9d5766bd209c",
+  "28c84d65-57b4-4b83-a2bc-6e4370ac188a",
+  "330fd9bc-f3d0-4eec-8e98-b36fb490b486",
+  "3ff937a2-838f-4986-be64-07b11faf8d17",
+  "4243eca2-4f2a-4a63-a352-b71e9fcb8256",
+  "481ca9fa-1100-439d-b52b-80caadba52a9",
+  "4a4d2214-fc12-41a9-8ce3-f39272a8e22d",
+  "51a30d6f-a588-49b9-b077-5f33488efd36",
+  "56ac8372-da2a-444d-8b8e-4dc196520bf7",
+  "657bd6d8-fbe1-4441-abad-f574e3380897",
+  "79754caa-9c09-4241-8c08-d0c9e60db460",
+  "81fc83de-76aa-4733-9a88-f631e7699fa6",
+  "9c845a5a-666a-47b4-99d6-9f0a393bfa1c",
+  "9d1d101d-e1d1-48fd-ac41-65c07dd5ce05",
+  "a6239781-34bb-42a1-85ae-91a733f7df65",
+  "a6a81b75-c4a2-4b64-a2a9-48a221b08dc1",
+  "a6beccc2-bbd3-4040-8e29-af06efd6dd97",
+  "a9fa4b69-4f79-4669-bd60-783a05d12296",
+  "ad0e3743-70cf-4b59-9da6-88080d7f3651",
+  "b3910e41-9de7-483f-8d88-5783e8d90607",
+  "b5fbab09-1be1-439b-be72-582beceed09a",
+  "b7003343-6537-437d-9dab-cdf902d37b7e",
+  "b9e7bdbd-1edd-41c5-af9e-8f3799469715",
+  "c35b5b75-7e6e-492b-9528-6a126384086e",
+  "c40e0895-a55a-4825-9592-cf6c23a14fe7",
+  "ca291096-219d-4269-981c-97f6929da308",
+  "d0625355-308f-4edd-9c28-e358491c12a3",
+  "d06ab9d9-52c5-4f8c-b583-d9e5316eb69c",
+  "dc6e07c7-f758-4a6c-8f09-fa3f2d9f99cc",
+  "df2227dc-3d74-4b19-848f-f9210e46dccd",
+  "e01ef0b1-6155-4d02-a3cd-413d272502b3",
+  "e247cf0a-cea9-4570-ab68-c8a5505a7845",
+  "edc709f1-3a74-43d6-bd00-6c0569392f1b",
+  "f27fdb4d-d007-4d4c-899c-a50728c1ea4d",
+  "f36acd08-1591-4e15-8ad2-96bc22ec4b77",
+  "f86a13ec-184e-4764-9813-33b18db7dbb3",
+  "f96bb86c-43aa-49c1-a718-41fbe050a1ac",
+  "fdd42158-087b-4190-9eb8-fda7f7460258"
+ ]
+}

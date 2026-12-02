@@ -16,7 +16,7 @@ import {attachStorefrontFacets} from '@/lib/storefrontFacetsServer';
 import {STOREFRONT_CACHE_TAGS, storefrontCacheTagForCollection} from '@/lib/storefrontCacheInvalidation';
 
 // Owner-scoped collections read their cards from the approved storefront catalog (same source as /shop).
-const APPROVED_CATALOG_CANDIDATE_CODES = new Set<string>(['MENS_CHEST_HARNESSES','MENS_RAVE_OUTFITS','EDC_OUTFITS','CARNIVAL_COSTUMES','SHOWGIRL_COSTUMES','CYBERPUNK_OUTFITS']);
+const APPROVED_CATALOG_CANDIDATE_CODES = new Set<string>(['MENS_CHEST_HARNESSES','MENS_RAVE_OUTFITS','EDC_OUTFITS','CARNIVAL_COSTUMES','SHOWGIRL_COSTUMES','CYBERPUNK_OUTFITS','RAVE_TOPS']);
 
 export type SearchLandingContentModule = {
   heading: string;
