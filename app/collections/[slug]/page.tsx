@@ -176,10 +176,18 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const editEntries=content?buildCollectionEditTiles(content.modules,products):[];
+  const art=COLLECTION_EDITORIAL_ART[candidate.slug];
+  const raveOutfits=candidate.slug==='rave-outfits';
+  const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
+  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
+    if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
+    const look=art?.looks?.[entry.id];
+    return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;
+  });
   // At most four tiles keep the 2x2 grid beside the title; every module still
   // appears in "Shop by look". Three tiles: the first spans the full row.
-  const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
+  const eligibleEditTiles=collectionEditTilesWithCover(editEntries);
+  const editTiles=(art?.heroOrder?art.heroOrder.flatMap(id=>eligibleEditTiles.filter(tile=>tile.id===id)):eligibleEditTiles).slice(0,4);
   // Owner 2026-12-01 16:25: a look tile re-assembles the catalog with that look's
   // sidebar filters and scrolls to it; a look without a clean filter keeps its anchor.
   const lookFilters=collectionEditFilters(editEntries.map(entry=>({id:entry.id,heading:entry.heading,pickIds:entry.picks.map(pick=>pick.productId)})),products,content?.h1||candidate.title,(filters)=>catalogPageHref(1,filters,path));
@@ -194,6 +202,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       const label=[...preset.piece.map(v=>'piece:'+v),...preset.color.map(v=>'color:'+v),...preset.style.map(v=>'style:'+v),...preset.persona.map(v=>'persona:'+v),...preset.audience.map(v=>'audience:'+v)].join(';');
       return [entry.id,{href:catalogPageHref(1,preset,path)+'#catalog',label}] as const;
     }
+    if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null] as const;
     const filter=lookFilters.get(entry.id);
     return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,label:`${filter.key}:${filter.values.join(',')}`}:null] as const;
   }));
@@ -224,6 +233,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const scopeLabel=COLLECTION_SCOPE_LABEL[candidate.slug];
   const curatedPresets=COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
+    if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
@@ -236,28 +246,31 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const filter=lookFilters.get(entry.id);
     return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,filters:filter.filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...filter.values])]}:null];
   }));
-  const art=COLLECTION_EDITORIAL_ART[candidate.slug];
   const productById=new Map(products.map(product=>[product.canonical_product_id,product]));
   const artImage=(image:ArtImage|undefined)=>{
     if(!image)return null;
     const product=productById.get(image.productId);
     const url=image.which==='secondary'?product?.secondary_image_url||product?.primary_image_url:product?.primary_image_url;
-    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,alt:product?.primary_image_alt||''}:null;
+    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX,alt:product?.primary_image_alt||''}:null;
   };
-  const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const image=artImage(art?.looks?.[entry.id]?.image);return image?[[entry.id,image] as const]:[];}));
+  const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const look=art?.looks?.[entry.id];const image=artImage(look?.lowerImage||look?.image);return image?[[entry.id,image] as const]:[];}));
   const templateTiles:EditorialHeroTile[]=template?heroTiles.map(tile=>{
     const entry=editEntries.find(item=>item.id===tile.key);
     const preset=entry?templatePresets.get(entry.id):null;
     const count=preset?filterShopProducts(products,preset.filters).length:0;
-    const override=entry?templateArt.get(entry.id):undefined;
+    const override=entry?artImage(art?.looks?.[entry.id]?.image):null;
     const base=override?.imageUrl||tile.imageUrl;
-    const hover=entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
+    const hoverOverride=entry?artImage(art?.looks?.[entry.id]?.hover):null;
+    const hover=hoverOverride?.imageUrl||entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
-    const sub=!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
+    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
     const configured=(art?.looks?.[tile.key]?.split||[]).map(artImage).filter((image):image is NonNullable<typeof image>=>Boolean(image));
     const pickImages=(entry?.picks||[]).filter(pick=>pick.imageUrl).map(pick=>({imageUrl:pick.imageUrl!,objectPosition:'50% 18%'}));
     const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
-    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:base,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:hover,split};
+    // Preserve the previously owner-approved Rave Outfits pair reversal only on that route.
+    const swap=raveOutfits&&Boolean(hover);
+    const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:override?.alt||tile.imageAlt;
+    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,split};
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
@@ -268,7 +281,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const templateChips:EditorialChip[]=template?(content?.chips||[]).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
@@ -371,7 +384,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
-      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks looks={editorial.looks}/>:template?<CollectionTemplateLooks entries={editEntries} products={products} presets={templatePresets} art={templateArt}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks looks={editorial.looks}/>:template?<CollectionTemplateLooks entries={editEntries} products={products} presets={templatePresets} art={templateArt} lookConfig={art?.looks}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
