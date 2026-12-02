@@ -1,0 +1,10 @@
+# TheFEYA homepage visual study — 2026-12-02
+
+Owner explicitly requests references grounded in the actual existing homepage, real product gallery, logo, menu, typography and functionality — not generated website screenshots or invented garments. Current production main a753ca1b6189d75d39b3a0bde4bd88092866928b. Current homepage uses a single portrait (listing 1890268726, photo 6846318577) stretched as object-cover over a 72vh hero, followed by tall piece carousel, four oversized event cards (420–500px), eight real ProductCards, four mood cards, trust strip and Footer. Actual Header uses the existing home chrome logo and announcement; collection routes use the approved compact gold asset. Keep the existing Home Header exactly as it is for this study.
+
+Three isolated, noindex, preview-only concepts use the same real HOME_PRESENTATION config, approved catalog cache, live ProductCard, HomePieceCarousel, Header and Footer:
+- A Atelier: warm charcoal/gold, existing gold warrior portrait (1890268726) + real silver stage outfit (4390447995), copy on its own panel, compact 400–465px hero, four compact event cards.
+- B Stage editorial: cool charcoal, true silver bodysuit (4337549399), red futuristic outfit (4456615683), silver/black men's armor (4449718197), compact horizontal event cards.
+- C Collection first: stage outfit (4390447995), four existing event shortcuts using native product photos, compact editorial/event grid.
+
+All existing Home body blocks, eight curated products with original price and hover behavior, six piece links, four events and their exact filter shortcuts, four mood links and five trust labels preserved. No new claims, inventory, SEO owners, price, product or navigation changes. Variants share locally scoped CSS only. Production home, existing collection release #312, all approved assets and freeze manifest untouched. No new images generated. Verify actual rendered desktop/mobile composition before any owner approval/production change; server readback is not visual QA.
