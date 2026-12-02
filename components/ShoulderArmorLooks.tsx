@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowUpRight,ArrowRight,ChevronDown} from 'lucide-react';
+import {ArrowUpRight,ArrowRight,ChevronDown,Filter,Check} from 'lucide-react';
 import {ProductCard} from '@/components/ProductCard';
 import type {StorefrontProduct} from '@/lib/types';
 import type {CollectionEditTile} from '@/lib/collectionEditTiles';
@@ -66,7 +66,11 @@ export function ShoulderArmorLooks({entries,products,catalogPath}:{entries:Colle
             <h3 className={styles.title}>{href?<Link href={href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>
             {href&&f?<>
-              <p className={styles.presetFilters} data-testid="shoulder-preset-filters"><span>Filters:</span> {shoulderPresetLabels(f).join(' + ')}</p>
+              <p className={styles.presetFilters} data-testid="shoulder-preset-filters">
+                <span className="sr-only">Filters:</span>
+                <Filter className={styles.presetIcon} size={11} strokeWidth={1.6} aria-hidden="true"/>
+                {shoulderPresetLabels(f).map(label=><span className={styles.presetValue} key={label}><Check size={11} strokeWidth={2.2} aria-hidden="true"/>{label}</span>)}
+              </p>
               <Link className={styles.cta} href={href} prefetch={false} aria-label={`View selection: ${tile.heading}, ${matches.length} pieces`}>View selection <ArrowRight size={15} aria-hidden="true"/></Link>
             </>:null}
           </div>
