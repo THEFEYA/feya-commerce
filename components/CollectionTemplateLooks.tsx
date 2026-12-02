@@ -25,7 +25,7 @@ function orderLooks(entries:CollectionEditTile[],matchCount:(entry:CollectionEdi
   return {ordered:[...entries.filter(entry=>entry.id!==wide.id),wide],wideId:wide.id};
 }
 
-export type EditorialLookArt={imageUrl:string;objectPosition:string;zoom?:number};
+export type EditorialLookArt={imageUrl:string;objectPosition:string;zoom?:number;alt?:string};
 
 export function CollectionTemplateLooks({entries,products,presets,art}:{entries:CollectionEditTile[];products:StorefrontProduct[];presets:Map<string,EditorialLookPreset|null>;art?:Map<string,EditorialLookArt>}){
   const byId=new Map(products.map(product=>[product.canonical_product_id,product]));
@@ -47,7 +47,7 @@ export function CollectionTemplateLooks({entries,products,presets,art}:{entries:
         const fill=preset?matches.filter(p=>p.canonical_product_id!==portraitId&&!inPreset.includes(p)):[];
         const shown=[...inPreset,...fill].slice(0,wide?4:2);
         return <article id={tile.id} key={tile.id} className={`${styles.panel} ${wide?styles.wide:''}`} data-look-match-count={preset?matches.length:undefined} data-look-preset={preset?.href}>
-          {lookArt||tile.imageUrl?<div className={styles.portrait}><div className={styles.zoomBox} style={lookArt?.zoom&&lookArt.zoom!==1?{transform:`scale(${lookArt.zoom})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
+          {lookArt||tile.imageUrl?<div className={styles.portrait}><div className={styles.zoomBox} style={lookArt?.zoom&&lookArt.zoom!==1?{transform:`scale(${lookArt.zoom})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={lookArt?.alt||tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
           <div className={styles.copy}>
             <h3 className={styles.title}>{preset?<Link href={preset.href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>
