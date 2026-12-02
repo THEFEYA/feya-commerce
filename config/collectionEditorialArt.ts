@@ -4,10 +4,13 @@
  * photos are referenced; `zoom` crops in from `position` (e.g. waist-up to show
  * a top). Replace an entry with editorial art later without touching code.
  */
-export type ArtImage={productId:string;which?:'primary'|'secondary';position?:string;zoom?:number};
+export type ArtImage={productId:string;which?:'primary'|'secondary';position?:string;zoom?:number;shiftX?:number};
 export type CollectionArt={
   portrait?:ArtImage;
-  looks?:Record<string,{image?:ArtImage;split?:ArtImage[]}>;
+  hiddenLooks?:string[];
+  hiddenChips?:string[];
+  heroOrder?:string[];
+  looks?:Record<string,{image?:ArtImage;lowerImage?:ArtImage;hover?:ArtImage;split?:ArtImage[];displayHeading?:string;displayBody?:string;includePortraitCard?:boolean;cardReplacements?:Record<string,string>}>;
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
@@ -16,17 +19,31 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     portrait:{productId:'88d4332c-95bc-4859-a31e-33d6ee89fb4d',position:'50% 10%',zoom:1.08},
     looks:{
       // Wide tile: two waist-up harness photos split by a diagonal, not one stretched shot.
-      'edit-matching-sets-for-stage-and-pride':{split:[
-        {productId:'596c5ec2-e59e-484f-8f73-89221f2b4171',position:'50% 14%'},
+      'edit-suspender-styles-for-a-shirt-or-vest':{includePortraitCard:true,lowerImage:{productId:'7cf4ea37-cd11-4203-860c-7eed4ae965ba',position:'70% 30%',zoom:1.13,shiftX:-10}},
+      'edit-chest-straps-and-material-choices':{includePortraitCard:true,lowerImage:{productId:'de38a842-37c4-40a7-86b4-393341c4c9aa',position:'72% 52%',zoom:1.12}},
+      'edit-matching-sets-for-stage-and-pride':{includePortraitCard:true,lowerImage:{productId:'596c5ec2-e59e-484f-8f73-89221f2b4171',position:'68% 48%',zoom:1.42,shiftX:-10},split:[
+        {productId:'f3f7a334-3b77-44ce-bb2a-b0daff184ab1',which:'secondary',position:'50% 36%',zoom:1.52},
         {productId:'b8ab6fa1-1af6-4c52-b6fb-5b766e6d99da',position:'50% 18%'},
       ]},
     },
   },
+  'showgirl-costumes':{
+    looks:{
+      'edit-showgirl-sets-with-a-headpiece':{image:{productId:'7bc4e89c-155d-45b8-982f-46253b7ed18d',position:'50% 22%'},hover:{productId:'7bc4e89c-155d-45b8-982f-46253b7ed18d',which:'secondary',position:'50% 22%'}},
+      'edit-gold-looks-with-fringe-and-shine':{image:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},hover:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'primary',position:'50% 22%'},lowerImage:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},cardReplacements:{'ffbf1db6-6fae-4606-afbe-013415d6421d':'9e47719d-1afd-4298-808e-bacae86bbc38'},displayHeading:'Gold Showgirl Costume Sets',displayBody:'Gold costume sets bring a warm metallic glow to stage and cabaret looks. Explore coordinated full outfits with sculpted tops, belts, skirts or other matching pieces, depending on the design.'},
+      'edit-burlesque-and-cabaret-looks':{cardReplacements:{'7bc4e89c-155d-45b8-982f-46253b7ed18d':'a6239781-34bb-42a1-85ae-91a733f7df65'}},
+      'edit-holographic-sets-with-feathers-and-petals':{displayHeading:'Holographic Showgirl Costume Sets',lowerImage:{productId:'4033e707-98e2-45ad-9fd6-b7d615673fa3',position:'50% 18%'},cardReplacements:{'4033e707-98e2-45ad-9fd6-b7d615673fa3':'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40'}},
+    },
+  },
   'rave-tops':{
+    hiddenChips:['bra tops','top only'],
+    hiddenLooks:['edit-corset-and-armor-tops','edit-bra-tops-and-minimal-sets'],
+    heroOrder:['edit-gold-tops-with-matching-skirts','edit-holographic-tops-for-laser-light','edit-silver-and-mirror-metallic-tops'],
     // Festival photo, cropped waist-up so the top is the subject.
     portrait:{productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',position:'50% 16%',zoom:1.45},
     looks:{
-      'edit-silver-and-mirror-metallic-tops':{image:{productId:'657bd6d8-fbe1-4441-abad-f574e3380897',position:'50% 6%',zoom:1.7}},
+      'edit-gold-tops-with-matching-skirts':{cardReplacements:{'a9fa4b69-4f79-4669-bd60-783a05d12296':'df2227dc-3d74-4b19-848f-f9210e46dccd'}},
+      'edit-silver-and-mirror-metallic-tops':{image:{productId:'657bd6d8-fbe1-4441-abad-f574e3380897',position:'50% 6%',zoom:1.7},displayHeading:'Silver & Mirror Metallic Outfits with Tops',displayBody:'Explore coordinated outfits and costume sets featuring silver or mirror-finish tops. These are styled looks with tops, skirts or other matching pieces, rather than a selection of standalone tops only. Choose the full set or a separately available top on the product page.',split:[{productId:'f36acd08-1591-4e15-8ad2-96bc22ec4b77',position:'50% 48%'},{productId:'e247cf0a-cea9-4570-ab68-c8a5505a7845',position:'50% 50%'}]},
     },
   },
 };

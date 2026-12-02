@@ -61,3 +61,34 @@ test('curated look presets never put two AND values into Piece for one look',asy
     if(spec.piece&&spec.piece.length>1)assert.ok(allowedOr.has(spec.piece.join('|')),slug+' '+id+' uses Piece as OR alternatives only');
   }
 });
+
+
+test('owner correction config is scoped to the three template collections and preserves stable look anchors',async()=>{
+ const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
+ const rave=COLLECTION_EDITORIAL_ART['rave-tops'];
+ assert.deepEqual(rave.hiddenLooks,['edit-corset-and-armor-tops','edit-bra-tops-and-minimal-sets']);
+ assert.equal(rave.heroOrder?.length,3);assert.equal(rave.heroOrder?.[2],'edit-silver-and-mirror-metallic-tops');
+ assert.equal(rave.looks?.['edit-silver-and-mirror-metallic-tops']?.split?.length,2);
+ const show=COLLECTION_EDITORIAL_ART['showgirl-costumes'];assert.equal(show.looks?.['edit-showgirl-sets-with-a-headpiece']?.image?.productId,'7bc4e89c-155d-45b8-982f-46253b7ed18d');assert.doesNotMatch(show.looks?.['edit-gold-looks-with-fringe-and-shine']?.displayHeading||'',/fringe/i);
+ assert.equal(COLLECTION_EDITORIAL_ART['mens-chest-harnesses'].looks?.['edit-matching-sets-for-stage-and-pride']?.split?.[0]?.productId,'f3f7a334-3b77-44ce-bb2a-b0daff184ab1');
+ assert.ok(!COLLECTION_EDITORIAL_ART['festival-outfits']);assert.ok(!COLLECTION_EDITORIAL_ART['cyberpunk-outfits']);
+});
+
+test('second owner correction uses exact native sources and scoped card replacements',async()=>{
+ const {COLLECTION_EDITORIAL_ART:a}=await import('../../config/collectionEditorialArt.ts');
+ const men=a['mens-chest-harnesses'].looks!;
+ const wide=men['edit-matching-sets-for-stage-and-pride'];
+ assert.equal(wide.split?.[0].productId,'f3f7a334-3b77-44ce-bb2a-b0daff184ab1');
+ assert.equal(wide.split?.[0].which,'secondary');
+ assert.equal(wide.split?.[1].productId,'b8ab6fa1-1af6-4c52-b6fb-5b766e6d99da');
+ assert.equal(men['edit-suspender-styles-for-a-shirt-or-vest'].includePortraitCard,true);
+ assert.ok(men['edit-suspender-styles-for-a-shirt-or-vest'].lowerImage!.shiftX!<0);
+ assert.ok(wide.lowerImage!.shiftX!<0&&wide.lowerImage!.zoom!>1.3);
+ const rave=a['rave-tops'];assert.deepEqual(rave.hiddenChips,['bra tops','top only']);
+ assert.equal(rave.looks!['edit-gold-tops-with-matching-skirts'].cardReplacements!['a9fa4b69-4f79-4669-bd60-783a05d12296'],'df2227dc-3d74-4b19-848f-f9210e46dccd');
+ const show=a['showgirl-costumes'].looks!;
+ const gold=show['edit-gold-looks-with-fringe-and-shine'];assert.equal(gold.image?.which,'secondary');assert.equal(gold.lowerImage?.productId,'ffbf1db6-6fae-4606-afbe-013415d6421d');assert.equal(gold.cardReplacements!['ffbf1db6-6fae-4606-afbe-013415d6421d'],'9e47719d-1afd-4298-808e-bacae86bbc38');
+ assert.equal(show['edit-burlesque-and-cabaret-looks'].cardReplacements!['7bc4e89c-155d-45b8-982f-46253b7ed18d'],'a6239781-34bb-42a1-85ae-91a733f7df65');
+ const holo=show['edit-holographic-sets-with-feathers-and-petals'];assert.equal(holo.lowerImage?.productId,'4033e707-98e2-45ad-9fd6-b7d615673fa3');assert.equal(holo.cardReplacements!['4033e707-98e2-45ad-9fd6-b7d615673fa3'],'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40');
+ assert.ok(Object.values(a).filter(x=>x.hiddenChips).length===1);
+});
