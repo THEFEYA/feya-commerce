@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import type {StorefrontProduct} from '../../lib/types.ts';
 import {buildGoGoEditorialPreview,goGoPreviewProducts,GO_GO_PREVIEW_PATH,GO_GO_APPROVED_HERO,GO_GO_APPROVED_RED} from '../../lib/goGoEditorialPreview.ts';
 import {parseShopNavigation,filterShopProducts,defaultShopFilters} from '../../lib/shopCatalogNavigation.ts';
@@ -35,4 +37,16 @@ test('owner corrections keep hero tile, large portrait and product card sources 
  assert.equal(body.shown[0].secondary_image_url,'https://example.com/'+newBody+'-2.jpg');
  assert.equal(skirt.shown[1].secondary_image_url,'https://example.com/'+silver+'-2.jpg');
  assert.equal(future.shown[0].secondary_image_url,'https://example.com/'+redShow+'-2.jpg');
+});
+
+test('Go-Go approved V2 hero is the exact transparent WebP and header clearance stays explicit',()=>{
+ assert.equal(GO_GO_APPROVED_HERO,'/editorial/go-go-looks/go-go-hero-gold-black-natural-v2.webp');
+ const asset=readFileSync(new URL('../../public'+GO_GO_APPROVED_HERO,import.meta.url));
+ assert.equal(createHash('sha256').update(asset).digest('hex'),'a03d0e83fb51d3363e7d62af25361165f3d080e3a79dfe71f11ba25c62e601a0');
+ assert.equal(asset.toString('ascii',0,4),'RIFF');
+ assert.equal(asset.toString('ascii',8,12),'WEBP');
+ assert.equal(asset.toString('ascii',12,16),'VP8X');
+ assert.equal(asset[20]&0x10,0x10,'transparent alpha channel');
+ const page=readFileSync(new URL('../../app/collections/go-go-dancer-outfits/page.tsx',import.meta.url),'utf8');
+ assert.ok(page.includes('style={{paddingTop:76,paddingBottom:12}}'),'match the approved compact collection breadcrumb clearance');
 });

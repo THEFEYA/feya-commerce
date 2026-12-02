@@ -1,14 +1,27 @@
 /* Owner-approved art direction, restricted to this preview route.
    Do not modify the shared collection hero or product-card CSS. */
+/* V2 has a real alpha channel and a knee-length composition.
+   The original gold arc and background remain the only background. */
 .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
-  mask-image: linear-gradient(90deg, transparent 12%, #000 27%, #000 73%, transparent 88%);
-  -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 27%, #000 73%, transparent 88%);
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  left: 22.1%;
+  width: 26.3%;
+  height: 100%;
 }
 .scope :global(img[data-testid="editorial-hero-photo"]) {
   object-fit: contain !important;
   object-position: center bottom !important;
-  mask-image: linear-gradient(180deg, #000 0%, #000 98%, transparent 100%) !important;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 98%, transparent 100%) !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+  filter: drop-shadow(0 3px 8px #170e0a55);
+}
+@media (min-width: 900px) and (max-width: 1190px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    left: 25%;
+    width: 23%;
+    height: 97%;
+  }
 }
 .scope :global(#edit-bodysuits-for-go-go-dancers > div:first-child > img) {
   transform: translateX(-8%) scale(1.05);
@@ -24,8 +37,18 @@
 }
 @media (max-width: 899px) {
   .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
-    mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    left: auto;
+    right: 0;
+    width: 45%;
+    height: 300px;
+    top: 0;
+    bottom: auto;
+  }
+}
+@media (max-width: 480px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    width: 45%;
+    height: 295px;
   }
 }
 @media (max-width: 649px) {

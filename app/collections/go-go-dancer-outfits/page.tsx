@@ -33,7 +33,7 @@ async function ResolvedGoGoPreview({searchParams}:Props){
  if(!model||navigation.page>Math.max(1,Math.ceil(filterShopProducts(products,navigation.filters).length/SHOP_PAGE_SIZE)))notFound();
  const href=catalogPageHref(navigation.page,navigation.filters,GO_GO_PREVIEW_PATH);
  return <>
-  <div className="container-feya pt-[76px] pb-3"><nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[.15em] text-bone-dim"><Link href="/">Home</Link> / <Link href="/collections/performance-costumes">Stage &amp; Performance</Link> / Go-Go Dancer</nav></div>
+  <div className="container-feya pt-[76px] pb-3" style={{paddingTop:76,paddingBottom:12}}><nav aria-label="Breadcrumb" className="text-[11px] uppercase tracking-[.15em] text-bone-dim"><Link href="/">Home</Link> / <Link href="/collections/performance-costumes">Stage &amp; Performance</Link> / Go-Go Dancer</nav></div>
   <CollectionEditorialHero eyebrow="STAGE & PERFORMANCE" title={GO_GO_TITLE} intro={GO_GO_INTRO} tiles={model.heroTiles} chips={model.chips} heroPhoto={model.heroPhoto}/>
   <section id="catalog" className="container-feya scroll-mt-24 pb-2"><h2 className="sr-only">Go-Go Dancer costumes</h2><div className={catalogStyles.catalog}><ShopClient key={href} products={products} embedded catalogPath={GO_GO_PREVIEW_PATH} navigation={navigation.page>1?navigation:undefined} initialNavigation={navigation.page===1?navigation:undefined}/></div></section>
   <CollectionEditorialLooks looks={model.looks}/>
