@@ -17,6 +17,7 @@ export type SearchOwnerRouteCode = Extract<
   | 'EDC_OUTFITS'
   | 'CARNIVAL_COSTUMES'
   | 'SHOWGIRL_COSTUMES'
+  | 'CYBERPUNK_OUTFITS'
 >;
 
 export type SearchOwnerRoute = {
@@ -43,6 +44,7 @@ export const SEARCH_OWNER_ROUTES: readonly SearchOwnerRoute[] = [
   {code:'EDC_OUTFITS',currentPath:'/collections/edc-outfits',preferredPath:'/collections/edc-outfits',renameDecision:'not_required'},
   {code:'CARNIVAL_COSTUMES',currentPath:'/collections/carnival-costumes',preferredPath:'/collections/carnival-costumes',renameDecision:'not_required'},
   {code:'SHOWGIRL_COSTUMES',currentPath:'/collections/showgirl-costumes',preferredPath:'/collections/showgirl-costumes',renameDecision:'not_required'},
+  {code:'CYBERPUNK_OUTFITS',currentPath:'/collections/cyberpunk-outfits',preferredPath:'/collections/cyberpunk-outfits',renameDecision:'not_required'},
 ] as const;
 
 export const PENDING_SEARCH_OWNER_RENAMES = SEARCH_OWNER_ROUTES.filter(
