@@ -49,7 +49,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.doesNotMatch(page,/Current collection snapshot/);
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
   assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
-  assert.ok(shoulderLooks===-1||(shoulderLooks>snapshot&&shoulderLooks<related),'Shoulder Armor looks also render after the catalog');
+  assert.ok(shoulderLooks>snapshot&&shoulderLooks<related,'approved Shoulder Armor looks render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
   assert.match(page,/href:lookHrefs\.get\(tile\.id\)\?\.href\|\|`#\$\{tile\.id\}`/);
   assert.match(page,/href=\{tile\.href\}/);
