@@ -95,3 +95,13 @@ test('festival owner-selected photos and mini cards are independent and remain w
  assert.equal(m.looks[0].entry.heading,'Gold and silver festival skirt sets');assert.equal(m.looks[1].entry.heading,'Holographic festival looks');assert.doesNotMatch(m.looks[1].entry.body,/fringe/i);assert.equal(entries[0].heading,headings[0]);
  const missing=buildCollectionEditorialCanon('festival-outfits',entries,products.filter(p=>p.canonical_product_id!==newCouple),' /collections/festival-outfits'.trim(),new Map());assert.ok(missing);assert.ok(missing.looks[3].shown.every(p=>p.canonical_product_id!==newCouple));
 });
+
+
+test('festival final lower skirt art and first mini-card leave upper tile unchanged',()=>{
+ const p=(id:string,color:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>={})=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'/1.jpg',secondary_image_url:'https://example.com/'+id+'/2.jpg',photo_color_filter_values:[color],color_filter_values:[color],facets:{subtypes:[],personas:[],audience:[],...facets}} as unknown as StorefrontProduct);
+ const original='330fd9bc-f3d0-4eec-8e98-b36fb490b486',gold='40384eea-fd82-40f4-98e7-804383c42796',silver='9d1d101d-e1d1-48fd-ac41-65c07dd5ce05',fringe='ffbf1db6-6fae-4606-afbe-013415d6421d';
+ const products=[p(original,'Gold',{subtypes:['Skirt']}),p(gold,'Gold',{subtypes:['Skirt']}),p(silver,'Silver',{subtypes:['Skirt']}),p(fringe,'Gold',{subtypes:['Skirt']}),p('h1','Holographic'),p('h2','Holographic'),p('w1','Gold',{personas:['Warrior']}),p('w2','Gold',{personas:['Warrior']}),p('c1','Gold',{audience:['Couples']}),p('c2','Gold',{audience:['Couples']})];
+ const headings=['Gold and silver festival sets','Holographic and fringe looks','Warrior armor for desert festivals','Matching looks and accessories'];const picks=[[original,silver],['h1','h2'],['w1','w2'],['c1','c2']];
+ const entries=headings.map((heading,i)=>({id:'edit-final-'+i,heading,body:'approved copy',picks:picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+ const m=buildCollectionEditorialCanon('festival-outfits',entries,products,'/collections/festival-outfits',new Map());assert.ok(m);assert.deepEqual(m.looks[0].shown.map(x=>x.canonical_product_id),[gold,silver]);assert.match(m.looks[0].photo?.src||'',/6696170658/);assert.equal(m.looks[0].photo?.position,'67% 72%');assert.equal(m.heroTiles[0].photo.src,'https://example.com/'+original+'/1.jpg');assert.equal(m.heroTiles[0].photo.hover,'https://example.com/'+original+'/2.jpg');
+});

@@ -12,7 +12,7 @@ export function CollectionEditorialLooks({looks}:{looks:EditorialLook[]}){
     <div className={styles.grid}>
       {looks.map(({entry,href,filterLabels,matchCount,photo,shown})=>
         <article id={entry.id} key={entry.id} className={styles.panel} data-look-match-count={matchCount} data-look-preset={href||undefined}>
-          {photo?<div className={styles.portrait}><Image src={photo.src} alt={photo.alt||entry.heading} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy"/></div>:null}
+          {photo?<div className={styles.portrait}><Image src={photo.src} alt={photo.alt||entry.heading} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy" style={photo.position?{objectPosition:photo.position}:undefined}/></div>:null}
           <div className={styles.copy}>
             <h3 className={styles.title}>{href?<Link href={href} prefetch={false}>{entry.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:entry.heading}</h3>
             <p className={styles.body}>{entry.body}</p>
