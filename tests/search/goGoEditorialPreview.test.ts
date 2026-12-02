@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {StorefrontProduct} from '../../lib/types.ts';
-import {buildGoGoEditorialPreview,goGoPreviewProducts,GO_GO_PREVIEW_PATH,GO_GO_RED_STANDING_PHOTO} from '../../lib/goGoEditorialPreview.ts';
+import {buildGoGoEditorialPreview,goGoPreviewProducts,GO_GO_PREVIEW_PATH,GO_GO_APPROVED_HERO,GO_GO_APPROVED_RED} from '../../lib/goGoEditorialPreview.ts';
 import {parseShopNavigation,filterShopProducts,defaultShopFilters} from '../../lib/shopCatalogNavigation.ts';
 const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>,go=true)=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',secondary_image_url:'https://example.com/'+id+'-2.jpg',facets:{subtypes:[],styles:[],audience:[],dance:go?['Go-Go Dancer']:[],...facets}} as unknown as StorefrontProduct);
 test('go-go preview uses a locked base, truthful presets, and no fabricated outside products',()=>{
@@ -18,7 +18,7 @@ test('owner corrections keep hero tile, large portrait and product card sources 
  const all=[p(oldBody,{subtypes:['Bodysuit']}),p(newBody,{subtypes:['Bodysuit']}),p(redBody,{subtypes:['Bodysuit'],styles:['Futuristic']}),p(silver,{subtypes:['Skirt']}),p(oldSkirt,{subtypes:['Skirt']}),p(goldHarness,{subtypes:['Skirt']}),p(cosmic,{styles:['Futuristic']}),p(redShow,{styles:['Futuristic']}),p(otherFuturistic,{styles:['Futuristic']}),...Array.from({length:3},(_,i)=>p('m'+i,{audience:['Men']}))];
  const model=buildGoGoEditorialPreview(all);assert.ok(model);
  const [body,skirt,future]=model.looks;
- assert.equal(model.heroPhoto.src,'https://example.com/'+newBody+'.jpg');
+ assert.equal(model.heroPhoto.src,GO_GO_APPROVED_HERO);
  assert.equal(model.heroTiles[0].photo.src,'https://example.com/'+redBody+'.jpg');
  assert.equal(model.heroTiles[0].photo.hover,'https://example.com/'+redBody+'-2.jpg');
  assert.equal(body.photo?.src,'https://example.com/'+oldBody+'.jpg');
@@ -27,7 +27,10 @@ test('owner corrections keep hero tile, large portrait and product card sources 
  assert.equal(skirt.heroPhoto?.src,'https://example.com/'+oldSkirt+'.jpg');
  assert.equal(future.heroPhoto?.src,'https://example.com/'+cosmic+'.jpg');
  assert.equal(future.heroPhoto?.hover,'https://example.com/'+cosmic+'-2.jpg');
- assert.equal(future.photo?.src,GO_GO_RED_STANDING_PHOTO);
+ assert.equal(future.photo?.src,GO_GO_APPROVED_RED);
+ assert.equal(future.photo?.position,'58% 10%');
+ assert.equal(body.photo?.position,'68% 15%');
+ assert.equal(skirt.photo?.position,'65% 12%');
  assert.deepEqual(future.shown.map(x=>x.canonical_product_id),[redShow,otherFuturistic]);
  assert.equal(body.shown[0].secondary_image_url,'https://example.com/'+newBody+'-2.jpg');
  assert.equal(skirt.shown[1].secondary_image_url,'https://example.com/'+silver+'-2.jpg');

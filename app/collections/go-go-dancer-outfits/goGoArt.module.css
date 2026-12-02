@@ -1,0 +1,34 @@
+/* Owner-approved art direction, restricted to this preview route.
+   Do not modify the shared collection hero or product-card CSS. */
+.scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+  mask-image: linear-gradient(90deg, transparent 12%, #000 27%, #000 73%, transparent 88%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 27%, #000 73%, transparent 88%);
+}
+.scope :global(img[data-testid="editorial-hero-photo"]) {
+  object-fit: contain !important;
+  object-position: center bottom !important;
+  mask-image: linear-gradient(180deg, #000 0%, #000 98%, transparent 100%) !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 98%, transparent 100%) !important;
+}
+.scope :global(#edit-bodysuits-for-go-go-dancers > div:first-child > img) {
+  transform: translateX(-8%) scale(1.05);
+  transform-origin: 70% 20%;
+}
+.scope :global(#edit-skirt-looks-for-dance-performances > div:first-child > img) {
+  transform: translateX(-7%) scale(1.16);
+  transform-origin: 65% 9%;
+}
+.scope :global(#edit-futuristic-go-go-costumes > div:first-child > img) {
+  transform: translateX(-5%) scale(1.06);
+  transform-origin: 65% 5%;
+}
+@media (max-width: 899px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%);
+  }
+}
+@media (max-width: 649px) {
+  .scope :global(#edit-bodysuits-for-go-go-dancers > div:first-child > img) { transform: translateX(-4%) scale(1.03); }
+  .scope :global(#edit-skirt-looks-for-dance-performances > div:first-child > img) { transform: translateX(-4%) scale(1.10); }
+}

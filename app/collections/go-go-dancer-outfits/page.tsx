@@ -8,6 +8,7 @@ import {ShopClient} from '@/components/ShopClient';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
 import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
+import artStyles from './goGoArt.module.css';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {catalogPageHref,filterShopProducts,parseShopNavigation,SHOP_PAGE_SIZE,shopNavigationNeedsNormalization,shopHrefWithTracking} from '@/lib/shopCatalogNavigation';
 import {GO_GO_TITLE,GO_GO_INTRO,GO_GO_FAQ,GO_GO_PREVIEW_PATH,buildGoGoEditorialPreview,goGoPreviewProducts} from '@/lib/goGoEditorialPreview';
@@ -19,7 +20,7 @@ export default function GoGoPreviewPage(props:Props){
  // An evidence-first, protected Vercel preview only. No public new SEO route,
  // sitemap entry, registry change, navigation takeover or production release.
  if(process.env.VERCEL_ENV!=='preview')notFound();
- return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip"><Suspense fallback={null}><Header/></Suspense><Suspense fallback={<div className="min-h-screen"/>}><ResolvedGoGoPreview {...props}/></Suspense><Footer/></main>;
+ return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip ${artStyles.scope}`}><Suspense fallback={null}><Header/></Suspense><Suspense fallback={<div className="min-h-screen"/>}><ResolvedGoGoPreview {...props}/></Suspense><Footer/></main>;
 }
 async function ResolvedGoGoPreview({searchParams}:Props){
  const params=await searchParams;

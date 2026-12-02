@@ -22,11 +22,13 @@ const SILVER_DANCER='e46d7064-6d80-42db-b321-beb8bbdccc69';
 const RED_COSMIC='1ff57e72-8360-4f9c-8e9c-768b66fe29e5';
 const RED_SHOWGIRL='e7238b1d-565c-4c4d-a7ae-a4402de80720';
 export const GO_GO_RED_STANDING_PHOTO='https://i.etsystatic.com/54033853/r/il/4c5504/7750447639/il_fullxfull.7750447639_6ho6.jpg';
-type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];heroArtId?:string;lowerArtId?:string;lowerGallery?:{src:string;alt:string;position:string}};
+export const GO_GO_APPROVED_HERO='/editorial/go-go-looks/go-go-hero-gold-black-v1.webp';
+export const GO_GO_APPROVED_RED='/editorial/go-go-looks/go-go-futuristic-red-approved-v1.webp';
+type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];heroArtId?:string;lowerArtId?:string;lowerPosition?:string;lowerGallery?:{src:string;alt:string;position:string}};
 const LOOKS:LookSpec[]=[
- {heading:'Bodysuits for go-go dancers',tileTitle:'Dance\nBodysuits',subtitle:'ONE-PIECE LOOKS',body:'Start with a bodysuit and choose a design with the coverage and accessories you need. Some sets also offer matching leg covers or a skirt; check the configuration for the exact pieces.',selection:{piece:['Bodysuit']},ids:[GOLD_BLACK_DANCER,BLACK_RED_BODYSUIT],heroArtId:BLACK_RED_BODYSUIT,lowerArtId:ORIGINAL_BODYSUIT_PORTRAIT},
- {heading:'Skirt looks for dance performances',tileTitle:'Skirt &\nStage Looks',subtitle:'MIX & MATCH',body:'Find skirt designs styled with sculptural tops and harnesses for club and stage looks. Choose a skirt-only or complete-set option where available.',selection:{piece:['Skirt']},ids:['dcd0d24a-473b-4592-b56f-466fda984b1e',SILVER_DANCER]},
- {heading:'Futuristic go-go costumes',tileTitle:'Futuristic\nDance Looks',subtitle:'SCULPTURAL STYLE',body:'Explore sculptural silhouettes, geometric details and metallic-looking finishes for themed performances. Check each costume’s construction and included components before choosing it for a particular routine.',selection:{style:['Futuristic']},ids:[RED_SHOWGIRL,'12111ddc-2364-4861-bd93-4bbc27ae4b28'],heroArtId:RED_COSMIC,lowerArtId:RED_COSMIC,lowerGallery:{src:GO_GO_RED_STANDING_PHOTO,alt:'Standing red futuristic costume with pointed shoulders, sculptural top, skirt and leg covers',position:'50% 42%'}},
+ {heading:'Bodysuits for go-go dancers',tileTitle:'Dance\nBodysuits',subtitle:'ONE-PIECE LOOKS',body:'Start with a bodysuit and choose a design with the coverage and accessories you need. Some sets also offer matching leg covers or a skirt; check the configuration for the exact pieces.',selection:{piece:['Bodysuit']},ids:[GOLD_BLACK_DANCER,BLACK_RED_BODYSUIT],heroArtId:BLACK_RED_BODYSUIT,lowerArtId:ORIGINAL_BODYSUIT_PORTRAIT,lowerPosition:'68% 15%'},
+ {heading:'Skirt looks for dance performances',tileTitle:'Skirt &\nStage Looks',subtitle:'MIX & MATCH',body:'Find skirt designs styled with sculptural tops and harnesses for club and stage looks. Choose a skirt-only or complete-set option where available.',selection:{piece:['Skirt']},ids:['dcd0d24a-473b-4592-b56f-466fda984b1e',SILVER_DANCER],lowerPosition:'65% 12%'},
+ {heading:'Futuristic go-go costumes',tileTitle:'Futuristic\nDance Looks',subtitle:'SCULPTURAL STYLE',body:'Explore sculptural silhouettes, geometric details and metallic-looking finishes for themed performances. Check each costume’s construction and included components before choosing it for a particular routine.',selection:{style:['Futuristic']},ids:[RED_SHOWGIRL,'12111ddc-2364-4861-bd93-4bbc27ae4b28'],heroArtId:RED_COSMIC,lowerArtId:RED_COSMIC,lowerGallery:{src:GO_GO_APPROVED_RED,alt:'AI-assisted editorial portrait of the red futuristic costume with separate riveted red shin segments on transparent backing',position:'58% 10%'}},
  {heading:'Go-go costumes for men',tileTitle:'Men’s Go-Go\nCostumes',subtitle:'STAGE & CLUB',body:'Discover men’s stage looks with harnesses, shoulder pieces and other costume components. Compare the available configurations and sizing on each product page.',selection:{audience:['Men']},ids:['b0b2a75c-f301-45d6-857c-dd6575862619','4da73818-2f50-43de-b326-8b2c63b17983','e2d129b4-eb97-4ab4-ad6b-dfaef040b5fa']},
 ];
 
@@ -54,16 +56,16 @@ export function buildGoGoEditorialPreview(allProducts:StorefrontProduct[]):Edito
    const matchedArt=(id:string|undefined)=>id&&matched.has(id)?photo(byId.get(id)):null;
    const lowerMaster=matchedArt(spec.lowerArtId);
    const heroArt=matchedArt(spec.heroArtId)||photo(shown[0]);
-   const art=lowerMaster&&spec.lowerGallery?spec.lowerGallery:lowerMaster||photo(shown[0]);
+   const baseArt=lowerMaster&&spec.lowerGallery?spec.lowerGallery:lowerMaster||photo(shown[0]);
+   const art=baseArt&&spec.lowerPosition?{...baseArt,position:spec.lowerPosition}:baseArt;
    // Don't publish an arbitrary or empty four-tile design if the scope changes.
    if(matches.length<3||matches.length>=products.length||shown.length<2||!art||!heroArt)return null;
-   const entry:CollectionEditTile={id:collectionEditAnchor(spec.heading),heading:spec.heading,body:spec.body,imageUrl:art.src,imageAlt:art.alt,objectPosition:spec.lowerGallery&&lowerMaster?spec.lowerGallery.position:collectionEditObjectPosition(spec.heading),picks:shown.map(p=>({productId:p.canonical_product_id,label:p.card_title||p.h1||spec.heading,slug:p.product_slug||p.canonical_product_id,imageUrl:p.primary_image_url||null,imageAlt:p.primary_image_alt||p.card_title||spec.heading}))};
+   const entry:CollectionEditTile={id:collectionEditAnchor(spec.heading),heading:spec.heading,body:spec.body,imageUrl:art.src,imageAlt:art.alt,objectPosition:spec.lowerPosition||(spec.lowerGallery&&lowerMaster?spec.lowerGallery.position:collectionEditObjectPosition(spec.heading)),picks:shown.map(p=>({productId:p.canonical_product_id,label:p.card_title||p.h1||spec.heading,slug:p.product_slug||p.canonical_product_id,imageUrl:p.primary_image_url||null,imageAlt:p.primary_image_alt||p.card_title||spec.heading}))};
    const href=catalogPageHref(1,filters,GO_GO_PREVIEW_PATH)+'#catalog';
    looks.push({entry,tileTitle:spec.tileTitle,subtitle:spec.subtitle,href,filterLabels:['Go-Go Dancer',...editorialPresetLabels(filters)],filterKey:href.split('?')[1]?.split('#')[0]||'',matchCount:matches.length,photo:art,heroPhoto:heroArt,shown});
  }
- // Use the exact source listing as the interim preview portrait. The retouched
- // phone-free artwork requires separate product-fidelity approval before replacement.
- const heroPhoto=photo(byId.get(GOLD_BLACK_DANCER))||photo(byId.get(SILVER_DANCER))||looks[0].heroPhoto;
+ // Owner-approved editorial master, distinct from untouched PDP/gallery images.
+ const heroPhoto=byId.has(GOLD_BLACK_DANCER)?{src:GO_GO_APPROVED_HERO,alt:'AI-assisted editorial portrait of a gold and black dance bodysuit with leg covers'}:photo(byId.get(SILVER_DANCER))||looks[0].heroPhoto;
  if(!heroPhoto)return null;
  const heroTiles=looks.flatMap(l=>l.heroPhoto&&l.href?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href,filter:l.filterKey,photo:l.heroPhoto}]:[]);
  const chips=([{label:'Gold',selection:{color:['Gold']}},{label:'Silver',selection:{color:['Silver']}},{label:'Glam',selection:{style:['Glam']}},{label:'Leg Covers',selection:{piece:['Leg Covers']}}] as {label:string;selection:Partial<ShopFilters>}[]).flatMap(({label,selection})=>{
