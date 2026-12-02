@@ -1,0 +1,42 @@
+import type {StorefrontProduct} from '@/lib/types';
+
+// Hero arc of the owner-supplied homepage reference (2026-12-02): "Shop by collection".
+// Every tile links to an existing live collection or an existing shop facet; no new SEO owners.
+// Images are existing owner-approved editorial crops or the product's own listing photo until
+// the owner supplies the category silhouettes (cut-out figures that rise above the frame).
+type CollectionSpec={
+ id:string;
+ label:string;
+ lines:string[];
+ href:string;
+ productId?:string;
+ image?:string;
+ cutout?:string;
+ position:string;
+ tone:string;
+};
+export type CollectionTile={id:string;label:string;lines:string[];href:string;imageUrl:string;imageAlt:string;position:string;tone:string;cutout?:string};
+
+export const HOME_COLLECTIONS:CollectionSpec[]=[
+ {id:'shoulder-armor',label:'Shoulder Armor',lines:['Shoulder','Armor'],href:'/collections/shoulder-armor',image:'/editorial/shoulder-looks/gold-portrait.webp',position:'50% 18%',tone:'#9a7444'},
+ {id:'bodysuits',label:'Bodysuits',lines:['Bodysuits'],href:'/collections/bodysuits',productId:'df030151-5853-46c1-be89-06f059224a44',cutout:'/editorial/home-couture/bodysuit-provisional.webp',position:'50% 16%',tone:'#8c8279'},
+ {id:'mens-harnesses',label:'Men’s Harnesses',lines:['Men’s','Harnesses'],href:'/collections/mens-chest-harnesses',productId:'88d4332c-95bc-4859-a31e-33d6ee89fb4d',position:'50% 12%',tone:'#6f6660'},
+ {id:'go-go-dancer',label:'Go-Go Dancer',lines:['Go-Go','Dancer'],href:'/shop?dance=Go-Go%20Dancer',productId:'40384eea-fd82-40f4-98e7-804383c42796',position:'50% 18%',tone:'#b48a52'},
+ {id:'drag-queen',label:'Drag Queen',lines:['Drag','Queen'],href:'/shop?performance=Drag%20Queen',productId:'81224290-77db-4738-923b-65a16d1c691a',position:'50% 14%',tone:'#b2477d'},
+ {id:'stage-fashion',label:'Stage & Fashion',lines:['Stage &','Fashion'],href:'/collections/performance-costumes',productId:'12111ddc-2364-4861-bd93-4bbc27ae4b28',position:'50% 16%',tone:'#7d7a7c'},
+ {id:'festival-outfits',label:'Festival Outfits',lines:['Festival','Outfits'],href:'/collections/festival-outfits',productId:'5e034423-6c04-459b-b7d7-0d10ad564c4e',position:'50% 14%',tone:'#c08d4e'},
+ {id:'rave-outfits',label:'Rave Outfits',lines:['Rave','Outfits'],href:'/collections/rave-outfits',productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',position:'50% 14%',tone:'#8d86a3'},
+ {id:'cyberpunk-outfits',label:'Cyberpunk Outfits',lines:['Cyberpunk','Outfits'],href:'/collections/cyberpunk-outfits',image:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',position:'50% 12%',tone:'#4f6f8c'},
+];
+
+/** Tile order matches the reference; Go-Go Dancer starts in front. */
+export const HOME_COLLECTION_START='go-go-dancer';
+
+export function homeCollectionTiles(byId:Map<string,StorefrontProduct>):CollectionTile[]{
+ return HOME_COLLECTIONS.flatMap(spec=>{
+  const product=spec.productId?byId.get(spec.productId):undefined;
+  const imageUrl=spec.image||product?.primary_image_url;
+  if(!imageUrl)return [];
+  return [{id:spec.id,label:spec.label,lines:spec.lines,href:spec.href,imageUrl,imageAlt:product?.primary_image_alt||spec.label,position:spec.position,tone:spec.tone,cutout:spec.cutout}];
+ });
+}
