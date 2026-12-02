@@ -309,7 +309,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)}/>
     {collectionLd?<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collectionLd)}/>:null}
 
-    <section className={template?'container-feya !pt-24 !pb-3 lg:!pt-28':'container-feya pt-24 pb-3 lg:pt-28 lg:pb-4'} style={compactEditorial?{paddingTop:76,paddingBottom:12}:undefined}>
+    <section className="container-feya pt-24 pb-3 lg:pt-28 lg:pb-4" style={(compactEditorial||template)?{paddingTop:76,paddingBottom:12}:undefined}>
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[var(--smoke)]">
         {breadcrumbs.map((crumb,index)=>(
           <span key={crumb.href} className="inline-flex items-center gap-2">
