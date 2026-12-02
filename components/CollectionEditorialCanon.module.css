@@ -6,3 +6,9 @@
 .heroPhoto img{object-fit:cover!important;object-position:50% 20%!important;mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent)}
 .copy h1{overflow-wrap:normal}
 @media(min-width:900px){.copy h1{font-size:clamp(43px,4.7vw,80px)}}
+
+/* Owner-approved Cyberpunk portrait and electric-blue arc. The original hero
+ * geometry, gold tile frames, buttons and all other collection CSS stay intact. */
+.neonHero{background:radial-gradient(ellipse at 42% 72%,#142c4b 0%,#111b2d 23%,#10141e 42%,#0b0c11 67%,#08090d 100%);border-bottom-color:#2874a86b}
+.neonHero .heroPhoto{mask-image:linear-gradient(90deg,transparent 0%,#000 15%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 15%,#000 85%,transparent 100%)}
+.neonHero .heroPhoto img{object-position:50% 0%!important;mask-image:linear-gradient(180deg,#000 0%,#000 94%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 94%,transparent 100%);filter:drop-shadow(-4px 1px 9px #26adff30)}

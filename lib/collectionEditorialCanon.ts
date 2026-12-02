@@ -3,20 +3,21 @@ import type { CollectionEditTile } from './collectionEditTiles.ts';
 import { catalogPageHref, defaultShopFilters, filterShopProducts, type ShopFilters } from './shopCatalogNavigation.ts';
 
 type Selection = Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'event'|'effect'|'performance'|'dance'|'material'|'part'|'colorMode'>>;
-type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string };
-type CanonConfig = { heroProductId:string; looks:LookConfig[]; chips:{label:string;selection:Selection}[] };
+type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
+type CanonConfig = { heroProductId:string; heroPhoto?:Photo; looks:LookConfig[]; chips:{label:string;selection:Selection}[] };
 
 // Only expressly onboarded collections use the canon. The approved membership,
 // content, prices and existing Shop facet contract stay authoritative.
 const CANON:Record<string,CanonConfig>={
   'cyberpunk-outfits':{
     heroProductId:'3c08ea9c-76a9-4079-bc08-58fa8a831019',
+    heroPhoto:{src:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',alt:'Cyberpunk fashion editorial with blue armor and teal braids',theme:'neon-blue'},
     looks:[
-      {heading:'Silver and chrome cyber armor',tileTitle:'Silver & Chrome\nCyber Armor',subtitle:'METALLIC LOOKS',selections:[{color:['Silver']}],portraitId:'2973f3ae-6097-49c0-ab91-21a9697560cc'},
+      {heading:'Silver and chrome cyber armor',displayHeading:'Women’s silver and chrome cyber armor',tileTitle:'Women’s Silver &\nChrome Cyber Armor',subtitle:'METALLIC LOOKS',selections:[{color:['Silver'],style:['Cyberpunk'],audience:['Women']}],strictSelection:true,portraitId:'2973f3ae-6097-49c0-ab91-21a9697560cc'},
       {heading:'Robot and cyborg costumes',tileTitle:'Robot & Cyborg\nCostumes',subtitle:'ANDROID LOOKS',selections:[{persona:['Robot']}],portraitId:'e39f9164-4001-4f63-9407-a1ddd3d962dd'},
-      {heading:'Holographic and winged cyber looks',tileTitle:'Holographic\nCyber Looks',subtitle:'NEON & FANTASY',selections:[{color:['Holographic']}],portraitId:'74634519-add3-490f-8ef3-3b4d74a7ca7d'},
-      {heading:'Men’s cyberpunk armor',tileTitle:'Cyberpunk Armor\nfor Men',subtitle:'STAGE & PERFORMANCE',selections:[{audience:['Men']}],portraitId:'13300fb8-c39d-476f-9485-75747c4e6599'},
-      {heading:'Black and gold post-apocalyptic sets',tileTitle:'Post-Apocalyptic\nLooks',subtitle:'DARK CYBER',selections:[{style:['Post-Apocalyptic'],color:['Black','Gold']},{style:['Post-Apocalyptic']}],portraitId:'39d33dfd-1a01-458a-94c7-8372f344bce5'},
+      {heading:'Holographic and winged cyber looks',tileTitle:'Holographic\nCyber Looks',subtitle:'NEON & FANTASY',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'74634519-add3-490f-8ef3-3b4d74a7ca7d'},
+      {heading:'Men’s cyberpunk armor',tileTitle:'Cyberpunk Armor\nfor Men',subtitle:'STAGE & PERFORMANCE',selections:[{style:['Cyberpunk'],audience:['Men']}],strictSelection:true,portraitId:'13300fb8-c39d-476f-9485-75747c4e6599'},
+      {heading:'Black and gold post-apocalyptic sets',displayHeading:'Post-apocalyptic glam outfits',displayBody:'Sculptural armor, glossy finishes and bold silhouettes bring a polished, fashion-forward edge to post-apocalyptic styling for stage, festivals and editorial shoots.',tileTitle:'Post-Apocalyptic\nGlam Outfits',subtitle:'DARK CYBER',selections:[{style:['Post-Apocalyptic']}],strictSelection:true,portraitId:'39d33dfd-1a01-458a-94c7-8372f344bce5'},
     ],
     chips:[
       {label:'Shoulders',selection:{piece:['Shoulder']}},
@@ -33,7 +34,7 @@ export function collectionUsesEditorialCanon(slug:string){return Object.prototyp
 export function editorialPresetLabels(f:ShopFilters){
   return [...f.piece,...f.part,...f.color.map(v=>f.colorMode==='available'?'Available: '+v:v),...f.style,...f.persona,...f.audience,...f.event,...f.effect,...f.performance,...f.dance,...f.material];
 }
-type Photo={src:string;alt:string;hover?:string};
+type Photo={src:string;alt:string;hover?:string;theme?:'neon-blue'};
 function photo(product:StorefrontProduct|undefined):Photo|null{
   if(!product?.primary_image_url)return null;
   const hover=product.hover_image_url||product.secondary_image_url||'';
@@ -50,7 +51,7 @@ export function buildCollectionEditorialCanon(slug:string,entries:CollectionEdit
   const used=new Set<string>();
   const looks=entries.map((entry):EditorialLook=>{
     const conf=config.looks.find(l=>l.heading===entry.heading);
-    const candidates=[...(conf?.selections||[]).map(selection=>({...defaultShopFilters(),...selection})),...(existingFilters.get(entry.id)?[existingFilters.get(entry.id)!.filters]:[])];
+    const candidates=[...(conf?.selections||[]).map(selection=>({...defaultShopFilters(),...selection})),...(!conf?.strictSelection&&existingFilters.get(entry.id)?[existingFilters.get(entry.id)!.filters]:[])];
     const curated=entry.picks.map(p=>byId.get(p.productId)).filter((p):p is StorefrontProduct=>Boolean(p));
     const selected=candidates.map(filters=>({filters,href:catalogPageHref(1,filters,catalogPath)+'#catalog',matches:filterShopProducts(products,filters)}))
       .find(c=>c.matches.length>=2&&c.matches.length<products.length&&!used.has(c.href)&&(!curated.length||curated.some(p=>c.matches.some(m=>m.canonical_product_id===p.canonical_product_id))));
@@ -61,13 +62,13 @@ export function buildCollectionEditorialCanon(slug:string,entries:CollectionEdit
     const unique=[...new Map(preferred.map(p=>[p.canonical_product_id,p])).values()];
     const portrait=conf?.portraitId&&ids.has(conf.portraitId)?byId.get(conf.portraitId):undefined;
     const art=photo(portrait)||photo(unique.find(p=>p.primary_image_url));
-    return {entry,tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
+    return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
   });
-  const featured=config.looks.slice(0,4).map(conf=>looks.find(l=>l.entry.heading===conf.heading));
+  const featured=config.looks.slice(0,4).map(conf=>looks.find(l=>l.entry.heading===(conf.displayHeading||conf.heading)));
   if(featured.some(l=>!l?.photo))return null;
   const heroTiles=featured.flatMap(l=>l?.photo?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href||'#'+l.entry.id,filter:l.filterKey,photo:l.photo}]:[]);
   if(heroTiles.length!==4)return null;
-  const heroPhoto=photo(byId.get(config.heroProductId))||heroTiles[0].photo;
+  const heroPhoto=config.heroPhoto||photo(byId.get(config.heroProductId))||heroTiles[0].photo;
   const chips=config.chips.flatMap(({label,selection})=>{
     const filters={...defaultShopFilters(),...selection};
     const count=filterShopProducts(products,filters).length;

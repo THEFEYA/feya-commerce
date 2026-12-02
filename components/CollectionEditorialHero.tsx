@@ -15,25 +15,26 @@ const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955
 
 // Static editorial portrait, independent of the four interactive look links.
 // All catalog navigation and product data are supplied by the existing collection route.
-export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string}}){
+export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'}}){
   // Preserve the complete governed copy; long introductory clauses are disclosed.
+  const neon=heroPhoto.theme==='neon-blue';
   const colon=intro.indexOf(': ');
   const sentence=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=colon>55&&colon<130?intro.slice(0,colon)+':':sentence?.[1]||intro;
   const rest=colon>55&&colon<130?intro.slice(colon+2):sentence?.[2]||'';
   return <section className={styles.wrap} aria-label={title+" editorial"}>
-    <div className={styles.hero}>
+    <div className={`${styles.hero}${neon?' '+photoStyles.neonHero:''}`}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-shoulder-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
         <clipPath id="feya-shoulder-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>
       </defs></svg>
       <svg className={styles.backdrop} viewBox="0 0 1672 440" preserveAspectRatio="none" aria-hidden="true">
         <defs>
-          <linearGradient id="feya-arc-stroke" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#b77a38" stopOpacity=".15"/><stop offset=".40" stopColor="#f3aa55" stopOpacity=".65"/><stop offset=".83" stopColor="#fff0c5"/><stop offset="1" stopColor="#ba793c" stopOpacity=".15"/></linearGradient>
+          <linearGradient id="feya-arc-stroke" x1="0" y1="1" x2="1" y2="0"><stop stopColor={neon?'#0d79c4':'#b77a38'} stopOpacity=".15"/><stop offset=".40" stopColor={neon?'#25b7ff':'#f3aa55'} stopOpacity=".65"/><stop offset=".83" stopColor={neon?'#d8f8ff':'#fff0c5'}/><stop offset="1" stopColor={neon?'#146be0':'#ba793c'} stopOpacity=".15"/></linearGradient>
           <filter id="feya-arc-glow" x="-60%" y="-50%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
-          <linearGradient id="feya-bottom-glow"><stop stopColor="#ae6b30" stopOpacity="0"/><stop offset=".27" stopColor="#ffc777" stopOpacity=".8"/><stop offset=".50" stopColor="#d29650" stopOpacity=".25"/><stop offset="1" stopColor="#ae6b30" stopOpacity="0"/></linearGradient>
+          <linearGradient id="feya-bottom-glow"><stop stopColor={neon?'#114d94':'#ae6b30'} stopOpacity="0"/><stop offset=".27" stopColor={neon?'#35c9ff':'#ffc777'} stopOpacity=".8"/><stop offset=".50" stopColor={neon?'#3478f7':'#d29650'} stopOpacity=".25"/><stop offset="1" stopColor={neon?'#114d94':'#ae6b30'} stopOpacity="0"/></linearGradient>
         </defs>
-        <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="#ec9e4b" strokeWidth="15" opacity=".55" filter="url(#feya-arc-glow)"/>
+        <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke={neon?'#169bff':'#ec9e4b'} strokeWidth="15" opacity=".55" filter="url(#feya-arc-glow)"/>
         <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="url(#feya-arc-stroke)" strokeWidth="2.3"/>
         <path d="M0 439 H1672" stroke="url(#feya-bottom-glow)" strokeWidth="3"/>
       </svg>
@@ -61,7 +62,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
         })}
       </nav>
       <div className={`${styles.figure} ${photoStyles.heroPhoto}`} aria-hidden="true">
-        <Image src={heroPhoto.src} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority/>
+        <Image src={heroPhoto.src} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized={neon} data-testid="editorial-hero-photo"/>
       </div>
     </div>
     {rest?<details className={styles.more} data-testid="editorial-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
