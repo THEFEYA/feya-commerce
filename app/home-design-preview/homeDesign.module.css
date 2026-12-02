@@ -156,7 +156,9 @@
  .collectionHeading{gap:8px;padding:0 6px;z-index:2}
  .collectionHeading h2{font-size:9.5px;letter-spacing:.14em}
  .sectionLink{font-size:9px;gap:4px;letter-spacing:.06em}
- .arc{height:clamp(270px,78vw,340px);--gap:46vw;--tile-w:56vw;--tile-h:58vw}
+ .arc{height:clamp(300px,86vw,370px);margin-top:10px;--gap:46vw;--tile-w:54vw;--tile-h:54vw}
+ .familyStripSection .selectedHead{flex-wrap:wrap;row-gap:4px}
+ .familyStripSection .selectedHead .sectionLine{display:none}
  .arcTile[data-offset="2"],.arcTile[data-offset="-2"],.arcTile[data-offset="3"],.arcTile[data-offset="-3"],.arcTile[data-offset="4"],.arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
  .arcLabel{font-size:24px}
  .arcArrow{width:36px;height:36px}
