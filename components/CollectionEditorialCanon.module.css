@@ -1,0 +1,8 @@
+/* Only temporary existing catalog photographs need adaptation. The approved
+ * Shoulder Armor geometry, typography, clip paths and breakpoints stay locked. */
+.tilePhoto img{left:auto!important;right:0!important;width:66%!important;height:100%!important;object-fit:cover!important;object-position:center 25%!important}
+.tilePhoto::after{background:linear-gradient(90deg,#100e10 0%,#100e10 30%,#100e10bb 44%,#100e1022 63%,transparent 100%)}
+.heroPhoto{mask-image:linear-gradient(90deg,transparent 0%,#000 26%,#000 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 26%,#000 76%,transparent 100%)}
+.heroPhoto img{object-fit:cover!important;object-position:50% 20%!important;mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent)}
+.copy h1{overflow-wrap:normal}
+@media(min-width:900px){.copy h1{font-size:clamp(43px,4.7vw,80px)}}

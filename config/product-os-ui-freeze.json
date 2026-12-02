@@ -5,11 +5,11 @@
     "app/page.tsx": "fab61054050db08ec9bb356a201444939feae7f5",
     "app/shop/page.tsx": "86649a77d77a77031fad127e76469d69d28e5e4e",
     "app/shop/[slug]/page.tsx": "c87f6d8b7aec7c3bbbfde7cfa3be59bdf6db8c94",
-    "components/Header.tsx": "518231aa2db8c66f3bdb90e53095965497f00908",
+    "components/Header.tsx": "236a1ab8f2cc81d67b16172f950a625c5b8a8522",
     "components/Footer.tsx": "73ae561b0d8c582f86e823acc525b85ed4f76d65",
     "components/ProductCard.tsx": "d96e4ccc994f2ab9ca966d2d16b0d7095b0e88ac",
     "components/ProductDetailClient.tsx": "8013f206bdae7416c407277cb085086bd7ec49e1",
-    "components/ShopClient.tsx": "3e9d2d981e138c498b391d564de036fcf4e81457",
+    "components/ShopClient.tsx": "7f5eeb41425e3d56fc5f97203a2680d92a124429",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
     "app/admin/products/page.tsx": "116d6739cc88c923cb905aaeca5610a3b1b6e38a",
     "app/admin/products/[slug]/page.tsx": "381f6fb39937b9ac967dff7a4d0ac8bb2e68bb2d",
@@ -51,6 +51,11 @@
     "components/ShoulderArmorLooks.module.css": "fc043df72dd8be90f8ab552b9a5622773a2fb680",
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
     "components/ShoulderArmorHeroPreview.tsx": "281acaf3071613b35c9740ce5107401b639126a3",
-    "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c"
+    "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
+    "lib/collectionEditorialCanon.ts": "f9d52cdc79ead58037c9edca06331c32027a97fa",
+    "components/CollectionEditorialCanon.module.css": "79ae5a8c97e8a8072ce1329305a526c4fb15722f",
+    "components/CollectionEditorialHero.tsx": "557e197721d4f4eee20ddbf0073b4bfd8645c926",
+    "components/CollectionEditorialLooks.tsx": "98e74ba3b5954052d04991334b4e94847dae366f",
+    "app/collections/[slug]/page.tsx": "b024796f72e70c2b0df3026fab1b055eefd9074b"
   }
 }
