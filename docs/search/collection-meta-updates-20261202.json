@@ -1,0 +1,12 @@
+{
+ "contract": "search_landing_meta_update_v1",
+ "created": "2026-12-02",
+ "pages": [
+  {
+   "path": "/collections/carnival-costumes",
+   "seo_title": "Carnival Costumes & Mardi Gras Looks, Made to Order | TheFEYA",
+   "meta_description": "Shop carnival costumes made to order: feather headpieces, gold and silver parade sets and matching couple looks for Mardi Gras, samba and costume balls.",
+   "reason": "showgirl costume queries move to /collections/showgirl-costumes (one main query per page)"
+  }
+ ]
+}
