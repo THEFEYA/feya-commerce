@@ -97,8 +97,10 @@
 
 /* Owner scope 2026-12-02: quiet, real filter labels; only mini sale cards
  * grow vertically when necessary. Keep portraits, frames and grid unchanged. */
-.presetFilters{color:#c1ae92;font-size:10px;line-height:1.35;margin:0 0 5px;max-width:100%;overflow-wrap:break-word}
-.presetFilters span{color:#a3988a}
+.presetFilters{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;color:#c1ae92;font-size:10px;line-height:1.35;margin:0 0 5px;max-width:100%}
+.presetIcon{flex-shrink:0;color:#a3988a}
+.presetValue{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.presetValue svg{flex-shrink:0;color:#e6c886}
 .mini :global(.product-card > div:nth-child(2) > div:last-child:has([data-testid$="-sale-wrapper"])){align-items:flex-end}
 .mini :global(.product-card [data-testid$="-sale-wrapper"]){display:flex;flex-direction:column;align-items:flex-start;flex:1;min-width:0;max-width:100%;gap:3px}
 .mini :global(.product-card [data-testid$="-sale-wrapper"] > span){max-width:100%;white-space:normal;overflow-wrap:anywhere}
