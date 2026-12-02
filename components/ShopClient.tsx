@@ -429,7 +429,7 @@ export function ShopClient({
   embedded?: boolean;
   catalogPath?: string;
 }) {
-  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits');
+  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits'||catalogPath==='/collections/performance-costumes');
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
