@@ -63,7 +63,11 @@
 
 /* ---------- product families strip ---------- */
 .familyStripSection{position:relative;z-index:2;padding-top:30px!important;padding-bottom:6px!important}
-.familyStrip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6 * 16px) / 7);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;padding:6px 14px 16px}
+/* round arrow buttons of the TheFEYA Edit product rail (ProductRail) */
+.arrow{position:absolute;z-index:8;width:40px;height:40px;display:grid;place-items:center;border:1px solid #b99b6d;border-radius:50%;color:#e8c48a;background:#100e12d9;box-shadow:0 5px 16px #0005;transition:background .22s,border-color .22s}
+.arrow:hover{background:#6b513346;border-color:#f0d2a0}
+.arrow:focus-visible{outline:2px solid #f3d39b;outline-offset:3px}
+.familyStrip{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6 * 16px) / 7);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:x proximity;padding:6px 22px 16px}
 .familyStrip::-webkit-scrollbar{display:none}
 .stripTile{position:relative;display:block;aspect-ratio:4/5;isolation:isolate;scroll-snap-align:start}
 .stripFrame{position:absolute;inset:0;transform:skewX(-7deg);border-radius:13px;background:linear-gradient(158deg,#d9b37d,#5a4736 30%,#2a2220 60%,#a57f52 92%);transition:background .35s,box-shadow .35s}
@@ -156,6 +160,7 @@
  .arcTile[data-offset="2"],.arcTile[data-offset="-2"],.arcTile[data-offset="3"],.arcTile[data-offset="-3"],.arcTile[data-offset="4"],.arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
  .arcLabel{font-size:24px}
  .arcArrow{width:36px;height:36px}
+ .arrow{width:32px;height:32px}
  .arcPrev{left:-4px}.arcNext{right:-4px}
  .familyStripSection{padding-top:20px!important}
  .familyStrip{grid-auto-columns:42%;gap:12px;padding:6px 8px 14px}
