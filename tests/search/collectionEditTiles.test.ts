@@ -36,7 +36,10 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
   const tiles=page.indexOf('data-testid="collection-edit-tiles"');
   const snapshot=page.indexOf('data-testid="collection-snapshot-summary"');
-  const guideAfter=page.indexOf('{hasEditTiles&&editEntries.length?<section');
+  // The owner-approved Shoulder Armor editorial (b664499) branches first; the shared
+  // look section is then the `:hasEditTiles&&…` arm. Both must stay below the catalog.
+  const guideAfter=page.search(/[{:]hasEditTiles&&editEntries\.length\?<section/);
+  const shoulderLooks=page.indexOf('<ShoulderArmorLooks ');
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
   const related=page.indexOf('data-testid="collection-related-links"');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
@@ -46,6 +49,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.doesNotMatch(page,/Current collection snapshot/);
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
   assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
+  assert.ok(shoulderLooks===-1||(shoulderLooks>snapshot&&shoulderLooks<related),'Shoulder Armor looks also render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
   assert.match(page,/href:lookHrefs\.get\(tile\.id\)\?\.href\|\|`#\$\{tile\.id\}`/);
   assert.match(page,/href=\{tile\.href\}/);
