@@ -176,7 +176,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const editEntries=content?buildCollectionEditTiles(content.modules,products):[];
+  const raveOutfits=candidate.slug==='rave-outfits';
+  const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
+  const editEntries=content?buildCollectionEditTiles(content.modules,products).map(entry=>raveOutfits&&entry.id===raveWinterId?{...entry,body:entry.body+' Shop the currently selected outfits below.'}:entry):[];
   // At most four tiles keep the 2x2 grid beside the title; every module still
   // appears in "Shop by look". Three tiles: the first spans the full row.
   const editTiles=collectionEditTilesWithCover(editEntries).slice(0,4);
@@ -194,6 +196,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       const label=[...preset.piece.map(v=>'piece:'+v),...preset.color.map(v=>'color:'+v),...preset.style.map(v=>'style:'+v),...preset.persona.map(v=>'persona:'+v),...preset.audience.map(v=>'audience:'+v)].join(';');
       return [entry.id,{href:catalogPageHref(1,preset,path)+'#catalog',label}] as const;
     }
+    if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null] as const;
     const filter=lookFilters.get(entry.id);
     return [entry.id,filter?{href:`${catalogPageHref(1,filter.filters,path)}#catalog`,label:`${filter.key}:${filter.values.join(',')}`}:null] as const;
   }));
@@ -224,6 +227,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const scopeLabel=COLLECTION_SCOPE_LABEL[candidate.slug];
   const curatedPresets=COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
+    if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
@@ -253,11 +257,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const base=override?.imageUrl||tile.imageUrl;
     const hover=entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
-    const sub=!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
+    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
     const configured=(art?.looks?.[tile.key]?.split||[]).map(artImage).filter((image):image is NonNullable<typeof image>=>Boolean(image));
     const pickImages=(entry?.picks||[]).filter(pick=>pick.imageUrl).map(pick=>({imageUrl:pick.imageUrl!,objectPosition:'50% 18%'}));
     const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
-    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:base,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:hover,split};
+    // Rave owner review: reverse only the two existing hero tile states. The lower portraits and product cards retain their original order.
+    const swap=raveOutfits&&Boolean(hover);
+    const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:tile.imageAlt;
+    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,split};
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
@@ -268,7 +275,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const templateChips:EditorialChip[]=template?(content?.chips||[]).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase())).map(label=>{
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];

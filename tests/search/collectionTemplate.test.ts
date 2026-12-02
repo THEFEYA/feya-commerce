@@ -61,3 +61,17 @@ test('curated look presets never put two AND values into Piece for one look',asy
     if(spec.piece&&spec.piece.length>1)assert.ok(allowedOr.has(spec.piece.join('|')),slug+' '+id+' uses Piece as OR alternatives only');
   }
 });
+
+test('Rave Outfits owner correction is scoped to the hero and curated winter anchor',async()=>{
+  const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
+  assert.equal(COLLECTION_EDITORIAL_ART['rave-outfits'].portrait?.productId,'f972aed2-6061-4973-8b20-8e1d2c362d77');
+  assert.match(page,/const raveOutfits=candidate\.slug==='rave-outfits'/);
+  assert.match(page,/const swap=raveOutfits&&Boolean\(hover\)/);
+  assert.match(page,/imageUrl:swap&&hover\?hover:base/);
+  assert.match(page,/hoverImageUrl:swap\?base:hover/);
+  assert.match(page,/raveOutfits&&tile\.key===raveWinterId\?'Current picks'/);
+  assert.match(page,/raveOutfits&&entry\.id===raveWinterId\)return \[entry\.id,null\]/);
+  assert.match(page,/Shop the currently selected outfits below\./);
+  assert.match(page,/\['metallic','mirror'\]\.includes/);
+  assert.match(looks,/p!\.canonical_product_id!==portraitId/);
+});

@@ -22,6 +22,10 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
       ]},
     },
   },
+  'rave-outfits':{
+    // Owner-selected Gold Rave Outfit with Skirt, listing 4366965769, original gallery cover.
+    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+  },
   'rave-tops':{
     // Festival photo, cropped waist-up so the top is the subject.
     portrait:{productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',position:'50% 16%',zoom:1.45},
