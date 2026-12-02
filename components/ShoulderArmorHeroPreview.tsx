@@ -2,16 +2,16 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import {ArrowUpRight} from 'lucide-react';
+import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import styles from './ShoulderArmorHeroPreview.module.css';
 
 type Tile={key:string;href:string;filter:string;label:string;imageUrl:string;imageAlt:string;objectPosition:string};
 type Chip={label:string;href:string};
 const ASSETS='/editorial/shoulder-hero-preview/';
 const ART=[
-  {id:'silver',match:/silver/i,title:'Silver &\nFuturistic',sub:'SCI-FI ARMOR'},
+  {id:'silver',match:/silver/i,title:'Silver and\nFuturistic Pauldrons',sub:'SCI-FI ARMOR'},
   {id:'men',match:/\bmen\b/i,title:'Shoulder Armor\nfor Men',sub:'STAGE & PERFORMANCE'},
-  {id:'gold',match:/gold/i,title:'Gold\nWarrior',sub:'WARRIOR & GODDESS'},
+  {id:'gold',match:/gold/i,title:'Gold Warrior\nShoulders',sub:'WARRIOR & GODDESS'},
   {id:'full',match:/full outfit/i,title:'Shoulders as\nPart of a Full Outfit',sub:'COMPLETE LOOKS'},
 ] as const;
 const SLANT_LEFT='M .13 .005 H .956 Q .997 .005 .986 .085 L .892 .918 Q .882 .995 .842 .995 H .043 Q .003 .995 .013 .915 L .107 .082 Q .116 .005 .13 .005 Z';
@@ -68,6 +68,6 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
         <Image src={ASSETS+'hero-static-approved.webp'} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized/>
       </div>
     </div>
-    {rest?<details className={styles.more}><summary>More about this collection</summary><div>{rest}</div></details>:null}
+    {rest?<details className={styles.more} data-testid="shoulder-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
   </section>;
 }

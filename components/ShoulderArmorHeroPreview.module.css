@@ -42,3 +42,17 @@
 @media(max-width:899px){.wrap{padding-inline:16px;margin-bottom:12px}.hero{height:auto;min-height:0;display:grid;grid-template-columns:1fr;overflow:hidden;border-radius:12px}.backdrop{width:150%;left:-24%;height:330px}.copy{position:relative;left:0;top:0;padding:24px 12px 17px;width:59%;min-height:300px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.copy h1{font-size:clamp(38px,7vw,65px);margin-bottom:13px}.intro{font-size:12px;line-height:1.42;max-width:100%;margin-bottom:14px}.eyebrow{font-size:9px;margin-bottom:10px}.cta{min-height:33px;padding:7px 10px;gap:6px;font-size:9px}.chips{margin-top:11px;max-width:min(100%,calc(100vw - 64px));width:auto;gap:4px}.chips a{font-size:8px;padding:4px 7px}.figure{left:45%;width:57%;height:300px;top:0;bottom:auto}.tiles{position:relative;inset:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 7px 10px;pointer-events:auto}.tile{position:relative;inset:auto;width:auto;height:auto;aspect-ratio:2.05;min-height:92px;pointer-events:auto}.tileSurface,.men .tileSurface,.full .tileSurface{clip-path:none;border-radius:10px;border:1px solid #b7864977}.tile:hover .tileSurface,.tile:focus-visible .tileSurface{border-color:#ffdaa0;box-shadow:0 0 9px #eeb86e66}.frame{display:none}.tileText,.gold .tileText,.full .tileText{left:7%;width:54%;bottom:9%;gap:4px}.tileText span{font-size:clamp(13px,2.4vw,20px)}.tileText small{font-size:7px;letter-spacing:.06em}.tileText svg{width:12px;height:12px}.more summary,.more div{margin-inline:8px}}
 @media(max-width:480px){.wrap{padding-inline:10px}.copy{padding:20px 8px 15px;min-height:295px;width:62%}.copy h1{font-size:39px;line-height:.92}.intro{font-size:11px}.figure{left:43%;width:62%;height:295px}.tileText span{font-size:13px}.tileText small{font-size:6px}.tileText{gap:3px}.chips a{padding:4px 6px}.tiles{gap:5px;margin-inline:5px}}
 @media(prefers-reduced-motion:reduce){.pictures img,.frame,.cta{transition:none!important}.tile:hover .hoverImage,.tile:focus-visible .hoverImage{transform:none}}
+
+/* Final owner review: small, centered disclosure and full-width collection copy.
+ * Keep the approved hero geometry and artwork untouched. */
+.wrap{margin-bottom:2px}
+.more{margin:0 auto;width:100%;max-width:1480px}
+.more summary{display:flex;align-items:center;justify-content:center;gap:5px;width:max-content;max-width:100%;min-height:26px;margin:0 auto;padding:4px 12px;list-style:none;font-size:11px;font-weight:400;line-height:1.4;letter-spacing:.015em;color:rgba(222,217,211,.58);background:none;border:0;text-align:center;transition:color .2s ease}
+.more summary::-webkit-details-marker{display:none}
+.more summary svg{flex-shrink:0;opacity:.8;transition:transform .2s ease}
+.more[open] summary svg{transform:rotate(180deg)}
+.more summary:hover,.more summary:focus-visible{color:#d7cec4}
+.more div{width:100%;max-width:none;box-sizing:border-box;margin:0;padding:2px 24px 6px;font-size:14px;line-height:1.55;color:#c6bdb2;overflow-wrap:break-word}
+@media(min-width:1024px){.more div{padding-inline:56px}}
+@media(max-width:899px){.wrap{margin-bottom:2px}.more summary{margin:0 auto;min-height:32px}.more div{margin:0;padding:1px 8px 7px;font-size:13px;line-height:1.55}}
+@media(prefers-reduced-motion:reduce){.more summary,.more summary svg{transition:none}}
