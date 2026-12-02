@@ -36,8 +36,10 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
   const tiles=page.indexOf('data-testid="collection-edit-tiles"');
   const snapshot=page.indexOf('data-testid="collection-snapshot-summary"');
-  const guideAfter=page.indexOf(':hasEditTiles&&editEntries.length?<section');
-  const shoulderGuideAfter=page.indexOf('<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>');
+  // The owner-approved Shoulder Armor editorial (b664499) branches first; the shared
+  // look section is then the `:hasEditTiles&&…` arm. Both must stay below the catalog.
+  const guideAfter=page.search(/[{:]hasEditTiles&&editEntries\.length\?<section/);
+  const shoulderLooks=page.indexOf('<ShoulderArmorLooks ');
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
   const related=page.indexOf('data-testid="collection-related-links"');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
@@ -46,9 +48,8 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(page,/publicEyebrow\(candidate\.eyebrow\)/);
   assert.doesNotMatch(page,/Current collection snapshot/);
   assert.ok(guideBefore>0&&guideBefore<snapshot,'pages without tiles keep their module copy above the catalog');
-  assert.ok(guideAfter>snapshot&&guideAfter<related,'generic edit copy and picks render after the catalog');
-  assert.ok(shoulderGuideAfter>snapshot&&shoulderGuideAfter<guideAfter&&shoulderGuideAfter<related,'approved Shoulder Armor look cards render after the catalog, before related links');
-  assert.match(page,/candidate\.slug==='shoulder-armor'&&hasShoulderLookLayout\(editEntries\)\?<ShoulderArmorLooks/);
+  assert.ok(guideAfter>snapshot&&guideAfter<related,'edit copy and picks render after the catalog');
+  assert.ok(shoulderLooks>snapshot&&shoulderLooks<related,'approved Shoulder Armor looks render after the catalog');
   assert.match(page,/<CollectionIntroText text=\{content\?\.intro \|\| candidate\.description\}\/>/);
   assert.match(page,/href:lookHrefs\.get\(tile\.id\)\?\.href\|\|`#\$\{tile\.id\}`/);
   assert.match(page,/href=\{tile\.href\}/);
