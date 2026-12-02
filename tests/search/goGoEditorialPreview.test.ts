@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import type {StorefrontProduct} from '../../lib/types.ts';
-import {buildGoGoEditorialPreview,goGoPreviewProducts,GO_GO_PREVIEW_PATH} from '../../lib/goGoEditorialPreview.ts';
+import {buildGoGoEditorialPreview,goGoPreviewProducts,GO_GO_PREVIEW_PATH,GO_GO_RED_STANDING_PHOTO} from '../../lib/goGoEditorialPreview.ts';
 import {parseShopNavigation,filterShopProducts,defaultShopFilters} from '../../lib/shopCatalogNavigation.ts';
 const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>,go=true)=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',secondary_image_url:'https://example.com/'+id+'-2.jpg',facets:{subtypes:[],styles:[],audience:[],dance:go?['Go-Go Dancer']:[],...facets}} as unknown as StorefrontProduct);
 test('go-go preview uses a locked base, truthful presets, and no fabricated outside products',()=>{
@@ -11,4 +11,25 @@ test('go-go preview uses a locked base, truthful presets, and no fabricated outs
  assert.deepEqual(model.looks.map(l=>l.filterLabels),[['Go-Go Dancer','Bodysuit'],['Go-Go Dancer','Skirt'],['Go-Go Dancer','Futuristic'],['Go-Go Dancer','Men']]);
  for(const [i,l] of model.looks.entries()){assert.ok(l.href);const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,GO_GO_PREVIEW_PATH);assert.equal(url.hash,'#catalog');const n=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(n);const matches=filterShopProducts(base,n.filters);assert.equal(l.matchCount,matches.length);assert.equal(l.shown.length,2);assert.ok(l.shown.every(x=>matches.includes(x)));assert.equal(model.heroTiles[i].href,l.href);}
  assert.equal(buildGoGoEditorialPreview(all.filter(x=>x.canonical_product_id!=='m0')),null,'do not render a thin preset as a promoted tile');
+});
+
+test('owner corrections keep hero tile, large portrait and product card sources independent',()=>{
+ const oldBody='ffa74da5-c2e1-4c3a-b460-50d1aae09f56',newBody='df030151-5853-46c1-be89-06f059224a44',redBody='09f51ad4-6b90-4311-aa5a-54f91cf4b7bf',silver='e46d7064-6d80-42db-b321-beb8bbdccc69',oldSkirt='dcd0d24a-473b-4592-b56f-466fda984b1e',goldHarness='40384eea-fd82-40f4-98e7-804383c42796',cosmic='1ff57e72-8360-4f9c-8e9c-768b66fe29e5',redShow='e7238b1d-565c-4c4d-a7ae-a4402de80720',otherFuturistic='12111ddc-2364-4861-bd93-4bbc27ae4b28';
+ const all=[p(oldBody,{subtypes:['Bodysuit']}),p(newBody,{subtypes:['Bodysuit']}),p(redBody,{subtypes:['Bodysuit'],styles:['Futuristic']}),p(silver,{subtypes:['Skirt']}),p(oldSkirt,{subtypes:['Skirt']}),p(goldHarness,{subtypes:['Skirt']}),p(cosmic,{styles:['Futuristic']}),p(redShow,{styles:['Futuristic']}),p(otherFuturistic,{styles:['Futuristic']}),...Array.from({length:3},(_,i)=>p('m'+i,{audience:['Men']}))];
+ const model=buildGoGoEditorialPreview(all);assert.ok(model);
+ const [body,skirt,future]=model.looks;
+ assert.equal(model.heroPhoto.src,'https://example.com/'+newBody+'.jpg');
+ assert.equal(model.heroTiles[0].photo.src,'https://example.com/'+redBody+'.jpg');
+ assert.equal(model.heroTiles[0].photo.hover,'https://example.com/'+redBody+'-2.jpg');
+ assert.equal(body.photo?.src,'https://example.com/'+oldBody+'.jpg');
+ assert.deepEqual(body.shown.map(x=>x.canonical_product_id),[newBody,redBody]);
+ assert.deepEqual(skirt.shown.map(x=>x.canonical_product_id),[oldSkirt,silver]);
+ assert.equal(skirt.heroPhoto?.src,'https://example.com/'+oldSkirt+'.jpg');
+ assert.equal(future.heroPhoto?.src,'https://example.com/'+cosmic+'.jpg');
+ assert.equal(future.heroPhoto?.hover,'https://example.com/'+cosmic+'-2.jpg');
+ assert.equal(future.photo?.src,GO_GO_RED_STANDING_PHOTO);
+ assert.deepEqual(future.shown.map(x=>x.canonical_product_id),[redShow,otherFuturistic]);
+ assert.equal(body.shown[0].secondary_image_url,'https://example.com/'+newBody+'-2.jpg');
+ assert.equal(skirt.shown[1].secondary_image_url,'https://example.com/'+silver+'-2.jpg');
+ assert.equal(future.shown[0].secondary_image_url,'https://example.com/'+redShow+'-2.jpg');
 });
