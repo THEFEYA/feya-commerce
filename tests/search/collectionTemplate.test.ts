@@ -107,6 +107,7 @@ test('release preserves previously approved Rave Outfits visual-only corrections
 });
 test('Go-Go owner-approved public presentation does not claim indexation or a new search owner',()=>{
  const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
+ assert.ok(go.includes('export const instant = false'));
  assert.match(go,/robots:\{index:false,follow:false\}/);
  assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
  assert.doesNotMatch(go,/if\(process\.env\.VERCEL_ENV!=='preview'\)notFound\(\)/);
