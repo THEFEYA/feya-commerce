@@ -48,8 +48,8 @@ export const COLLECTION_LOOK_PRESETS:Record<string,Record<string,LookPresetSpec>
     'edit-holographic-and-white-skirts':{color:['Holographic','White']},
   },
   'bodysuits':{
-    'edit-metallic-and-armor-bodysuits':{effect:['Metallic']},
-    'edit-holographic-bodysuits':{color:['Holographic']},
+    'edit-metallic-and-armor-bodysuits':{color:['Gold','Silver']},
+    'edit-holographic-bodysuits':{effect:['Iridescent']},
   },
   'burning-man-outfits':{
     'edit-couple-costumes':{audience:['Couples']},
