@@ -5,6 +5,10 @@ import 'server-only';
  * pinned Product Truth read model, public PDP or checkout price authority.
  */
 export const COLLECTION_FAST_VIEW='feya_storefront_collection_cards_fast_v2';
+/** Exact physical snapshot of fast_v2 (migration 20261202123000_collection_cards_snapshot_v1).
+ * The function returns snapshot rows only while no source change is pending; otherwise it
+ * returns the live fast_v2 rows. Same columns, same values, ~6 ms instead of ~440 ms. */
+export const COLLECTION_SNAPSHOT_READER='feya_fn_collection_cards_read_v1';
 export const COLLECTION_FAST_SELECT=[
   'canonical_product_id','product_slug','matched_etsy_listing_id','source_url',
   'card_title','h1','seo_title','meta_description','product_type','material','color',

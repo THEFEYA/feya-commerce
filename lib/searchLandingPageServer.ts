@@ -9,7 +9,7 @@ import {applyReviewedProductNamingCollectionCard} from './storefrontReviewedProd
 import {cacheLife, cacheTag} from 'next/cache';
 import type {StorefrontProduct} from '@/lib/types';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
-import {COLLECTION_FAST_VIEW,COLLECTION_FAST_SELECT} from '@/lib/collectionCardFastReadModel';
+import {COLLECTION_FAST_VIEW,COLLECTION_FAST_SELECT,COLLECTION_SNAPSHOT_READER} from '@/lib/collectionCardFastReadModel';
 import {getSearchLandingCandidate, type SearchLandingCandidate} from '@/config/searchLandingCandidates';
 import {readSearchReleasePathState} from '@/lib/searchReleaseIndexationServer';
 import {attachStorefrontFacets} from '@/lib/storefrontFacetsServer';
@@ -393,11 +393,22 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     if (APPROVED_CATALOG_CANDIDATE_CODES.has(candidate.code)) {
       typedRows = await readCachedApprovedStorefrontCatalogV1();
     } else {
-      const {data: rows, error: productError} = await service
-        .from(COLLECTION_FAST_VIEW)
+      // Fast path: exact fast_v2 snapshot (live view while a source change is pending).
+      // Any reader failure falls back to the direct fast_v2 read below, the previous behaviour.
+      const snapshotRead = await service
+        .rpc(COLLECTION_SNAPSHOT_READER,{p_ids:ids})
         .select(COLLECTION_FAST_SELECT)
-        .in('canonical_product_id',ids)
         .limit(500);
+      if (snapshotRead.error) {
+        console.warn('COLLECTION_SNAPSHOT_READER_FALLBACK', snapshotRead.error.code || 'unknown');
+      }
+      const {data: rows, error: productError} = snapshotRead.error
+        ? await service
+          .from(COLLECTION_FAST_VIEW)
+          .select(COLLECTION_FAST_SELECT)
+          .in('canonical_product_id',ids)
+          .limit(500)
+        : snapshotRead as unknown as {data: unknown[] | null; error: {message: string} | null};
       if (productError) throw new Error(`SEARCH_LANDING_PRODUCT_READ_FAILED:${productError.message}`);
       typedRows = ((rows || []) as unknown as StorefrontProduct[]).map(applyPublishedCardPrices);
     }
