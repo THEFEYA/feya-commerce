@@ -3,7 +3,7 @@ import type { CollectionEditTile } from './collectionEditTiles.ts';
 import { catalogPageHref, defaultShopFilters, filterShopProducts, type ShopFilters } from './shopCatalogNavigation.ts';
 
 type Selection = Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'event'|'effect'|'performance'|'dance'|'material'|'part'|'colorMode'>>;
-type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
+type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; heroPortraitId?:string; shownProductIds?:string[]; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
 type CanonConfig = { heroProductId:string; heroPhoto?:Photo; looks:LookConfig[]; chips:{label:string;selection:Selection}[] };
 
 // Only expressly onboarded collections use the canon. The approved membership,
@@ -45,10 +45,10 @@ const CANON:Record<string,CanonConfig>={
   'festival-outfits':{
     heroProductId:'481ca9fa-1100-439d-b52b-80caadba52a9',
     looks:[
-      {heading:'Gold and silver festival sets',tileTitle:'Gold & Silver\nFestival Sets',subtitle:'METALLIC LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486'},
-      {heading:'Holographic and fringe looks',tileTitle:'Holographic &\nFringe Looks',subtitle:'FESTIVAL LIGHTS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'ad0e3743-70cf-4b59-9da6-88080d7f3651'},
-      {heading:'Warrior armor for desert festivals',tileTitle:'Desert Festival\nWarrior Armor',subtitle:'WARRIOR & GODDESS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'f44cb59b-1632-4c86-b376-8afd205a6e63'},
-      {heading:'Matching looks and accessories',tileTitle:'Matching Festival\nLooks',subtitle:'COORDINATED OUTFITS',selections:[{audience:['Couples']}],strictSelection:true,portraitId:'057fbd51-52f5-4404-b126-e5d75b8599f4'},
+      {heading:'Gold and silver festival sets',displayHeading:'Gold and silver festival skirt sets',displayBody:'Gold and silver skirts styled with matching tops and accessories. Choose a skirt-only option when offered, or complete your festival look with a set.',tileTitle:'Gold & Silver\nSkirt Sets',subtitle:'METALLIC LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486'},
+      {heading:'Holographic and fringe looks',displayHeading:'Holographic festival looks',displayBody:'Color-shifting holographic finishes catch the light as you move, bringing an iridescent glow to festival outfits and night stages. Choose your available holographic color on the product page.',tileTitle:'Holographic\nFestival Looks',subtitle:'FESTIVAL LIGHTS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'ad0e3743-70cf-4b59-9da6-88080d7f3651'},
+      {heading:'Warrior armor for desert festivals',tileTitle:'Desert Festival\nWarrior Armor',subtitle:'WARRIOR & GODDESS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'1eb4b55c-dedf-4399-92fd-c94c8d962091',shownProductIds:['b524764b-6dba-4c51-be55-f1ec92fc60cf','8635ab3f-cf01-42fb-a4da-508c7fd0db65']},
+      {heading:'Matching looks and accessories',tileTitle:'Matching Festival\nLooks',subtitle:'COORDINATED OUTFITS',selections:[{audience:['Couples']}],strictSelection:true,portraitId:'057fbd51-52f5-4404-b126-e5d75b8599f4',heroPortraitId:'f012a88f-44db-4e17-ba57-7f60bb7b5719',shownProductIds:['a759b44e-1329-47a6-a444-0c9feabcc0ce','f012a88f-44db-4e17-ba57-7f60bb7b5719']},
     ],
     chips:[
       {label:'Shoulders',selection:{piece:['Shoulder']}},
@@ -86,7 +86,7 @@ function photo(product:StorefrontProduct|undefined):Photo|null{
   const hover=product.hover_image_url||product.secondary_image_url||'';
   return {src:product.primary_image_url,alt:product.primary_image_alt||product.card_title||product.h1||'',...(hover&&hover!==product.primary_image_url?{hover}: {})};
 }
-export type EditorialLook={entry:CollectionEditTile;tileTitle:string;subtitle:string;href:string|null;filterLabels:string[];filterKey:string;matchCount:number;photo:Photo|null;shown:StorefrontProduct[]};
+export type EditorialLook={entry:CollectionEditTile;tileTitle:string;subtitle:string;href:string|null;filterLabels:string[];filterKey:string;matchCount:number;photo:Photo|null;heroPhoto:Photo|null;shown:StorefrontProduct[]};
 export type EditorialHeroTile={key:string;label:string;title:string;subtitle:string;href:string;filter:string;photo:Photo};
 export type EditorialCanonModel={looks:EditorialLook[];heroTiles:EditorialHeroTile[];heroPhoto:Photo;chips:{label:string;href:string}[]};
 
@@ -104,15 +104,18 @@ export function buildCollectionEditorialCanon(slug:string,entries:CollectionEdit
     if(selected)used.add(selected.href);
     const source=selected?.matches||curated;
     const ids=new Set(source.map(p=>p.canonical_product_id));
-    const preferred=[...curated.filter(p=>ids.has(p.canonical_product_id)),...source];
+    const pinned=(conf?.shownProductIds||[]).flatMap(id=>{const p=byId.get(id);return p&&ids.has(id)?[p]:[];});
+    const preferred=[...pinned,...curated.filter(p=>ids.has(p.canonical_product_id)),...source];
     const unique=[...new Map(preferred.map(p=>[p.canonical_product_id,p])).values()];
     const portrait=conf?.portraitId&&ids.has(conf.portraitId)?byId.get(conf.portraitId):undefined;
     const art=photo(portrait)||photo(unique.find(p=>p.primary_image_url));
-    return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
+    // An owner-selected hero may differ from the large lower portrait; both stay in the preset.
+    const heroArt=photo(conf?.heroPortraitId&&ids.has(conf.heroPortraitId)?byId.get(conf.heroPortraitId):undefined)||art;
+    return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,heroPhoto:heroArt,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
   });
   const featured=config.looks.slice(0,4).map(conf=>looks.find(l=>l.entry.heading===(conf.displayHeading||conf.heading)));
-  if(featured.some(l=>!l?.photo))return null;
-  const heroTiles=featured.flatMap(l=>l?.photo?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href||'#'+l.entry.id,filter:l.filterKey,photo:l.photo}]:[]);
+  if(featured.some(l=>!l?.heroPhoto))return null;
+  const heroTiles=featured.flatMap(l=>l?.heroPhoto?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href||'#'+l.entry.id,filter:l.filterKey,photo:l.heroPhoto}]:[]);
   if(heroTiles.length!==4)return null;
   const heroPhoto=config.heroPhoto||photo(byId.get(config.heroProductId))||heroTiles[0].photo;
   const chips=config.chips.flatMap(({label,selection})=>{
