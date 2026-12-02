@@ -40,16 +40,17 @@
 .sectionLine{display:block;flex:1;min-width:18px;height:1px;background:linear-gradient(90deg,#d9af6870,#bfa17e40 65%,#bfa17e08)}
 .sectionLink,.viewAll{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(10px,.78vw,12px);font-weight:500;color:#e5c48e}
 .sectionLink:hover,.viewAll:hover{color:#fff3d4}
-.arc{position:relative;z-index:4;height:clamp(232px,17.6vw,330px);--gap:min(13.6vw,239px);--tile-w:min(15.15vw,267px);--tile-h:min(13.4vw,236px);--slant:-13deg;--unslant:13deg}
+.arc{position:relative;z-index:4;height:clamp(285px,22vw,400px);--range:3;--gap:min(13.2vw,232px);--tile-w:min(13.6vw,239px);--tile-h:min(13.4vw,236px);--arc-rise:clamp(54px,6.1vw,104px);--slant:-13deg;--unslant:13deg}
 .arc::before{position:absolute;content:'';left:-3%;right:-3%;bottom:-12px;height:104px;pointer-events:none;z-index:0;background:radial-gradient(ellipse 40% 40% at 50% 67%,#d9a96826,transparent 74%),radial-gradient(ellipse 65% 30% at 50% 68%,#9c704637,transparent 80%),linear-gradient(180deg,transparent 65%,#0d0b0e 100%)}
-.arc::after{position:absolute;content:'';left:2%;right:2%;bottom:23px;height:1px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,#ae865a62 12%,#eac48b9c 38%,#fff0cf 50%,#eac48b9c 62%,#ae865a62 88%,transparent);box-shadow:0 0 12px 2px #eab86a4a,0 0 40px 5px #c8904c22}
-.arcTrack{position:absolute;inset:0;touch-action:pan-y;cursor:grab}
-.arc[data-dragging=true] .arcTrack,.arc[data-dragging=true] .arcTile{cursor:grabbing}
+.arcFloor{position:absolute;z-index:1;pointer-events:none;left:50%;bottom:21px;width:calc(var(--gap) * var(--range) * 2);height:calc(var(--arc-rise) + 7px);transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 1px 5px #efb96c99) drop-shadow(0 3px 13px #c38b4955)}
+.arcTrack{position:absolute;inset:0;z-index:2;isolation:isolate;touch-action:pan-y;cursor:grab}
+.arc[data-dragging=true] .arcTrack,.arc[data-dragging=true] .arcTile{--hover-scale:1;position:absolute;left:50%;bottom:30px;display:block;width:var(--tile-w);height:var(--tile-h);margin-left:calc(var(--tile-w) / -2);transform-origin:50% 100%;transform:translate3d(calc(var(--x) * var(--gap)),calc(var(--y) * var(--arc-rise)),0) scale(var(--s));user-select:none;-webkit-user-drag:none;isolation:isolate}
+.arcArt{position:absolute;inset:0;display:block;transform-origin:50% 100%;transform:scale(var(--hover-scale));transition:transform .28s cubic-bezier(.22,.74,.19,1)}
+.arc[data-moving=true] .arcTile,.arc[data-dragging=true] .arcTile{will-change:transform,opacity}
 .arcTile{--hover-scale:1;position:absolute;left:50%;bottom:30px;display:block;width:var(--tile-w);height:var(--tile-h);margin-left:calc(var(--tile-w) / -2);transform-origin:50% 100%;transform:translateX(calc(var(--x) * var(--gap))) translateY(var(--y)) scale(calc(var(--s) * var(--hover-scale)));transition:transform .72s cubic-bezier(.22,.74,.19,1),opacity .38s ease;user-select:none;-webkit-user-drag:none;isolation:isolate}
 .arcTile[aria-hidden=true]{pointer-events:none}
-.arc[data-dragging=true] .arcTile{transition:none}
-.arcTile[data-hovered=true]{--hover-scale:1.08}
-.arcTile[data-front=true][data-hovered=true]{--hover-scale:1.035}
+.arcTile[data-hovered=true]{--hover-scale:1.045}
+.arcTile[data-front=true][data-hovered=true]{--hover-scale:1.025}
 .arcFrame{position:absolute;inset:0;transform:skewX(var(--slant));border-radius:16px;background:linear-gradient(151deg,#d9bc8f 0%,#8c7050 22%,#4b3b31 56%,#9b7950 89%,#c7a77b 100%);box-shadow:0 14px 26px -10px #000e;transition:box-shadow .45s,background .45s}
 .arcMedia{position:absolute;inset:1.25px;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,var(--tone),#302623 62%,#171215)}
 .arcPhoto{object-fit:cover;transform:skewX(var(--unslant)) scale(1.23);transition:filter .4s,transform .65s cubic-bezier(.22,.74,.19,1);filter:brightness(.94) saturate(.98)}
@@ -61,10 +62,10 @@
 .arcCutout img{object-fit:contain;object-position:50% 100%;filter:drop-shadow(0 10px 14px #0009)}
 .arcReflection{position:absolute;left:0;right:4%;bottom:-15px;height:25px;z-index:-1;background:radial-gradient(ellipse 49% 13% at 50% 32%,#f9d59b8c,transparent 92%),radial-gradient(ellipse 48% 45% at 50% 34%,#c698555e,transparent 96%),radial-gradient(ellipse 49% 39% at 50% 0%,#000b,transparent 100%);pointer-events:none;transition:opacity .4s;opacity:.67}
 .arcTile[data-front=true] .arcReflection,.arcTile[data-hovered=true] .arcReflection{opacity:1;background:radial-gradient(ellipse 45% 13% at 50% 32%,#fff0cddd,transparent 92%),radial-gradient(ellipse 48% 50% at 50% 34%,#e2ad6880,transparent 96%),radial-gradient(ellipse 49% 39% at 50% 0%,#000c,transparent 100%)}
-.arcLabel{position:absolute;z-index:4;left:7%;right:8%;bottom:10%;display:flex;align-items:flex-end;gap:7px;color:#fff7ea;pointer-events:none;text-shadow:0 2px 10px #000d;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(20px,1.83vw,32px);line-height:.96;letter-spacing:-.008em}
+.arcLabel{position:absolute;z-index:4;left:10%;right:7%;bottom:10%;display:flex;align-items:flex-end;gap:5px;color:#fff7ea;pointer-events:none;text-shadow:0 2px 10px #000d;font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(18px,1.72vw,30px);line-height:.96;letter-spacing:-.008em}
 .arcLabel>span>span{display:block}
 .arcLabel svg{flex:none;color:#f2cb8e;margin-bottom:2px}
-.arcArrow{position:absolute;z-index:40;top:47%;width:clamp(38px,3vw,48px);height:clamp(38px,3vw,48px);display:grid;place-items:center;transform:translateY(-50%);border:1px solid #c9a46d;border-radius:50%;color:#ecca92;background:#120f11c4;box-shadow:0 6px 18px #0006;transition:background .22s,border-color .22s,color .22s}
+.arcArrow{position:absolute;z-index:40;top:auto;bottom:calc(30px + var(--arc-rise) + var(--tile-h) * .40);width:clamp(38px,3vw,48px);height:clamp(38px,3vw,48px);display:grid;place-items:center;transform:translateY(50%);border:1px solid #c9a46d;border-radius:50%;color:#ecca92;background:#120f11c4;box-shadow:0 6px 18px #0006;transition:background .22s,border-color .22s,color .22s}
 .arcArrow:hover,.arcRotation:hover{background:#6b513346;border-color:#f0d2a0;color:#fff1d2}
 .arcPrev{left:calc(-1 * clamp(16px,2.3vw,40px))}
 .arcNext{right:calc(-1 * clamp(16px,2.3vw,40px))}
@@ -139,8 +140,8 @@
  .heroSub{font-size:clamp(17px,2.1vw,24px);white-space:normal}
  .heroPortrait{left:47%;width:44vw;top:96px}
  .benefits{display:none}
- .arc{height:clamp(250px,30vw,330px);--gap:20vw;--tile-w:23vw;--tile-h:22vw;--slant:-11deg;--unslant:11deg}
- .arcTile[data-offset="3"],.arcTile[data-offset="-3"],.arcTile[data-offset="4"],.arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
+ .arc{height:clamp(268px,35vw,365px);--range:2;--gap:17.7vw;--tile-w:19.5vw;--tile-h:22vw;--arc-rise:clamp(39px,6.5vw,71px);--slant:-11deg;--unslant:11deg}
+ .arc[data-ready=false] .arcTile[data-offset="3"],.arc[data-ready=false] .arcTile[data-offset="-3"],.arc[data-ready=false] .arcTile[data-offset="4"],.arc[data-ready=false] .arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
  .arcLabel{font-size:clamp(18px,2.4vw,26px)}
  .collectionHeading{z-index:2}
  .familyStrip{grid-auto-columns:calc((100% - 3 * 14px) / 4.3);gap:14px}
@@ -166,10 +167,10 @@
  .collectionHeading{gap:8px;padding:0 6px;z-index:2}
  .collectionHeading h2{font-size:9.5px;letter-spacing:.14em}
  .sectionLink{font-size:9px;gap:4px;letter-spacing:.06em}
- .arc{height:clamp(300px,86vw,370px);margin-top:10px;--gap:46vw;--tile-w:54vw;--tile-h:54vw;--slant:-9deg;--unslant:9deg}
+ .arc{height:clamp(300px,89vw,390px);margin-top:10px;--range:1;--gap:42vw;--tile-w:53vw;--tile-h:54vw;--arc-rise:clamp(23px,7vw,39px);--slant:-9deg;--unslant:9deg}
  .familyStripSection .selectedHead{flex-wrap:wrap;row-gap:4px}
  .familyStripSection .selectedHead .sectionLine{display:none}
- .arcTile[data-offset="2"],.arcTile[data-offset="-2"],.arcTile[data-offset="3"],.arcTile[data-offset="-3"],.arcTile[data-offset="4"],.arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
+ .arc[data-ready=false] .arcTile[data-offset="2"],.arc[data-ready=false] .arcTile[data-offset="-2"],.arc[data-ready=false] .arcTile[data-offset="3"],.arc[data-ready=false] .arcTile[data-offset="-3"],.arc[data-ready=false] .arcTile[data-offset="4"],.arc[data-ready=false] .arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
   .arcLabel{font-size:24px}
  .arcRotation{right:8px;bottom:0}
  .arcArrow{width:36px;height:36px}
@@ -195,4 +196,4 @@
  .moodCaption>:global(.font-tall){font-size:24px}
  .trust>div{grid-template-columns:repeat(2,minmax(0,1fr))}.trust span{justify-content:flex-start;font-size:9px}
 }
-@media(prefers-reduced-motion:reduce){.arcTile,.arcFrame,.arcPhoto,.stripPhoto,.stripFrame,.goldButton,.outlineButton,.media,.arcArrow{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.arcTile,.arcArt,.arcFrame,.arcPhoto,.stripPhoto,.stripFrame,.goldButton,.outlineButton,.media,.arcArrow{transition:none!important}}

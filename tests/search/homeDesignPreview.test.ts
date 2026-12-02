@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth} from '../../app/home-design-preview/arcGeometry.ts';
+import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,ARC_FRONT_SCALE,ARC_EDGE_SCALE} from '../../app/home-design-preview/arcGeometry.ts';
 
 test('approved couture home study is isolated and real',()=>{
  const p=readFileSync('app/home-design-preview/page.tsx','utf8');
@@ -37,29 +37,32 @@ test('collection arc links only to existing collections and shop facets',()=>{
  assert.match(collections,/HOME_COLLECTION_START='go-go-dancer'/);
 });
 
-test('collection arc has one projected rail and a shared floor',()=>{
+test('collection arc follows a continuous ellipse with perspective depth',()=>{
  assert.equal(AUTOPLAY_MS,6000);
- for(let d=1;d<=4;d++){
-  const left=projectOffset(-d),right=projectOffset(d);
-  assert.equal(left.x,-right.x);
-  assert.equal(left.scale,right.scale);
-  assert.equal(left.y,right.y);
-  assert.ok(right.scale<projectOffset(d-1).scale);
-  assert.ok(right.x>projectOffset(d-1).x);
-  assert.equal(right.y,0);
+ const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-9,a+' != '+b);
+ for(const range of [1,2,3]){
+  const center=projectOffset(0,range);
+  close(center.x,0);close(center.y,0);close(center.scale,ARC_FRONT_SCALE);
+  const edge=projectOffset(range,range);
+  close(edge.x,range);close(edge.y,-1);close(edge.scale,ARC_EDGE_SCALE);
+  assert.equal(edge.opacity,1);
+  assert.equal(projectOffset(range+1,range).opacity,0);
+  for(let j=1;j<=range*100;j++){
+   const d=j/100,left=projectOffset(-d,range),right=projectOffset(d,range),before=projectOffset(d-.01,range);
+   close(left.x,-right.x);close(left.y,right.y);close(left.scale,right.scale);
+   assert.ok(right.scale<before.scale);assert.ok(right.x>before.x);assert.ok(right.y<before.y);
+   // Normalized ellipse identity.
+   close((right.x/range*Math.sin(Math.PI/3))**2+(1+.5*right.y)**2,1);
+  }
  }
- assert.equal(projectOffset(0).x,0);
- assert.equal(projectOffset(0).scale,1.15);
- assert.ok(projectOffset(3).x<3);
  assert.equal(offsetOf(8,0,9),-1);
  assert.equal(offsetOf(0,8,9),1);
- for(let a=0;a<9;a++){
-  const d=offsetOf(a,(a+1)%9,9);
-  assert.equal(d,-1);
- }
- assert.equal(rangeForWidth(390),1);
- assert.equal(rangeForWidth(820),2);
- assert.equal(rangeForWidth(1440),3);
+ for(let a=0;a<9;a++)assert.equal(offsetOf(a,(a+1)%9,9),-1);
+ assert.equal(indexOfPhase(-1,9),8);assert.equal(indexOfPhase(9,9),0);
+ assert.equal(easeArc(0),0);assert.equal(easeArc(1),1);close(easeArc(.5),.5);
+ assert.equal(rangeForWidth(390),1);assert.equal(rangeForWidth(820),2);assert.equal(rangeForWidth(1440),3);
+ assert.equal(projectOffset(offsetOf(0,4.49,9),3).opacity,0);
+ assert.equal(projectOffset(offsetOf(0,4.51,9),3).opacity,0);
 });
 test('collection arc controls and responsive visibility',()=>{
  const arc=readFileSync('app/home-design-preview/CollectionArc.tsx','utf8');
@@ -75,7 +78,10 @@ test('collection arc controls and responsive visibility',()=>{
  assert.match(arc,/suppressClick/);
  const geometry=css.slice(css.indexOf('.arc{position:relative;'),css.indexOf('/* ---------- product families strip'));
  assert.doesNotMatch(geometry,/rotate[YZ]\(/);
- assert.match(geometry,/translateX\(calc\(var\(--x\) \* var\(--gap\)\)\)/);
+ assert.match(geometry,/translate3d\(calc\(var\(--x\) \* var\(--gap\)\),calc\(var\(--y\) \* var\(--arc-rise\)\),0\)/);
+ assert.match(arc,/requestAnimationFrame\(tick\)/);
+ assert.match(arc,/projectOffset\(d,range\)/);
+ assert.match(geometry,/\.arcFloor\{/);
  assert.match(geometry,/touch-action:pan-y/);
  assert.match(css,/\.arcTile\[data-offset="2"\]/);
 });

@@ -1,19 +1,35 @@
-// One continuous projected rail: card anchors share a floor; only their depth changes.
-export const AUTOPLAY_MS = 6000;
-export function offsetOf(index:number,active:number,count:number){
+// Front half of a projected horizontal ellipse. One continuous phase controls
+// the horizontal coordinate, vertical depth and perspective scale at every frame.
+export const AUTOPLAY_MS=6000;
+export const ARC_ANGLE=Math.PI/3;
+export const ARC_FRONT_SCALE=1.18;
+export const ARC_EDGE_SCALE=ARC_FRONT_SCALE/1.4;
+export function offsetOf(index:number,phase:number,count:number){
  if(count<=0)return 0;
- let d=((index-active)%count+count)%count;
+ let d=((index-phase)%count+count)%count;
  if(d>count/2)d-=count;
  return d;
 }
-export function projectOffset(offset:number){
+export function projectOffset(offset:number,range=3){
+ const r=Math.max(1,range);
  const distance=Math.abs(offset);
- // Arc-length compression near the edges; no per-card rotation or warped photos.
- const x=Math.sign(offset)*(distance-.045*distance*Math.max(0,distance-1));
- const scale=distance<=1?1.15-.185*distance:Math.max(.82,.965-.026*(distance-1));
- const y=4*Math.max(0,1-distance);
- return {x,scale,y};
+ // Clamp beyond the visible ends before sine reverses; fade the wrap behind the scene.
+ const theta=Math.min(Math.PI/2,ARC_ANGLE*distance/r);
+ const z=1-Math.cos(theta);
+ const x=Math.sign(offset)*r*Math.sin(theta)/Math.sin(ARC_ANGLE);
+ const y=-z/(1-Math.cos(ARC_ANGLE));
+ const scale=ARC_FRONT_SCALE/(1+.8*z);
+ const fade=Math.max(0,Math.min(1,(distance-r)/.62));
+ const opacity=1-fade*fade*(3-2*fade);
+ return {x,scale,y,opacity};
 }
 export function rangeForWidth(width:number){
  return width<=700?1:width<=1100?2:3;
+}
+export function indexOfPhase(phase:number,count:number){
+ return count>0?((Math.round(phase)%count)+count)%count:0;
+}
+export function easeArc(progress:number){
+ const t=Math.max(0,Math.min(1,progress));
+ return t*t*t*(t*(t*6-15)+10);
 }
