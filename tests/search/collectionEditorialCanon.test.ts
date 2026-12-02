@@ -67,3 +67,24 @@ test('performance editorial canon uses actual collection facets without leaking 
   }
   assert.equal(model.heroPhoto.theme,undefined,'stage must not inherit Cyberpunk neon');
 });
+
+
+test('festival editorial canon uses verified facets and preserves the governed module anchors',()=>{
+  const p=(id:string,color:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>)=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',photo_color_filter_values:[color],color_filter_values:[color],facets:{subtypes:[],personas:[],events:[],audience:[],...facets}} as unknown as StorefrontProduct);
+  const products=[p('gold','Gold',{subtypes:['Skirt']}),p('silver','Silver',{subtypes:['Skirt']}),p('gold-no-skirt','Gold',{}),p('h1','Holographic',{}),p('h2','Holographic',{}),p('w1','Black',{personas:['Warrior'],events:['Burning Man']}),p('w2','Black',{personas:['Warrior'],events:['Burning Man']}),p('w3','Black',{personas:['Warrior']}),p('c1','White',{audience:['Couples']}),p('c2','White',{audience:['Couples']})];
+  const headings=['Gold and silver festival sets','Holographic and fringe looks','Warrior armor for desert festivals','Matching looks and accessories'];
+  const picks=[['gold','silver'],['h1','h2'],['w1','w2'],['c1','c2']];
+  const entries=headings.map((heading,i)=>({id:'edit-festival-'+i,heading,body:'approved copy',picks:picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+  const model=buildCollectionEditorialCanon('festival-outfits',entries,products,'/collections/festival-outfits',new Map());
+  assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
+  assert.deepEqual(model.looks.map(l=>l.filterLabels),[['Skirt','Gold','Silver'],['Available: Holographic'],['Warrior','Burning Man'],['Couples']]);
+  for(const [i,l] of model.looks.entries()){
+    assert.ok(l.href);assert.equal(l.entry.id,entries[i].id);assert.equal(model.heroTiles[i].href,l.href);
+    const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,'/collections/festival-outfits');assert.equal(url.hash,'#catalog');
+    const nav=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(nav);
+    assert.equal(filterShopProducts(products,nav.filters).length,2);assert.equal(l.shown.length,2);
+    assert.ok(l.shown.every(product=>filterShopProducts(products,nav.filters).includes(product)));
+  }
+  assert.equal(model.heroPhoto.theme,undefined);
+  assert.equal(entries[3].heading,'Matching looks and accessories');
+});
