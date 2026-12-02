@@ -12,13 +12,13 @@ const looks=readFileSync('components/CollectionTemplateLooks.tsx','utf8');
 const looksCss=readFileSync('components/CollectionTemplateLooks.module.css','utf8');
 
 test('collections other than Shoulder Armor render the shared editorial template',()=>{
-  assert.match(page,/const editorial=!shoulderHeroPreview&&!compactShoulder&&hasEditTiles&&editEntries\.length>0/);
-  assert.match(page,/shoulderHeroPreview\?<ShoulderArmorHeroPreview[\s\S]*?:editorial\?<CollectionTemplateHero /);
-  assert.match(page,/<ShoulderArmorLooks [\s\S]*?:editorial\?<CollectionTemplateLooks /);
-  assert.match(page,/compactShoulder\?<ShoulderArmorFaq [\s\S]*?:editorial\?<CollectionTemplateFaq /);
+  assert.match(page,/const template=!shoulderHeroPreview&&!compactShoulder&&!editorial&&hasEditTiles&&editEntries\.length>0/);
+  assert.match(page,/shoulderHeroPreview\?<ShoulderArmorHeroPreview[\s\S]*?:editorial\?<CollectionEditorialHero [\s\S]*?:template\?<CollectionTemplateHero /);
+  assert.match(page,/<ShoulderArmorLooks [\s\S]*?:editorial\?<CollectionEditorialLooks [\s\S]*?:template\?<CollectionTemplateLooks /);
+  assert.match(page,/compactShoulder\?<ShoulderArmorFaq [\s\S]*?:editorial\?<CollectionEditorialFaq [\s\S]*?:template\?<CollectionTemplateFaq /);
   // Hero tiles and lower panels open the same filtered catalog (one preset map).
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
-  assert.match(page,/presets=\{editorialPresets\}/);
+  assert.match(page,/presets=\{templatePresets\}/);
   // Curated presets: AND across groups, scope as the first check, fallback below two pieces.
   assert.match(page,/if\(filterShopProducts\(products,filters\)\.length>=2\)/);
   assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);

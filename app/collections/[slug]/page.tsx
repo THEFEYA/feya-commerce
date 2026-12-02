@@ -13,6 +13,9 @@ import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
+import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
+import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
+import {buildCollectionEditorialCanon,collectionUsesEditorialCanon} from '@/lib/collectionEditorialCanon';
 import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionTemplateHero';
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
@@ -77,7 +80,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
-  if(slug==='shoulder-armor')return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip">
+  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip">
     <Suspense fallback={null}><Header/></Suspense>
     <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
       <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
@@ -151,6 +154,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
   const {candidate,content,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
   const compactShoulder=candidate.slug==='shoulder-armor';
+  const compactEditorial=compactShoulder||collectionUsesEditorialCanon(candidate.slug);
   // Immutable release membership is the outer bound; a Shoulder facet is an
   // additional invariant, not a removable customer filter (Piece uses OR).
   const products=compactShoulder?shoulderCollectionProducts(releaseProducts):releaseProducts;
@@ -168,7 +172,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const listedProducts=utilityState
     ?filteredProducts.slice((navigation.page-1)*SHOP_PAGE_SIZE,navigation.page*SHOP_PAGE_SIZE)
     :products;
-  const showSearchPreviewStatus=!compactShoulder&&(process.env.VERCEL_ENV!=='production'||process.env.FEYA_SHOW_SEARCH_PREVIEW_STATUS==='true');
+  const showSearchPreviewStatus=!compactEditorial&&(process.env.VERCEL_ENV!=='production'||process.env.FEYA_SHOW_SEARCH_PREVIEW_STATUS==='true');
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
@@ -179,6 +183,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Owner 2026-12-01 16:25: a look tile re-assembles the catalog with that look's
   // sidebar filters and scrolls to it; a look without a clean filter keeps its anchor.
   const lookFilters=collectionEditFilters(editEntries.map(entry=>({id:entry.id,heading:entry.heading,pickIds:entry.picks.map(pick=>pick.productId)})),products,content?.h1||candidate.title,(filters)=>catalogPageHref(1,filters,path));
+  const editorial=collectionUsesEditorialCanon(candidate.slug)?buildCollectionEditorialCanon(candidate.slug,editEntries,products,path,lookFilters):null;
   const lookHrefs=new Map(editEntries.map(entry=>{
     // On Shoulder Armor, hero tiles and editorial panels share the exact same
     // presets. Full Look remains within the verified Shoulder membership;
@@ -212,13 +217,13 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   });
   // Owner canon 2026-12-02: every other collection with look tiles uses the
   // approved Shoulder Armor editorial template (hero, Shop by look, FAQ).
-  const editorial=!shoulderHeroPreview&&!compactShoulder&&hasEditTiles&&editEntries.length>0;
+  const template=!shoulderHeroPreview&&!compactShoulder&&!editorial&&hasEditTiles&&editEntries.length>0;
   // Owner review 2026-12-02: curated presets apply what the look promises
   // (AND across groups, the collection scope shown as a permanent first check);
   // a curated preset with fewer than two pieces falls back to the derived filter.
   const scopeLabel=COLLECTION_SCOPE_LABEL[candidate.slug];
   const curatedPresets=COLLECTION_LOOK_PRESETS[candidate.slug]||{};
-  const editorialPresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
+  const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
@@ -239,12 +244,12 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const url=image.which==='secondary'?product?.secondary_image_url||product?.primary_image_url:product?.primary_image_url;
     return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,alt:product?.primary_image_alt||''}:null;
   };
-  const editorialArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const image=artImage(art?.looks?.[entry.id]?.image);return image?[[entry.id,image] as const]:[];}));
-  const editorialTiles:EditorialHeroTile[]=editorial?heroTiles.map(tile=>{
+  const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const image=artImage(art?.looks?.[entry.id]?.image);return image?[[entry.id,image] as const]:[];}));
+  const templateTiles:EditorialHeroTile[]=template?heroTiles.map(tile=>{
     const entry=editEntries.find(item=>item.id===tile.key);
-    const preset=entry?editorialPresets.get(entry.id):null;
+    const preset=entry?templatePresets.get(entry.id):null;
     const count=preset?filterShopProducts(products,preset.filters).length:0;
-    const override=entry?editorialArt.get(entry.id):undefined;
+    const override=entry?templateArt.get(entry.id):undefined;
     const base=override?.imageUrl||tile.imageUrl;
     const hover=entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
@@ -254,20 +259,20 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
     return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:base,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:hover,split};
   }):[];
-  const editorialPortrait=(()=>{
-    if(!editorial)return null;
+  const templatePortrait=(()=>{
+    if(!template)return null;
     const configured=artImage(art?.portrait);
     if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
-    const used=new Set(editorialTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
+    const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
     // Skip the first catalog row so the portrait does not repeat the first cards.
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const editorialChips:EditorialChip[]=editorial?(content?.chips||[]).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).map(label=>{
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
-  const quietLayout=compactShoulder||editorial;
+  const quietLayout=compactShoulder||template;
 
 
   const breadcrumbLd={
@@ -304,7 +309,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)}/>
     {collectionLd?<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collectionLd)}/>:null}
 
-    <section className={editorial?'container-feya !pt-24 !pb-3 lg:!pt-28':'container-feya pt-24 pb-3 lg:pt-28 lg:pb-4'} style={compactShoulder?{paddingTop:76,paddingBottom:12}:undefined}>
+    <section className={template?'container-feya !pt-24 !pb-3 lg:!pt-28':'container-feya pt-24 pb-3 lg:pt-28 lg:pb-4'} style={compactEditorial?{paddingTop:76,paddingBottom:12}:undefined}>
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[0.18em] text-[var(--smoke)]">
         {breadcrumbs.map((crumb,index)=>(
           <span key={crumb.href} className="inline-flex items-center gap-2">
@@ -317,7 +322,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorialTiles} chips={editorialChips} portrait={editorialPortrait}/>:<section className="container-feya pb-4 lg:pb-6">
+    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow="TheFEYA collection" title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorial.heroTiles} chips={editorial.chips} heroPhoto={editorial.heroPhoto}/>:template?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={templateTiles} chips={templateChips} portrait={templatePortrait}/>:<section className="container-feya pb-4 lg:pb-6">
       <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
@@ -342,7 +347,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </div>
     </section>}
 
-    {showSearchPreviewStatus&&!editorial?<section className="container-feya pb-8">
+    {showSearchPreviewStatus&&!template?<section className="container-feya pb-8">
       <div className="rounded-xl border border-[rgba(212,178,106,.24)] bg-[rgba(212,178,106,.055)] p-5 text-[13px] leading-6 text-[var(--bone-dim)]">
         <span className="text-bone">Preview:</span> 
         {`page version v${version} and its immutable product membership are rendered together.`}
@@ -358,22 +363,22 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={quietLayout?{paddingBottom:8}:undefined}>
+      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={(compactEditorial||quietLayout)?{paddingBottom:8}:undefined}>
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
-          ? (editorial?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
+          ? (template?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
-      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionTemplateLooks entries={editEntries} products={products} presets={editorialPresets} art={editorialArt}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
+      {candidate.slug==='shoulder-armor'&&hasShoulderLookLayout(editEntries)?<ShoulderArmorLooks entries={editEntries} products={products} catalogPath={path}/>:editorial?<CollectionEditorialLooks looks={editorial.looks}/>:template?<CollectionTemplateLooks entries={editEntries} products={products} presets={templatePresets} art={templateArt}/>:hasEditTiles&&editEntries.length?<section className="container-feya pb-6 sm:pb-12 lg:pb-16" aria-labelledby="collection-style-guide">
         <div className="eyebrow-gold" id="collection-style-guide">Shop by look</div>
         <div className="mt-4 grid gap-4 lg:mt-6 lg:grid-cols-2 lg:gap-5">
           {editEntries.map((tile)=><CollectionLook key={tile.id} tile={tile} href={lookHrefs.get(tile.id)?.href||null} products={products}/>)}
         </div>
       </section>:null}
 
-      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={quietLayout?{paddingBottom:20}:undefined}>
+      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={(compactEditorial||quietLayout)?{paddingBottom:20}:undefined}>
         <div className="rounded-xl border border-[rgba(216,214,211,.12)] bg-[rgba(255,255,255,.015)] px-4 py-3.5 sm:px-6 sm:py-4 lg:flex lg:items-center lg:gap-8">
           <div className="eyebrow-gold shrink-0">Explore related collections</div>
           <nav aria-label="Related collections" data-testid="collection-related-links" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0.5 lg:mt-0">
@@ -387,7 +392,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>
 
-      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionTemplateFaq faq={content.faq}/>:<section className={visualFaqPreview
+      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionEditorialFaq faq={content.faq}/>:template?<CollectionTemplateFaq faq={content.faq}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'
         : 'container-feya pb-16 lg:pb-24'}>
         <div className="max-w-4xl">
@@ -407,5 +412,5 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
     <Footer/>
   </>;
-  return compactShoulder?pageBody:<main className={`visual-commerce-shell relative min-h-screen ${editorial?'overflow-x-clip':''}`}><Header/>{pageBody}</main>;
+  return compactEditorial?pageBody:<main className={`visual-commerce-shell relative min-h-screen ${template?'overflow-x-clip':''}`}><Header/>{pageBody}</main>;
 }
