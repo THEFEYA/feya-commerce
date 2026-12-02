@@ -6,16 +6,16 @@ import {createHash} from 'node:crypto';
 // Owner canon 2026-12-02: the approved Shoulder Armor editorial composition is the
 // template for every other collection; Shoulder Armor itself stays on its locked files.
 const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
-const hero=readFileSync('components/CollectionEditorialHero.tsx','utf8');
-const heroCss=readFileSync('components/CollectionEditorialHero.module.css','utf8');
-const looks=readFileSync('components/CollectionEditorialLooks.tsx','utf8');
-const looksCss=readFileSync('components/CollectionEditorialLooks.module.css','utf8');
+const hero=readFileSync('components/CollectionTemplateHero.tsx','utf8');
+const heroCss=readFileSync('components/CollectionTemplateHero.module.css','utf8');
+const looks=readFileSync('components/CollectionTemplateLooks.tsx','utf8');
+const looksCss=readFileSync('components/CollectionTemplateLooks.module.css','utf8');
 
 test('collections other than Shoulder Armor render the shared editorial template',()=>{
   assert.match(page,/const editorial=!shoulderHeroPreview&&!compactShoulder&&hasEditTiles&&editEntries\.length>0/);
-  assert.match(page,/shoulderHeroPreview\?<ShoulderArmorHeroPreview[\s\S]*?:editorial\?<CollectionEditorialHero /);
-  assert.match(page,/<ShoulderArmorLooks [\s\S]*?:editorial\?<CollectionEditorialLooks /);
-  assert.match(page,/compactShoulder\?<ShoulderArmorFaq [\s\S]*?:editorial\?<CollectionEditorialFaq /);
+  assert.match(page,/shoulderHeroPreview\?<ShoulderArmorHeroPreview[\s\S]*?:editorial\?<CollectionTemplateHero /);
+  assert.match(page,/<ShoulderArmorLooks [\s\S]*?:editorial\?<CollectionTemplateLooks /);
+  assert.match(page,/compactShoulder\?<ShoulderArmorFaq [\s\S]*?:editorial\?<CollectionTemplateFaq /);
   // Hero tiles and lower panels open the same filtered catalog (one preset map).
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
   assert.match(page,/presets=\{editorialPresets\}/);

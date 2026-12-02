@@ -5,7 +5,7 @@ import {ProductCard} from '@/components/ProductCard';
 import type {StorefrontProduct} from '@/lib/types';
 import type {CollectionEditTile} from '@/lib/collectionEditTiles';
 import {filterShopProducts,type ShopFilters} from '@/lib/shopCatalogNavigation';
-import styles from './CollectionEditorialLooks.module.css';
+import styles from './CollectionTemplateLooks.module.css';
 
 /**
  * Owner canon 2026-12-02: "Shop by look" panels for every collection follow the
@@ -27,11 +27,11 @@ function orderLooks(entries:CollectionEditTile[],matchCount:(entry:CollectionEdi
 
 export type EditorialLookArt={imageUrl:string;objectPosition:string;zoom?:number};
 
-export function CollectionEditorialLooks({entries,products,presets,art}:{entries:CollectionEditTile[];products:StorefrontProduct[];presets:Map<string,EditorialLookPreset|null>;art?:Map<string,EditorialLookArt>}){
+export function CollectionTemplateLooks({entries,products,presets,art}:{entries:CollectionEditTile[];products:StorefrontProduct[];presets:Map<string,EditorialLookPreset|null>;art?:Map<string,EditorialLookArt>}){
   const byId=new Map(products.map(product=>[product.canonical_product_id,product]));
   const matchesFor=new Map(entries.map(entry=>{const preset=presets.get(entry.id);return [entry.id,preset?filterShopProducts(products,preset.filters):[]] as const;}));
   const {ordered,wideId}=orderLooks(entries,entry=>matchesFor.get(entry.id)?.length||entry.picks.length);
-  return <section className={`container-feya ${styles.section}`} aria-labelledby="collection-style-guide" data-testid="collection-editorial-looks">
+  return <section className={`container-feya ${styles.section}`} aria-labelledby="collection-style-guide" data-testid="collection-template-looks">
     <div className={styles.headingRow}><h2 id="collection-style-guide" className={styles.eyebrow}>Shop by look</h2><span aria-hidden="true"/></div>
     <p className={styles.guide}>Find your style with curated selections, then refine the filters to make it your own.</p>
     <div className={styles.grid}>
@@ -70,9 +70,9 @@ export function CollectionEditorialLooks({entries,products,presets,art}:{entries
 }
 
 /** Same governed question/answer copy, two quiet columns with native disclosure. */
-export function CollectionEditorialFaq({faq}:{faq:readonly {q:string;a:string}[]}){
+export function CollectionTemplateFaq({faq}:{faq:readonly {q:string;a:string}[]}){
   const midpoint=Math.ceil(faq.length/2);
-  return <section className={`container-feya ${styles.faqSection}`} aria-labelledby="collection-questions" data-testid="collection-editorial-faq">
+  return <section className={`container-feya ${styles.faqSection}`} aria-labelledby="collection-questions" data-testid="collection-template-faq">
     <div className={styles.headingRow}><h2 id="collection-questions" className={styles.eyebrow}>Questions</h2><span aria-hidden="true"/></div>
     <div className={styles.faqGrid}>
       {[faq.slice(0,midpoint),faq.slice(midpoint)].filter(items=>items.length>0).map((items,column)=><div className={styles.faqColumn} key={column}>

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
-import styles from './CollectionEditorialHero.module.css';
+import styles from './CollectionTemplateHero.module.css';
 
 /**
  * Owner canon 2026-12-02: every collection uses the approved Shoulder Armor
@@ -53,7 +53,7 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrait}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null}){
   const shown=tiles.slice(0,4);
   const layout=slots(shown.length);
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
@@ -63,7 +63,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
   const longLead=lead.length>165;
   const rest=longLead?intro:split?.[2]||'';
   const fit=titleFit(title);
-  return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-editorial-hero">
+  return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-template-hero">
     <div className={styles.hero} data-long-lead={longLead?'true':undefined}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
@@ -117,6 +117,6 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
         </div>
       </div>:null}
     </div>
-    {rest?<details className={styles.more} data-testid="collection-editorial-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
+    {rest?<details className={styles.more} data-testid="collection-template-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
   </section>;
 }
