@@ -100,7 +100,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
                   <svg className={styles.seam} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="55" y1="0" x2="45" y2="100" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke"/></svg>
                 </div>:<div className={styles.photo}>
                   <div className={styles.zoomBox} style={zoomStyle(tile.zoom,tile.objectPosition)}>
-                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
                   </div>
                   {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
                 </div>}
@@ -113,7 +113,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
       </nav>
       {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} aria-hidden="true">
         <div className={styles.zoomBox} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
-          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
+          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
         </div>
       </div>:null}
     </div>
