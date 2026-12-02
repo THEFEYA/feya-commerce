@@ -91,3 +91,16 @@ test('collection arc controls and responsive visibility',()=>{
  assert.match(geometry,/touch-action:pan-y/);
  assert.match(css,/\.arcTile\[data-offset="2"\]/);
 });
+
+test('carousel floor pools are independent from the art and only Bodysuits pops out',()=>{
+ const arc=readFileSync('app/home-design-preview/CollectionArc.tsx','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ assert.match(arc,/className=\{s\.arcFloorShadow\}[^>]*translate\(0 -14\)/);
+ assert.match(arc,/className=\{s\.arcFloorLight\}/);
+ assert.match(arc,/<span className=\{s\.arcShadow\} aria-hidden="true"\/>\s*<span className=\{s\.arcReflection\} aria-hidden="true"\/>\s*<span className=\{s\.arcArt\}>/);
+ const shadow=css.match(/^\.arcShadow\{([^}]+)\}/m)?.[1];
+ assert.ok(shadow);assert.match(shadow,/radial-gradient/);assert.match(shadow,/pointer-events:none/);
+ assert.match(css,/\.arcTile\[data-collection="bodysuits"\]\[data-cutout=true\]\[data-front=true\]\[data-hovered=true\] \.arcCutout img\{transform:scale\(1\.09\)\}/);
+ assert.match(css,/\.arcCutout img\{[^}]*transform-origin:50% 100%/);
+ assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{[^\n]*\.arcCutout img\{transform:none\}/);
+});

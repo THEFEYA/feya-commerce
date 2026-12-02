@@ -12,7 +12,9 @@ const script=[
  `const arc=document.querySelector('.arc'),track=document.querySelector('.arcTrack');
  for(let i=0;i<9;i++){
   const tile=document.createElement('a');tile.className='arcTile';tile.dataset.index=i;
-  tile.innerHTML='<span class="arcArt"><span class="arcFrame"></span><span class="arcLabel">'+i+'</span></span>';
+  tile.dataset.collection=i===1?'bodysuits':'tile-'+i;
+  tile.dataset.cutout=i===1?'true':'false';
+  tile.innerHTML='<span class="arcShadow"></span><span class="arcReflection"></span><span class="arcArt"><span class="arcFrame"></span>'+(i===1?'<span class="arcCutout"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27700%27 height=%271050%27%3E%3Crect width=%27700%27 height=%271050%27 fill=%27%23caa46e%27/%3E%3C/svg%3E" style="position:absolute;inset:0;width:100%;height:100%"></span>':'')+'<span class="arcLabel">'+i+'</span></span>';
   track.appendChild(tile);
  }
  window.draw=(phase)=>{
@@ -23,6 +25,7 @@ const script=[
    tile.style.opacity=p.opacity;
    tile.style.zIndex=Math.max(1,50-Math.round(Math.abs(d)*8));
    tile.dataset.offset=offsetOf(i,Math.round(phase),9);
+   tile.dataset.front=i===((Math.round(phase)%9)+9)%9?"true":"false";
    if(p.opacity>=.85)tile.removeAttribute('aria-hidden');else tile.setAttribute('aria-hidden','true');
   }
  };
@@ -66,7 +69,33 @@ try {
   await page.evaluate(()=>{document.querySelector('.arc').dataset.dragging='true';window.draw(3.5);});
   const drag=await page.locator('.arcTrack').evaluate(el=>({transform:getComputedStyle(el).transform,width:el.clientWidth,root:el.parentElement.clientWidth,cursor:getComputedStyle(el).cursor}));
   assert.equal(drag.transform,'none');assert.equal(drag.width,drag.root);assert.equal(drag.cursor,'grabbing');
-  console.log(JSON.stringify({width,visible:visible.length,rise:center.y-left.y,scaleRatio:center.w/left.w,frames:next.length,drag:drag.transform}));
+  await page.evaluate(()=>{document.querySelector('.arc').dataset.dragging='false';window.draw(1);});
+  const art=page.locator('[data-collection="bodysuits"]');
+  const metrics=()=>art.evaluate(el=>{
+   const fig=el.querySelector('.arcCutout img'),frame=el.querySelector('.arcFrame'),shadow=el.querySelector('.arcShadow'),r=fig.getBoundingClientRect(),f=frame.getBoundingClientRect(),s=shadow.getBoundingClientRect();
+   const matrix=new DOMMatrixReadOnly(getComputedStyle(fig).transform);
+   return {scale:matrix.a,head:r.top,frameTop:f.top,figureBottom:r.bottom,frameBottom:f.bottom,shadowX:s.x,shadowY:s.y,shadowW:s.width,tileX:el.getBoundingClientRect().x};
+  });
+  const unhovered=await metrics();
+  await art.evaluate(el=>el.dataset.hovered='true');
+  await page.waitForTimeout(500);
+  const hovered=await metrics();
+  assert.ok(Math.abs(hovered.scale-1.09)<.002,'separate figure zoom');
+  assert.ok(hovered.head-hovered.frameTop<unhovered.head-unhovered.frameTop-12,'additional head clearance');
+  assert.ok(Math.abs(hovered.figureBottom-hovered.frameBottom)<Math.abs(unhovered.figureBottom-unhovered.frameBottom)+1.5,'bottom anchor');
+  assert.equal(hovered.shadowX,unhovered.shadowX);assert.equal(hovered.shadowY,unhovered.shadowY);assert.equal(hovered.shadowW,unhovered.shadowW);
+  assert.equal(hovered.tileX,unhovered.tileX,'no rail movement during hover');
+  await art.evaluate(el=>el.dataset.hovered='false');
+  await page.waitForTimeout(500);
+  assert.ok(Math.abs((await metrics()).scale-1)<.002,'smooth return to resting scale');
+  await page.evaluate(()=>window.draw(2));
+  await art.evaluate(el=>el.dataset.hovered='true');
+  await page.waitForTimeout(500);
+  assert.ok(Math.abs((await metrics()).scale-1)<.002,'no cutout pop on side');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>window.draw(1));
+  assert.ok(Math.abs((await metrics()).scale-1)<.002,'reduced motion disables the extra pop');
+  console.log(JSON.stringify({width,visible:visible.length,rise:center.y-left.y,scaleRatio:center.w/left.w,frames:next.length,drag:drag.transform,figureScale:hovered.scale,popExtra:unhovered.head-unhovered.frameTop-(hovered.head-hovered.frameTop)}));
   await page.close();
  }
 } finally {await browser.close();}

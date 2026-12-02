@@ -135,8 +135,9 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node|null))setHovered(null);}}
   onKeyDown={key}>
   <svg className={s.arcFloor} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-   <defs><linearGradient id="couture-ellipse-light" x1="0" x2="1"><stop stopColor="#ab8051" stopOpacity=".12"/><stop offset=".18" stopColor="#d2a56d" stopOpacity=".65"/><stop offset=".5" stopColor="#ffe7b7" stopOpacity=".96"/><stop offset=".82" stopColor="#d2a56d" stopOpacity=".65"/><stop offset="1" stopColor="#ab8051" stopOpacity=".12"/></linearGradient></defs>
-   <path d="M0 5 A577.3503 180 0 0 0 1000 5" fill="none" stroke="url(#couture-ellipse-light)" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>
+   <defs><linearGradient id="couture-ellipse-light" x1="0" x2="1"><stop stopColor="#ab8051" stopOpacity=".12"/><stop offset=".18" stopColor="#d2a56d" stopOpacity=".65"/><stop offset=".5" stopColor="#ffe7b7" stopOpacity=".96"/><stop offset=".82" stopColor="#d2a56d" stopOpacity=".65"/><stop offset="1" stopColor="#ab8051" stopOpacity=".12"/></linearGradient><filter id="couture-ellipse-inner-shadow" x="-10%" y="-70%" width="120%" height="240%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+   <path className={s.arcFloorShadow} d="M0 5 A577.3503 180 0 0 0 1000 5" transform="translate(0 -14)" fill="none" stroke="#080607" strokeOpacity=".64" strokeWidth="28" filter="url(#couture-ellipse-inner-shadow)"/>
+   <path className={s.arcFloorLight} d="M0 5 A577.3503 180 0 0 0 1000 5" fill="none" stroke="url(#couture-ellipse-light)" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>
   </svg>
   {!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
   <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{setPlaying(false);go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
@@ -162,8 +163,9 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
      aria-hidden={visible?undefined:true} tabIndex={visible?undefined:-1} aria-label={item.label}
      onPointerEnter={event=>{if(event.pointerType==='mouse'&&visible&&!gesture.current?.dragging)setHovered(i);}}
      onPointerLeave={()=>setHovered(v=>v===i?null:v)} onFocus={()=>{if(visible)setHovered(i);}} onBlur={()=>setHovered(v=>v===i?null:v)} draggable={false}>
-     <span className={s.arcArt}>
+     <span className={s.arcShadow} aria-hidden="true"/>
      <span className={s.arcReflection} aria-hidden="true"/>
+     <span className={s.arcArt}>
      <span className={s.arcFrame}>
       <span className={s.arcMedia}>
        {!item.cutout?<Image src={item.imageUrl} alt="" fill sizes="(max-width: 700px) 65vw, (max-width: 1100px) 30vw, 22vw" style={{objectPosition:item.position}} className={s.arcPhoto} draggable={false}/>:null}
