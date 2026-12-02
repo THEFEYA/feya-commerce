@@ -42,6 +42,38 @@ const CANON:Record<string,CanonConfig>={
       {label:'Silver',selection:{color:['Silver']}},
     ],
   },
+  'festival-outfits':{
+    heroProductId:'481ca9fa-1100-439d-b52b-80caadba52a9',
+    looks:[
+      {heading:'Gold and silver festival sets',tileTitle:'Gold & Silver\nFestival Sets',subtitle:'METALLIC LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486'},
+      {heading:'Holographic and fringe looks',tileTitle:'Holographic &\nFringe Looks',subtitle:'FESTIVAL LIGHTS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'ad0e3743-70cf-4b59-9da6-88080d7f3651'},
+      {heading:'Warrior armor for desert festivals',tileTitle:'Desert Festival\nWarrior Armor',subtitle:'WARRIOR & GODDESS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'f44cb59b-1632-4c86-b376-8afd205a6e63'},
+      {heading:'Matching looks and accessories',tileTitle:'Matching Festival\nLooks',subtitle:'COORDINATED OUTFITS',selections:[{audience:['Couples']}],strictSelection:true,portraitId:'057fbd51-52f5-4404-b126-e5d75b8599f4'},
+    ],
+    chips:[
+      {label:'Shoulders',selection:{piece:['Shoulder']}},
+      {label:'Skirts',selection:{piece:['Skirt']}},
+      {label:'Tops',selection:{piece:['Top']}},
+      {label:'Gold',selection:{color:['Gold']}},
+      {label:'Silver',selection:{color:['Silver']}},
+      {label:'Futuristic',selection:{style:['Futuristic']}},
+    ],
+  },
+  'bodysuits':{
+    heroProductId:'65e36680-71ca-44ba-9873-f7c962928642',
+    looks:[
+      {heading:'Metallic and armor bodysuits',tileTitle:'Metallic & Armor\nBodysuits',subtitle:'SCULPTURAL LOOKS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f'},
+      {heading:'Holographic bodysuits',tileTitle:'Holographic\nBodysuits',subtitle:'IRIDESCENT LOOKS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'a97ca78f-ed0d-4f17-a18d-8d54efd2679a'},
+      {heading:'Fantasy bodysuits with horns, wings and tails',tileTitle:'Fantasy\nBodysuits',subtitle:'HORNS, WINGS & TAILS',selections:[{style:['Fantasy']}],strictSelection:true,portraitId:'27786636-7021-4809-8e81-7f566a3436ae'},
+      {heading:'Bodysuits for dance and go-go',tileTitle:'Dance & Go-Go\nBodysuits',subtitle:'STAGE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'09f51ad4-6b90-4311-aa5a-54f91cf4b7bf'},
+    ],
+    chips:[
+      {label:'Glam',selection:{style:['Glam']}},
+      {label:'Fantasy',selection:{style:['Fantasy']}},
+      {label:'Futuristic',selection:{style:['Futuristic']}},
+      {label:'Holographic',selection:{color:['Holographic'],colorMode:'available'}},
+    ],
+  },
 };
 
 export function collectionUsesEditorialCanon(slug:string){return Object.prototype.hasOwnProperty.call(CANON,slug);}

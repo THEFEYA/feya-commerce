@@ -67,3 +67,17 @@ test('performance editorial canon uses actual collection facets without leaking 
   }
   assert.equal(model.heroPhoto.theme,undefined,'stage must not inherit Cyberpunk neon');
 });
+
+
+test('festival and bodysuit editorial presets preserve existing collection boundaries and exact links',()=>{
+  const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>,color:string='')=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',photo_color_filter_values:color?[color]:[],color_filter_values:color?[color]:[],facets:{subtypes:[],personas:[],styles:[],audience:[],dance:[],...facets}} as unknown as StorefrontProduct);
+  const festival=[p('gold',{subtypes:['Skirt']},'Gold'),p('silver',{subtypes:['Skirt']},'Silver'),p('h1',{},'Holographic'),p('h2',{},'Holographic'),p('w1',{personas:['Warrior']}),p('w2',{personas:['Warrior']}),p('c1',{audience:['Couples']}),p('c2',{audience:['Couples']}),p('other',{})];
+  const body=[p('w1',{personas:['Warrior']}),p('w2',{personas:['Warrior']}),p('h1',{},'Holographic'),p('h2',{},'Holographic'),p('f1',{styles:['Fantasy']}),p('f2',{styles:['Fantasy']}),p('d1',{dance:['Go-Go Dancer']}),p('d2',{dance:['Go-Go Dancer']}),p('other',{})];
+  const cases=[{slug:'festival-outfits',products:festival,headings:['Gold and silver festival sets','Holographic and fringe looks','Warrior armor for desert festivals','Matching looks and accessories'],picks:[['gold','silver'],['h1','h2'],['w1','w2'],['c1','c2']],labels:[['Skirt','Gold','Silver'],['Available: Holographic'],['Warrior'],['Couples']]},{slug:'bodysuits',products:body,headings:['Metallic and armor bodysuits','Holographic bodysuits','Fantasy bodysuits with horns, wings and tails','Bodysuits for dance and go-go'],picks:[['w1','w2'],['h1','h2'],['f1','f2'],['d1','d2']],labels:[['Warrior'],['Available: Holographic'],['Fantasy'],['Go-Go Dancer']]}];
+  for(const c of cases){
+    const path='/collections/'+c.slug;
+    const entries=c.headings.map((heading,i)=>({id:'edit-'+i,heading,body:'approved copy',picks:c.picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+    const model=buildCollectionEditorialCanon(c.slug,entries,c.products,path,new Map());assert.ok(model);assert.equal(model.heroTiles.length,4);assert.deepEqual(model.looks.map(l=>l.filterLabels),c.labels);
+    for(const [i,l] of model.looks.entries()){assert.ok(l.href);assert.equal(model.heroTiles[i].href,l.href);const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,path);assert.equal(url.hash,'#catalog');const nav=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(nav);const matches=filterShopProducts(c.products,nav.filters);assert.equal(matches.length,2);assert.equal(l.shown.length,2);assert.ok(l.shown.every(product=>matches.includes(product)));}
+  }
+});

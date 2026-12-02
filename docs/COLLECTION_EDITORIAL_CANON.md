@@ -20,3 +20,10 @@ Owner final Cyberpunk review: remove Mirror and Couples from hero quick chips on
 
 ## Next pilot: Stage & Performance Costumes
 Owner requested the next existing collection after final approval of Cyberpunk. Existing governed membership v6 contains 96 items and four modules. Reuse its original headings, body copy, FAQ, and current product cards. Four actual facets: Headpiece (the existing headpiece edit), Go-Go Dancer, Robot, Drag Queen. All presets are strict, run inside immutable Stage membership and share one URL between hero and lower look. Existing Showgirl, Bodysuits, Headpieces, Gold and Silver become meaningful quick chips. The unfiltered collection already represents stage/performer intent; no redundant Performer chip. Existing source photographs only, no newly generated artwork. Warm gold arc and stage-appropriate gold hero, red dance, silver robot, pink drag portraits. Only longer Stage H1 is fitted locally. Preserve approved Cyberpunk and Shoulder assets and layouts; no menu remapping, data or SEO mutation.
+
+## Owner approval and next collection rollout
+Owner approved Stage & Performance Costumes as delivered (PR #303, head `2b20e69893a47956a8e480f48076bbed31c9b6ad`); prior exact-head CI succeeded. Continue with new routes only; do not revise approved pages.
+
+Festival Outfits: governed membership v5, 111 products, four existing modules. Reuse actual Gold/Silver + Skirt, available Holographic, Warrior and Couples facets. The hero uses an existing gold festival product; other tiles use current catalog images. Keep the related Burning Man link in the existing related section. Do not invent a fringe facet.
+
+Costume Bodysuits: governed membership v6, 30 products, four existing modules. Reuse Warrior, available Holographic, Fantasy, Go-Go Dancer; quick chips Glam, Fantasy, Futuristic and Holographic. Reuse existing product photos. Only these two routes are newly onboarded; no change to previously approved hero geometry, artwork, SEO, pricing or data.

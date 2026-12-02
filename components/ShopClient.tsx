@@ -429,7 +429,7 @@ export function ShopClient({
   embedded?: boolean;
   catalogPath?: string;
 }) {
-  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits'||catalogPath==='/collections/performance-costumes');
+  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits'||catalogPath==='/collections/performance-costumes'||catalogPath==='/collections/festival-outfits'||catalogPath==='/collections/bodysuits');
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
