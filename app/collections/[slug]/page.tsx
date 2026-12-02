@@ -225,7 +225,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const editorialPortrait=(()=>{
     if(!editorial)return null;
     const used=new Set(editorialTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
-    const pick=products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
+    // Skip the first catalog row so the portrait does not repeat the first cards.
+    const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
   const editorialChips:EditorialChip[]=editorial?(content?.chips||[]).map(label=>{

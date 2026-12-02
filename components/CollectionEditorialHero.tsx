@@ -85,8 +85,8 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,portrai
             <div className={styles.tileSurface}>
               <div className={styles.pictures}>
                 <div className={styles.photo}>
-                  <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes="(max-width: 899px) 30vw, 16vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
-                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes="(max-width: 899px) 30vw, 16vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
+                  <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
                 </div>
               </div>
               <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>
