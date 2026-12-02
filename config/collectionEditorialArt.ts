@@ -35,6 +35,10 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
       'edit-holographic-sets-with-feathers-and-petals':{displayHeading:'Holographic Showgirl Costume Sets',lowerImage:{productId:'4033e707-98e2-45ad-9fd6-b7d615673fa3',position:'50% 18%'},cardReplacements:{'4033e707-98e2-45ad-9fd6-b7d615673fa3':'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40'}},
     },
   },
+  'rave-outfits':{
+    // Exact previously owner-approved native gallery portrait from #308.
+    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+  },
   'rave-tops':{
     hiddenChips:['bra tops','top only'],
     hiddenLooks:['edit-corset-and-armor-tops','edit-bra-tops-and-minimal-sets'],

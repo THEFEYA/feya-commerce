@@ -92,3 +92,22 @@ test('second owner correction uses exact native sources and scoped card replacem
  const holo=show['edit-holographic-sets-with-feathers-and-petals'];assert.equal(holo.lowerImage?.productId,'4033e707-98e2-45ad-9fd6-b7d615673fa3');assert.equal(holo.cardReplacements!['4033e707-98e2-45ad-9fd6-b7d615673fa3'],'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40');
  assert.ok(Object.values(a).filter(x=>x.hiddenChips).length===1);
 });
+
+test('release preserves previously approved Rave Outfits visual-only corrections',async()=>{
+ const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
+ assert.equal(COLLECTION_EDITORIAL_ART['rave-outfits'].portrait?.productId,'f972aed2-6061-4973-8b20-8e1d2c362d77');
+ assert.match(page,/const raveOutfits=candidate\.slug==='rave-outfits'/);
+ assert.match(page,/const swap=raveOutfits&&Boolean\(hover\)/);
+ assert.match(page,/imageUrl:swap&&hover\?hover:base/);
+ assert.match(page,/hoverImageUrl:swap\?base:hover/);
+ assert.match(page,/raveOutfits&&tile\.key===raveWinterId\?'Current picks'/);
+ assert.match(page,/raveOutfits&&entry\.id===raveWinterId\)return \[entry\.id,null\]/);
+ assert.match(page,/Shop the currently selected outfits below\./);
+ assert.match(page,/\['metallic','mirror'\]\.includes/);
+});
+test('Go-Go owner-approved public presentation does not claim indexation or a new search owner',()=>{
+ const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
+ assert.match(go,/robots:\{index:false,follow:false\}/);
+ assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
+ assert.doesNotMatch(go,/if\(process\.env\.VERCEL_ENV!=='preview'\)notFound\(\)/);
+});
