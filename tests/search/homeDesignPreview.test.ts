@@ -130,3 +130,13 @@ test('depth appearance is symmetric, continuous and strongest in the center',()=
   assert.deepEqual(projectDepthAppearance(r+1,r),edge);
  }
 });
+
+test('approved V7 orbit is lowered as one layout unit without rescaling its geometry',()=>{
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ assert.match(css,/^\.stage\{--home-collection-drop:clamp\(24px,2\.5vw,40px\);/m);
+ assert.match(css,/^\.atmosphere\{[^}]*height:calc\(100% - var\(--home-collection-drop\)\)/m);
+ assert.match(css,/^\.arc\{[^}]*margin-top:var\(--home-collection-drop\);height:clamp\(285px,22vw,400px\)/m);
+ assert.match(css,/^ \.stage\{--home-collection-drop:0px;/m);
+ assert.match(css,/^ \.arc\{height:clamp\(300px,89vw,390px\);margin-top:10px;/m);
+ assert.match(css,/^\.familyStripSection\{[^}]*padding-top:18px!important/m);
+});
