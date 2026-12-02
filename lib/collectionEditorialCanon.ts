@@ -42,6 +42,23 @@ const CANON:Record<string,CanonConfig>={
       {label:'Silver',selection:{color:['Silver']}},
     ],
   },
+  'festival-outfits':{
+    heroProductId:'481ca9fa-1100-439d-b52b-80caadba52a9',
+    looks:[
+      {heading:'Gold and silver festival sets',tileTitle:'Gold & Silver\nFestival Sets',subtitle:'METALLIC FESTIVAL LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486'},
+      {heading:'Holographic and fringe looks',displayHeading:'Holographic festival looks',tileTitle:'Holographic\nFestival Looks',subtitle:'COLOUR-SHIFTING FINISHES',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'5602d557-9d98-454b-bc98-9b9ea84b442f'},
+      {heading:'Warrior armor for desert festivals',tileTitle:'Desert Warrior\nArmor',subtitle:'SCULPTURAL FESTIVAL ARMOR',selections:[{event:['Burning Man'],persona:['Warrior']}],strictSelection:true,portraitId:'f44cb59b-1632-4c86-b376-8afd205a6e63'},
+      {heading:'Matching looks and accessories',displayHeading:'Matching festival outfits for couples',tileTitle:'Matching\nFestival Outfits',subtitle:'COUPLES & COORDINATED LOOKS',selections:[{audience:['Couples']}],strictSelection:true,portraitId:'057fbd51-52f5-4404-b126-e5d75b8599f4'},
+    ],
+    chips:[
+      {label:'Shoulders',selection:{piece:['Shoulder']}},
+      {label:'Skirts',selection:{piece:['Skirt']}},
+      {label:'Tops',selection:{piece:['Tops & Bras']}},
+      {label:'Gold',selection:{color:['Gold']}},
+      {label:'Silver',selection:{color:['Silver']}},
+      {label:'Futuristic',selection:{style:['Futuristic']}},
+    ],
+  },
 };
 
 export function collectionUsesEditorialCanon(slug:string){return Object.prototype.hasOwnProperty.call(CANON,slug);}
