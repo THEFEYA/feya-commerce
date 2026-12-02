@@ -16,6 +16,7 @@ export type SearchLandingCandidate = {
     | 'MENS_RAVE_OUTFITS'
     | 'EDC_OUTFITS'
     | 'CARNIVAL_COSTUMES'
+    | 'SHOWGIRL_COSTUMES'
     | 'FASHION_HARNESS_HOLD'
     | 'GENERIC_OUTFITS_HOLD';
   slug: string;
@@ -164,10 +165,20 @@ export const SEARCH_LANDING_CANDIDATES: SearchLandingCandidate[] = [
     slug: 'carnival-costumes',
     title: 'Carnival Costumes',
     eyebrow: 'Event · Carnival & Mardi Gras',
-    description: 'Shop carnival costumes made to order: feather headpieces, gold and silver showgirl sets and matching couple looks for Mardi Gras, samba and costume balls.',
+    description: 'Shop carnival costumes made to order: feather headpieces, gold and silver parade sets and matching couple looks for Mardi Gras, samba and costume balls.',
     intent: 'Choose a carnival or Mardi Gras costume; Mardi Gras stays a secondary key because its SERP is marketplace-led.',
     searchStatus: 'business_case_noindex',
     primaryCluster: 'QC_US_EN_CARNIVAL_COSTUMES',
+  },
+  {
+    code: 'SHOWGIRL_COSTUMES',
+    slug: 'showgirl-costumes',
+    title: 'Showgirl Costumes',
+    eyebrow: 'Stage · Showgirl & cabaret',
+    description: 'Shop showgirl costumes made to order: crown and feather headpieces, gold, silver and holographic sets for Vegas-style shows, cabaret nights and costume parties.',
+    intent: 'Choose a Las Vegas-style showgirl costume; carnival and general stage costumes keep their own owners.',
+    searchStatus: 'business_case_noindex',
+    primaryCluster: 'QC_US_EN_SHOWGIRL_COSTUMES',
   },
   {
     code: 'FASHION_HARNESS_HOLD',
