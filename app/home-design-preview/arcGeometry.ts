@@ -33,3 +33,22 @@ export function easeArc(progress:number){
  const t=Math.max(0,Math.min(1,progress));
  return t*t*t*(t*(t*6-15)+10);
 }
+
+/** Continuous, symmetric lighting and hover response across the existing orbit.
+ * Normalize by visible range so desktop, tablet and phone share the same edge bounds.
+ * The nearest card has the strongest response; the outer card is never inactive.
+ */
+export function projectDepthAppearance(offset:number,range=3){
+ const distance=Math.min(1,Math.abs(offset)/Math.max(1,range));
+ const near=1-distance;
+ const weight=near*near*(3-2*near);
+ return {
+  light:.82+.22*weight,
+  hoverLight:.98+.08*weight,
+  hoverScale:1.018+.027*weight,
+  figureScale:1.025+.065*weight,
+  photoScale:1.248+.032*weight,
+  reflection:.44+.4*weight,
+  hoverReflection:.75+.25*weight,
+ };
+}

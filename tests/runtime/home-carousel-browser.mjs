@@ -1,27 +1,27 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { chromium } from 'playwright';
-import { ARC_ANGLE, ARC_FRONT_SCALE, offsetOf, projectOffset, easeArc, rangeForWidth } from '../../app/home-design-preview/arcGeometry.ts';
+import { ARC_ANGLE, ARC_FRONT_SCALE, offsetOf, projectOffset, easeArc, rangeForWidth, projectDepthAppearance } from '../../app/home-design-preview/arcGeometry.ts';
 
 // Uses the actual CSS module and the actual projection functions. No production data,
 // credentials, mock transforms, or a request to the production storefront.
 const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
 const script=[
  'const ARC_ANGLE='+ARC_ANGLE+';const ARC_FRONT_SCALE='+ARC_FRONT_SCALE+';',
- offsetOf.toString(),projectOffset.toString(),easeArc.toString(),rangeForWidth.toString(),
+ offsetOf.toString(),projectOffset.toString(),easeArc.toString(),rangeForWidth.toString(),projectDepthAppearance.toString(),
  `const arc=document.querySelector('.arc'),track=document.querySelector('.arcTrack');
  for(let i=0;i<9;i++){
   const tile=document.createElement('a');tile.className='arcTile';tile.dataset.index=i;
   tile.dataset.collection=i===1?'bodysuits':'tile-'+i;
   tile.dataset.cutout=i===1?'true':'false';
-  tile.innerHTML='<span class="arcShadow"></span><span class="arcReflection"></span><span class="arcArt"><span class="arcFrame"></span>'+(i===1?'<span class="arcCutout"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27700%27 height=%271050%27%3E%3Crect width=%27700%27 height=%271050%27 fill=%27%23caa46e%27/%3E%3C/svg%3E" style="position:absolute;inset:0;width:100%;height:100%"></span>':'')+'<span class="arcLabel">'+i+'</span></span>';
+  tile.innerHTML='<span class="arcShadow"></span><span class="arcReflection"></span><span class="arcArt"><span class="arcFrame"><span class="arcMedia"></span></span>'+(i===1?'<span class="arcCutout"><img alt="" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27700%27 height=%271050%27%3E%3Crect width=%27700%27 height=%271050%27 fill=%27%23caa46e%27/%3E%3C/svg%3E" style="position:absolute;inset:0;width:100%;height:100%"></span>':'')+'<span class="arcLabel">'+i+'</span></span>';
   track.appendChild(tile);
  }
  window.draw=(phase)=>{
   const range=rangeForWidth(innerWidth);
   for(const [i,tile] of [...track.children].entries()){
-   const d=offsetOf(i,phase,9),p=projectOffset(d,range);
-   for(const [key,value] of Object.entries({'--x':p.x,'--y':p.y,'--s':p.scale,'--tone':'#9a7444'}))tile.style.setProperty(key,value);
+   const d=offsetOf(i,phase,9),p=projectOffset(d,range),a=projectDepthAppearance(d,range);
+   for(const [key,value] of Object.entries({'--x':p.x,'--y':p.y,'--s':p.scale,'--tone':'#9a7444','--rest-light':a.light,'--hover-light':a.hoverLight,'--hover-boost':a.hoverScale,'--figure-boost':a.figureScale,'--photo-boost':a.photoScale,'--rest-reflection':a.reflection,'--hover-reflection':a.hoverReflection}))tile.style.setProperty(key,value);
    tile.style.opacity=p.opacity;
    tile.style.zIndex=Math.max(1,50-Math.round(Math.abs(d)*8));
    tile.dataset.offset=offsetOf(i,Math.round(phase),9);
@@ -74,7 +74,7 @@ try {
   const metrics=()=>art.evaluate(el=>{
    const fig=el.querySelector('.arcCutout img'),frame=el.querySelector('.arcFrame'),shadow=el.querySelector('.arcShadow'),r=fig.getBoundingClientRect(),f=frame.getBoundingClientRect(),s=shadow.getBoundingClientRect();
    const matrix=new DOMMatrixReadOnly(getComputedStyle(fig).transform);
-   return {scale:matrix.a,head:r.top,frameTop:f.top,figureBottom:r.bottom,frameBottom:f.bottom,shadowX:s.x,shadowY:s.y,shadowW:s.width,tileX:el.getBoundingClientRect().x};
+   return {scale:matrix.a,cardScale:new DOMMatrixReadOnly(getComputedStyle(el.querySelector('.arcArt')).transform).a,light:parseFloat(getComputedStyle(fig).filter.match(/brightness\(([^)]+)\)/)?.[1]||'1'),head:r.top,frameTop:f.top,figureBottom:r.bottom,frameBottom:f.bottom,shadowX:s.x,shadowY:s.y,shadowW:s.width,tileX:el.getBoundingClientRect().x};
   });
   const unhovered=await metrics();
   await art.evaluate(el=>el.dataset.hovered='true');
@@ -91,11 +91,25 @@ try {
   await page.evaluate(()=>window.draw(2));
   await art.evaluate(el=>el.dataset.hovered='true');
   await page.waitForTimeout(500);
-  assert.ok(Math.abs((await metrics()).scale-1)<.002,'no cutout pop on side');
+  const side=await metrics();
+  assert.ok(side.scale>1&&side.scale<hovered.scale,'side cutout pops out more gently');
+  assert.ok(side.cardScale>1&&side.cardScale<hovered.cardScale,'side card grows less than center');
+  await art.evaluate(el=>el.dataset.hovered='false');
+  await page.waitForTimeout(500);
+  const sideRest=await metrics();
+  assert.ok(sideRest.light<unhovered.light,'more distant figure is dimmer');
+  assert.ok(side.light>sideRest.light,'hover restores light on side');
+  await page.evaluate(()=>window.draw(1+range));
+  await art.evaluate(el=>el.dataset.hovered='true');
+  await page.waitForTimeout(500);
+  const edge=await metrics();
+  assert.ok(Math.abs(edge.scale-1.025)<.002,'outermost figure still pops');
+  assert.ok(Math.abs(edge.cardScale-1.018)<.002,'outermost frame still grows');
+  assert.ok(edge.scale<=side.scale+.002,'edge has the smallest response');
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.evaluate(()=>window.draw(1));
   assert.ok(Math.abs((await metrics()).scale-1)<.002,'reduced motion disables the extra pop');
-  console.log(JSON.stringify({width,visible:visible.length,rise:center.y-left.y,scaleRatio:center.w/left.w,frames:next.length,drag:drag.transform,figureScale:hovered.scale,popExtra:unhovered.head-unhovered.frameTop-(hovered.head-hovered.frameTop)}));
+  console.log(JSON.stringify({width,visible:visible.length,rise:center.y-left.y,scaleRatio:center.w/left.w,frames:next.length,drag:drag.transform,figureScale:hovered.scale,sideScale:side.scale,edgeScale:edge.scale,popExtra:unhovered.head-unhovered.frameTop-(hovered.head-hovered.frameTop)}));
   await page.close();
  }
 } finally {await browser.close();}

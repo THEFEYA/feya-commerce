@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,ARC_FRONT_SCALE,ARC_EDGE_SCALE} from '../../app/home-design-preview/arcGeometry.ts';
+import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,ARC_FRONT_SCALE,ARC_EDGE_SCALE,projectDepthAppearance} from '../../app/home-design-preview/arcGeometry.ts';
 
 test('approved couture home study is isolated and real',()=>{
  const p=readFileSync('app/home-design-preview/page.tsx','utf8');
@@ -92,7 +92,7 @@ test('collection arc controls and responsive visibility',()=>{
  assert.match(css,/\.arcTile\[data-offset="2"\]/);
 });
 
-test('carousel floor pools are independent from the art and only Bodysuits pops out',()=>{
+test('carousel lighting layers and reusable cutout pop are independent of orbital transforms',()=>{
  const arc=readFileSync('app/home-design-preview/CollectionArc.tsx','utf8');
  const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
  assert.match(arc,/className=\{s\.arcFloorShadow\}[^>]*translate\(0 -14\)/);
@@ -100,7 +100,33 @@ test('carousel floor pools are independent from the art and only Bodysuits pops 
  assert.match(arc,/<span className=\{s\.arcShadow\} aria-hidden="true"\/>\s*<span className=\{s\.arcReflection\} aria-hidden="true"\/>\s*<span className=\{s\.arcArt\}>/);
  const shadow=css.match(/^\.arcShadow\{([^}]+)\}/m)?.[1];
  assert.ok(shadow);assert.match(shadow,/radial-gradient/);assert.match(shadow,/pointer-events:none/);
- assert.match(css,/\.arcTile\[data-collection="bodysuits"\]\[data-cutout=true\]\[data-front=true\]\[data-hovered=true\] \.arcCutout img\{transform:scale\(1\.09\)\}/);
+ assert.match(arc,/className=\{s\.arcAmbientShadow\}[^>]*translate\(0 -133\)/);
+ assert.match(arc,/projectDepthAppearance\(d,range\)/);
+ assert.match(arc,/'--figure-boost':appearance\.figureScale/);
+ assert.match(css,/--figure-scale:var\(--figure-boost,1\.09\)/);
+ assert.match(css,/\.arcCutout img\{[^}]*transform:scale\(var\(--figure-scale,1\)\)/);
+ assert.match(css,/\.arcMedia\{[^}]*filter:brightness\(var\(--art-light,1\)\)/);
+ assert.doesNotMatch(css,/data-collection="bodysuits"/);
  assert.match(css,/\.arcCutout img\{[^}]*transform-origin:50% 100%/);
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)\{[^\n]*\.arcCutout img\{transform:none\}/);
+});
+
+test('depth appearance is symmetric, continuous and strongest in the center',()=>{
+ for(const r of [1,2,3]){
+  const center=projectDepthAppearance(0,r),edge=projectDepthAppearance(r,r);
+  assert.ok(Math.abs(center.figureScale-1.09)<1e-9);
+  assert.ok(Math.abs(edge.figureScale-1.025)<1e-9);
+  assert.ok(center.hoverScale>edge.hoverScale&&edge.hoverScale>1);
+  assert.ok(center.light>edge.light&&edge.light>=.8);
+  assert.deepEqual(edge,projectDepthAppearance(-r,r));
+  for(let i=1;i<=r*100;i++){
+   const d=i/100,p=projectDepthAppearance(d,r),last=projectDepthAppearance(d-.01,r);
+   assert.deepEqual(p,projectDepthAppearance(-d,r));
+   for(const key of ['light','hoverScale','figureScale','photoScale','reflection','hoverReflection','hoverLight'] as const){
+    assert.ok(p[key]<last[key],key+' should decrease continuously');
+   }
+   assert.ok(p.hoverLight>p.light);
+  }
+  assert.deepEqual(projectDepthAppearance(r+1,r),edge);
+ }
 });
