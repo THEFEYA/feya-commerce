@@ -26,7 +26,7 @@ export const HOME_COLLECTIONS:CollectionSpec[]=[
  {id:'stage-fashion',label:'Stage & Fashion',lines:['Stage &','Fashion'],href:'/collections/performance-costumes',productId:'12111ddc-2364-4861-bd93-4bbc27ae4b28',position:'50% 16%',tone:'#7d7a7c'},
  {id:'festival-outfits',label:'Festival Outfits',lines:['Festival','Outfits'],href:'/collections/festival-outfits',productId:'5e034423-6c04-459b-b7d7-0d10ad564c4e',position:'50% 14%',tone:'#c08d4e'},
  {id:'rave-outfits',label:'Rave Outfits',lines:['Rave','Outfits'],href:'/collections/rave-outfits',productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',position:'50% 14%',tone:'#8d86a3'},
- {id:'cyberpunk-outfits',label:'Cyberpunk Outfits',lines:['Cyberpunk','Outfits'],href:'/collections/cyberpunk-outfits',image:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',position:'50% 12%',tone:'#4f6f8c'},
+ {id:'cyberpunk-outfits',label:'Cyberpunk Outfits',lines:['Cyberpunk','Outfits'],href:'/collections/cyberpunk-outfits',image:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',cutout:'/editorial/home-couture/cyberpunk-card-cutout-v1.webp',position:'50% 12%',tone:'#4f6f8c'},
 ];
 
 /** Tile order matches the reference; Go-Go Dancer starts in front. */

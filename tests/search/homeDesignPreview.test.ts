@@ -140,3 +140,20 @@ test('approved V7 orbit is lowered as one layout unit without rescaling its geom
  assert.match(css,/^ \.arc\{height:clamp\(300px,89vw,390px\);margin-top:10px;/m);
  assert.match(css,/^\.familyStripSection\{[^}]*padding-top:18px!important/m);
 });
+
+test('Cyberpunk uses independent approved alpha artwork on its own two-tone studio background',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const cyber=collections.split('\n').find(line=>line.includes("id:'cyberpunk-outfits'"));
+ assert.ok(cyber);
+ assert.match(cyber,/href:'\/collections\/cyberpunk-outfits'/);
+ assert.match(cyber,/cutout:'\/editorial\/home-couture\/cyberpunk-card-cutout-v1\.webp'/);
+ const body=collections.split('\n').find(line=>line.includes("id:'bodysuits'"));
+ assert.match(body||'',/cutout:'\/editorial\/home-couture\/bodysuit-provisional\.webp'/);
+ assert.match(css,/\.arcTile\[data-collection="cyberpunk-outfits"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/cyberpunk-card-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,127352);
+ assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});

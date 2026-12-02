@@ -54,6 +54,8 @@
 .arcTile[data-hovered=true]{--hover-scale:var(--hover-boost,1.025);--art-light:var(--hover-light,1.04);--photo-scale:var(--photo-boost,1.28);--figure-scale:var(--figure-boost,1.09)}
 .arcFrame{position:absolute;inset:0;transform:skewX(var(--slant));border-radius:16px;background:linear-gradient(151deg,#d9bc8f 0%,#8c7050 22%,#4b3b31 56%,#9b7950 89%,#c7a77b 100%);box-shadow:0 14px 26px -10px #000e;transition:box-shadow .45s,background .45s}
 .arcMedia{position:absolute;inset:1.25px;border-radius:15px;overflow:hidden;background:radial-gradient(ellipse at 50% 18%,var(--tone),#302623 62%,#171215);filter:brightness(var(--art-light,1));transition:filter .32s ease}
+/* Cyberpunk only: muted blue/cyan studio light meets the existing champagne stage palette. No baked neon ring. */
+.arcTile[data-collection="cyberpunk-outfits"] .arcMedia{background:radial-gradient(ellipse 75% 85% at 15% 13%,#39677caa 0%,#203b4f73 40%,transparent 73%),radial-gradient(ellipse 83% 76% at 88% 25%,#c2a17b91 0%,#7d60484f 42%,transparent 74%),linear-gradient(140deg,#192c3c 0%,#23232a 52%,#34271f 100%)}
 .arcPhoto{object-fit:cover;transform:skewX(var(--unslant)) scale(var(--photo-scale,1.23));transition:transform .44s cubic-bezier(.22,.74,.19,1);filter:saturate(.98)}
 .arcTile[data-front=true] .arcFrame,.arcTile[data-hovered=true] .arcFrame{background:linear-gradient(148deg,#fff1ce 0%,#e4b46e 23%,#a57947 48%,#cda061 74%,#f8dca6 93%,#fff3d4 100%);box-shadow:0 0 0 1px #f6dcae4d,0 0 22px #e7b46865,0 0 49px #c48a4a2a,0 20px 34px -12px #000e}
 .arcShade{position:absolute;inset:1.25px;z-index:3;border-radius:15px;transform:skewX(var(--slant));pointer-events:none;background:linear-gradient(0deg,#090709eb 0%,#0a07099c 21%,#0a070921 47%,transparent 69%)}
