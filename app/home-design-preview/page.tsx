@@ -2,6 +2,7 @@ export const instant = false;
 
 import type {Metadata} from 'next';
 import {Suspense,type ReactNode} from 'react';
+import type React from 'react';
 import {connection} from 'next/server';
 import {notFound} from 'next/navigation';
 import Image from 'next/image';
@@ -15,8 +16,10 @@ import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCach
 import {readClosedReviewPresentation} from '@/lib/searchReviewPresentationServer';
 import {isHybridVisualPreviewDeployment} from '@/lib/ownerPreviewPolicy';
 import type {StorefrontProduct} from '@/lib/types';
-import {FamilyRail,ProductRail} from './CoutureRails';
-import {homeFamilyTiles} from './families';
+import {ProductRail} from './CoutureRails';
+import {CollectionArc} from './CollectionArc';
+import {homeFamilyTiles,type FamilyTile} from './families';
+import {HOME_COLLECTION_START,homeCollectionTiles} from './collections';
 import s from './homeDesign.module.css';
 
 export const metadata:Metadata={title:'Homepage couture design review',robots:{index:false,follow:false},alternates:{canonical:'/'}};
@@ -32,30 +35,48 @@ function Media({product,label,position='50% 24%',sizes='(max-width: 700px) 50vw,
  return src?<Image src={src} alt={product?.primary_image_alt||label} fill sizes={sizes} loading="lazy" style={{objectPosition:position}} className={s.media}/>:<div className={s.mediaFallback}/>;
 }
 function StageAtmosphere(){
- // Real vector layers, not a flattened screenshot. Low-intensity arc and
- // broad satin curves leave the original costume as the brightest focal point.
- return <svg className={s.atmosphere} viewBox="0 0 1600 850" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+ // Vector light layers that recreate the reference stage: warm umber glow behind the figure,
+ // a thin champagne halo arc and two glossy satin ribbons sweeping in from both sides.
+ // The costume stays the brightest thing on the page.
+ return <svg className={s.atmosphere} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <defs>
-   <linearGradient id="coutureArc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#59402c" stopOpacity="0"/><stop offset=".35" stopColor="#9b7856" stopOpacity=".4"/><stop offset=".63" stopColor="#e0b980" stopOpacity=".82"/><stop offset=".81" stopColor="#f4d6aa" stopOpacity=".54"/><stop offset="1" stopColor="#866748" stopOpacity=".08"/></linearGradient>
-   <linearGradient id="coutureFold" x1=".2" y1="0" x2=".8" y2="1"><stop stopColor="#0d0c0e"/><stop offset=".34" stopColor="#3f3734"/><stop offset=".49" stopColor="#86796d" stopOpacity=".73"/><stop offset=".56" stopColor="#51443a"/><stop offset=".72" stopColor="#262123"/><stop offset="1" stopColor="#111012"/></linearGradient>
-   <linearGradient id="coutureFold2" x1="0" y1="0" x2=".6" y2="1"><stop stopColor="#1c191b"/><stop offset=".47" stopColor="#65564b"/><stop offset=".57" stopColor="#a09181" stopOpacity=".52"/><stop offset=".72" stopColor="#2b2525"/><stop offset="1" stopColor="#111013"/></linearGradient>
-   <linearGradient id="coutureEdge"><stop stopColor="#9a7a5d" stopOpacity="0"/><stop offset=".46" stopColor="#b5a393" stopOpacity=".45"/><stop offset="1" stopColor="#9a7a5d" stopOpacity="0"/></linearGradient>
-   <radialGradient id="coutureFloor" cx=".5" cy=".35" r=".65"><stop stopColor="#88725d" stopOpacity=".29"/><stop offset=".6" stopColor="#312a25" stopOpacity=".3"/><stop offset="1" stopColor="#0e0d10" stopOpacity="0"/></radialGradient>
-   <filter id="coutureBlur"><feGaussianBlur stdDeviation="9"/></filter>
+   <radialGradient id="cGlow" cx=".63" cy=".33" r=".52"><stop stopColor="#6b5442" stopOpacity=".95"/><stop offset=".38" stopColor="#3b2f28" stopOpacity=".9"/><stop offset=".74" stopColor="#1a1517" stopOpacity=".6"/><stop offset="1" stopColor="#100d0f" stopOpacity="0"/></radialGradient>
+   <linearGradient id="cHalo" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#c99a5e" stopOpacity="0"/><stop offset=".3" stopColor="#d6a86a" stopOpacity=".55"/><stop offset=".6" stopColor="#f3d6a2" stopOpacity=".95"/><stop offset=".85" stopColor="#d9b07a" stopOpacity=".45"/><stop offset="1" stopColor="#a8835a" stopOpacity="0"/></linearGradient>
+   <linearGradient id="cRibbonL" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#14100f" stopOpacity="0"/><stop offset=".42" stopColor="#5d4b3e" stopOpacity=".75"/><stop offset=".55" stopColor="#c9a983" stopOpacity=".7"/><stop offset=".62" stopColor="#6a5546" stopOpacity=".7"/><stop offset="1" stopColor="#14100f" stopOpacity="0"/></linearGradient>
+   <linearGradient id="cRibbonFadeL" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".62" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+   <linearGradient id="cRibbonFadeR" x1="1" y1="0" x2="0" y2="0"><stop stopColor="#fff"/><stop offset=".55" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
+   <linearGradient id="cEdge" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#f0d3a4" stopOpacity="0"/><stop offset=".35" stopColor="#f6dfb7" stopOpacity=".85"/><stop offset=".7" stopColor="#d8b27c" stopOpacity=".5"/><stop offset="1" stopColor="#d8b27c" stopOpacity="0"/></linearGradient>
+   <mask id="cMaskL"><rect width="1600" height="900" fill="url(#cRibbonFadeL)"/></mask>
+   <mask id="cMaskR"><rect width="1600" height="900" fill="url(#cRibbonFadeR)"/></mask>
+   <filter id="cSoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter>
+   <filter id="cBloom" x="-10%" y="-50%" width="120%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
   </defs>
-  <ellipse cx="966" cy="274" rx="340" ry="239" transform="rotate(-23 966 274)" fill="none" stroke="#cf9c64" strokeOpacity=".13" strokeWidth="13" filter="url(#coutureBlur)"/>
-  <ellipse cx="966" cy="274" rx="340" ry="239" transform="rotate(-23 966 274)" fill="none" stroke="url(#coutureArc)" strokeWidth="2.2"/>
-  <path d="M-120 155 C185 438 442 541 743 382 C1005 246 1199 428 1710 123 L1710 519 C1380 385 1124 502 790 555 C350 624 72 373 -120 269Z" fill="url(#coutureFold)" opacity=".72"/>
-  <path d="M-100 369 C177 556 405 525 652 443 C961 341 1150 514 1710 277 L1710 563 C1323 452 1140 612 775 603 C438 595 143 655 -100 478Z" fill="url(#coutureFold2)" opacity=".76"/>
-  <path d="M-100 369 C177 556 405 525 652 443 C961 341 1150 514 1710 277" fill="none" stroke="url(#coutureEdge)" strokeWidth="2"/>
-  <ellipse cx="800" cy="711" rx="890" ry="113" fill="url(#coutureFloor)"/>
+  <rect width="1600" height="900" fill="url(#cGlow)"/>
+  <g transform="rotate(-12 1030 352)">
+   <ellipse cx="1030" cy="352" rx="350" ry="222" fill="none" stroke="#e2b77c" strokeOpacity=".2" strokeWidth="14" filter="url(#cSoft)"/>
+   <ellipse cx="1030" cy="352" rx="350" ry="222" fill="none" stroke="url(#cHalo)" strokeWidth="1.5"/>
+  </g>
+  <g mask="url(#cMaskL)">
+   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510 L1000 572 C880 612 760 630 610 626 C360 620 170 548 -60 520Z" fill="url(#cRibbonL)"/>
+   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="2.4" filter="url(#cBloom)"/>
+   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="1"/>
+  </g>
+  <g mask="url(#cMaskR)">
+   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540 L900 600 C1010 610 1110 604 1220 576 C1400 530 1520 430 1660 392Z" fill="url(#cRibbonL)" opacity=".9"/>
+   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540" fill="none" stroke="url(#cEdge)" strokeWidth="2.2" filter="url(#cBloom)"/>
+   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540" fill="none" stroke="url(#cEdge)" strokeWidth=".9"/>
+  </g>
+  <path d="M1640 120 C1480 170 1370 250 1250 300" fill="none" stroke="#c9a57a" strokeOpacity=".16" strokeWidth="22" filter="url(#cSoft)"/>
  </svg>;
+}
+function Sparkle(){
+ return <svg className={s.sparkle} viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 0 C12.6 7.6 16.4 11.4 24 12 C16.4 12.6 12.6 16.4 12 24 C11.4 16.4 7.6 12.6 0 12 C7.6 11.4 11.4 7.6 12 0Z" fill="currentColor"/></svg>;
 }
 function Hero(){
  return <section className={s.hero} aria-label="Hero" data-testid="home-couture-hero">
   <div className={s.heroCopy}>
    <p className={s.brandKicker}>THEFEYA</p>
-   <h1>COUTURE FOR <br/>PERFORMANCE ERA</h1>
+   <h1><span>COUTURE FOR<Sparkle/></span><span>PERFORMANCE ERA</span></h1>
    <p className={s.heroSub}>Sculptural Costumes for Stage, Screen &amp; Beyond</p>
    <p className={s.heroDescription}>Handmade statement pieces and full looks for stage, dance, festivals, drag, DJ sets and fashion performances.</p>
    <div className={s.heroActions}><Link href="/shop" className={s.goldButton}>Shop catalog <ArrowUpRight size={17}/></Link><Link href="/shop?piece=Full+Look" className={s.outlineButton}>Explore full looks</Link></div>
@@ -67,6 +88,16 @@ function Hero(){
    <div><Layers/><span>Sculptural<br/>materials</span></div>
    <div><Plane/><span>Worldwide<br/>shipping</span></div>
   </div>
+ </section>;
+}
+function FamilyStrip({items}:{items:FamilyTile[]}){
+ if(!items.length)return null;
+ return <section className={'container-feya '+s.familyStripSection} aria-labelledby="home-family-heading" data-home-block="pieces">
+  <div className={s.selectedHead}><div><p className={s.kicker}>Shop by piece</p><h2 id="home-family-heading" className="font-tall">Product families</h2></div><span className={s.sectionLine} aria-hidden="true"/><Link className={s.sectionLink} href="/shop">View full catalog <ArrowUpRight size={15}/></Link></div>
+  <div className={s.familyStrip} role="list" data-testid="home-family-strip">{items.map(item=><Link key={item.id} role="listitem" href={item.href} prefetch={false} className={s.stripTile} data-family={item.id} data-count={item.count} style={{'--tone':item.tone} as React.CSSProperties} aria-label={item.label+', '+item.count+' pieces'}>
+   <span className={s.stripFrame}><span className={s.stripMedia}><Image src={item.imageUrl} alt="" fill sizes="(max-width: 700px) 42vw, 16vw" style={{objectPosition:item.position}} className={s.stripPhoto}/></span></span>
+   <span className={s.stripLabel}><span>{item.label}</span><small>{item.count} pieces</small></span>
+  </Link>)}</div>
  </section>;
 }
 function Section({id,eyebrow,title,children,action}:{id:string;eyebrow:string;title:string;children:ReactNode;action?:ReactNode}){
@@ -102,15 +133,17 @@ async function ReviewBody(){
  const ids=new Set(curated.map(p=>p.canonical_product_id));
  const selected=[...curated,...products.filter(p=>!ids.has(p.canonical_product_id))].slice(0,8);
  const families=homeFamilyTiles(products);
+ const collections=homeCollectionTiles(byId);
  return <div className={s.scope} data-testid="home-couture-preview">
   <div className={s.stage}>
    <StageAtmosphere/>
    <Hero/>
-   <section className={s.familySection} aria-labelledby="home-family-heading" data-home-block="pieces">
-    <div className={s.familyHeading}><h2 id="home-family-heading">Shop by product family</h2><span className={s.sectionLine} aria-hidden="true"/><Link className={s.sectionLink} href="/collections">Explore collections <ArrowUpRight size={15}/></Link></div>
-    <FamilyRail items={families}/>
+   <section className={s.collectionSection} aria-labelledby="home-collection-heading" data-home-block="collections">
+    <div className={s.collectionHeading}><h2 id="home-collection-heading">Shop by collection</h2><span className={s.sectionLine} aria-hidden="true"/><Link className={s.sectionLink} href="/collections">Explore collections <ArrowUpRight size={15}/></Link></div>
+    <CollectionArc items={collections} startId={HOME_COLLECTION_START}/>
    </section>
   </div>
+  <FamilyStrip items={families}/>
   <section className={'container-feya '+s.selectedSection} aria-labelledby="home-products-heading" data-home-block="selected">
    <div className={s.selectedHead}><div><p className={s.kicker}>Selected pieces</p><h2 id="home-products-heading" className="font-tall">TheFEYA Edit</h2></div><span className={s.sectionLine} aria-hidden="true"/></div>
    <ProductRail count={selected.length}>{selected.map((product,index)=><ProductCard key={product.canonical_product_id} product={product} index={index}/>)}</ProductRail>
