@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import type {CSSProperties} from 'react';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import styles from './ShoulderArmorHeroPreview.module.css';
 
@@ -18,6 +19,7 @@ const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955
 export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'}}){
   // Preserve the complete governed copy; long introductory clauses are disclosed.
   const neon=heroPhoto.theme==='neon-blue';
+  const stageTitle=title==='Stage & Performance Costumes';
   const colon=intro.indexOf(': ');
   const sentence=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=colon>55&&colon<130?intro.slice(0,colon)+':':sentence?.[1]||intro;
@@ -38,7 +40,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
         <path d="M376 441 C355 280 408 91 580 -5" fill="none" stroke="url(#feya-arc-stroke)" strokeWidth="2.3"/>
         <path d="M0 439 H1672" stroke="url(#feya-bottom-glow)" strokeWidth="3"/>
       </svg>
-      <div className={`${styles.copy} ${photoStyles.copy}`}>
+      <div className={`${styles.copy} ${photoStyles.copy}${stageTitle?' '+photoStyles.stageCopy:''}`}>
         <div className={styles.eyebrow}>{eyebrow}</div>
         <h1>{title}</h1>
         <p className={styles.intro}>{lead}</p>
@@ -52,8 +54,8 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
           return <Link className={`${styles.tile} ${styles[id]}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
               <div className={`${styles.pictures} ${photoStyles.tilePhoto}`}>
-                <Image className={styles.baseImage} src={tile.photo.src} alt={tile.photo.alt||tile.label} fill sizes="(max-width: 899px) 32vw, 19vw"/>
-                {tile.photo.hover?<Image className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy"/>:null}
+                <Image className={styles.baseImage} src={tile.photo.src} alt={tile.photo.alt||tile.label} fill sizes="(max-width: 899px) 32vw, 19vw" style={tile.photo.position?{'--editorial-tile-position':tile.photo.position} as CSSProperties:undefined}/>
+                {tile.photo.hover?<Image className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy" style={tile.photo.hoverPosition?{'--editorial-tile-position':tile.photo.hoverPosition} as CSSProperties:undefined}/>:null}
               </div>
               <div className={styles.tileText}><span>{tile.title}</span><small>{tile.subtitle}</small><ArrowUpRight size={17} aria-hidden="true"/></div>
             </div>

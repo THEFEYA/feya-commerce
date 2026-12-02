@@ -9,7 +9,7 @@
     "components/Footer.tsx": "73ae561b0d8c582f86e823acc525b85ed4f76d65",
     "components/ProductCard.tsx": "d96e4ccc994f2ab9ca966d2d16b0d7095b0e88ac",
     "components/ProductDetailClient.tsx": "8013f206bdae7416c407277cb085086bd7ec49e1",
-    "components/ShopClient.tsx": "7f5eeb41425e3d56fc5f97203a2680d92a124429",
+    "components/ShopClient.tsx": "6a55989caaf35d2b74b30f864d6261a4d8915e75",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
     "app/admin/products/page.tsx": "116d6739cc88c923cb905aaeca5610a3b1b6e38a",
     "app/admin/products/[slug]/page.tsx": "381f6fb39937b9ac967dff7a4d0ac8bb2e68bb2d",
@@ -52,10 +52,10 @@
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
     "components/ShoulderArmorHeroPreview.tsx": "281acaf3071613b35c9740ce5107401b639126a3",
     "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
-    "lib/collectionEditorialCanon.ts": "f24a79d764aaa2b0dd5d2608985cad764911dacf",
-    "components/CollectionEditorialCanon.module.css": "a5b45351578c25fab062818a7aa1b0b1ab079cd7",
-    "components/CollectionEditorialHero.tsx": "32b7288159d3db018e4f682e1fe64e70ff2dc46a",
-    "components/CollectionEditorialLooks.tsx": "98e74ba3b5954052d04991334b4e94847dae366f",
+    "lib/collectionEditorialCanon.ts": "43cd4369e11b76c6c742590608498166a4038f63",
+    "components/CollectionEditorialCanon.module.css": "7eb76cfc9a0c923934fa8a56892d01044a349b63",
+    "components/CollectionEditorialHero.tsx": "746130bcdd55d2fe0f20cb4fd6e6b43f8a6b8113",
+    "components/CollectionEditorialLooks.tsx": "c8fa1bef923dc620e3a4f061fc764937ba0a966f",
     "app/collections/[slug]/page.tsx": "53acafa6ba8f4eab04a757e3debd9ce20219b160",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"
   }
