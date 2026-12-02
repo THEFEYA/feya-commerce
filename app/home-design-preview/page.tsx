@@ -29,7 +29,7 @@ type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 // No generated photos, synthetic products, new prices or unapproved search owners.
 // Exact same catalog read path, IDs, fallback order, Header/Footer and ProductCard as Home.
 async function getPresentationProducts(){
- const ids=homePresentationProductIds();
+ const ids: readonly string[]=homePresentationProductIds();
  const review=isHybridVisualPreviewDeployment(process.env)?{status:'disabled' as const,release:null}:await readClosedReviewPresentation();
  if(review.status==='blocked')notFound();
  const products=review.status==='review'?review.release.entries.map(entry=>entry.product).filter(product=>ids.includes(product.canonical_product_id)):await readCachedHomePresentationProducts();
