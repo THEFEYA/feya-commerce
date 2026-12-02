@@ -110,3 +110,5 @@
 .wide .products{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(min-width:650px) and (max-width:1279px){.wide{grid-template-columns:29% minmax(0,1fr) 40%}.wide .portrait{width:39%}.wide .products{grid-template-columns:repeat(2,minmax(0,1fr))}.wide .mini:nth-child(n+3){display:none}}
 @media(max-width:649px){.wide{grid-template-columns:42% minmax(0,1fr)}.wide .portrait{width:57%}.wide .products{grid-template-columns:repeat(2,minmax(0,1fr))}.wide .mini:nth-child(n+3){display:none}}
+.zoomBox{position:absolute;inset:0}
+.portrait{overflow:hidden}

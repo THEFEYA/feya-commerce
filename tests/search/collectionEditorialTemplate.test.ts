@@ -16,8 +16,12 @@ test('collections other than Shoulder Armor render the shared editorial template
   assert.match(page,/shoulderHeroPreview\?<ShoulderArmorHeroPreview[\s\S]*?:editorial\?<CollectionEditorialHero /);
   assert.match(page,/<ShoulderArmorLooks [\s\S]*?:editorial\?<CollectionEditorialLooks /);
   assert.match(page,/compactShoulder\?<ShoulderArmorFaq [\s\S]*?:editorial\?<CollectionEditorialFaq /);
-  // Hero tiles and lower panels open the same filtered catalog.
-  assert.match(page,/href:`\$\{catalogPageHref\(1,filter\.filters,path\)\}#catalog`,filters:filter\.filters,labels:filter\.values/);
+  // Hero tiles and lower panels open the same filtered catalog (one preset map).
+  assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
+  assert.match(page,/presets=\{editorialPresets\}/);
+  // Curated presets: AND across groups, scope as the first check, fallback below two pieces.
+  assert.match(page,/if\(filterShopProducts\(products,filters\)\.length>=2\)/);
+  assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);
 });
 
 test('hero keeps the approved geometry and the 4 / 3 / 2 tile rules',()=>{
@@ -46,5 +50,14 @@ test('Shoulder Armor locked files are untouched by the template',()=>{
     const body=readFileSync(path);
     const blob=createHash('sha1').update(`blob ${body.length}\0`).update(body).digest('hex');
     assert.equal(blob,expected,path);
+  }
+});
+
+test('curated look presets never put two AND values into Piece for one look',async()=>{
+  const {COLLECTION_LOOK_PRESETS}=await import('../../config/collectionLookPresets.ts');
+  const allowedOr=new Set(['Headpiece|Crown','Bodysuit|Harness|Full Body Harness']);
+  for(const [slug,looks] of Object.entries(COLLECTION_LOOK_PRESETS))for(const [id,spec] of Object.entries(looks as Record<string,{piece?:string[]}>)){
+    assert.match(id,/^edit-/,slug+' '+id);
+    if(spec.piece&&spec.piece.length>1)assert.ok(allowedOr.has(spec.piece.join('|')),slug+' '+id+' uses Piece as OR alternatives only');
   }
 });
