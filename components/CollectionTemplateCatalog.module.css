@@ -1,0 +1,15 @@
+/* Catalog block on collections using the shared editorial template.
+ * ShopClient (frozen) is not edited: these rules only adjust spacing and the
+ * mobile toolbar around it, matching the compact Shoulder Armor catalog.
+ * Owner review 2026-12-02: less air above "Showing…", the count on one line
+ * across the full width, smaller Filters / Recommended buttons on mobile. */
+.catalog :global([data-testid="shop-page"] > section.grid){padding-top:8px;padding-bottom:8px}
+.catalog :global([data-testid="collection-load-more"]){padding-top:20px}
+@media(max-width:1023px){
+  .catalog :global([data-testid="shop-page"] > section.grid){padding-top:4px}
+  .catalog :global([data-testid="shop-page"] main > div:first-child){flex-wrap:wrap;row-gap:9px;column-gap:8px;margin-bottom:14px;padding-bottom:11px}
+  .catalog :global([data-testid="shop-page"] main > div:first-child > .eyebrow-dim){flex:1 0 100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .catalog :global([data-testid="shop-page"] main > div:first-child > div:last-child){width:100%;justify-content:flex-start;gap:6px}
+  .catalog :global([data-testid="shop-page"] main > div:first-child .chip){padding:5px 11px;font-size:9px;letter-spacing:.16em;gap:5px}
+  .catalog :global([data-testid="shop-page"] main > div:first-child .chip svg){width:11px;height:11px}
+}

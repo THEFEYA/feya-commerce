@@ -75,7 +75,8 @@ function MegaLeaf({
 export function Header() {
   const pathname = usePathname();
   // Scoped owner review: use the existing approved brand asset, not a redrawn mark.
-  const compactShoulder=pathname==='/collections/shoulder-armor'||pathname==='/collections/cyberpunk-outfits'||pathname==='/collections/performance-costumes'||pathname==='/collections/festival-outfits'||pathname==='/collections/bodysuits';
+  // Owner 2026-12-02 13:04: the approved gold logo and compact header are the default on every collection page.
+  const compactShoulder=pathname==='/collections/shoulder-armor'||pathname==='/collections/cyberpunk-outfits'||pathname.startsWith('/collections/');
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [count, setCount] = useState(0);
