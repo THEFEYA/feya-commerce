@@ -59,6 +59,22 @@ const CANON:Record<string,CanonConfig>={
       {label:'Futuristic',selection:{style:['Futuristic']}},
     ],
   },
+  'bodysuits':{
+    heroProductId:'65e36680-71ca-44ba-9873-f7c962928642',
+    looks:[
+      {heading:'Metallic and armor bodysuits',displayHeading:'Warrior and armor bodysuits',tileTitle:'Warrior & Armor\nBodysuits',subtitle:'SCULPTURAL SILHOUETTES',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'f81adf93-49a7-489c-b3a8-02520accce59'},
+      {heading:'Holographic bodysuits',tileTitle:'Holographic\nBodysuits',subtitle:'IRIDESCENT FINISHES',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'a97ca78f-ed0d-4f17-a18d-8d54efd2679a'},
+      {heading:'Fantasy bodysuits with horns, wings and tails',tileTitle:'Fantasy\nBodysuits',subtitle:'HORNS, WINGS & TAILS',selections:[{style:['Fantasy']}],strictSelection:true,portraitId:'a3aa7148-889a-42de-9d2d-2e0fca631ed4'},
+      {heading:'Bodysuits for dance and go-go',tileTitle:'Dance & Go-Go\nBodysuits',subtitle:'STAGE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'09f51ad4-6b90-4311-aa5a-54f91cf4b7bf'},
+    ],
+    chips:[
+      {label:'Glam',selection:{style:['Glam']}},
+      {label:'Fantasy',selection:{style:['Fantasy']}},
+      {label:'Futuristic',selection:{style:['Futuristic']}},
+      {label:'Vegan Leather',selection:{material:['Vegan Leather']}},
+      {label:'Holographic',selection:{color:['Holographic'],colorMode:'available'}},
+    ],
+  },
 };
 
 export function collectionUsesEditorialCanon(slug:string){return Object.prototype.hasOwnProperty.call(CANON,slug);}
