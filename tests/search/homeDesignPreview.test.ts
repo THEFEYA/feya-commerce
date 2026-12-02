@@ -15,7 +15,11 @@ test('approved couture home study is isolated and real',()=>{
  for(const block of ['eventTiles','selectedProductIds','findTiles'])assert.ok(p.includes('HOME_PRESENTATION.'+block),block);
  assert.match(p,/readCachedApprovedStorefrontCatalogV1\(\)/);
  assert.match(p,/COUTURE FOR<Sparkle\/><\/span><span>PERFORMANCE ERA/);
- assert.match(p,/home-hero-dsc4953-v1\.webp/);
+ assert.match(p,/home-hero-editorial-v3\.webp/);
+ assert.match(p,/data-testid="home-editorial-portrait"/);
+ assert.match(p,/width=\{950\} height=\{1196\}/);
+ assert.match(css,/\.heroPortrait\{[^}]*mask-image:linear-gradient/);
+ assert.match(css,/\.heroPortrait\{[^}]*top:clamp\(82px/);
  assert.match(families,/filterShopProducts\(products,filters\)/);
  assert.match(families,/shopPageHref\(1,filters\)/);
  assert.match(families,/piece:\['Full Body Harness','Harness'\]/);

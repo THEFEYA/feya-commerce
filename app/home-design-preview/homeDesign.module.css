@@ -25,7 +25,9 @@
 .outlineButton{color:#f7f1e8;background:#100e1040;border-color:#b39470}
 .outlineButton:hover{background:#d5b0781c;border-color:#e6c48f}
 .goldButton:focus-visible,.outlineButton:focus-visible,.arcArrow:focus-visible,.arcTile:focus-visible,.stripTile:focus-visible{outline:2px solid #f3d39b;outline-offset:4px}
-.heroSubject{position:absolute!important;z-index:1;pointer-events:none;object-fit:contain;left:42.6%;top:clamp(49px,3.8vw,78px);width:min(40vw,750px);height:auto!important;max-width:none;filter:drop-shadow(0 18px 34px rgba(0,0,0,.34))}
+.heroPortrait{position:absolute;z-index:1;pointer-events:none;left:42.3%;top:clamp(82px,5.9vw,108px);bottom:0;width:min(40.3vw,750px);overflow:hidden;mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%)}
+.heroPortrait::before{position:absolute;content:'';inset:0;pointer-events:none;background:radial-gradient(ellipse 52% 62% at 45% 45%,#e0ad6a19 0%,#a4704520 38%,transparent 78%)}
+.heroSubject{position:relative;display:block;width:100%;height:auto;max-width:none;object-fit:contain;filter:drop-shadow(-6px 6px 14px #c68e4a18) drop-shadow(0 13px 21px #100a0866)}
 .benefits{position:absolute;z-index:3;right:clamp(30px,5.2vw,100px);top:clamp(130px,10.6vw,196px);width:clamp(150px,13.4vw,236px)}
 .benefits>div{display:grid;grid-template-columns:clamp(28px,2.4vw,38px) minmax(0,1fr);align-items:center;gap:clamp(12px,1.2vw,18px);padding:clamp(11px,1.05vw,17px) 0;border-bottom:1px solid #e8c69130;font-size:clamp(9.5px,.78vw,12px);font-weight:500;line-height:1.5;letter-spacing:.17em;text-transform:uppercase;color:#f2ede5}
 .benefits>div:last-child{border-bottom:0}
@@ -135,7 +137,7 @@
  .heroCopy{width:52%;padding-left:4.6vw}
  .heroCopy h1{font-size:clamp(36px,4.9vw,54px)}
  .heroSub{font-size:clamp(17px,2.1vw,24px);white-space:normal}
- .heroSubject{left:47%;width:44vw;top:96px}
+ .heroPortrait{left:47%;width:44vw;top:96px}
  .benefits{display:none}
  .arc{height:clamp(250px,30vw,330px);--gap:20vw;--tile-w:23vw;--tile-h:22vw;--slant:-11deg;--unslant:11deg}
  .arcTile[data-offset="3"],.arcTile[data-offset="-3"],.arcTile[data-offset="4"],.arcTile[data-offset="-4"]{opacity:0!important;pointer-events:none;visibility:hidden}
@@ -158,7 +160,7 @@
  .heroDescription{font-size:12.5px;line-height:1.45;max-width:330px;margin:0 0 15px}
  .heroActions{gap:8px;margin-left:0}
  .goldButton,.outlineButton{font-size:9.5px;min-height:40px;letter-spacing:.09em;padding:9px 14px;gap:6px}
- .heroSubject{left:50%;transform:translateX(-50%);width:clamp(300px,88vw,460px);top:auto;bottom:-8%}
+ .heroPortrait{left:50%;transform:translateX(-50%);width:min(88vw,460px);top:auto;bottom:0;height:min(100vw,455px);mask-image:linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%)}
  .benefits{display:none}
  .collectionSection{padding:0 12px 6px}
  .collectionHeading{gap:8px;padding:0 6px;z-index:2}

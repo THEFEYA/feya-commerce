@@ -23,7 +23,7 @@ import {HOME_COLLECTION_START,homeCollectionTiles} from './collections';
 import s from './homeDesign.module.css';
 
 export const metadata:Metadata={title:'Homepage couture design review',robots:{index:false,follow:false},alternates:{canonical:'/'}};
-const HERO='/editorial/home-couture/home-hero-dsc4953-v1.webp';
+const HERO='/editorial/home-couture/home-hero-editorial-v3.webp';
 type Catalog=Map<string,StorefrontProduct>;
 async function getProducts(){
  const review=isHybridVisualPreviewDeployment(process.env)?{status:'disabled' as const,release:null}:await readClosedReviewPresentation();
@@ -81,7 +81,9 @@ function Hero(){
    <p className={s.heroDescription}>Handmade statement pieces and full looks for stage, dance, festivals, drag, DJ sets and fashion performances.</p>
    <div className={s.heroActions}><Link href="/shop" className={s.goldButton}>Shop catalog <ArrowUpRight size={17}/></Link><Link href="/shop?piece=Full+Look" className={s.outlineButton}>Explore full looks</Link></div>
   </div>
-  <Image src={HERO} alt="Silver sculptural costume with layered shoulders, mirror-finish cups, white bodysuit and open skirt, from the supplied TheFEYA portrait" width={684} height={805} priority unoptimized className={s.heroSubject}/>
+  <div className={s.heroPortrait} data-testid="home-editorial-portrait">
+   <Image src={HERO} alt="Silver sculptural costume with layered shoulders, mirror-finish cups, white bodysuit and open skirt — AI-assisted TheFEYA editorial illustration" width={950} height={1196} priority unoptimized className={s.heroSubject}/>
+  </div>
   <div className={s.benefits} aria-label="TheFEYA benefits">
    <div><Diamond/><span>Handmade<br/>designs</span></div>
    <div><Shirt/><span>Fit<br/>guidance</span></div>
