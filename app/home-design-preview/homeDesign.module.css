@@ -44,10 +44,10 @@
 .arc::before{position:absolute;content:'';left:-3%;right:-3%;bottom:-12px;height:104px;pointer-events:none;z-index:0;background:radial-gradient(ellipse 40% 40% at 50% 67%,#d9a96826,transparent 74%),radial-gradient(ellipse 65% 30% at 50% 68%,#9c704637,transparent 80%),linear-gradient(180deg,transparent 65%,#0d0b0e 100%)}
 .arcFloor{position:absolute;z-index:1;pointer-events:none;left:50%;bottom:21px;width:calc(var(--gap) * var(--range) * 2);height:calc(var(--arc-rise) + 7px);transform:translateX(-50%);overflow:visible;filter:drop-shadow(0 1px 5px #efb96c99) drop-shadow(0 3px 13px #c38b4955)}
 .arcTrack{position:absolute;inset:0;z-index:2;isolation:isolate;touch-action:pan-y;cursor:grab}
-.arc[data-dragging=true] .arcTrack,.arc[data-dragging=true] .arcTile{--hover-scale:1;position:absolute;left:50%;bottom:30px;display:block;width:var(--tile-w);height:var(--tile-h);margin-left:calc(var(--tile-w) / -2);transform-origin:50% 100%;transform:translate3d(calc(var(--x) * var(--gap)),calc(var(--y) * var(--arc-rise)),0) scale(var(--s));user-select:none;-webkit-user-drag:none;isolation:isolate}
+.arc[data-dragging=true] .arcTrack,.arc[data-dragging=true] .arcTile{cursor:grabbing}
 .arcArt{position:absolute;inset:0;display:block;transform-origin:50% 100%;transform:scale(var(--hover-scale));transition:transform .28s cubic-bezier(.22,.74,.19,1)}
 .arc[data-moving=true] .arcTile,.arc[data-dragging=true] .arcTile{will-change:transform,opacity}
-.arcTile{--hover-scale:1;position:absolute;left:50%;bottom:30px;display:block;width:var(--tile-w);height:var(--tile-h);margin-left:calc(var(--tile-w) / -2);transform-origin:50% 100%;transform:translateX(calc(var(--x) * var(--gap))) translateY(var(--y)) scale(calc(var(--s) * var(--hover-scale)));transition:transform .72s cubic-bezier(.22,.74,.19,1),opacity .38s ease;user-select:none;-webkit-user-drag:none;isolation:isolate}
+.arcTile{--hover-scale:1;position:absolute;left:50%;bottom:30px;display:block;width:var(--tile-w);height:var(--tile-h);margin-left:calc(var(--tile-w) / -2);transform-origin:50% 100%;transform:translate3d(calc(var(--x) * var(--gap)),calc(var(--y) * var(--arc-rise)),0) scale(var(--s));user-select:none;-webkit-user-drag:none;isolation:isolate}
 .arcTile[aria-hidden=true]{pointer-events:none}
 .arcTile[data-hovered=true]{--hover-scale:1.045}
 .arcTile[data-front=true][data-hovered=true]{--hover-scale:1.025}

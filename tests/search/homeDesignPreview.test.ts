@@ -78,7 +78,13 @@ test('collection arc controls and responsive visibility',()=>{
  assert.match(arc,/suppressClick/);
  const geometry=css.slice(css.indexOf('.arc{position:relative;'),css.indexOf('/* ---------- product families strip'));
  assert.doesNotMatch(geometry,/rotate[YZ]\(/);
- assert.match(geometry,/translate3d\(calc\(var\(--x\) \* var\(--gap\)\),calc\(var\(--y\) \* var\(--arc-rise\)\),0\)/);
+ // Check the exact selector, not merely a matching substring elsewhere in the stylesheet.
+ const baseTile=geometry.match(/^\.arcTile\{([^}]+)\}/m)?.[1];
+ assert.ok(baseTile,'base tile rule');
+ assert.match(baseTile,/transform:translate3d\(calc\(var\(--x\) \* var\(--gap\)\),calc\(var\(--y\) \* var\(--arc-rise\)\),0\) scale\(var\(--s\)\)/);
+ assert.doesNotMatch(baseTile,/translateY\(var\(--y\)\)|transition:transform/);
+ const dragging=geometry.match(/^\.arc\[data-dragging=true\] \.arcTrack,\.arc\[data-dragging=true\] \.arcTile\{([^}]+)\}/m)?.[1];
+ assert.equal(dragging,'cursor:grabbing','drag must not transform or resize track');
  assert.match(arc,/requestAnimationFrame\(tick\)/);
  assert.match(arc,/projectOffset\(d,range\)/);
  assert.match(geometry,/\.arcFloor\{/);
