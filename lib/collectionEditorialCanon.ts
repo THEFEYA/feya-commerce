@@ -3,7 +3,7 @@ import type { CollectionEditTile } from './collectionEditTiles.ts';
 import { catalogPageHref, defaultShopFilters, filterShopProducts, type ShopFilters } from './shopCatalogNavigation.ts';
 
 type Selection = Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'event'|'effect'|'performance'|'dance'|'material'|'part'|'colorMode'>>;
-type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; heroPortraitId?:string; lowerPhoto?:{productId:string;src:string;alt:string;position:string}; shownProductIds?:string[]; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
+type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; heroPortraitId?:string; heroTilePhoto?:{productId:string;photo:Photo}; lowerPhoto?:{productId:string;src:string;alt:string;position:string}; shownProductIds?:string[]; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
 type CanonConfig = { heroProductId:string; heroPhoto?:Photo; looks:LookConfig[]; chips:{label:string;selection:Selection}[] };
 
 // Only expressly onboarded collections use the canon. The approved membership,
@@ -45,7 +45,7 @@ const CANON:Record<string,CanonConfig>={
   'festival-outfits':{
     heroProductId:'481ca9fa-1100-439d-b52b-80caadba52a9',
     looks:[
-      {heading:'Gold and silver festival sets',displayHeading:'Gold and silver festival skirt sets',displayBody:'Gold and silver skirts styled with matching tops and accessories. Choose a skirt-only option when offered, or complete your festival look with a set.',tileTitle:'Gold & Silver\nSkirt Sets',subtitle:'METALLIC LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486',lowerPhoto:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',src:'https://i.etsystatic.com/54033853/r/il/0210a4/6696170658/il_fullxfull.6696170658_mjzp.jpg',alt:'Back view of a gold fringe festival skirt',position:'67% 72%'},shownProductIds:['40384eea-fd82-40f4-98e7-804383c42796','9d1d101d-e1d1-48fd-ac41-65c07dd5ce05']},
+      {heading:'Gold and silver festival sets',displayHeading:'Gold and silver festival skirt sets',displayBody:'Gold and silver skirts styled with matching tops and accessories. Choose a skirt-only option when offered, or complete your festival look with a set.',tileTitle:'Gold & Silver\nSkirt Sets',subtitle:'METALLIC LOOKS',selections:[{piece:['Skirt'],color:['Gold','Silver']}],strictSelection:true,portraitId:'330fd9bc-f3d0-4eec-8e98-b36fb490b486',lowerPhoto:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',src:'https://i.etsystatic.com/54033853/r/il/0210a4/6696170658/il_fullxfull.6696170658_mjzp.jpg',alt:'Back view of a gold fringe festival skirt',position:'67% 72%'},heroTilePhoto:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',photo:{src:'https://i.etsystatic.com/54033853/r/il/6e18d7/6744208793/il_fullxfull.6744208793_en2a.jpg',alt:'Gold fringe festival skirt and belt, front three-quarter view',hover:'https://i.etsystatic.com/54033853/r/il/0210a4/6696170658/il_fullxfull.6696170658_mjzp.jpg',position:'67% 72%',hoverPosition:'67% 90%'}},shownProductIds:['40384eea-fd82-40f4-98e7-804383c42796','9d1d101d-e1d1-48fd-ac41-65c07dd5ce05']},
       {heading:'Holographic and fringe looks',displayHeading:'Holographic festival looks',displayBody:'Color-shifting holographic finishes catch the light as you move, bringing an iridescent glow to festival outfits and night stages. Choose your available holographic color on the product page.',tileTitle:'Holographic\nFestival Looks',subtitle:'FESTIVAL LIGHTS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'ad0e3743-70cf-4b59-9da6-88080d7f3651'},
       {heading:'Warrior armor for desert festivals',tileTitle:'Desert Festival\nWarrior Armor',subtitle:'WARRIOR & GODDESS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'1eb4b55c-dedf-4399-92fd-c94c8d962091',shownProductIds:['b524764b-6dba-4c51-be55-f1ec92fc60cf','8635ab3f-cf01-42fb-a4da-508c7fd0db65']},
       {heading:'Matching looks and accessories',tileTitle:'Matching Festival\nLooks',subtitle:'COORDINATED OUTFITS',selections:[{audience:['Couples']}],strictSelection:true,portraitId:'057fbd51-52f5-4404-b126-e5d75b8599f4',heroPortraitId:'f012a88f-44db-4e17-ba57-7f60bb7b5719',shownProductIds:['a759b44e-1329-47a6-a444-0c9feabcc0ce','f012a88f-44db-4e17-ba57-7f60bb7b5719']},
@@ -80,7 +80,7 @@ export function collectionUsesEditorialCanon(slug:string){return Object.prototyp
 export function editorialPresetLabels(f:ShopFilters){
   return [...f.piece,...f.part,...f.color.map(v=>f.colorMode==='available'?'Available: '+v:v),...f.style,...f.persona,...f.audience,...f.event,...f.effect,...f.performance,...f.dance,...f.material];
 }
-type Photo={src:string;alt:string;hover?:string;theme?:'neon-blue';position?:string};
+type Photo={src:string;alt:string;hover?:string;theme?:'neon-blue';position?:string;hoverPosition?:string};
 function photo(product:StorefrontProduct|undefined):Photo|null{
   if(!product?.primary_image_url)return null;
   const hover=product.hover_image_url||product.secondary_image_url||'';
@@ -110,8 +110,8 @@ export function buildCollectionEditorialCanon(slug:string,entries:CollectionEdit
     const portrait=conf?.portraitId&&ids.has(conf.portraitId)?byId.get(conf.portraitId):undefined;
     const defaultArt=photo(portrait)||photo(unique.find(p=>p.primary_image_url));
     const art=conf?.lowerPhoto&&ids.has(conf.lowerPhoto.productId)?{src:conf.lowerPhoto.src,alt:conf.lowerPhoto.alt,position:conf.lowerPhoto.position}:defaultArt;
-    // A lower-only editorial image must never replace the approved upper hover pair.
-    const heroArt=photo(conf?.heroPortraitId&&ids.has(conf.heroPortraitId)?byId.get(conf.heroPortraitId):undefined)||defaultArt;
+    // Explicit upper-only gallery pairs are allowed only for products in the same preset; lower artwork stays independent.
+    const heroArt=conf?.heroTilePhoto&&ids.has(conf.heroTilePhoto.productId)?conf.heroTilePhoto.photo:photo(conf?.heroPortraitId&&ids.has(conf.heroPortraitId)?byId.get(conf.heroPortraitId):undefined)||defaultArt;
     return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,heroPhoto:heroArt,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
   });
   const featured=config.looks.slice(0,4).map(conf=>looks.find(l=>l.entry.heading===(conf.displayHeading||conf.heading)));

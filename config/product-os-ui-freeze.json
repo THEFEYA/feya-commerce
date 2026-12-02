@@ -52,9 +52,9 @@
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
     "components/ShoulderArmorHeroPreview.tsx": "281acaf3071613b35c9740ce5107401b639126a3",
     "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
-    "lib/collectionEditorialCanon.ts": "88744d889f8e97deb2be045991c8f29a2904c5c2",
-    "components/CollectionEditorialCanon.module.css": "fd738191d03fc927950b405970e7b01abbdb9df0",
-    "components/CollectionEditorialHero.tsx": "5dc5e7c0f7d7307a3cfdff2687532b06dd339c3e",
+    "lib/collectionEditorialCanon.ts": "0791a8f84798ffa140c31f2224f8ad271a60e3d5",
+    "components/CollectionEditorialCanon.module.css": "7eb76cfc9a0c923934fa8a56892d01044a349b63",
+    "components/CollectionEditorialHero.tsx": "746130bcdd55d2fe0f20cb4fd6e6b43f8a6b8113",
     "components/CollectionEditorialLooks.tsx": "c8fa1bef923dc620e3a4f061fc764937ba0a966f",
     "app/collections/[slug]/page.tsx": "53acafa6ba8f4eab04a757e3debd9ce20219b160",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"
