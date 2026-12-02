@@ -664,7 +664,10 @@ export function ShopClient({
 
         <main className="col-span-12 lg:col-span-9 xl:col-span-10">
           <div className="relative flex items-center justify-between gap-4 mb-5 border-b border-white/10 pb-4">
-            <div className="eyebrow-dim">Showing {visibleProducts.length} of {filtered.length} pieces</div>
+            <div className="min-w-0">
+              {compactShoulder?<p data-testid="shoulder-collection-scope" className="mb-1 text-[11px] leading-snug text-[var(--bone-dim)]">Shoulder Armor collection · {products.length} designs with shoulders</p>:null}
+              <div className="eyebrow-dim">Showing {visibleProducts.length} of {filtered.length} pieces</div>
+            </div>
 
             <div className="flex items-center gap-2">
               <button

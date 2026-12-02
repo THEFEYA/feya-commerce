@@ -15,6 +15,7 @@ import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
 import {ShoulderArmorLooks,ShoulderArmorFaq,hasShoulderLookLayout,shoulderLookPreset} from '@/components/ShoulderArmorLooks';
 import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
+import {shoulderCollectionProducts,clarifyShoulderFaq} from '@/lib/shoulderCollectionScope';
 import {buildCollectionEditTiles,collectionEditTilesWithCover,type CollectionEditTile} from '@/lib/collectionEditTiles';
 import {collectionEditFilters} from '@/lib/collectionEditFilters';
 import {ProductCard} from '@/components/ProductCard';
@@ -68,6 +69,15 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
   const {slug}=await params;
   const candidate=getSearchLandingCandidate(slug);
   if(!candidate||candidate.searchStatus==='hold_noindex')notFound();
+
+  // Keep the approved Shoulder navigation outside the request-dependent catalog
+  // boundary. Filter navigation must not replace the site header with a fallback.
+  if(slug==='shoulder-armor')return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip">
+    <Suspense fallback={null}><Header/></Suspense>
+    <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
+      <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
+    </Suspense>
+  </main>;
 
   return <Suspense fallback={<CollectionRouteFallback/>}>
     <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
@@ -134,7 +144,11 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const release=await readCachedSearchLandingRelease(slug);
   if(!release)notFound();
 
-  const {candidate,content,products,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const {candidate,content,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const compactShoulder=candidate.slug==='shoulder-armor';
+  // Immutable release membership is the outer bound; a Shoulder facet is an
+  // additional invariant, not a removable customer filter (Piece uses OR).
+  const products=compactShoulder?shoulderCollectionProducts(releaseProducts):releaseProducts;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
@@ -149,7 +163,6 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const listedProducts=utilityState
     ?filteredProducts.slice((navigation.page-1)*SHOP_PAGE_SIZE,navigation.page*SHOP_PAGE_SIZE)
     :products;
-  const compactShoulder=candidate.slug==='shoulder-armor';
   const showSearchPreviewStatus=!compactShoulder&&(process.env.VERCEL_ENV!=='production'||process.env.FEYA_SHOW_SEARCH_PREVIEW_STATUS==='true');
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
@@ -224,8 +237,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     },
   }:null;
 
-  return <main className={`visual-commerce-shell relative min-h-screen ${compactShoulder?"overflow-x-clip":""}`}>
-    <Header/>
+  const pageBody=<>
     <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumbLd)}/>
     {collectionLd?<script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(collectionLd)}/>:null}
 
@@ -284,7 +296,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </section>:null}
 
       <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={compactShoulder?{paddingBottom:8}:undefined}>
-        <h2 data-testid="collection-snapshot-summary" className="sr-only">{membershipCount} orderable pieces</h2>
+        <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
           ? <ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>
@@ -312,7 +324,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>
 
-      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={content.faq}/>:<section className={visualFaqPreview
+      {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'
         : 'container-feya pb-16 lg:pb-24'}>
         <div className="max-w-4xl">
@@ -331,5 +343,6 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     </>:null}
 
     <Footer/>
-  </main>;
+  </>;
+  return compactShoulder?pageBody:<main className="visual-commerce-shell relative min-h-screen"><Header/>{pageBody}</main>;
 }

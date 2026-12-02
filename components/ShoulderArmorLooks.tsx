@@ -6,6 +6,7 @@ import type {StorefrontProduct} from '@/lib/types';
 import type {CollectionEditTile} from '@/lib/collectionEditTiles';
 import {catalogPageHref,defaultShopFilters,filterShopProducts,type ShopFilters} from '@/lib/shopCatalogNavigation';
 import styles from './ShoulderArmorLooks.module.css';
+import {shoulderPresetLabels} from '@/lib/shoulderCollectionScope';
 
 // Owner-approved editorial order. The original governed headings, body copy,
 // product IDs, pricing and product links are kept; art is a separate asset.
@@ -64,7 +65,10 @@ export function ShoulderArmorLooks({entries,products,catalogPath}:{entries:Colle
           <div className={styles.copy}>
             <h3 className={styles.title}>{href?<Link href={href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>
-            {href?<Link className={styles.cta} href={href} prefetch={false} aria-label={`Shop this preset: ${tile.heading}, ${matches.length} pieces`}>Shop this preset <ArrowRight size={15} aria-hidden="true"/></Link>:null}
+            {href&&f?<>
+              <p className={styles.presetFilters} data-testid="shoulder-preset-filters"><span>Filters:</span> {shoulderPresetLabels(f).join(' + ')}</p>
+              <Link className={styles.cta} href={href} prefetch={false} aria-label={`View selection: ${tile.heading}, ${matches.length} pieces`}>View selection <ArrowRight size={15} aria-hidden="true"/></Link>
+            </>:null}
           </div>
           <ul className={styles.products} aria-label={`Featured products: ${tile.heading}`}>
             {shown.map((product,index)=><li className={styles.mini} key={product.canonical_product_id}><ProductCard product={product} index={index}/></li>)}
