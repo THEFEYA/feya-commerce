@@ -88,3 +88,24 @@ test('festival editorial canon uses verified facets and preserves the governed m
   assert.equal(model.heroPhoto.theme,undefined);
   assert.equal(entries[3].heading,'Matching looks and accessories');
 });
+
+
+test('bodysuit editorial canon keeps all presets inside the collection and uses available holographic color',()=>{
+  const p=(id:string,color:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>,available:string[]=[color])=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',photo_color_filter_values:[color],color_filter_values:available,facets:{subtypes:['Bodysuit'],personas:[],styles:[],dance:[],...facets}} as unknown as StorefrontProduct);
+  const products=[p('w1','Gold',{personas:['Warrior']}),p('w2','Silver',{personas:['Warrior']}),p('h1','Black',{},['Holographic']),p('h2','White',{},['Holographic']),p('f1','Gold',{styles:['Fantasy']}),p('f2','Red',{styles:['Fantasy']}),p('d1','Black',{dance:['Go-Go Dancer']}),p('d2','Red',{dance:['Go-Go Dancer']})];
+  const headings=['Metallic and armor bodysuits','Holographic bodysuits','Fantasy bodysuits with horns, wings and tails','Bodysuits for dance and go-go'];
+  const picks=[['w1','w2'],['h1','h2'],['f1','f2'],['d1','d2']];
+  const entries=headings.map((heading,i)=>({id:'edit-body-'+i,heading,body:'approved copy',picks:picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+  const model=buildCollectionEditorialCanon('bodysuits',entries,products,'/collections/bodysuits',new Map());
+  assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
+  assert.deepEqual(model.looks.map(l=>l.filterLabels),[['Warrior'],['Available: Holographic'],['Fantasy'],['Go-Go Dancer']]);
+  for(const [i,l] of model.looks.entries()){
+    assert.ok(l.href);assert.equal(l.entry.id,entries[i].id);assert.equal(model.heroTiles[i].href,l.href);
+    const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,'/collections/bodysuits');assert.equal(url.hash,'#catalog');
+    const nav=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(nav);
+    assert.equal(filterShopProducts(products,nav.filters).length,2);assert.equal(l.shown.length,2);
+    assert.ok(l.shown.every(product=>filterShopProducts(products,nav.filters).includes(product)));
+  }
+  assert.match(model.looks[1].href||'',/color_mode=available/);
+  assert.equal(model.heroPhoto.theme,undefined);assert.equal(entries[0].heading,'Metallic and armor bodysuits');
+});
