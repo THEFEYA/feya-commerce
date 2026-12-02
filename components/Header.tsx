@@ -75,7 +75,7 @@ function MegaLeaf({
 export function Header() {
   const pathname = usePathname();
   // Scoped owner review: use the existing approved brand asset, not a redrawn mark.
-  const compactShoulder=pathname==='/collections/shoulder-armor';
+  const compactShoulder=pathname==='/collections/shoulder-armor'||pathname==='/collections/cyberpunk-outfits';
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [count, setCount] = useState(0);
