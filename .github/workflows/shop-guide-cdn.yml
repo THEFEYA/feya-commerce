@@ -1,0 +1,27 @@
+name: Measure early Shop grid reveal with completed production-sized CDN documents
+on:
+  push:
+    branches: [qa/shop-guide-cdn]
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund --silent
+      - name: Fetch pinned controls
+        run: git fetch --no-tags --depth=1 origin d97e77935e7a10f6542552ff31262633baf336e0 382068872f176f81f526f98660132b0d69da85b0
+      - name: Measure exact storefront routes on one runner
+        run: node tests/performance/shop-guide-cdn.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shop-guide-cdn
+          path: |
+            runtime-results/shop-guide/evidence.json
+          retention-days: 7
