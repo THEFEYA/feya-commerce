@@ -2,6 +2,7 @@
 export const instant = true;
 
 import type { Metadata } from 'next';
+import { getImageProps } from 'next/image';
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { readClosedReviewPresentation } from '@/lib/searchReviewPresentationServer';
@@ -20,6 +21,7 @@ import { Header } from '@/components/Header';
 import { readCachedApprovedStorefrontCatalogV1 } from '@/lib/storefrontCatalogCacheServer';
 import { ShopCatalogWireClient } from '@/components/ShopCatalogWireClient';
 import { packStorefrontCatalog } from '@/lib/storefrontCatalogWire';
+import { storefrontCardImageSizes } from '@/lib/storefrontCardImageSizes';
 import {OwnerShopSeoText} from '@/components/OwnerShopSeoText';
 
 /** Keep high-volume successful Shop traces opt-in; error/404 warnings stay on. */
@@ -95,7 +97,8 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
   if (!navigation) notFound();
 
   const { products, error, review } = await getProducts();
-  const filteredCount = filterShopProducts(products, navigation.filters).length;
+  const filteredProducts = filterShopProducts(products, navigation.filters);
+  const filteredCount = filteredProducts.length;
   const utilityState = shopNavigationHasUtilityState(navigation);
 
   if (shouldTraceShop()) {
@@ -117,7 +120,22 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
   const strictNavigation = review || navigation.page>1 ? navigation : undefined;
   const initialNavigation = strictNavigation ? undefined : navigation;
 
-  return <><ShopCatalogWireClient
+  const firstImage = normalizedHref === '/shop' ? filteredProducts[0]?.primary_image_url : undefined;
+  const hint = firstImage
+    ? getImageProps({ src: firstImage, alt: '', fill: true, sizes: storefrontCardImageSizes }).props
+    : undefined;
+
+  return <>
+    {hint && <link
+      rel="preload"
+      as="image"
+      media="(max-width: 639px)"
+      href={hint.srcSet ? undefined : hint.src}
+      imageSrcSet={hint.srcSet}
+      imageSizes={hint.sizes}
+      fetchPriority="high"
+    />}
+    <ShopCatalogWireClient
     key={normalizedHref}
     catalog={packStorefrontCatalog(products)}
     error={error}

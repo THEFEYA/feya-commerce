@@ -37,3 +37,16 @@ test('Shop keeps a single header outside the catalog streaming boundary',()=>{
   assert.equal((page.match(/<Header\s*\/>/g)||[]).length,1);
   assert.match(page,/<Suspense fallback=\{null\}><Header\s*\/><\/Suspense>\s*<Suspense fallback=\{null\}><ResolvedShopPage/);
 });
+
+test('only the default Shop has a mobile preload for the first approved card image', () => {
+  const page = readFileSync('app/shop/page.tsx', 'utf8');
+  const card = readFileSync('components/ProductCard.tsx', 'utf8');
+  assert.ok(page.includes("normalizedHref === '/shop' ? filteredProducts[0]?.primary_image_url : undefined"));
+  assert.ok(page.includes('getImageProps({ src: firstImage'));
+  assert.ok(page.includes('imageSrcSet={hint.srcSet}'));
+  assert.ok(page.includes('imageSizes={hint.sizes}'));
+  assert.ok(page.includes('media="(max-width: 639px)"'));
+  assert.ok(page.includes('sizes: storefrontCardImageSizes'));
+  assert.ok(card.includes("storefrontCardImageSizes as cardSizes"));
+  assert.match(card, /src=\{primary\}[^>]*sizes=\{cardSizes\}/);
+});
