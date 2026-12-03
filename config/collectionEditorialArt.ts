@@ -4,7 +4,7 @@
  * photos are referenced; `zoom` crops in from `position` (e.g. waist-up to show
  * a top). Replace an entry with editorial art later without touching code.
  */
-export type ArtImage={productId:string;which?:'primary'|'secondary';position?:string;zoom?:number;shiftX?:number};
+export type ArtImage={productId:string;which?:'primary'|'secondary';galleryUrl?:string;position?:string;zoom?:number;shiftX?:number};
 export type CollectionArt={
   intro?:string;
   portrait?:ArtImage;
@@ -20,13 +20,27 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     portrait:{productId:'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b',position:'50% 12%'}, // Bodysuit Halloween Costume for Women
     hiddenChips:['glam','mirror'],
     looks:{
+      'edit-horned-headpieces':{
+        image:{productId:'a74a2415-92a4-488c-b4d2-7bdeb601a0c4',which:'secondary',position:'50% 11%'},
+        hover:{
+          productId:'83ea907b-a523-47cf-834f-5a1b16b80339',
+          // Fifth photo of Black Leather Horns Headpiece Cosplay Set with Spine.
+          galleryUrl:'https://i.etsystatic.com/54033853/r/il/3b8d26/6650798145/il_fullxfull.6650798145_gkpw.jpg',
+          position:'-8% 0%',zoom:1.75,
+        },
+        lowerImage:{productId:'a3aa7148-889a-42de-9d2d-2e0fca631ed4',position:'82% 8%',zoom:1.09,shiftX:-9},
+      },
       'edit-fantasy-and-sci-fi-characters':{
         displayHeading:'Fantasy Crowns & Sci-Fi Headpieces',
         displayBody:'Pointed crowns frame a dark fantasy look. Holographic headpieces sweep back from the temples like wings for a sci-fi stage or cosplay outfit.',
+        image:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'50% 13%'},
+        lowerImage:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'65% 28%',zoom:1.08,shiftX:-9},
       },
       'edit-bunny-and-cat-looks':{
         displayHeading:'Carnival & Masquerade Masks',
         displayBody:'Gold cat masks, mirrored bunny ears and sculpted silver masks frame the face for a parade or masquerade ball. Explore them with matching bodysuits, tops and skirts.',
+        hover:{productId:'c7b07eb1-d003-471b-a3f9-40b1c98edc19',position:'55% 0%',zoom:1.24},
+        lowerImage:{productId:'72d8461a-1f64-40eb-b3f7-959a19a0c8fa',position:'79% 26%',zoom:1.08,shiftX:-9},
         featuredProductIds:[
           'c9ec5047-d7ca-4a97-9247-8d3fb56a3953', // Gold Bunny Costume
           'c7b07eb1-d003-471b-a3f9-40b1c98edc19', // Gold Cat Costume for Women

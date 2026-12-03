@@ -93,17 +93,29 @@ test('second owner correction uses exact native sources and scoped card replacem
  assert.deepEqual(Object.keys(a).filter(slug=>a[slug].hiddenChips).sort(),['costume-headpieces','rave-tops']);
 });
 
-test('Costume Headpieces keeps the two approved looks and opens costume masks by piece',async()=>{
+test('Costume Headpieces crops the three requested looks independently and opens masks by piece',async()=>{
  const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
  const {COLLECTION_LOOK_PRESETS}=await import('../../config/collectionLookPresets.ts');
  const art=COLLECTION_EDITORIAL_ART['costume-headpieces'];
  const presets=COLLECTION_LOOK_PRESETS['costume-headpieces'];
  assert.equal(art.portrait?.productId,'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b');
  assert.deepEqual(art.hiddenChips,['glam','mirror']);
- assert.deepEqual(Object.keys(art.looks||{}),['edit-fantasy-and-sci-fi-characters','edit-bunny-and-cat-looks']);
+ assert.deepEqual(Object.keys(art.looks||{}),['edit-horned-headpieces','edit-fantasy-and-sci-fi-characters','edit-bunny-and-cat-looks']);
+ const horns=art.looks!['edit-horned-headpieces'];
+ assert.equal(horns.image?.productId,'a74a2415-92a4-488c-b4d2-7bdeb601a0c4');
+ assert.equal(horns.image?.which,'secondary');
+ assert.equal(horns.hover?.productId,'83ea907b-a523-47cf-834f-5a1b16b80339');
+ assert.match(horns.hover?.galleryUrl||'',/il_fullxfull\.6650798145_gkpw\.jpg$/);
+ assert.equal(horns.lowerImage?.productId,'a3aa7148-889a-42de-9d2d-2e0fca631ed4');
+ const fantasy=art.looks!['edit-fantasy-and-sci-fi-characters'];
+ assert.equal(fantasy.image?.productId,'12a0faf1-9c3c-44e2-bbf1-1583ac309a46');
+ assert.equal(fantasy.lowerImage?.productId,fantasy.image?.productId);
+ assert.equal(fantasy.hover,undefined);
  const masks=art.looks!['edit-bunny-and-cat-looks'];
  assert.equal(masks.image,undefined);
- assert.equal(masks.lowerImage,undefined);
+ assert.equal(masks.hover?.productId,'c7b07eb1-d003-471b-a3f9-40b1c98edc19');
+ assert.equal(masks.lowerImage?.productId,'72d8461a-1f64-40eb-b3f7-959a19a0c8fa');
+ assert.ok([horns,fantasy,masks].every(look=>(look.lowerImage?.shiftX??0)<0));
  assert.deepEqual(masks.featuredProductIds,['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','c7b07eb1-d003-471b-a3f9-40b1c98edc19']);
  assert.deepEqual(presets['edit-bunny-and-cat-looks'],{piece:['Mask']});
  assert.deepEqual(presets['edit-fantasy-and-sci-fi-characters'],{style:['Sci-Fi','Fantasy']});

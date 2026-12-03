@@ -272,7 +272,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const artImage=(image:ArtImage|undefined)=>{
     if(!image)return null;
     const product=productById.get(image.productId);
-    const url=image.which==='secondary'?product?.secondary_image_url||product?.primary_image_url:product?.primary_image_url;
+    if(!product)return null;
+    const url=image.galleryUrl||(image.which==='secondary'?product.secondary_image_url||product.primary_image_url:product.primary_image_url);
     return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX,alt:product?.primary_image_alt||''}:null;
   };
   const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const look=art?.looks?.[entry.id];const image=artImage(look?.lowerImage||look?.image);return image?[[entry.id,image] as const]:[];}));
@@ -284,6 +285,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const base=override?.imageUrl||tile.imageUrl;
     const hoverOverride=entry?artImage(art?.looks?.[entry.id]?.hover):null;
     const hover=hoverOverride?.imageUrl||entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
+    // A new crop on a Headpieces cover must not also move its existing hover photo.
+    const hoverCrop=candidate.slug==='costume-headpieces'&&(override||hoverOverride)
+      ? {objectPosition:hoverOverride?.objectPosition??tile.objectPosition,zoom:hoverOverride?.zoom}
+      : carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
     const pieceCount=`${count} pieces`;
     const presetSub=carnivalOwner&&preset?.filters.look
@@ -296,7 +301,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     // Preserve the previously owner-approved Rave Outfits pair reversal only on that route.
     const swap=raveOutfits&&Boolean(hover);
     const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:override?.alt||tile.imageAlt;
-    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,hoverCrop:carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined,split};
+    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,hoverCrop,split};
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
