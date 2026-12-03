@@ -232,3 +232,18 @@ test('Drag Queen uses its separate approved alpha character and scoped silver bl
  assert.equal(asset.length,171548);
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
+
+test('Stage & Fashion uses independent alpha portrait and scoped red velvet tonal lighting',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const stage=collections.split('\n').find(line=>line.includes("id:'stage-fashion'"));
+ assert.ok(stage);
+ assert.match(stage,/href:'\/collections\/performance-costumes'/);
+ assert.match(stage,/cutout:'\/editorial\/home-couture\/stage-fashion-card-cutout-v2\.webp'/);
+ assert.match(css,/\.arcTile\[data-collection="stage-fashion"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/stage-fashion-card-cutout-v2.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,136360);
+ assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});
