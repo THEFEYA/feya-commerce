@@ -2,6 +2,7 @@
 export const instant = true;
 
 import type { Metadata } from 'next';
+import { getImageProps } from 'next/image';
 import { Suspense } from 'react';
 import { notFound, redirect } from 'next/navigation';
 import { readClosedReviewPresentation } from '@/lib/searchReviewPresentationServer';
@@ -20,6 +21,7 @@ import { Header } from '@/components/Header';
 import { readCachedApprovedStorefrontCatalogV1 } from '@/lib/storefrontCatalogCacheServer';
 import { ShopCatalogWireClient } from '@/components/ShopCatalogWireClient';
 import { packStorefrontCatalog } from '@/lib/storefrontCatalogWire';
+import { storefrontCardImageSizes } from '@/lib/storefrontCardImageSizes';
 import {OwnerShopSeoText} from '@/components/OwnerShopSeoText';
 
 /** Keep high-volume successful Shop traces opt-in; error/404 warnings stay on. */
@@ -95,7 +97,8 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
   if (!navigation) notFound();
 
   const { products, error, review } = await getProducts();
-  const filteredCount = filterShopProducts(products, navigation.filters).length;
+  const filteredProducts = filterShopProducts(products, navigation.filters);
+  const filteredCount = filteredProducts.length;
   const utilityState = shopNavigationHasUtilityState(navigation);
 
   if (shouldTraceShop()) {
@@ -117,7 +120,26 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
   const strictNavigation = review || navigation.page>1 ? navigation : undefined;
   const initialNavigation = strictNavigation ? undefined : navigation;
 
-  return <><ShopCatalogWireClient
+  // Both cards in the first mobile row can determine LCP. The desktop
+  // layout and direct filter/page links use their normal image discovery.
+  const firstRow = normalizedHref === '/shop' ? filteredProducts.slice(0, 2) : [];
+  const firstRowImages = new Set(firstRow.map(product => product.primary_image_url).filter(Boolean));
+
+  return <>
+    {Array.from(firstRowImages, src => {
+      const { props } = getImageProps({ src, alt: '', fill: true, sizes: storefrontCardImageSizes });
+      return <link
+        key={src}
+        rel="preload"
+        as="image"
+        media="(max-width: 639px)"
+        href={props.srcSet ? undefined : props.src}
+        imageSrcSet={props.srcSet}
+        imageSizes={props.sizes}
+        fetchPriority="high"
+      />;
+    })}
+    <ShopCatalogWireClient
     key={normalizedHref}
     catalog={packStorefrontCatalog(products)}
     error={error}
