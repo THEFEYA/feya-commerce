@@ -53,7 +53,7 @@ try{
       const res=await page.goto(url,{waitUntil:'load',timeout:65000});assert.equal(res.status(),200);
       const product=page.getByTestId('product-page');await product.waitFor();
       const panel=product.locator('#description > div:nth-child(2)'),shipping=panel.locator('#shipping');
-      await shipping.waitFor({state:'attached'});await page.locator('button.size-pill').first().waitFor({state:'attached'});
+      await shipping.waitFor({state:'attached'});await product.locator('button.size-pill,button[role="combobox"][aria-label$=" outfit size"]').first().waitFor({state:'attached'});
       await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1200);
       const envelope=await page.evaluate(()=>{
         const product=document.querySelector('[data-testid="product-page"]');
@@ -61,8 +61,17 @@ try{
         const textFields=[...product.querySelectorAll('#description > div:nth-child(2) [id]')].map(e=>[e.id,e.textContent.replace(/\s+/g,' ').trim()]);
         return {title:document.title,h1:product.querySelector('h1')?.textContent?.trim(),canonical:document.querySelector('link[rel="canonical"]')?.href,description:document.querySelector('meta[name="description"]')?.content,offers,textFields,media:[...product.querySelectorAll('img')].map(i=>[i.getAttribute('srcset')??i.getAttribute('src'),i.alt]),sizes:[...product.querySelectorAll('button.size-pill')].map(s=>s.textContent.trim())};
       });
+      const initialLcp=await page.evaluate(()=>window.visit.lcp);
+      if(which===1){
+        for(const who of ['Women','Men']){
+          const box=product.getByRole('combobox',{name:who+' outfit size',exact:true});await box.click();
+          const list=product.getByRole('listbox',{name:who+' outfit sizes',exact:true});await list.waitFor();
+          const options=await list.getByRole('option').allTextContents();assert.ok(options.length>=2);envelope.sizes.push([who,...options.map(t=>t.trim())]);
+          await box.press('Escape');await list.waitFor({state:'hidden'});
+        }
+      }
       assert.equal(envelope.canonical,url);assert.ok(envelope.h1&&envelope.offers.length&&envelope.sizes.length&&envelope.media.length);assert.ok(envelope.textFields.some(([id,t])=>id==='shipping'&&t.length>0));
-      const button=panel.getByRole('button',{name:'Additional information',includeHidden:true});const sample={which,width,content:digest(envelope),title:envelope.h1,lcpMs:await page.evaluate(()=>window.visit.lcp),media:envelope.media.length,sizes:envelope.sizes.length,errors};results.samples.push(sample);
+      const button=panel.getByRole('button',{name:'Additional information',includeHidden:true});const sample={which,width,content:digest(envelope),title:envelope.h1,lcpMs:initialLcp,media:envelope.media.length,sizes:envelope.sizes.length,errors};results.samples.push(sample);
       if(after){
         await button.waitFor({state:'attached'});assert.equal(await button.count(),1);
         if(width===390){
