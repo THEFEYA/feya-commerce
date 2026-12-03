@@ -1,0 +1,27 @@
+name: Compare native homepage placeholder heights with matched asset bytes
+on:
+  push:
+    branches:
+      - qa/home-exact-stream
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright
+        run: npm ci --no-fund --no-audit --silent
+      - name: Measure paired home documents without a browser-side DOM edit
+        run: node tests/performance/home-exact-stream.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: home-exact-viewport
+          path: runtime-results/home-exact/evidence.json
