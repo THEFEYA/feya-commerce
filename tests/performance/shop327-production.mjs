@@ -132,8 +132,10 @@ async function buyJourney(page) {
   await page.waitForFunction(path=>JSON.parse(localStorage.getItem('feya_visual_cart_v1')||'[]').some(i=>i.slug===path.slice(6)&&i.configuration_id),href,{timeout:15000});
   const item=await page.evaluate(()=>JSON.parse(localStorage.getItem('feya_visual_cart_v1')).at(-1));
   assert.equal((await page.goto(origin+'/cart',{waitUntil:'load'})).status(),200);
-  const bag=await page.getByTestId('owner-cart-review').innerText();
-  assert.ok(bag.includes(item.title.slice(0,20)));
+  const review=page.getByTestId('owner-cart-review');
+  await review.getByRole('button',{name:'Increase quantity of '+item.title,exact:true}).waitFor();
+  await review.getByText(item.title,{exact:true}).first().waitFor();
+  const bag=await review.innerText();
   const line={id:item.id,slug:item.slug,configuration_id:item.configuration_id,size:item.size,color:item.color,color_code:item.color_code??null,
     paired_selection:item.paired_selection??null,wearer:null,made_to_measure:item.custom_measurements_selected===true,quantity:1,client_unit_minor:Math.round(item.price*100)};
   const q=await page.evaluate(async body=>{
