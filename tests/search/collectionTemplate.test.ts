@@ -90,7 +90,23 @@ test('second owner correction uses exact native sources and scoped card replacem
  const gold=show['edit-gold-looks-with-fringe-and-shine'];assert.equal(gold.image?.which,'secondary');assert.equal(gold.lowerImage?.productId,'ffbf1db6-6fae-4606-afbe-013415d6421d');assert.equal(gold.cardReplacements!['ffbf1db6-6fae-4606-afbe-013415d6421d'],'9e47719d-1afd-4298-808e-bacae86bbc38');
  assert.equal(show['edit-burlesque-and-cabaret-looks'].cardReplacements!['7bc4e89c-155d-45b8-982f-46253b7ed18d'],'a6239781-34bb-42a1-85ae-91a733f7df65');
  const holo=show['edit-holographic-sets-with-feathers-and-petals'];assert.equal(holo.lowerImage?.productId,'4033e707-98e2-45ad-9fd6-b7d615673fa3');assert.equal(holo.cardReplacements!['4033e707-98e2-45ad-9fd6-b7d615673fa3'],'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40');
- assert.ok(Object.values(a).filter(x=>x.hiddenChips).length===1);
+ assert.deepEqual(Object.keys(a).filter(slug=>a[slug].hiddenChips).sort(),['costume-headpieces','rave-tops']);
+});
+
+test('Costume Headpieces keeps the two approved looks and opens costume masks by piece',async()=>{
+ const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
+ const {COLLECTION_LOOK_PRESETS}=await import('../../config/collectionLookPresets.ts');
+ const art=COLLECTION_EDITORIAL_ART['costume-headpieces'];
+ const presets=COLLECTION_LOOK_PRESETS['costume-headpieces'];
+ assert.equal(art.portrait?.productId,'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b');
+ assert.deepEqual(art.hiddenChips,['glam','mirror']);
+ assert.deepEqual(Object.keys(art.looks||{}),['edit-fantasy-and-sci-fi-characters','edit-bunny-and-cat-looks']);
+ const masks=art.looks!['edit-bunny-and-cat-looks'];
+ assert.equal(masks.image,undefined);
+ assert.equal(masks.lowerImage,undefined);
+ assert.deepEqual(masks.featuredProductIds,['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','c7b07eb1-d003-471b-a3f9-40b1c98edc19']);
+ assert.deepEqual(presets['edit-bunny-and-cat-looks'],{piece:['Mask']});
+ assert.deepEqual(presets['edit-fantasy-and-sci-fi-characters'],{style:['Sci-Fi','Fantasy']});
 });
 
 test('release preserves previously approved Rave Outfits visual-only corrections',async()=>{

@@ -65,6 +65,8 @@ export const COLLECTION_LOOK_PRESETS:Record<string,Record<string,LookPresetSpec>
   },
   'costume-headpieces':{
     'edit-showgirl-and-goddess-headdresses':{performance:['Showgirl']},
+    'edit-fantasy-and-sci-fi-characters':{style:['Sci-Fi','Fantasy']},
+    'edit-bunny-and-cat-looks':{piece:['Mask']},
   },
   'costume-masks':{
     'edit-gold-cat-and-bunny-masks':{color:['Gold']},

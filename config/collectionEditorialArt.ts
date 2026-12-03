@@ -6,6 +6,7 @@
  */
 export type ArtImage={productId:string;which?:'primary'|'secondary';position?:string;zoom?:number;shiftX?:number};
 export type CollectionArt={
+  intro?:string;
   portrait?:ArtImage;
   hiddenLooks?:string[];
   hiddenChips?:string[];
@@ -14,6 +15,25 @@ export type CollectionArt={
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
+  'costume-headpieces':{
+    intro:'Our costume headpieces include horns, showgirl headdresses, fantasy crowns and carnival masks. Most are designed with a matching bodysuit, top or skirt, and each product page shows whether the headpiece can be ordered on its own. Each piece is made to order.',
+    portrait:{productId:'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b',position:'50% 12%'}, // Bodysuit Halloween Costume for Women
+    hiddenChips:['glam','mirror'],
+    looks:{
+      'edit-fantasy-and-sci-fi-characters':{
+        displayHeading:'Fantasy Crowns & Sci-Fi Headpieces',
+        displayBody:'Pointed crowns frame a dark fantasy look. Holographic headpieces sweep back from the temples like wings for a sci-fi stage or cosplay outfit.',
+      },
+      'edit-bunny-and-cat-looks':{
+        displayHeading:'Carnival & Masquerade Masks',
+        displayBody:'Gold cat masks, mirrored bunny ears and sculpted silver masks frame the face for a parade or masquerade ball. Explore them with matching bodysuits, tops and skirts.',
+        featuredProductIds:[
+          'c9ec5047-d7ca-4a97-9247-8d3fb56a3953', // Gold Bunny Costume
+          'c7b07eb1-d003-471b-a3f9-40b1c98edc19', // Gold Cat Costume for Women
+        ],
+      },
+    },
+  },
   'mens-chest-harnesses':{
     // Waist-up, harness clearly on the body (owner: no full-length jeans shot).
     portrait:{productId:'88d4332c-95bc-4859-a31e-33d6ee89fb4d',position:'50% 10%',zoom:1.08},

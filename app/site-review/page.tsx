@@ -30,9 +30,9 @@ const approved=[
   ['Burning Man Outfits','/collections/burning-man-outfits','Дизайн согласован'],
   ['Cosplay Costumes','/collections/cosplay-costumes','Дизайн согласован'],
   ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
+  ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
 ] as const;
 const visualReview=[
-  ['Costume Headpieces','/collections/costume-headpieces','Дополнительная визуальная доработка'],
   ['Costume Masks','/collections/costume-masks','Дополнительная визуальная доработка'],
   ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
