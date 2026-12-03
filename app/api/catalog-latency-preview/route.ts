@@ -57,8 +57,11 @@ export async function GET(request:Request){
       const {data,error,status}=await client.from(names[variant]).select(select).order('canonical_product_id',{ascending:true});
       const total=performance.now()-start;
       if(error||status!==200||n!==1)throw new Error('read_failed');
-      if(!Array.isArray(data)||data.length!==207||new Set(data.map(row=>row.canonical_product_id)).size!==207||data.some(row=>Object.keys(row).length!==41||columns.some(c=>!(c in row))))throw new Error('shape_failed');
-      const body=JSON.stringify(data);
+      const raw:unknown=data;
+      if(!Array.isArray(raw)||raw.length!==207||raw.some(row=>!row||typeof row!=='object'||Array.isArray(row)))throw new Error('shape_failed');
+      const rows=raw as Record<string,unknown>[];
+      if(new Set(rows.map(row=>row.canonical_product_id)).size!==207||rows.some(row=>Object.keys(row).length!==41||columns.some(c=>!(c in row))))throw new Error('shape_failed');
+      const body=JSON.stringify(rows);
       const hash=createHash('sha256').update(body).digest('hex');
       if(parityHash===null)parityHash=hash;
       if(hash!==parityHash)throw new Error('parity_failed_or_source_changed');
