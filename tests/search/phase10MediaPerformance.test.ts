@@ -77,6 +77,10 @@ test('Phase 10 font audit preserves the owner-frozen typography delivery',async(
   assert.match(css,/family=Cormorant\+Garamond/);
   assert.match(css,/family=Italiana/);
   assert.match(css,/family=Manrope/);
+  const approvedStylesheet = css.match(/@import url\('([^']*fonts\.googleapis\.com[^']*)'\)/)?.[1];
+  assert.ok(approvedStylesheet);
+  assert.ok(layout.includes('<link rel="preload" as="style" href="' + approvedStylesheet + '" />'));
+  assert.equal(layout.split(approvedStylesheet).length, 2);
   assert.match(css,/font-family:\s*Manrope/);
   assert.match(css,/font-family:\s*Italiana,\s*'Cormorant Garamond'/);
   assert.match(mark,/Italiana, Cormorant Garamond, serif/);
