@@ -30,13 +30,13 @@ jobs:
           else
             npx --no-install playwright install --with-deps chromium
           fi
-      - name: One exact-build hydration breakpoint diagnostic
-        run: node tests/runtime/perf-browser-hydration-fiber.mjs
+      - name: Matched desktop Home and mobile Shop, four alternating pairs
+        run: node tests/runtime/perf-matched-preview-pages.mjs
       - name: Aggregate evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-hydration-fiber
-          path: runtime-results/browser-hydration-fiber.json
+          name: matched-preview-pages
+          path: runtime-results/matched-preview-pages.json
           retention-days: 7
           if-no-files-found: warn
