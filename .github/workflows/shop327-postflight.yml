@@ -1,0 +1,42 @@
+name: Shop 327 public production comparison
+on:
+  push:
+    branches:
+      - qa/release-327-production
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright
+        run: npm ci --no-fund --no-audit --silent
+      - name: Check existing production and measure baseline
+        run: node tests/performance/shop327-production.mjs before
+      - name: Publish baseline evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop327-before
+          path: runtime-results/release327/before.json
+          if-no-files-found: error
+      - name: Wait for approved PR and public domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tests/performance/shop327-wait.mjs
+      - name: Check released production and compare on the same runner
+        run: node tests/performance/shop327-production.mjs after
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop327-results
+          path: runtime-results/release327/
+          if-no-files-found: ignore
