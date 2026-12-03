@@ -75,14 +75,10 @@ export async function generateMetadata({ searchParams }: ShopPageProps): Promise
 }
 
 export default function ShopPage(props: ShopPageProps) {
-  return <Suspense fallback={<ShopRouteFallback />}>
-    <ResolvedShopPage {...props} />
-  </Suspense>;
-}
-
-function ShopRouteFallback() {
+  // Keep the same navigation mounted while the filtered catalog streams in.
   return <main className="relative min-h-screen">
     <Suspense fallback={null}><Header /></Suspense>
+    <Suspense fallback={null}><ResolvedShopPage {...props} /></Suspense>
   </main>;
 }
 
@@ -121,7 +117,7 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
   const strictNavigation = review || navigation.page>1 ? navigation : undefined;
   const initialNavigation = strictNavigation ? undefined : navigation;
 
-  return <main className="relative min-h-screen"><Header /><ShopCatalogWireClient
+  return <><ShopCatalogWireClient
     key={normalizedHref}
     catalog={packStorefrontCatalog(products)}
     error={error}
@@ -129,6 +125,6 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
     initialNavigation={initialNavigation}
   />
   {products.length>0 && navigation.page===1 && !shopNavigationHasFilterState(navigation) && !utilityState ? <OwnerShopSeoText/> : null}
-  </main>;
+  </>;
 }
 

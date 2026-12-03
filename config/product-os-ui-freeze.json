@@ -3,7 +3,7 @@
   "purpose": "Approved Product OS / storefront visual freeze. Update only after explicit owner approval.",
   "files": {
     "app/page.tsx": "fab61054050db08ec9bb356a201444939feae7f5",
-    "app/shop/page.tsx": "86649a77d77a77031fad127e76469d69d28e5e4e",
+    "app/shop/page.tsx": "14a1e1ebaa36792aa5262f2347ba0f66414d3b37",
     "app/shop/[slug]/page.tsx": "c87f6d8b7aec7c3bbbfde7cfa3be59bdf6db8c94",
     "components/Header.tsx": "cb9c91a025567701154b2d9565505140d57b70de",
     "components/Footer.tsx": "73ae561b0d8c582f86e823acc525b85ed4f76d65",

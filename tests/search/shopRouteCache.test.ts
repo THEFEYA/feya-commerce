@@ -31,3 +31,9 @@ test('Phase 7 direct-filter validation, normalization and review auth stay outsi
   assert.match(page,/initialNavigation=\{initialNavigation\}/);
   assert.doesNotMatch(cache,/readClosedReviewPresentation|closedReviewRequested|cookies\(|headers\(|getClaims|getUser/);
 });
+
+test('Shop keeps a single header outside the catalog streaming boundary',()=>{
+  const page=readFileSync('app/shop/page.tsx','utf8');
+  assert.equal((page.match(/<Header\s*\/>/g)||[]).length,1);
+  assert.match(page,/<Suspense fallback=\{null\}><Header\s*\/><\/Suspense>\s*<Suspense fallback=\{null\}><ResolvedShopPage/);
+});
