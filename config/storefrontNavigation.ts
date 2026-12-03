@@ -1,3 +1,5 @@
+import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
+
 export type StorefrontNavigationRole = 'owner' | 'support' | 'filter' | 'group' | 'hold';
 
 export type StorefrontNavigationItem = {
@@ -87,6 +89,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Tops, bra tops, corsets and harness-led pieces.',
         items: [
           filter('tops_bras','Tops & Bras','/shop?piece=Tops%20%26%20Bras'),
+          owner('rave_tops','Rave Tops',COLLECTION_DISCOVERY_PATHS.raveTops),
           filter('corsets','Corsets','/shop?piece=Corset'),
           filter('harnesses','Harnesses','/shop?piece=Harness'),
           owner('mens_chest_harnesses','Men’s Chest Harnesses','/collections/mens-chest-harnesses'),
@@ -111,6 +114,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Skirts, belts and bottoms.',
         items: [
           filter('skirts','Skirts','/shop?piece=Skirt'),
+          owner('festival_skirts_shop','Festival Skirts',COLLECTION_DISCOVERY_PATHS.festivalSkirts),
           owner('belts','Belts','/collections/costume-belts'),
           filter('bottoms','Bottoms','/shop?piece=Panties%20%2F%20Bottom'),
         ],
@@ -165,6 +169,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         items: [
           owner('rave','Rave','/collections/rave-outfits'),
           owner('edc','EDC','/collections/edc-outfits'),
+          owner('mens_rave_outfits','Men’s Rave Outfits',COLLECTION_DISCOVERY_PATHS.mensRave),
           owner('burning_man','Burning Man','/collections/burning-man-outfits'),
           owner('festival_skirts','Festival Skirts','/collections/festival-skirts'),
         ],
@@ -187,9 +192,9 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Stage, fashion-show and movement-led performance paths in one shopper group.',
         items: [
           owner('stage_fashion','Stage & Fashion','/collections/performance-costumes'),
-          filter('showgirl','Showgirl','/shop?performance=Showgirl'),
+          owner('showgirl','Showgirl',COLLECTION_DISCOVERY_PATHS.showgirl),
           filter('drag_queen','Drag Queen','/shop?performance=Drag%20Queen'),
-          filter('go_go_dancer','Go-Go Dancer','/shop?dance=Go-Go%20Dancer'),
+          {code:'go_go_dancer',label:'Go-Go Dancer',href:COLLECTION_DISCOVERY_PATHS.goGo,role:'support',enabled:true},
           filter('pole_dancer','Pole Dancer','/shop?dance=Pole%20Dancer'),
         ],
       },
@@ -208,7 +213,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
           filter('glam','Glam','/shop?style=Glam'),
           filter('futuristic','Futuristic','/shop?style=Futuristic'),
           filter('sci_fi','Sci-Fi','/shop?style=Sci-Fi'),
-          filter('cyberpunk','Cyberpunk','/shop?style=Cyberpunk'),
+          owner('cyberpunk','Cyberpunk',COLLECTION_DISCOVERY_PATHS.cyberpunk),
           filter('post_apocalyptic','Post-Apocalyptic','/shop?style=Post-Apocalyptic'),
           filter('fantasy','Fantasy','/shop?style=Fantasy'),
           filter('goth','Goth','/shop?style=Goth'),

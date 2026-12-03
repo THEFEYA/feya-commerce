@@ -8,24 +8,45 @@ import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 
 /** Preview deployment review directory, never a live duplicate catalog or
- * public marketing route. Exact existing ACTIVE v12 routes stay unchanged. */
+ * public marketing route. The existing Search Release remains authoritative. */
 export const metadata:Metadata={
   title:'TheFEYA · Owner Site Review',
   description:'Unlisted owner-only checklist of existing pages and checkout/contact proposals.',
   robots:{index:false,follow:false,nocache:true,noarchive:true},
 };
 
+// Owner 2026-12-03: preserve ten individually accepted visuals; eight
+// existing template collections remain queued for further visual refinement.
 const commercial=[
-  ['Shoulder Armor','/collections/shoulder-armor','Плечевые элементы'],
-  ['Festival Outfits','/collections/festival-outfits','Общие фестивальные комплекты'],
-  ['Rave Outfits','/collections/rave-outfits','Rave / EDM'],
-  ['Burning Man Outfits','/collections/burning-man-outfits','Пустынные фестивальные образы'],
-  ['Performance Costumes','/collections/performance-costumes','Сцена / выступления'],
-  ['Bodysuits','/collections/bodysuits','Боди'],
-  ['Costume Masks','/collections/costume-masks','Маски'],
-  ['Costume Headpieces','/collections/costume-headpieces','Головные уборы'],
-  ['Festival Skirts','/collections/festival-skirts','Юбки'],
-  ['Costume Belts','/collections/costume-belts','Пояса'],
+  ['Shoulder Armor','/collections/shoulder-armor','Дизайн согласован'],
+  ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Дизайн согласован'],
+  ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
+  ['Costume Bodysuits','/collections/bodysuits','Дизайн согласован'],
+  ['Stage & Performance','/collections/performance-costumes','Дизайн согласован'],
+  ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Дизайн согласован; визуальная коллекция, SEO HOLD'],
+  ['Rave Outfits','/collections/rave-outfits','Дизайн согласован'],
+  ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
+  ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
+  ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
+] as const;
+const visualReview=[
+  ['Burning Man Outfits','/collections/burning-man-outfits','Дополнительная визуальная доработка'],
+  ['Festival Skirts','/collections/festival-skirts','Дополнительная визуальная доработка'],
+  ['Costume Headpieces','/collections/costume-headpieces','Дополнительная визуальная доработка'],
+  ['Costume Masks','/collections/costume-masks','Дополнительная визуальная доработка'],
+  ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
+  ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
+  ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
+  ['Carnival Costumes','/collections/carnival-costumes','Дополнительная визуальная доработка'],
+] as const;
+// These seventeen URLs already exist on the live domain; this does not assert
+// that the approved preview visuals have shipped. Go-Go is deliberately not
+// listed as a previously published production landing.
+const liveCollections=[...commercial.filter(item=>item[1]!=='/collections/go-go-dancer-outfits'),...visualReview].map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
+const hubReview=[
+  ['Events & Performance','/events-performance','Будущий редизайн тематического раздела'],
+  ['Style','/style','Будущий редизайн обзора стилей'],
+  ['All Collections','/collections','Будущий редизайн каталога коллекций'],
 ] as const;
 const current=[
   ['Главная','/'],['Все коллекции','/collections'],['Каталог с фильтрами','/shop'],
@@ -63,7 +84,7 @@ export default function OwnerSiteReviewPage(){
         Проверка магазина
       </h1>
       <p className="mt-5 max-w-3xl text-[15px] leading-7 text-[var(--bone-dim)]">
-        Открой страницы по очереди на компьютере и телефоне. Первые два раздела открывают действующий thefeya.com в новой вкладке; проекты корзины, доставки и контактов ниже — отдельные, неопубликованные концепции для согласования.
+        Открой страницы по очереди на компьютере и телефоне. Списки коллекций и тематических разделов открывают именно эту Preview-сборку. Действующий магазин и проекты других разделов находятся ниже.
       </p>
     </section>
 
@@ -72,7 +93,7 @@ export default function OwnerSiteReviewPage(){
         <div className="flex items-start gap-3">
           <ShieldCheck size={20} className="mt-1 shrink-0 text-[#d4b26a]" aria-hidden="true"/>
           <p className="text-[13px] leading-6 text-[#e3dcca]">
-            SEO Search Release v12 и утверждённые товарные данные не изменены. Этот обзор не добавляет товары в корзину, не оформляет заказы, не публикует тарифы и не включает Seller Online.
+            Этот служебный обзор не меняет Search Release, индексацию, цены, ассортимент, оплату или условия доставки. Согласование дизайна не означает, что конкретная версия уже опубликована.
           </p>
         </div>
       </div>
@@ -80,17 +101,33 @@ export default function OwnerSiteReviewPage(){
       <div className="mt-12">
         <div className="mb-5 flex items-center gap-3">
           <LayoutGrid size={22} className="text-[#d4b26a]" aria-hidden="true"/>
-          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">10 коммерческих посадочных страниц</h2>
-            <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Кликни в каждую коллекцию и посмотри реальные товары, которые в неё входят. Это действующие страницы Wave A.</p></div>
+          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">10 согласованных коллекций</h2>
+            <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущая сборка Preview; сохраняем утверждённый дизайн.</p></div>
         </div>
-        <Links data={commercial} live/>
+        <Links data={commercial}/>
+      </div>
+
+      <div className="mt-14">
+        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">8 коллекций — дополнительная визуальная доработка</h2>
+        <Links data={visualReview}/>
+      </div>
+
+      <div className="mt-14">
+        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">3 обзорных раздела — будущий редизайн</h2>
+        <Links data={hubReview}/>
+      </div>
+
+      <div className="mt-14">
+        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production — 17 ранее опубликованных адресов</h2>
+        <p className="mb-5 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущий thefeya.com, а не утверждённая Preview-версия.</p>
+        <Links data={liveCollections} live/>
       </div>
 
       <div className="mt-14">
         <div className="mb-5 flex items-center gap-3">
           <PackageSearch size={22} className="text-[#d4b26a]" aria-hidden="true"/>
           <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">Остальные страницы магазина</h2>
-            <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Каталог, текущие юридические разделы, размеры и поддержка. Текущая /cart остаётся закрыта до реальной оплаты.</p></div>
+            <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Действующая версия thefeya.com: каталог, юридические разделы, размеры и поддержка.</p></div>
         </div>
         <Links data={current} live/>
       </div>
