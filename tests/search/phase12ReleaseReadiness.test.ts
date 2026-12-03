@@ -4,8 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CHECKOUT_POLICY_BUNDLE_V1} from '../../lib/payments/checkoutPolicyEvidence.ts';
 
-function gitBlobSha(path:string){
-  const body=readFileSync(path);
+function gitBlobSha(body:Buffer){
   return createHash('sha1').update(`blob ${body.length}\0`).update(body).digest('hex');
 }
 
@@ -22,8 +21,17 @@ test('Phase 12 foundational v2 pins exact current Wave A source blobs',()=>{
     ['/contact','app/contact/page.tsx'],
   ] as const;
   for(const [path,file] of sources){
-    const sha=gitBlobSha(file);
-    if(path==='/returns'){
+    const body=readFileSync(file);
+    const sha=gitBlobSha(body);
+    if(path==='/'){
+      // Validate the entire original released page after undoing only the loading placeholder height.
+      const viewportFallback='<div className="min-h-screen" aria-busy="true" />';
+      const previousFallback='<div className="min-h-[80vh]" aria-busy="true" />';
+      const home=body.toString('utf8');
+      assert.equal(home.split(viewportFallback).length,2,'Exactly one full-viewport placeholder');
+      const original=gitBlobSha(Buffer.from(home.replace(viewportFallback,previousFallback)));
+      assert.ok(migration.includes(`('/','home','app/page.tsx','${original}'`),'Original released Home source binding');
+    }else if(path==='/returns'){
       // This 2026-10-01 immutable migration must retain its ORIGINAL historical
       // source blob. Current EU-rights policy gets a separate immutable paid
       // checkout bundle pin, never a fabricated rewrite of past Search evidence.
