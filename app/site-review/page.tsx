@@ -39,6 +39,10 @@ const visualReview=[
   ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
   ['Carnival Costumes','/collections/carnival-costumes','Дополнительная визуальная доработка'],
 ] as const;
+// These seventeen URLs already exist on the live domain; this does not assert
+// that the approved preview visuals have shipped. Go-Go is deliberately not
+// listed as a previously published production landing.
+const liveCollections=[...commercial.filter(item=>item[1]!=='/collections/go-go-dancer-outfits'),...visualReview].map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
 const hubReview=[
   ['Events & Performance','/events-performance','Будущий редизайн тематического раздела'],
   ['Style','/style','Будущий редизайн обзора стилей'],
@@ -111,6 +115,12 @@ export default function OwnerSiteReviewPage(){
       <div className="mt-14">
         <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">3 обзорных раздела — будущий редизайн</h2>
         <Links data={hubReview}/>
+      </div>
+
+      <div className="mt-14">
+        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production — 17 ранее опубликованных адресов</h2>
+        <p className="mb-5 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущий thefeya.com, а не утверждённая Preview-версия.</p>
+        <Links data={liveCollections} live/>
       </div>
 
       <div className="mt-14">
