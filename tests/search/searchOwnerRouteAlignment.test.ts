@@ -2,14 +2,16 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {SEARCH_OWNER_ROUTES,PENDING_SEARCH_OWNER_RENAMES,APPROVED_SEARCH_OWNER_RENAMES} from '../../config/searchOwnerRoutes.ts';
+import {isArchivedCollectionPath} from '../../config/collectionArchive.ts';
 import {getBusinessCaseLandingCandidates,getSearchLandingCandidate} from '../../config/searchLandingCandidates.ts';
 
-test('The storefront binds seventeen commercial owners to the current governed landing routes',()=>{
+test('The storefront binds sixteen active commercial owners and retains the archived governed route',()=>{
   const candidates=getBusinessCaseLandingCandidates();
-  assert.equal(candidates.length,17);
+  assert.equal(candidates.length,16);
   assert.equal(SEARCH_OWNER_ROUTES.length,17);
   const candidateByCode=new Map(candidates.map((candidate)=>[candidate.code,candidate]));
-  for(const route of SEARCH_OWNER_ROUTES){
+  assert.deepEqual(SEARCH_OWNER_ROUTES.filter(route=>isArchivedCollectionPath(route.currentPath)).map(route=>route.currentPath),['/collections/costume-belts']);
+  for(const route of SEARCH_OWNER_ROUTES.filter(route=>!isArchivedCollectionPath(route.currentPath))){
     const candidate=candidateByCode.get(route.code);
     assert.ok(candidate,route.code);
     assert.equal(route.currentPath,`/collections/${candidate.slug}`);

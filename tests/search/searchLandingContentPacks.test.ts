@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {getBusinessCaseLandingCandidates} from '../../config/searchLandingCandidates.ts';
+import {ARCHIVED_COLLECTIONS} from '../../config/collectionArchive.ts';
 import {APPROVED_SEARCH_OWNER_RENAMES} from '../../config/searchOwnerRoutes.ts';
 
 function tokens(value:string){
@@ -42,9 +43,9 @@ async function readCollectionContentPacks(){
   return {...original,pages:all};
 }
 
-test('Versioned content packs cover every and only current business-case collection',async()=>{
+test('Versioned content packs preserve all active and archived business-case collections',async()=>{
   const pack=await readCollectionContentPacks();
-  const expected=getBusinessCaseLandingCandidates().map((x)=>'/collections/'+x.slug).sort();
+  const expected=[...getBusinessCaseLandingCandidates().map(x=>'/collections/'+x.slug),...ARCHIVED_COLLECTIONS.map(x=>x.path)].sort();
   const approvedAliases=new Map(
     APPROVED_SEARCH_OWNER_RENAMES.map((route)=>[route.previousPath,route.currentPath]),
   );
