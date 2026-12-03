@@ -66,3 +66,23 @@ test('Burning Man exact owner art and mini-card identities, diagonal upper order
  assert.equal(pair.image?.productId,'f012a88f-44db-4e17-ba57-7f60bb7b5719');assert.equal(pair.lowerImage?.which,'secondary');assert.ok(pair.lowerImage!.shiftX!<0);assert.equal(pair.includePortraitCard,true);
  assert.ok(BURNING_MAN_OWNER_ART.looks!['edit-desert-warrior-armor'].lowerImage!.shiftX!<0);
 });
+
+test('Final Burning Man crop and image corrections remain route-local and leave all four product picks intact',()=>{
+ const w=BURNING_MAN_OWNER_ART.looks!['edit-desert-warrior-armor'];
+ assert.equal(w.image?.productId,'ce899f23-b983-4ede-ae81-3348757b1c15');
+ assert.equal(w.hover?.productId,'3cffa988-7f84-4fbf-b6e2-67a6164f7dc2');
+ assert.equal(w.hover?.which,'secondary');
+ assert.equal(w.lowerImage?.productId,w.image?.productId);
+ assert.equal(w.lowerImage?.zoom,1.24);
+ assert.equal(w.lowerImage?.shiftX,-10);
+ assert.equal(w.lowerImage?.position,'72% 32%');
+ const g=BURNING_MAN_OWNER_ART.looks!['edit-goddess-and-skirt-sets'];
+ assert.equal(g.image?.productId,'5cd806f8-8aaa-4b6e-ae6a-4acc716677a2');
+ assert.equal(g.lowerImage?.productId,'481ca9fa-1100-439d-b52b-80caadba52a9');
+ const page=readFileSync('app/collections/[slug]/page.tsx','utf8');
+ assert.ok(page.includes("relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces')"));
+ assert.ok(page.includes("burningManOwner?' '+burningManArtStyles.scope:''"));
+ const css=readFileSync('app/collections/[slug]/burningManOwnerArt.module.css','utf8');
+ assert.match(css,/\.scope :global\(section\[data-testid="collection-template-looks"\]/);
+ assert.match(css,/mask-image:linear-gradient\(90deg,[^;]*transparent 90%\)/);
+});

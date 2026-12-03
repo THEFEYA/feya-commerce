@@ -8,6 +8,8 @@ const IDS={
   "womenArt": "ce899f23-b983-4ede-ae81-3348757b1c15",
   "womenGold": "457416ed-92b3-4450-a5b0-ff4e27ee11a2",
   "womenCyber": "a83b1b51-79be-4cae-a943-661060a34080",
+  "womenHover": "3cffa988-7f84-4fbf-b6e2-67a6164f7dc2",
+  "glamLowerArt": "481ca9fa-1100-439d-b52b-80caadba52a9",
   "glamArt": "5cd806f8-8aaa-4b6e-ae6a-4acc716677a2",
   "glamSilver": "a6a81b75-c4a2-4b64-a2a9-48a221b08dc1",
   "glamBlack": "3ec78c4d-7cdb-4628-aa3b-083acefcbe45",
@@ -50,8 +52,8 @@ export const BURNING_MAN_OWNER_PRESETS:Record<string,LookPresetSpec>={
 export const BURNING_MAN_OWNER_ART:CollectionArt={
  heroOrder:[WOMEN,GLAM,COUPLES,MEN],
  looks:{
-  [WOMEN]:{displayHeading:'Female Warrior Armor',displayBody:'Sculptural gold and silver armor, harnesses and statement pieces for powerful desert warrior looks.',image:{productId:IDS.womenArt,position:'68% 18%'},hover:{productId:IDS.womenArt,which:'secondary',position:'68% 18%'},lowerImage:{productId:IDS.womenArt,position:'72% 15%',shiftX:-8}},
-  [GLAM]:{displayHeading:'Futuristic & Glam Costumes',displayBody:'Mirror finishes, sculpted bodysuits and glamorous festival sets that catch the desert light.',image:{productId:IDS.glamArt,position:'50% 68%'},hover:{productId:IDS.glamHover,position:'50% 68%'},lowerImage:{productId:IDS.glamArt,position:'50% 68%'}},
+  [WOMEN]:{displayHeading:'Female Warrior Armor',displayBody:'Sculptural gold and silver armor, harnesses and statement pieces for powerful desert warrior looks.',image:{productId:IDS.womenArt,position:'68% 18%'},hover:{productId:IDS.womenHover,which:'secondary',position:'68% 18%'},lowerImage:{productId:IDS.womenArt,position:'72% 32%',zoom:1.24,shiftX:-10}},
+  [GLAM]:{displayHeading:'Futuristic & Glam Costumes',displayBody:'Mirror finishes, sculpted bodysuits and glamorous festival sets that catch the desert light.',image:{productId:IDS.glamArt,position:'50% 68%'},hover:{productId:IDS.glamHover,position:'50% 68%'},lowerImage:{productId:IDS.glamLowerArt,position:'50% 24%'}},
   [MEN]:{displayHeading:'Men’s Desert Armor Outfits',displayBody:'Gold and silver warrior armor, sculpted shoulders and layered pieces for striking desert festival looks.',image:{productId:IDS.menArt,position:'50% 24%'},hover:{productId:IDS.menArt,which:'secondary',position:'50% 24%'},lowerImage:{productId:IDS.menArt,position:'50% 18%'}},
   [COUPLES]:{image:{productId:IDS.pairGoldSilver,position:'50% 30%'},hover:{productId:IDS.pairGoldBlack,position:'50% 30%'},lowerImage:{productId:IDS.pairGoldSilver,which:'secondary',position:'68% 15%',shiftX:-8},includePortraitCard:true},
  },
