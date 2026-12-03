@@ -38,7 +38,7 @@ const SLANT_WIDE='M .065 .005 H .978 Q .998 .005 .998 .09 V .91 Q .998 .995 .978
 
 type Slot={cls:string;path:'left'|'right'|'wide'};
 // 4 tiles: the approved 2x2. 3 tiles: two on top, one wide below.
-// 2 tiles: two wide rows by default, or a single compact pair for Costume Masks.
+// 2 tiles: two wide rows by default, or one row when the collection requests it.
 function slots(count:number,compactPair:boolean):Slot[]{
   if(compactPair)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'}];
   if(count>=4)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'s2',path:'left'},{cls:'s3',path:'right'}];
@@ -55,9 +55,9 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,compactPair=false}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;compactPair?:boolean}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact'}){
   const shown=tiles.slice(0,4);
-  const paired=compactPair&&shown.length===2;
+  const paired=Boolean(pairLayout)&&shown.length===2;
   const layout=slots(shown.length,paired);
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=split?.[1]||intro;
@@ -67,7 +67,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
   const rest=longLead?intro:split?.[2]||'';
   const fit=titleFit(title);
   return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-template-hero">
-    <div className={styles.hero} data-long-lead={longLead?'true':undefined}>
+    <div className={styles.hero} data-long-lead={longLead?'true':undefined} data-pair-layout={paired?pairLayout:undefined}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
         <clipPath id="feya-ed-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>

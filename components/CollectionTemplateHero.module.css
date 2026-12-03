@@ -56,7 +56,7 @@
 .zoomBox{position:absolute;inset:0}
 /* The cat's upper ear reaches the edge of the source photo. Extend the dark
  * studio background into the small inset above this cover. */
-.compactPair .s0 .baseImage{background-color:#0b0b0d}
+.hero[data-pair-layout='centered'] .s0 .baseImage{background-color:#0b0b0d}
 @media(min-width:900px){
   .compactPair .tile{top:50%;height:46%;transform:translateY(-50%)}
 }
@@ -110,4 +110,13 @@
   .more div{margin:0;padding:1px 8px 7px;font-size:13px;line-height:1.55}
 }
 @media(max-width:480px){.wrap{padding-inline:10px}.copy{padding:20px 8px 15px;min-height:295px;width:62%}.copy h1{font-size:calc(39px * var(--fit,1));line-height:.92}.intro,.hero[data-long-lead] .intro{font-size:11px}.figure,.photoFigure{left:43%;width:62%;height:295px}.tileText span{font-size:13px}.tileText small{font-size:6px}.tileText{gap:3px}.chips a,.chips span{padding:4px 6px}.tiles{gap:5px;margin-inline:5px}}
+@media(min-width:900px){
+  .hero[data-pair-layout='compact']{height:clamp(270px,21.5vw,350px)}
+  .hero[data-pair-layout='compact'] .tile{height:67%}
+}
+@media(max-width:899px){
+  .hero[data-pair-layout='compact'] .copy{min-height:clamp(214px,38vw,268px)}
+  .hero[data-pair-layout='compact'] .photoFigure{height:clamp(214px,38vw,268px)}
+  .hero[data-pair-layout='compact'] .tileText span{-webkit-line-clamp:4}
+}
 @media(prefers-reduced-motion:reduce){.photo img,.frame,.cta,.more summary,.more summary svg{transition:none!important}.tile:hover .hoverImage,.tile:focus-visible .hoverImage,.tile:hover .baseImage,.tile:focus-visible .baseImage{transform:none}}

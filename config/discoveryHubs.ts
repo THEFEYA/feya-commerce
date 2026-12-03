@@ -76,7 +76,7 @@ const BASE_EVENT_TILES:DiscoveryHubTile[]=[
 
 // Additional approved existing collection destinations; never infer indexation from a tile.
 const ADDITIONAL_EVENT_TILES:DiscoveryHubTile[]=[
-  {code:'edc-outfits',pieceCount:22,label:'EDC Outfits',href:COLLECTION_DISCOVERY_PATHS.edc,eyebrow:'Festival',description:'Outfits and individual pieces for EDM festivals.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'EDC'),imageAlt:'Holographic EDC outfit by TheFEYA',role:'owner'},
+  {code:'edc-outfits',pieceCount:21,label:'EDC Outfits',href:COLLECTION_DISCOVERY_PATHS.edc,eyebrow:'Festival',description:'Outfits and individual pieces for EDM festivals.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'EDC'),imageAlt:'Holographic EDC outfit by TheFEYA',role:'owner'},
   {code:'mens-rave-outfits',pieceCount:23,label:'Men’s Rave Outfits',href:COLLECTION_DISCOVERY_PATHS.mensRave,eyebrow:'Festival',description:'Men’s armor, harnesses and coordinated rave looks.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Men’s Rave Outfits'),imageAlt:'Gold men’s warrior costume by TheFEYA',role:'owner'},
   {code:'carnival-costumes',pieceCount:18,label:'Carnival Costumes',href:COLLECTION_DISCOVERY_PATHS.carnival,eyebrow:'Carnival',description:'Sculptural costumes for carnival and Mardi Gras.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Carnival & Mardi Gras'),imageAlt:'Gold crown and carnival costume by TheFEYA',role:'owner'},
   {code:'showgirl-costumes',pieceCount:22,label:'Showgirl Costumes',href:COLLECTION_DISCOVERY_PATHS.showgirl,eyebrow:'Performance',description:'Statement stage sets with metallic finishes and headpieces.',imageUrl:'https://i.etsystatic.com/54033853/r/il/6e18d7/6744208793/il_fullxfull.6744208793_en2a.jpg',imageAlt:'Gold fringe showgirl outfit by TheFEYA',role:'owner'},
@@ -105,7 +105,8 @@ export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
   role:label==='Cyberpunk'?'owner' as const:'filter' as const,
 }));
 
-// Governed membership snapshots as of 2026-12-02; Go-Go is the 30-record discovery scope.
+// Governed membership snapshots as of 2026-12-02, with the owner's EDC exclusion on 4 December.
+// Go-Go is the 30-record discovery scope.
 // These counts are snapshot evidence, not live inventory or sales metrics.
 export const COLLECTION_DIRECTORY_GROUPS: readonly {code:string;label:string;description:string;tiles:readonly DiscoveryHubTile[]}[]=[
   {

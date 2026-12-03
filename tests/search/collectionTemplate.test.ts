@@ -19,8 +19,8 @@ test('collections other than Shoulder Armor render the shared editorial template
   // Hero tiles and lower panels open the same filtered catalog (one preset map).
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
   assert.match(page,/presets=\{templatePresets\}/);
-  // Carnival and Masks keep exact owner selections even when a group becomes small.
-  assert.match(page,/if\(carnivalOwner \|\| costumeMasks \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
+  // Owner-specified filters keep their meaning even if a collection gets smaller.
+  assert.match(page,/if\(carnivalOwner \|\| costumeMasks \|\| edcOutfits \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
   assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);
 });
 
@@ -31,6 +31,23 @@ test('hero keeps the approved geometry and the 4 / 3 / 2 tile rules',()=>{
   assert.match(hero,/const shown=tiles\.slice\(0,4\)/);
   assert.match(hero,/hoverImage/);
   assert.match(hero,/More about this collection/);
+});
+
+test('EDC keeps its two color looks and moves their existing portraits to the left',async()=>{
+  const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
+  const {COLLECTION_LOOK_PRESETS}=await import('../../config/collectionLookPresets.ts');
+  const {collectionEditAnchor}=await import('../../lib/collectionEditTiles.ts');
+  const art=COLLECTION_EDITORIAL_ART['edc-outfits'];
+  const pack=JSON.parse(readFileSync('docs/search/edc-outfits-content-20261130.json','utf8'));
+  const shown=pack.modules.map((m:{heading:string})=>collectionEditAnchor(m.heading)).filter((id:string)=>!art.hiddenLooks?.includes(id));
+  const holo='edit-holographic-sets-that-catch-the-lights';
+  const glam='edit-gold-and-silver-sets-for-a-glam-look';
+  assert.deepEqual(shown,[holo,glam]);
+  assert.deepEqual(COLLECTION_LOOK_PRESETS['edc-outfits'],{[holo]:{color:['Holographic']},[glam]:{color:['Gold','Silver']}});
+  for(const id of shown){
+    assert.ok((art.looks?.[id]?.lowerPortraitOffsetX??0)<0);
+    assert.equal(art.looks?.[id]?.lowerImage,undefined);
+  }
 });
 
 test('an odd number of looks ends with one full-width panel (most matching pieces)',()=>{

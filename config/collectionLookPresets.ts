@@ -74,7 +74,8 @@ export const COLLECTION_LOOK_PRESETS:Record<string,Record<string,LookPresetSpec>
     'edit-warrior-masks-for-desert-festivals':{look:WARRIOR_MASK_LOOK},
   },
   'edc-outfits':{
-    'edit-bodysuits-and-harness-layers':{piece:['Bodysuit','Harness','Full Body Harness']},
+    'edit-holographic-sets-that-catch-the-lights':{color:['Holographic']},
+    'edit-gold-and-silver-sets-for-a-glam-look':{color:['Gold','Silver']},
   },
   'festival-outfits':{
     'edit-gold-and-silver-festival-sets':{color:['Gold','Silver'],piece:['Full Look']},

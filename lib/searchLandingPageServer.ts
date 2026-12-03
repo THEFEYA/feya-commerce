@@ -18,6 +18,8 @@ import {STOREFRONT_CACHE_TAGS, storefrontCacheTagForCollection} from '@/lib/stor
 
 // Owner-scoped collections read their cards from the approved storefront catalog (same source as /shop).
 const APPROVED_CATALOG_CANDIDATE_CODES = new Set<string>(['MENS_CHEST_HARNESSES','MENS_RAVE_OUTFITS','EDC_OUTFITS','CARNIVAL_COSTUMES','SHOWGIRL_COSTUMES','CYBERPUNK_OUTFITS','RAVE_TOPS']);
+// The owner removed Black and Gold Rave Outfit with Skirt (1859735365) from EDC.
+const EDC_EXCLUDED_PRODUCT_ID = 'fba170e8-582d-45fa-b954-f9136e733950';
 
 export type SearchLandingContentModule = {
   heading: string;
@@ -392,7 +394,9 @@ async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview =
   // approved catalog and its orderable cards, without changing the release or reading it again.
   const carnivalPreview = withCarnivalPreview && urlPath === CARNIVAL_PATH
     && (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
-  const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids) : ids;
+  const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids)
+    : candidate.code === 'EDC_OUTFITS' ? ids.filter(id => id !== EDC_EXCLUDED_PRODUCT_ID)
+    : ids;
   let products: StorefrontProduct[] = [];
   if (ids.length) {
     let typedRows: StorefrontProduct[];
@@ -454,7 +458,7 @@ async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview =
     products,
     breadcrumbs,
     relatedLinks,
-    membershipCount:carnivalPreview ? products.length : ids.length,
+    membershipCount:carnivalPreview ? products.length : displayIds.length,
     holdReason:null,
     source:carnivalPreview ? 'carnival_owner_preview' : 'immutable_page_version',
   };

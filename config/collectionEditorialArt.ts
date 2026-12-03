@@ -20,6 +20,15 @@ export type CollectionArt={
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
+  'edc-outfits':{
+    // Keep the existing central photograph when changing the first catalog row.
+    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+    hiddenLooks:['edit-bodysuits-and-harness-layers','edit-matching-outfits-for-couples-and-guys'],
+    looks:{
+      'edit-holographic-sets-that-catch-the-lights':{lowerPortraitOffsetX:-11},
+      'edit-gold-and-silver-sets-for-a-glam-look':{lowerPortraitOffsetX:-15},
+    },
+  },
   'costume-masks':{
     intro:'Sculpted animal masks and angular warrior facepieces are made for festival stages and masquerade balls. Many are styled with a matching corset, skirt or armor. Each listing shows which pieces you can order.',
     portrait:{productId:MASK_PRODUCTS.bunnyPortrait,position:'50% 18%'},
