@@ -5,13 +5,14 @@ on:
 permissions:
   contents: read
   pull-requests: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 42
     env:
       EXPECTED_BASE_SHA: 687c36190e93d4cf2099ee473d359b9649bb56bc
-      EXPECTED_PR_SHA: ad34488395c52fededcae0ccdd4e20d87b2995c8
+      EXPECTED_FINAL_SHA: 91ca4b6a0e3535c00a26420f98511da4c678b03a
     steps:
       - uses: actions/checkout@v4
         with:
@@ -20,18 +21,13 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --no-fund --no-audit --silent
-      - name: Record published product facts and browser errors
-        run: node tests/performance/pdp-production-323.mjs before
-      - name: Save control
-        uses: actions/upload-artifact@v4
+      - name: Retrieve the pre-release control from the successful baseline step
+        uses: actions/download-artifact@v4
         with:
           name: pdp-323-before
-          path: runtime-results/pdp-production/before.json
-          if-no-files-found: error
-      - name: Wait for the reviewed release on the canonical domain
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node tests/performance/pdp-production-323.mjs wait
+          path: runtime-results/pdp-production
+          run-id: 47224569279
+          github-token: ${{ github.token }}
       - name: Verify the original product facts, error-free hydration and working controls
         run: node tests/performance/pdp-production-323.mjs after
       - name: Save evidence

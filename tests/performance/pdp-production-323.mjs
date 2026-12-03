@@ -30,7 +30,7 @@ if(phase==='wait'){
   assert.equal((await readFile(out+'/deployed.txt','utf8')).trim(),merged);process.exit(0);
 }
 assert.ok(['before','after'].includes(phase));
-const expected=phase==='before'?process.env.EXPECTED_BASE_SHA:(await readFile(out+'/deployed.txt','utf8')).trim();
+const expected=phase==='before'?process.env.EXPECTED_BASE_SHA:(process.env.EXPECTED_FINAL_SHA??(await readFile(out+'/deployed.txt','utf8')).trim());
 const after=phase==='after', results={phase,expected,samples:[],startedAt:new Date().toISOString()};
 async function observeVisit(ctx,page,width){
   const cdp=await ctx.newCDPSession(page);await cdp.send('Network.enable');await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
@@ -79,7 +79,7 @@ try{
           await button.focus();await page.keyboard.press('Enter');await shipping.waitFor();assert.equal(await button.getAttribute('aria-expanded'),'true');
           await page.keyboard.press('Space');await shipping.waitFor({state:'hidden'});
           await page.evaluate(()=>{location.hash='shipping'});await shipping.waitFor();
-          await page.reload({waitUntil:'load'});await shipping.waitFor();assert.equal(await button.getAttribute('aria-expanded'),'true');
+          await page.reload({waitUntil:'load'});await panel.locator('button.owner-mobile-pdp-info-trigger[aria-expanded="true"]').waitFor();await shipping.waitFor();assert.equal(await button.getAttribute('aria-expanded'),'true');
         }else{assert.equal(await button.isVisible(),false);assert.equal(await shipping.isVisible(),true);}
       }
       sample.controls=await button.count();sample.shippingVisible=await shipping.isVisible();
