@@ -73,10 +73,11 @@ test('Phase 10 font audit preserves the owner-frozen typography delivery',async(
   ]);
 
   assert.doesNotMatch(layout,/next\/font\/google/);
-  assert.match(css,/fonts\.googleapis\.com/);
-  assert.match(css,/family=Cormorant\+Garamond/);
-  assert.match(css,/family=Italiana/);
-  assert.match(css,/family=Manrope/);
+  const fontUrl = 'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Italiana&family=Manrope:wght@300;400;500;600;700&display=swap';
+  const head = layout.match(/<head>([\s\S]*?)<\/head>/)?.[1] ?? '';
+  assert.ok(head.includes('<link rel="stylesheet" href="' + fontUrl + '" />'));
+  assert.equal(layout.split(fontUrl).length, 2, 'The approved font stylesheet must appear once');
+  assert.doesNotMatch(css, /@import[^;\n]*fonts\.googleapis\.com/);
   assert.match(css,/font-family:\s*Manrope/);
   assert.match(css,/font-family:\s*Italiana,\s*'Cormorant Garamond'/);
   assert.match(mark,/Italiana, Cormorant Garamond, serif/);
