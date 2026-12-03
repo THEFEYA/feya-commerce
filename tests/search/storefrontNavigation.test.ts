@@ -64,6 +64,7 @@ test('Upper Body and Arms preserve owner-approved distinct product concepts', ()
     upper?.items.map(({label,href})=>({label,href})),
     [
       {label:'Tops & Bras',href:'/shop?piece=Tops%20%26%20Bras'},
+      {label:'Rave Tops',href:'/collections/rave-tops'},
       {label:'Corsets',href:'/shop?piece=Corset'},
       {label:'Harnesses',href:'/shop?piece=Harness'},
       {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses'},
@@ -155,7 +156,7 @@ test('search-owner collection routes remain separate from shopper filter URLs', 
 });
 
 
-test('all ten approved owners are one click from the global navigation',()=>{
+test('all approved owner and visual-discovery collections are reachable from global navigation',()=>{
   const hrefs=new Set(
     Object.values(STOREFRONT_NAVIGATION_PANELS)
       .flatMap((panel)=>panel.groups)
@@ -177,5 +178,11 @@ test('all ten approved owners are one click from the global navigation',()=>{
     '/collections/festival-skirts',
     '/collections/edc-outfits',
     '/collections/carnival-costumes',
+    '/collections/mens-chest-harnesses',
+    '/collections/mens-rave-outfits',
+    '/collections/showgirl-costumes',
+    '/collections/cyberpunk-outfits',
+    '/collections/rave-tops',
+    '/collections/go-go-dancer-outfits',
   ]) assert.equal(hrefs.has(href),true,href);
 });
