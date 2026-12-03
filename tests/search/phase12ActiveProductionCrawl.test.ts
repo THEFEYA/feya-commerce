@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 
-test('Production crawler checks the active Search v15 release contract',()=>{
+test('Production crawler checks active v23 and retains historical fixtures',()=>{
   const crawler=readFileSync('tests/runtime/phase12-production-origin-crawl.mjs','utf8');
   const v12=JSON.parse(readFileSync('tests/runtime/fixtures/phase12-wave-a-v12-production-crawl.json','utf8'));
   const v13=JSON.parse(readFileSync('tests/runtime/fixtures/search-v13-production-crawl.json','utf8'));
@@ -38,7 +38,18 @@ test('Production crawler checks the active Search v15 release contract',()=>{
   assert.deepEqual(fixture.retiredRedirects,v12.retiredRedirects);
   assert.deepEqual(fixture.filterNoindexPaths,v12.filterNoindexPaths);
 
-  assert.match(crawler,/search-v15-production-crawl\.json/);
+  const current=JSON.parse(readFileSync('tests/runtime/fixtures/search-v23-production-crawl.json','utf8'));
+  assert.equal(current.release.version,23);
+  assert.equal(current.release.id,'0a65fe61-a026-5720-b021-44e40140d699');
+  assert.equal(current.indexCandidates.length,232);
+  assert.equal(current.indexCandidates.filter((p:string)=>p.startsWith('/shop/')).length,207);
+  assert.deepEqual([...current.indexCandidates].sort(),[...new Set([...fixture.indexCandidates,'/collections/cyberpunk-outfits','/collections/rave-tops','/collections/showgirl-costumes'])].sort());
+  assert.deepEqual(current.utilityNoindexPaths,fixture.utilityNoindexPaths);
+  assert.deepEqual(current.retiredRedirects,fixture.retiredRedirects);
+  assert.deepEqual(current.filterNoindexPaths,fixture.filterNoindexPaths);
+  assert.match(crawler,/search-v23-production-crawl\.json/);
+  assert.match(crawler,/plan\.indexCandidates/);
+  assert.match(crawler,/manifest\.indexCandidates\.map\(path=>normalizeUrl\(path\)\)/);
   assert.match(crawler,/releaseActive/);
   assert.match(crawler,/checkIndexPath/);
   assert.match(crawler,/ACTIVE release index\/canonical contract/);
