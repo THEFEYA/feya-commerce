@@ -87,8 +87,8 @@ export default function HomePage() {
       <Suspense fallback={null}><Header /></Suspense>
       <Suspense fallback={<HomeBodyFallback />}>
         <HomeBody />
+        <Footer />
       </Suspense>
-      <Footer />
     </main>
   );
 }
