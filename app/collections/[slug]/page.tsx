@@ -20,6 +20,7 @@ import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
 import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditorialArt';
+import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
 import {ShoulderArmorLooks,ShoulderArmorFaq,hasShoulderLookLayout,shoulderLookPreset} from '@/components/ShoulderArmorLooks';
 import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
@@ -157,7 +158,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const compactEditorial=compactShoulder||collectionUsesEditorialCanon(candidate.slug);
   // Immutable release membership is the outer bound; a Shoulder facet is an
   // additional invariant, not a removable customer filter (Piece uses OR).
-  const products=compactShoulder?shoulderCollectionProducts(releaseProducts):releaseProducts;
+  const burningManOwner=candidate.slug==='burning-man-outfits';
+  const products=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
@@ -176,10 +178,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const art=COLLECTION_EDITORIAL_ART[candidate.slug];
+  const art=burningManOwner?BURNING_MAN_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
   const raveOutfits=candidate.slug==='rave-outfits';
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
-  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
+  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):entry).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
     const look=art?.looks?.[entry.id];
     return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;
@@ -230,8 +232,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Owner review 2026-12-02: curated presets apply what the look promises
   // (AND across groups, the collection scope shown as a permanent first check);
   // a curated preset with fewer than two pieces falls back to the derived filter.
-  const scopeLabel=COLLECTION_SCOPE_LABEL[candidate.slug];
-  const curatedPresets=COLLECTION_LOOK_PRESETS[candidate.slug]||{};
+  const scopeLabel=burningManOwner?'Burning Man':COLLECTION_SCOPE_LABEL[candidate.slug];
+  const curatedPresets=burningManOwner?BURNING_MAN_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
@@ -276,8 +278,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     if(!template)return null;
     // Owner-approved Carnival hero from #315, independent of all other collections.
     if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
-    // Owner-selected exact V19 Home carousel silhouette; only Burning Man changes.
-    if(candidate.slug==='burning-man-outfits')return {imageUrl:'/editorial/home-couture/burning-man-card-cutout-v2.webp',imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
+    // New owner-supplied original retains the opaque thighs and cape structure.
+    // The existing Home carousel silhouette is deliberately unchanged.
+    if(burningManOwner)return {imageUrl:BURNING_MAN_OWNER_PORTRAIT,imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
     if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
     const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
@@ -285,7 +288,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>(!burningManOwner||!['skirt','skirts'].includes(label.trim().toLowerCase()))&&!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
