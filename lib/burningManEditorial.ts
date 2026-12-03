@@ -39,7 +39,7 @@ export function burningManOwnerProducts(products:StorefrontProduct[]):Storefront
 
 export const BURNING_MAN_OWNER_PRESETS:Record<string,LookPresetSpec>={
  [WOMEN]:{audience:['Women'],persona:['Warrior']},
- [GLAM]:{style:['Futuristic','Glam']},
+ [GLAM]:{style:['Glam','Futuristic']},
  [MEN]:{audience:['Men'],persona:['Warrior']},
  [COUPLES]:{audience:['Couples']},
 };
