@@ -6,6 +6,9 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { prepareReviewPresentation } from '../../lib/searchReviewPresentation.ts';
+import { PUBLIC_V13_BRANCH, PUBLIC_V13_PROJECT } from '../../lib/approvedV13Presentation.ts';
+import { createClient } from '@supabase/supabase-js';
+import { readProductLandingLinkRows } from '../../lib/searchProductLandingLinkRows.ts';
 
 export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
@@ -420,8 +423,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       blocks:[...d.querySelectorAll('article')].map(a=>([...a.querySelectorAll('p,li')].map(n=>n.textContent).join(' ')).replace(/\s+/g,' ').trim()),
     };
   },html);
-  async function start(extra={}) {
-    server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3004'],{
+  async function start(extra={},command='start') {
+    server=spawn(process.execPath,['node_modules/next/dist/bin/next',command,'--hostname','127.0.0.1','--port','3004'],{
       env:{...env,VERCEL_ENV:'preview',FEYA_CLOSED_REVIEW_RELEASE:binding.release_id,FEYA_SEARCH_INDEXING_ENABLED:'true',FEYA_CANONICAL_ORIGIN_CONFIRMED:'true',NEXT_PUBLIC_SITE_URL:'https://release-fixture.example',...extra},stdio:['ignore','pipe','pipe'],
     });
     server.stdout.on('data',b=>{log+=b;});server.stderr.on('data',b=>{log+=b;});
@@ -619,6 +622,54 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       report.limitations.push('Phase 7 mobile filtering is verified as a zero-network lab interaction only; field INP requires post-launch RUM.');
     });
 
+    await check('Audited media invalidation refreshes the already-warm public catalog and restores exact image',async()=>{
+      const publicBase='http://127.0.0.1:3000';
+      const url=publicBase+'/shop?search=Gold';
+      const get=async()=>{const r=await fetch(url);assert.equal(r.status,200);return r.text();};
+      const before=await get();
+      const doc=await documentData(before);
+      const slug=doc.cards[0]?.replace(/^\/shop\//,'');
+      assert.ok(slug);
+      const original=(await db.query('select canonical_product_id,primary_image_url from public.feya_storefront_product_card_snapshots_v1 where product_slug=$1',[slug])).rows[0];
+      assert.ok(original?.primary_image_url);
+      const marker='runtime-cache-media-'+randomUUID();
+      const synthetic='https://i.etsystatic.com/'+marker+'.jpg';
+      const invalidate=async phase=>{
+        const key='runtime-catalog-media-'+phase+'-'+randomUUID();
+        const body={event_type:'product_media_changed',canonical_product_id:original.canonical_product_id,product_slug:slug,source_ref:'runtime:cache-media-'+phase};
+        const call=()=>fetch(publicBase+'/api/internal/storefront-revalidate',{method:'POST',
+          headers:{'Content-Type':'application/json','Idempotency-Key':key,'x-feya-storefront-revalidation-token':env.FEYA_STOREFRONT_REVALIDATION_TOKEN},
+          body:JSON.stringify(body)});
+        const first=await call();assert.equal(first.status,202,await first.clone().text());
+        const receipt=await first.json();assert.ok(receipt.tags.includes('catalog'));
+        const replay=await call();assert.equal(replay.status,200);assert.equal((await replay.json()).invalidation_id,receipt.invalidation_id);
+        const audit=(await db.query('select delivery_status,count(*)::int n from public.feya_storefront_cache_invalidations_v1 where request_key=$1 group by delivery_status',[key])).rows;
+        assert.deepEqual(audit,[{delivery_status:'delivered',n:1}]);
+      };
+      const waitFor=async expected=>{
+        for(let i=0;i<20;i++){
+          const html=await get();
+          if(html.includes(marker)===expected){
+            const d=await documentData(html);assert.ok(d.cards.includes('/shop/'+slug));return i+1;
+          }
+          await new Promise(resolve=>setTimeout(resolve,250));
+        }
+        throw new Error('Public catalog did not reflect audited media invalidation');
+      };
+      assert.ok(!before.includes(marker));
+      let updatedAttempts,restoredAttempts;
+      try{
+        await db.query('update public.feya_storefront_product_card_snapshots_v1 set primary_image_url=$1 where canonical_product_id=$2',[synthetic,original.canonical_product_id]);
+        const actual=(await db.query('select primary_image_url from public.feya_storefront_product_cards_fast_v3 where canonical_product_id=$1',[original.canonical_product_id])).rows[0];
+        assert.equal(actual.primary_image_url,synthetic);
+        await invalidate('publish');updatedAttempts=await waitFor(true);
+      }finally{
+        await db.query('update public.feya_storefront_product_card_snapshots_v1 set primary_image_url=$1 where canonical_product_id=$2',[original.primary_image_url,original.canonical_product_id]);
+        await invalidate('restore');restoredAttempts=await waitFor(false);
+      }
+      report.catalog_media_cache_freshness={scope:'loopback snapshot mutation and real audited invalidation; not production writes',updatedAttempts,restoredAttempts};
+    });
+
     await check('Hydrated and JavaScript-disabled pagination, filters, related links, hover and gallery work',async()=>{
       await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/shop');
       await page.getByRole('link',{name:'Show 20 more',exact:true}).click();await page.waitForURL('**/shop?page=2');
@@ -748,6 +799,42 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
     });
 
     await restorePhase12OwnerEvidence();
+
+    await check('One loopback PostgREST read per PDP reproduces every pinned collection link',async()=>{
+      const pages=new Map(ownerEvidence.pages.filter(row=>row.page_type==='landing').map(row=>[row.seo_page_id,row]));
+      const snapshots=new Map(ownerEvidence.membership_snapshots.filter(row=>row.source_revision===ownerEvidence.source_revision).map(row=>[row.membership_snapshot_id,row]));
+      const expected=new Map();
+      for(const item of ownerEvidence.membership_items){
+        if(item.eligibility_status!=='eligible'||item.orderability_status!=='confirmed')continue;
+        const page=pages.get(snapshots.get(item.membership_snapshot_id)?.seo_page_id);
+        if(!page)continue;
+        const rows=expected.get(item.canonical_product_id)??[];
+        rows.push({seo_page_id:page.seo_page_id,url_path:page.url_path,membership_snapshot_id:item.membership_snapshot_id});
+        expected.set(item.canonical_product_id,rows);
+      }
+      let requests=0,links=0,linkedProducts=0;
+      const service=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{
+        auth:{persistSession:false,autoRefreshToken:false},
+        global:{fetch:(input,init)=>{
+          assert.equal(new URL(typeof input==='string'?input:input.url??input).origin,new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin);
+          requests++;
+          return fetch(input,init);
+        }},
+      });
+      const sorted=rows=>[...rows].sort((a,b)=>a.seo_page_id.localeCompare(b.seo_page_id));
+      for(const entry of release.entries){
+        const product=entry.identity.canonical_product_id;
+        const before=requests;
+        const rows=await readProductLandingLinkRows(service,product);
+        assert.deepEqual(sorted(rows),sorted(expected.get(product)??[]),product);
+        assert.equal(requests-before,1,product);
+        links+=rows.length;
+        if(rows.length)linkedProducts++;
+      }
+      assert.equal(links,516);
+      assert.equal(linkedProducts,193);
+      report.product_landing_links={products:release.entries.length,linked_products:linkedProducts,links,requests};
+    });
 
     await check('Phase 12 owner-approved routes preserve governed membership, noindex and permanent aliases',async()=>{
       const owners=[
@@ -953,6 +1040,71 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         observed.push(metrics);
       }
       report.release_lab_asset_budget={budgets,observed,note:'CI regression guard only; not field Core Web Vitals.'};
+    });
+
+    await check('The V13 PDP hydrates its own information panel and keeps mobile and desktop controls usable',async()=>{
+      await stop();
+      // The suite's production bundle was compiled with the public V13 shell off.
+      // Compile the V13 route with its actual navigation and presentation flags.
+      // Next dev uses .next/dev and leaves the suite's production build intact.
+      await start({NODE_ENV:'development',VERCEL:'1',VERCEL_PROJECT_ID:PUBLIC_V13_PROJECT,VERCEL_GIT_COMMIT_REF:PUBLIC_V13_BRANCH},'dev');
+      const context=await browser.newContext({storageState:await ownerPage.context().storageState(),viewport:{width:390,height:844}});
+      try{
+        const detail=await context.newPage();
+        const pageErrors=[];
+        detail.on('pageerror',error=>pageErrors.push(error.message));
+        await detail.route('**/*',route=>{
+          const type=route.request().resourceType();
+          if(type==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"/>'});
+          if(type==='media')return route.abort();
+          return route.continue();
+        });
+        const panel=detail.locator('.owner-pdp-polish-v2 [data-testid="product-page"] #description > div:nth-child(2)');
+        const control=panel.getByRole('button',{name:'Additional information',includeHidden:true});
+        const section=panel.locator('div#shipping');
+        const response=await detail.goto(base+path);
+        assert.equal(response.status(),200);
+        // Ask for the blocking SSR document as well. A browser navigation can
+        // receive a resumable shell and obtain the product in a later stream.
+        const crawler=await detail.request.get(base+path,{headers:{'User-Agent':'Googlebot'}});
+        assert.equal(crawler.status(),200);
+        const serverProof=await detail.evaluate(html=>{
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const shipping=doc.querySelector('[data-testid="product-page"] #description #shipping');
+          return {shippingText:shipping?.textContent?.trim().length||0,buttons:doc.querySelectorAll('button.owner-mobile-pdp-info-trigger').length};
+        },await crawler.text());
+        assert.ok(serverProof.shippingText>0,JSON.stringify(serverProof));
+        assert.equal(serverProof.buttons,0);
+        await control.waitFor();
+        assert.equal(await control.count(),1);
+        assert.equal(await control.getAttribute('aria-expanded'),'false');
+        assert.equal(await section.isVisible(),false);
+        const id='shipping';
+        await control.focus();
+        await detail.keyboard.press('Enter');
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.keyboard.press('Space');
+        await section.waitFor({state:'hidden'});
+        await detail.evaluate(id=>{location.hash=id;},id);
+        await section.waitFor({state:'visible'});
+        await detail.reload();
+        await control.waitFor();
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.setViewportSize({width:1440,height:900});
+        await detail.goto(base+release.entries[1].copy.metadata.canonical_path);
+        await control.waitFor({state:'attached'});
+        assert.equal(await control.count(),1);
+        assert.equal(await control.isVisible(),false);
+        assert.equal(await section.isVisible(),true);
+        assert.deepEqual(pageErrors,[]);
+        report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
+      }finally{
+        await context.close();
+        await stop();
+        await start();
+      }
     });
 
     await check('Mistaken production/index flags cannot expose a closed release or populate sitemap',async()=>{

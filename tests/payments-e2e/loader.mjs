@@ -27,5 +27,14 @@ export async function resolve(specifier, context, next) {
     const file = withExtension(path.join(root, specifier.slice(2)));
     if (file) return {url: pathToFileURL(file).href, shortCircuit: true};
   }
+  // Next resolves extensionless relative TS imports; Node's isolated test runner
+  // does not. Limit this fallback to repository lib modules, never packages.
+  if (specifier.startsWith('.') && context.parentURL?.startsWith(pathToFileURL(path.join(root,'lib') + path.sep).href)) {
+    const base=path.resolve(path.dirname(fileURLToPath(context.parentURL)),specifier);
+    if (base.startsWith(path.join(root,'lib')+path.sep)) {
+      const file=withExtension(base);
+      if(file) return {url:pathToFileURL(file).href,shortCircuit:true};
+    }
+  }
   return next(specifier, context);
 }

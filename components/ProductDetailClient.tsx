@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import {SavePieceButton} from '@/components/SavedPiecesClient';
 import {ProductShareButton} from '@/components/ProductShareButton';
+import {OwnerPdpMobileInfoToggle} from '@/components/OwnerPdpMobileInfoToggle';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { CouplePartnerColorSelector } from '@/components/CouplePartnerColorSelector';
 import { coupleColorSelection, couplePairLabel } from '@/lib/bonanzaCoupleColorChoices';
@@ -549,6 +550,7 @@ export function ProductDetailClient({
           id={rightPanelId(block.block_key)}
           lines={[...block.lines]}
         />)}
+        <OwnerPdpMobileInfoToggle/>
       </div>
     </section>
 
