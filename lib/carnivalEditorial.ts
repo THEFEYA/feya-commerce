@@ -1,6 +1,6 @@
 import type {CollectionArt} from '../config/collectionEditorialArt.ts';
 import type {ShopFilters} from './shopCatalogNavigation.ts';
-import {CARNIVAL_COLOR_LABEL, CARNIVAL_COLOR_LOOK, CARNIVAL_FRINGE_LABEL, CARNIVAL_FRINGE_LOOK, CARNIVAL_PRODUCTS as p} from './carnivalLook.ts';
+import {CARNIVAL_COLOR_LABEL, CARNIVAL_COLOR_LOOK, CARNIVAL_FRINGE_LABEL, CARNIVAL_FRINGE_LOOK, CARNIVAL_GOLD_LOOK, CARNIVAL_PRODUCTS as p} from './carnivalLook.ts';
 
 const headpieces = 'edit-feather-and-crown-headpieces';
 const gold = 'edit-showgirl-sets-in-gold-and-silver';
@@ -9,7 +9,7 @@ const colors = 'edit-mardi-gras-colors-purple-green-and-gold';
 
 export const CARNIVAL_PRESETS: Record<string, Partial<ShopFilters>> = {
   [headpieces]: {piece: ['Headpiece', 'Crown']},
-  [gold]: {color: ['Gold']},
+  [gold]: {look: CARNIVAL_GOLD_LOOK},
   [fringe]: {look: CARNIVAL_FRINGE_LOOK},
   [colors]: {look: CARNIVAL_COLOR_LOOK},
 };
@@ -18,7 +18,7 @@ export const CARNIVAL_ART: CollectionArt = {
   hiddenLooks: ['edit-matching-looks-for-couples'],
   looks: {
     [headpieces]: {
-      hover: {productId: p.redHeadpiece, position: '52% 12%', zoom: 1.65},
+      hover: {productId: p.redHeadpiece, position: '52% 2%', zoom: 1.48},
       lowerImage: {productId: p.crown, position: '53% 10%', zoom: 1.09, shiftX: -7},
       featuredProductIds: [p.goldBurlesque, p.redHeadpiece],
     },

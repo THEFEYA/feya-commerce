@@ -1,8 +1,12 @@
 import type {StorefrontProduct} from './types.ts';
 import {FESTIVAL_SKIRTS_PATH, SCULPTURAL_SKIRTS_LABEL, SCULPTURAL_SKIRTS_LOOK, matchesFestivalSkirtsLook} from './festivalSkirtsLook.ts';
-import {CARNIVAL_COLOR_LABEL, CARNIVAL_COLOR_LOOK, CARNIVAL_FRINGE_IDS, CARNIVAL_FRINGE_LABEL, CARNIVAL_FRINGE_LOOK, CARNIVAL_PATH} from './carnivalLook.ts';
+import {CARNIVAL_COLOR_LABEL, CARNIVAL_COLOR_LOOK, CARNIVAL_FRINGE_IDS, CARNIVAL_FRINGE_LABEL, CARNIVAL_FRINGE_LOOK, CARNIVAL_GOLD_LOOK, CARNIVAL_PATH} from './carnivalLook.ts';
 
 const carnivalColors = new Set(['Purple', 'Green', 'Blue', 'Pink', 'Red', 'Holographic']);
+
+function photoColors(product: StorefrontProduct) {
+  return product.photo_color_filter_values ?? [product.canonical_color_label ?? ''];
+}
 
 const looks = {
   [SCULPTURAL_SKIRTS_LOOK]: {
@@ -13,12 +17,16 @@ const looks = {
     path: CARNIVAL_PATH, label: CARNIVAL_FRINGE_LABEL,
     matches: (product: StorefrontProduct) => CARNIVAL_FRINGE_IDS.has(product.canonical_product_id),
   },
+  [CARNIVAL_GOLD_LOOK]: {
+    path: CARNIVAL_PATH, label: 'Gold',
+    matches: (product: StorefrontProduct) => {
+      const colors = photoColors(product);
+      return colors.includes('Gold') && !colors.some(color => carnivalColors.has(color));
+    },
+  },
   [CARNIVAL_COLOR_LOOK]: {
     path: CARNIVAL_PATH, label: CARNIVAL_COLOR_LABEL,
-    matches: (product: StorefrontProduct) => {
-      const photographed = product.photo_color_filter_values ?? [product.canonical_color_label ?? ''];
-      return photographed.some(color => carnivalColors.has(color));
-    },
+    matches: (product: StorefrontProduct) => photoColors(product).some(color => carnivalColors.has(color)),
   },
 } as const;
 

@@ -39,6 +39,7 @@ export function carnivalPreviewProductIds(releasedIds: readonly string[]): strin
 
 export const CARNIVAL_FRINGE_LOOK = 'fringe-and-feather-costumes';
 export const CARNIVAL_COLOR_LOOK = 'mardi-gras-colors';
+export const CARNIVAL_GOLD_LOOK = 'gold-carnival-costumes';
 export const CARNIVAL_FRINGE_LABEL = 'Fringe & Feather Costumes';
 export const CARNIVAL_COLOR_LABEL = 'Mardi Gras Colors & Holographic Costumes';
 export const CARNIVAL_FRINGE_IDS = new Set<string>([

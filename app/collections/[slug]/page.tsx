@@ -285,7 +285,11 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const hoverOverride=entry?artImage(art?.looks?.[entry.id]?.hover):null;
     const hover=hoverOverride?.imageUrl||entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
-    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
+    const pieceCount=`${count} pieces`;
+    const presetSub=carnivalOwner&&preset?.filters.look
+      ? pieceCount
+      : [...(shownLabels.length?shownLabels:preset?.labels||[]),pieceCount].join(' · ');
+    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?presetSub:`${entry.picks.length} curated picks`;
     const configured=(art?.looks?.[tile.key]?.split||[]).map(artImage).filter((image):image is NonNullable<typeof image>=>Boolean(image));
     const pickImages=(entry?.picks||[]).filter(pick=>pick.imageUrl).map(pick=>({imageUrl:pick.imageUrl!,objectPosition:'50% 18%'}));
     const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
