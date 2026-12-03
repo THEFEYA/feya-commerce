@@ -16,3 +16,26 @@
 /* Stage title is longer; fit only this title inside the approved hero slots. */
 @media(min-width:900px){.stageCopy{top:9%}.stageCopy h1{font-size:clamp(34px,3.8vw,64px);line-height:.92;margin-bottom:12px}.stageCopy p{margin-bottom:12px}}
 @media(max-width:899px){.stageCopy h1{font-size:clamp(29px,5.4vw,48px);line-height:.93;margin-bottom:10px}}
+
+/* The tile photos occupy the right 66%. Keep the overlay opaque across
+ * their left edge, then ease it out over both gallery states. */
+.festivalFraming .tilePhoto::after {
+  background: linear-gradient(90deg,
+    #100e10 34%, rgba(16, 14, 16, .97) 39%, rgba(16, 14, 16, .85) 45%,
+    rgba(16, 14, 16, .62) 52%, rgba(16, 14, 16, .35) 60%,
+    rgba(16, 14, 16, .13) 68%, rgba(16, 14, 16, .025) 76%, transparent 83%);
+}
+
+/* Move each lower portrait together with its feathered edge. The shift is a
+ * fraction of the portrait width, capped for wide, single-column panels. */
+.festivalFraming :global([data-testid="editorial-shop-by-look"] article > div:has(> img)) {
+  translate: max(-3rem, var(--festival-portrait-shift, -17%)) 0;
+}
+
+.festivalFraming :global(#edit-holographic-and-fringe-looks) {
+  --festival-portrait-shift: -13%;
+}
+
+.festivalFraming :global(#edit-matching-looks-and-accessories) {
+  --festival-portrait-shift: -10%;
+}

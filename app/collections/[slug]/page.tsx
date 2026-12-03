@@ -15,6 +15,7 @@ import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
 import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
+import editorialStyles from '@/components/CollectionEditorialCanon.module.css';
 import {buildCollectionEditorialCanon,collectionUsesEditorialCanon} from '@/lib/collectionEditorialCanon';
 import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionTemplateHero';
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
@@ -93,7 +94,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
-  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip">
+  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${slug==='festival-outfits'?' '+editorialStyles.festivalFraming:''}`}>
     <Suspense fallback={null}><Header/></Suspense>
     <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
       <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
