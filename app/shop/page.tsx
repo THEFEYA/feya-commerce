@@ -146,7 +146,9 @@ async function ResolvedShopPage({ searchParams }: ShopPageProps) {
     navigation={strictNavigation}
     initialNavigation={initialNavigation}
   />
-  {products.length>0 && navigation.page===1 && !shopNavigationHasFilterState(navigation) && !utilityState ? <OwnerShopSeoText/> : null}
+  {products.length>0 && navigation.page===1 && !shopNavigationHasFilterState(navigation) && !utilityState ? (
+    <Suspense fallback={null}><OwnerShopSeoText/></Suspense>
+  ) : null}
   </>;
 }
 

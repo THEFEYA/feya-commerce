@@ -51,3 +51,9 @@ test('only the default Shop hints the distinct photos of the first mobile row', 
   assert.ok(card.includes("storefrontCardImageSizes as cardSizes"));
   assert.match(card, /src=\{primary\}[^>]*sizes=\{cardSizes\}/);
 });
+
+test('the product grid can stream while its below-grid buyer guide is pending', () => {
+  const route = readFileSync('app/shop/page.tsx', 'utf8');
+  assert.match(route, /<Suspense fallback=\{null\}><OwnerShopSeoText\/><\/Suspense>/);
+  assert.ok(route.indexOf('<ShopCatalogWireClient') < route.indexOf('<OwnerShopSeoText/>'));
+});
