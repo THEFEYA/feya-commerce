@@ -421,8 +421,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       blocks:[...d.querySelectorAll('article')].map(a=>([...a.querySelectorAll('p,li')].map(n=>n.textContent).join(' ')).replace(/\s+/g,' ').trim()),
     };
   },html);
-  async function start(extra={}) {
-    server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3004'],{
+  async function start(extra={},command='start') {
+    server=spawn(process.execPath,['node_modules/next/dist/bin/next',command,'--hostname','127.0.0.1','--port','3004'],{
       env:{...env,VERCEL_ENV:'preview',FEYA_CLOSED_REVIEW_RELEASE:binding.release_id,FEYA_SEARCH_INDEXING_ENABLED:'true',FEYA_CANONICAL_ORIGIN_CONFIRMED:'true',NEXT_PUBLIC_SITE_URL:'https://release-fixture.example',...extra},stdio:['ignore','pipe','pipe'],
     });
     server.stdout.on('data',b=>{log+=b;});server.stderr.on('data',b=>{log+=b;});
@@ -958,7 +958,10 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
 
     await check('The V13 PDP hydrates its own information panel and keeps mobile and desktop controls usable',async()=>{
       await stop();
-      await start({VERCEL:'1',VERCEL_PROJECT_ID:PUBLIC_V13_PROJECT,VERCEL_GIT_COMMIT_REF:PUBLIC_V13_BRANCH});
+      // The suite's production bundle was compiled with the public V13 shell off.
+      // Compile the V13 route with its actual navigation and presentation flags.
+      // Next dev uses .next/dev and leaves the suite's production build intact.
+      await start({NODE_ENV:'development',VERCEL:'1',VERCEL_PROJECT_ID:PUBLIC_V13_PROJECT,VERCEL_GIT_COMMIT_REF:PUBLIC_V13_BRANCH},'dev');
       const context=await browser.newContext({storageState:await ownerPage.context().storageState(),viewport:{width:390,height:844}});
       try{
         const detail=await context.newPage();
@@ -1011,7 +1014,11 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.equal(await section.isVisible(),true);
         assert.deepEqual(pageErrors,[]);
         report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
-      }finally{await context.close();}
+      }finally{
+        await context.close();
+        await stop();
+        await start();
+      }
     });
 
     await check('Mistaken production/index flags cannot expose a closed release or populate sitemap',async()=>{
