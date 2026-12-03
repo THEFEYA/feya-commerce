@@ -30,13 +30,13 @@ jobs:
           else
             npx --no-install playwright install --with-deps chromium
           fi
-      - name: Twelve sequential read-only public page navigations
-        run: node tests/runtime/perf-browser-public-baseline.mjs
+      - name: Three targeted read-only diagnostic navigations
+        run: node tests/runtime/perf-browser-targeted-diagnostics.mjs
       - name: Aggregate evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-public-baseline
-          path: runtime-results/browser-public-baseline.json
+          name: browser-targeted-diagnostics
+          path: runtime-results/browser-targeted-diagnostics.json
           retention-days: 7
           if-no-files-found: warn
