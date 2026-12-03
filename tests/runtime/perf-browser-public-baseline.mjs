@@ -70,7 +70,16 @@ try{
         documentEncodedBytes:n.encodedBodySize,documentDecodedBytes:n.decodedBodySize,documentTransferBytes:n.transferSize,fcpMs:paints['first-contentful-paint']??null,
         resourceEntries:resources.length,lcp:window.__feyaLabVitals?.lcp,cls:window.__feyaLabVitals?.cls,longTasks:window.__feyaLabVitals?.longTasks,longTaskMs:window.__feyaLabVitals?.longTaskMs};
      });
-     assert.equal(browserMetrics.deployment,expectedDeployment,'Mixed or unexpected deployed build');
+     // React may remove the deployment attribute during hydration. Verify the
+     // actual navigation response, not the subsequently mutated DOM.
+     const rawHtml=await nav.text();
+     const documentDeployment=rawHtml.match(/<html\b[^>]*\bdata-dpl-id=["']([^"']+)["']/i)?.[1]??null;
+     const assetDeployments=[...new Set([...rawHtml.matchAll(/[?&](?:amp;)?dpl=(dpl_[A-Za-z0-9]+)/g)].map(m=>m[1]))];
+     assert.ok(documentDeployment===expectedDeployment||(documentDeployment===null&&assetDeployments.length===1&&assetDeployments[0]===expectedDeployment),'Mixed or unexpected HTTP deployment identity');
+     assert.ok(assetDeployments.every(id=>id===expectedDeployment),'Mixed deployment assets');
+     browserMetrics.domDeployment=browserMetrics.deployment;
+     browserMetrics.deployment=documentDeployment??assetDeployments[0];
+     browserMetrics.deploymentProof=documentDeployment?'raw-html-attribute':'raw-html-asset-query';
      assert.equal(browserMetrics.invalid,false);assert.ok(browserMetrics.h1,'Missing route heading');
      const all=[...reqs.values()];const byType={};
      for(const x of all){const t=byType[x.type]??={requests:0,encodedNetworkBytes:0,cache:0,failed:0};t.requests++;t.encodedNetworkBytes+=x.bytes;if(x.cache)t.cache++;if(x.failed)t.failed++;}
