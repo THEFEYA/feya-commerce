@@ -1,0 +1,42 @@
+name: FEYA bounded public browser baseline
+on:
+  push:
+    branches:
+      - perf/browser-public-baseline-20261203
+permissions:
+  contents: read
+concurrency:
+  group: feya-public-browser-baseline
+  cancel-in-progress: true
+jobs:
+  browser-baseline:
+    if: github.ref == 'refs/heads/perf/browser-public-baseline-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright dependencies
+        run: npm ci --no-audit --no-fund --silent
+      - name: Browser availability
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            google-chrome --version
+            printf 'FEYA_TEST_BROWSER_CHANNEL=chrome\n' >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Twelve sequential read-only public page navigations
+        run: node tests/runtime/perf-browser-public-baseline.mjs
+      - name: Aggregate evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-public-baseline
+          path: runtime-results/browser-public-baseline.json
+          retention-days: 7
+          if-no-files-found: warn
