@@ -1,0 +1,29 @@
+name: Storefront live speed and buyer interactions
+on:
+  push:
+    branches:
+      - qa/storefront-final-speed
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_RELEASE: 45e392bf22e2a1e30c4612e422415f550b1f89d0
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright
+        run: npm ci --no-fund --no-audit --silent
+      - name: Measure cold Chrome pages, filters, pagination and product details
+        run: node tests/performance/storefront-final.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: storefront-final-speed
+          path: runtime-results/storefront-final/evidence.json
