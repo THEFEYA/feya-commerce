@@ -275,10 +275,12 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const productById=new Map(products.map(product=>[product.canonical_product_id,product]));
   const artImage=(image:ArtImage|undefined)=>{
     if(!image)return null;
+    const crop={objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX};
+    if(image.src!==undefined)return {imageUrl:image.src,alt:image.alt,...crop};
     const product=productById.get(image.productId);
     if(!product)return null;
     const url=image.galleryUrl||(image.which==='secondary'?product.secondary_image_url||product.primary_image_url:product.primary_image_url);
-    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX,alt:product?.primary_image_alt||''}:null;
+    return url?{imageUrl:url,alt:product.primary_image_alt||'',...crop}:null;
   };
   const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const look=art?.looks?.[entry.id];const image=artImage(look?.lowerImage||look?.image);return image?[[entry.id,image] as const]:[];}));
   const templateTiles:EditorialHeroTile[]=template?heroTiles.map(tile=>{
@@ -289,8 +291,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const base=override?.imageUrl||tile.imageUrl;
     const hoverOverride=entry?artImage(art?.looks?.[entry.id]?.hover):null;
     const hover=hoverOverride?.imageUrl||entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
-    // A new crop on a Headpieces cover must not also move its existing hover photo.
-    const hoverCrop=candidate.slug==='costume-headpieces'&&(override||hoverOverride)
+    // Keep the gallery hover independently framed when the cover has its own art.
+    const hoverCrop=art?.looks?.[tile.key]?.image?.src
+      ? {objectPosition:art.looks[tile.key].hover?.position??tile.objectPosition,zoom:hoverOverride?.zoom}
+      : candidate.slug==='costume-headpieces'&&(override||hoverOverride)
       ? {objectPosition:hoverOverride?.objectPosition??tile.objectPosition,zoom:hoverOverride?.zoom}
       : carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];

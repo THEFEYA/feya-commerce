@@ -6,6 +6,10 @@ const headpieces = 'edit-feather-and-crown-headpieces';
 const gold = 'edit-showgirl-sets-in-gold-and-silver';
 const fringe = 'edit-fringe-and-feathers-that-move';
 const colors = 'edit-mardi-gras-colors-purple-green-and-gold';
+const goldCarnivalPhoto = {
+  src: '/editorial/carnival-looks/gold-carnival-original.webp',
+  alt: 'Gold shoulder armor, bracers and a fringe skirt with a white cape at a carnival parade',
+} as const;
 
 export const CARNIVAL_PRESETS: Record<string, Partial<ShopFilters>> = {
   [headpieces]: {piece: ['Headpiece', 'Crown']},
@@ -19,14 +23,17 @@ export const CARNIVAL_ART: CollectionArt = {
   looks: {
     [headpieces]: {
       hover: {productId: p.redHeadpiece, position: '52% 2%', zoom: 1.48},
-      lowerImage: {productId: p.crown, position: '53% 10%', zoom: 1.09, shiftX: -7},
+      lowerImage: {productId: p.redHeadpiece, which: 'primary', position: '56% 4%', zoom: 1.04},
+      lowerPortraitOffsetX: -16,
       featuredProductIds: [p.goldBurlesque, p.redHeadpiece],
     },
     [gold]: {
       displayHeading: 'Gold Carnival Costumes',
       displayBody: 'Mirror-finish tops, gold armor and open skirts catch the light as you turn. Explore the gold looks for a parade or a stage entrance.',
+      image: {...goldCarnivalPhoto, position: '50% 5%'},
       hover: {productId: p.showgirl, which: 'secondary'},
-      lowerImage: {productId: p.showgirl, position: '57% 23%', zoom: 1.09, shiftX: -7},
+      lowerImage: {...goldCarnivalPhoto, position: '55% 8%'},
+      lowerPortraitOffsetX: -13,
       featuredProductIds: [p.goldGoddess, p.goldBurlesque],
     },
     [fringe]: {

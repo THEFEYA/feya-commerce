@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
 import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '../../lib/carnivalEditorial.ts';
 import {CARNIVAL_PATH,CARNIVAL_COLOR_LOOK,CARNIVAL_FRINGE_LOOK,CARNIVAL_GOLD_LOOK,CARNIVAL_PRODUCTS as p,carnivalPreviewProductIds} from '../../lib/carnivalLook.ts';
 import {defaultShopFilters,filterShopProducts,parseShopNavigation,catalogPageHref} from '../../lib/shopCatalogNavigation.ts';
@@ -43,7 +45,14 @@ test('Carnival shows four looks with two exact owner recommendations each and ke
   assert.equal(head.image,undefined);
   assert.equal(head.hover?.productId,p.redHeadpiece);
   assert.ok((head.hover?.zoom??0)>1);
-  assert.equal(gold.image,undefined);
+  assert.equal(head.lowerImage?.productId,p.redHeadpiece);
+  assert.equal(head.lowerImage?.which,'primary');
+  const original='/editorial/carnival-looks/gold-carnival-original.webp';
+  assert.equal(gold.image?.src,original);
+  assert.equal(gold.lowerImage?.src,original);
+  assert.equal(gold.hover?.productId,p.showgirl);
+  assert.equal(gold.hover?.which,'secondary');
+  assert.equal(createHash('sha256').update(readFileSync('public'+original)).digest('hex'),'d55de90ece56878715470daadea2746949d814008e8f732542c310d6020bf4c9');
   assert.equal(fringe.image,undefined);
   assert.equal(colors.image?.productId,p.wings);
   assert.equal(colors.lowerImage?.productId,p.wings);
@@ -51,7 +60,7 @@ test('Carnival shows four looks with two exact owner recommendations each and ke
     [p.goldBurlesque,p.redHeadpiece],[p.goldGoddess,p.goldBurlesque],
     [p.prideFeathers,p.goldGoddess],[p.goldRobot,p.pinkDrag],
   ]);
-  assert.ok(Object.values(CARNIVAL_ART.looks!).every(x=>(x.lowerImage?.shiftX??0)<0));
+  assert.ok(Object.values(CARNIVAL_ART.looks!).every(x=>(x.lowerPortraitOffsetX??x.lowerImage?.shiftX??0)<0));
   assert.deepEqual(CARNIVAL_ART.hiddenLooks,['edit-matching-looks-for-couples']);
   assert.deepEqual(Object.values(CARNIVAL_PRESETS),[{piece:['Headpiece','Crown']},{look:CARNIVAL_GOLD_LOOK},{look:CARNIVAL_FRINGE_LOOK},{look:CARNIVAL_COLOR_LOOK}]);
   assert.equal(new Set(CARNIVAL_FAQ.map(item=>item.q)).size,4);

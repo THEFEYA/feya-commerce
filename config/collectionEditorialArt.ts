@@ -6,7 +6,10 @@
  */
 import {MASK_PRODUCTS} from '../lib/costumeMasksLook.ts';
 
-export type ArtImage={productId:string;which?:'primary'|'secondary';galleryUrl?:string;position?:string;zoom?:number;shiftX?:number};
+type ArtSource =
+  | {productId:string;which?:'primary'|'secondary';galleryUrl?:string;src?:never;alt?:never}
+  | {src:`/editorial/${string}`;alt:string;productId?:never;which?:never;galleryUrl?:never};
+export type ArtImage=ArtSource & {position?:string;zoom?:number;shiftX?:number};
 export type CollectionArt={
   intro?:string;
   portrait?:ArtImage;
