@@ -34,10 +34,10 @@ const approved=[
   ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
   ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
   ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
+  ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
 ] as const;
 const visualReview=[
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
-  ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
 ] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]
