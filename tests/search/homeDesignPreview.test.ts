@@ -257,7 +257,7 @@ test('Futuristic Outfits replaces only the homepage Men’s Harnesses tile and u
  assert.match(future,/href:'\/shop\?style=Futuristic'/);
  assert.match(future,/cutout:'\/editorial\/home-couture\/futuristic-card-cutout-v1\.webp'/);
  assert.doesNotMatch(collections,/id:'mens-harnesses'/);
- assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,8);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,9);
  assert.match(css,/\.arcTile\[data-collection="futuristic-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/futuristic-card-cutout-v1.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -274,7 +274,7 @@ test('Burning Man Outfits retains its independent silhouette and full category l
  assert.match(bm,/label:'Burning Man Outfits',lines:\['Burning Man','Outfits'\]/);
  assert.match(bm,/href:'\/collections\/burning-man-outfits'/);
  assert.match(bm,/cutout:'\/editorial\/home-couture\/burning-man-card-cutout-v2\.webp'/);
- assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,8);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,9);
  assert.match(css,/\.arcTile\[data-collection="burning-man-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/burning-man-card-cutout-v2.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -287,16 +287,32 @@ test('Burning Man Outfits retains its independent silhouette and full category l
  assert.equal(projectOffset(offsetOf(0,5.01,10),3).opacity,0);
 });
 
-test('top carousel contains eight broad style and occasion categories in approved order',()=>{
+test('top carousel contains nine broad style and occasion categories in approved order',()=>{
  const source=readFileSync('app/home-design-preview/collections.ts','utf8');
- assert.deepEqual([...source.matchAll(/\{id:'([^']+)'/g)].map(m=>m[1]),['futuristic-outfits','go-go-dancer','drag-queen','stage-fashion','festival-outfits','rave-outfits','cyberpunk-outfits','burning-man-outfits']);
+ assert.deepEqual([...source.matchAll(/\{id:'([^']+)'/g)].map(m=>m[1]),['futuristic-outfits','go-go-dancer','drag-queen','stage-fashion','festival-outfits','rave-outfits','cyberpunk-outfits','burning-man-outfits','carnival-costumes']);
  for(const range of [1,2,3]){
-  for(let phase=0;phase<8;phase++){
-   assert.equal(Array.from({length:8},(_,i)=>projectOffset(offsetOf(i,phase,8),range)).filter(p=>p.opacity===1).length,range*2+1);
-   assert.equal(offsetOf(phase,(phase+1)%8,8),-1);
+  for(let phase=0;phase<9;phase++){
+   assert.equal(Array.from({length:9},(_,i)=>projectOffset(offsetOf(i,phase,9),range)).filter(p=>p.opacity===1).length,range*2+1);
+   assert.equal(offsetOf(phase,(phase+1)%9,9),-1);
   }
-  assert.equal(projectOffset(offsetOf(0,3.99,8),range).opacity,0);
-  assert.equal(projectOffset(offsetOf(0,4.01,8),range).opacity,0);
+  assert.equal(projectOffset(offsetOf(0,4.49,9),range).opacity,0);
+  assert.equal(projectOffset(offsetOf(0,4.51,9),range).opacity,0);
  }
- assert.equal(indexOfPhase(-1,8),7);assert.equal(indexOfPhase(8,8),0);
+ assert.equal(indexOfPhase(-1,9),8);assert.equal(indexOfPhase(9,9),0);
+});
+
+test('Carnival Costumes uses the approved independent alpha portrait and existing collection route',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const carnival=collections.split('\n').find(line=>line.includes("id:'carnival-costumes'"));
+ assert.ok(carnival);
+ assert.match(carnival,/label:'Carnival Costumes',lines:\['Carnival','Costumes'\]/);
+ assert.match(carnival,/href:'\/collections\/carnival-costumes'/);
+ assert.match(carnival,/cutout:'\/editorial\/home-couture\/carnival-card-cutout-v1\.webp'/);
+ assert.match(css,/\.arcTile\[data-collection="carnival-costumes"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/carnival-card-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,175554);
+ assert.ok(asset.includes(Buffer.from('ALPH')));
 });

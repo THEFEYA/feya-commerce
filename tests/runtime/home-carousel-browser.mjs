@@ -10,7 +10,7 @@ const script=[
  'const ARC_ANGLE='+ARC_ANGLE+';const ARC_FRONT_SCALE='+ARC_FRONT_SCALE+';',
  offsetOf.toString(),projectOffset.toString(),easeArc.toString(),rangeForWidth.toString(),projectDepthAppearance.toString(),
  `const arc=document.querySelector('.arc'),track=document.querySelector('.arcTrack');
- for(let i=0;i<8;i++){
+ for(let i=0;i<9;i++){
   const tile=document.createElement('a');tile.className='arcTile';tile.dataset.index=i;
   tile.dataset.collection=i===1?'futuristic-outfits':'tile-'+i;
   tile.dataset.cutout=i===1?'true':'false';
@@ -20,12 +20,12 @@ const script=[
  window.draw=(phase)=>{
   const range=rangeForWidth(innerWidth);
   for(const [i,tile] of [...track.children].entries()){
-   const d=offsetOf(i,phase,8),p=projectOffset(d,range),a=projectDepthAppearance(d,range);
+   const d=offsetOf(i,phase,9),p=projectOffset(d,range),a=projectDepthAppearance(d,range);
    for(const [key,value] of Object.entries({'--x':p.x,'--y':p.y,'--s':p.scale,'--tone':'#9a7444','--rest-light':a.light,'--hover-light':a.hoverLight,'--hover-boost':a.hoverScale,'--figure-boost':a.figureScale,'--photo-boost':a.photoScale,'--rest-reflection':a.reflection,'--hover-reflection':a.hoverReflection}))tile.style.setProperty(key,value);
    tile.style.opacity=p.opacity;
    tile.style.zIndex=Math.max(1,50-Math.round(Math.abs(d)*8));
-   tile.dataset.offset=offsetOf(i,Math.round(phase),8);
-   tile.dataset.front=i===((Math.round(phase)%8)+8)%8?"true":"false";
+   tile.dataset.offset=offsetOf(i,Math.round(phase),9);
+   tile.dataset.front=i===((Math.round(phase)%9)+9)%9?"true":"false";
    if(p.opacity>=.85)tile.removeAttribute('aria-hidden');else tile.setAttribute('aria-hidden','true');
   }
  };
@@ -59,7 +59,7 @@ try {
   assert.ok(Math.abs(left.y-right.y)<.2,'symmetrical ellipse');
   assert.ok(center.y-left.y>20,'center must be lower');
   assert.ok(center.w>left.w*1.35,'center must be closer/larger');
-  const wraps=await page.evaluate(()=>[3.99,4.01,7,8,-1].map(phase=>{window.draw(phase);return window.snapshot();}));
+  const wraps=await page.evaluate(()=>[4.49,4.51,8,9,-1].map(phase=>{window.draw(phase);return window.snapshot();}));
   assert.equal(wraps[0][0].opacity,0,'back wrap hidden before crossing');
   assert.equal(wraps[1][0].opacity,0,'back wrap hidden after crossing');
   for(const frame of wraps.slice(2))assert.equal(frame.filter(t=>t.opacity>.99).length,2*range+1);

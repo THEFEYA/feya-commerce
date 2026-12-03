@@ -261,6 +261,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
+    // Owner-approved carnival art: local transparent portrait, independent of the catalog and other collections.
+    if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
     if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
     const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));

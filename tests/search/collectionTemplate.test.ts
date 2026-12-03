@@ -73,3 +73,12 @@ test('Shoulder Armor uses the owner-approved gold smiling waist-up hero and reta
   const silver=readFileSync('public/editorial/shoulder-hero-preview/hero-static-approved.webp');
   assert.equal(createHash('sha1').update('blob '+silver.length+'\0').update(silver).digest('hex'),'9cf1c146a19e743f4d44292c2951bc1cd41ab1bc');
 });
+
+test('Carnival Costumes has a route-specific approved transparent hero while preserving the shared template',()=>{
+ assert.match(page,/if\(candidate\.slug==='carnival-costumes'\)return \{imageUrl:'\/editorial\/home-couture\/carnival-hero-cutout-v1\.webp',[^\n]*cutout:true\};/);
+ const asset=readFileSync('public/editorial/home-couture/carnival-hero-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,195986);
+ assert.ok(asset.includes(Buffer.from('ALPH')));
+});
