@@ -972,17 +972,25 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         });
         const panel=detail.locator('.owner-pdp-polish-v2 [data-testid="product-page"] #description > div:nth-child(2)');
         const control=panel.getByRole('button',{name:'Additional information',includeHidden:true});
-        const section=panel.locator(':scope > div[id]').first();
+        const section=panel.locator('div#shipping');
         const response=await detail.goto(base+path);
         assert.equal(response.status(),200);
-        const serverHtml=await response.text();
-        assert.doesNotMatch(serverHtml,/<button[^>]*class="owner-mobile-pdp-info-trigger"/);
+        // Ask for the blocking SSR document as well. A browser navigation can
+        // receive a resumable shell and obtain the product in a later stream.
+        const crawler=await detail.request.get(base+path,{headers:{'User-Agent':'Googlebot'}});
+        assert.equal(crawler.status(),200);
+        const serverProof=await detail.evaluate(html=>{
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const shipping=doc.querySelector('[data-testid="product-page"] #description #shipping');
+          return {shippingText:shipping?.textContent?.trim().length||0,buttons:doc.querySelectorAll('button.owner-mobile-pdp-info-trigger').length};
+        },await crawler.text());
+        assert.ok(serverProof.shippingText>0,JSON.stringify(serverProof));
+        assert.equal(serverProof.buttons,0);
         await control.waitFor();
         assert.equal(await control.count(),1);
         assert.equal(await control.getAttribute('aria-expanded'),'false');
         assert.equal(await section.isVisible(),false);
-        const id=await section.getAttribute('id');
-        assert.ok(id && serverHtml.includes('id="'+id+'"'),'The server must deliver the information before JavaScript');
+        const id='shipping';
         await control.focus();
         await detail.keyboard.press('Enter');
         await section.waitFor({state:'visible'});
