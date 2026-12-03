@@ -30,13 +30,13 @@ jobs:
           else
             npx --no-install playwright install --with-deps chromium
           fi
-      - name: Three targeted read-only diagnostic navigations
-        run: node tests/runtime/perf-browser-targeted-diagnostics.mjs
+      - name: One exact-build hydration breakpoint diagnostic
+        run: node tests/runtime/perf-browser-hydration-fiber.mjs
       - name: Aggregate evidence only
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-targeted-diagnostics
-          path: runtime-results/browser-targeted-diagnostics.json
+          name: browser-hydration-fiber
+          path: runtime-results/browser-hydration-fiber.json
           retention-days: 7
           if-no-files-found: warn
