@@ -19,8 +19,8 @@ test('collections other than Shoulder Armor render the shared editorial template
   // Hero tiles and lower panels open the same filtered catalog (one preset map).
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
   assert.match(page,/presets=\{templatePresets\}/);
-  // Curated presets: AND across groups, scope as the first check, fallback below two pieces.
-  assert.match(page,/if\(carnivalOwner \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
+  // Carnival and Masks keep exact owner selections even when a group becomes small.
+  assert.match(page,/if\(carnivalOwner \|\| costumeMasks \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
   assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);
 });
 

@@ -16,8 +16,8 @@ test('embedded ShopClient preserves membership scope and only filters the suppli
   const source = readFileSync('components/ShopClient.tsx','utf8');
   assert.match(source,/embedded = false/);
   assert.match(source,/filterShopProducts\(products, deferredFilters\)/);
-  // The two owner collections mirror their filters only within their own route.
-  assert.ok(source.includes('catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview)'));
+  // Saved looks mirror their filters only within the matching collection.
+  assert.ok(source.includes('catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview) || catalogPath === COSTUME_MASKS_PATH'));
   assert.ok(source.includes("if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;"));
   assert.ok(source.includes('syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters)'));
   assert.doesNotMatch(source,/fetch\(|supabase/i);

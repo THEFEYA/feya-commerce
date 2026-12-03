@@ -1,6 +1,7 @@
 import type {StorefrontProduct} from './types.ts';
 import {FESTIVAL_SKIRTS_PATH, SCULPTURAL_SKIRTS_LABEL, SCULPTURAL_SKIRTS_LOOK, matchesFestivalSkirtsLook} from './festivalSkirtsLook.ts';
 import {CARNIVAL_COLOR_LABEL, CARNIVAL_COLOR_LOOK, CARNIVAL_FRINGE_IDS, CARNIVAL_FRINGE_LABEL, CARNIVAL_FRINGE_LOOK, CARNIVAL_GOLD_LOOK, CARNIVAL_PATH} from './carnivalLook.ts';
+import {COSTUME_MASK_LOOKS, COSTUME_MASKS_PATH} from './costumeMasksLook.ts';
 
 const carnivalColors = new Set(['Purple', 'Green', 'Blue', 'Pink', 'Red', 'Holographic']);
 
@@ -9,6 +10,7 @@ function photoColors(product: StorefrontProduct) {
 }
 
 const looks = {
+  ...COSTUME_MASK_LOOKS,
   [SCULPTURAL_SKIRTS_LOOK]: {
     path: FESTIVAL_SKIRTS_PATH, label: SCULPTURAL_SKIRTS_LABEL,
     matches: (product: StorefrontProduct) => matchesFestivalSkirtsLook(product.canonical_product_id, SCULPTURAL_SKIRTS_LOOK),
@@ -33,7 +35,7 @@ const looks = {
 export type CollectionSavedLook = keyof typeof looks;
 
 export function hasCollectionSavedLooks(path?: string) {
-  return path === FESTIVAL_SKIRTS_PATH || path === CARNIVAL_PATH;
+  return path === FESTIVAL_SKIRTS_PATH || path === CARNIVAL_PATH || path === COSTUME_MASKS_PATH;
 }
 
 export function isSavedLookForPath(value: string, path?: string): value is CollectionSavedLook {

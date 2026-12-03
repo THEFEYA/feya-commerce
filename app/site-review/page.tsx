@@ -31,9 +31,9 @@ const approved=[
   ['Cosplay Costumes','/collections/cosplay-costumes','Дизайн согласован'],
   ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
   ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
+  ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
 ] as const;
 const visualReview=[
-  ['Costume Masks','/collections/costume-masks','Дополнительная визуальная доработка'],
   ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
   ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],

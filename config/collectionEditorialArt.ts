@@ -4,6 +4,8 @@
  * photos are referenced; `zoom` crops in from `position` (e.g. waist-up to show
  * a top). Replace an entry with editorial art later without touching code.
  */
+import {MASK_PRODUCTS} from '../lib/costumeMasksLook.ts';
+
 export type ArtImage={productId:string;which?:'primary'|'secondary';galleryUrl?:string;position?:string;zoom?:number;shiftX?:number};
 export type CollectionArt={
   intro?:string;
@@ -15,6 +17,31 @@ export type CollectionArt={
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
+  'costume-masks':{
+    intro:'Sculpted animal masks and angular warrior facepieces are made for festival stages and masquerade balls. Many are styled with a matching corset, skirt or armor. Each listing shows which pieces you can order.',
+    portrait:{productId:MASK_PRODUCTS.bunnyPortrait,position:'50% 18%'},
+    hiddenLooks:['edit-mirror-bunny-masks','edit-futuristic-masks-for-carnival-and-parties'],
+    looks:{
+      'edit-gold-cat-and-bunny-masks':{
+        displayHeading:'Animal Masquerade Masks',
+        displayBody:'Tall mirrored rabbit ears and a sculpted gold cat mask frame the face. Wear them with a fitted corset or matching top for a masquerade ball or festival set.',
+        image:{productId:MASK_PRODUCTS.goldCat,position:'50% 12%'},
+        hover:{productId:MASK_PRODUCTS.goldBunny,position:'50% 12%'},
+        lowerImage:{productId:MASK_PRODUCTS.goldCat,position:'76% 14%',zoom:1.13},
+        lowerPortraitOffsetX:-11,
+        featuredProductIds:[MASK_PRODUCTS.brokenMirrorBunny,MASK_PRODUCTS.goldBunny],
+      },
+      'edit-warrior-masks-for-desert-festivals':{
+        displayHeading:'Cyberpunk Warrior Masks',
+        displayBody:'Angular face armor, a black hood and red-lens goggles give these looks their sci-fi character. Find a mask to wear with layered shoulders or a matching skirt and top.',
+        image:{productId:MASK_PRODUCTS.whiteWarrior,position:'50% 12%'},
+        hover:{productId:MASK_PRODUCTS.blackWarrior,position:'50% 12%'},
+        lowerImage:{productId:MASK_PRODUCTS.whiteWarrior,position:'87% 12%',zoom:1.25},
+        lowerPortraitOffsetX:-17,
+        featuredProductIds:[MASK_PRODUCTS.blackWarrior,MASK_PRODUCTS.goldGoggles],
+      },
+    },
+  },
   'costume-headpieces':{
     intro:'Our costume headpieces include horns, showgirl headdresses, fantasy crowns and carnival masks. Most are designed with a matching bodysuit, top or skirt, and each product page shows whether the headpiece can be ordered on its own. Each piece is made to order.',
     portrait:{productId:'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b',position:'50% 12%'}, // Bodysuit Halloween Costume for Women

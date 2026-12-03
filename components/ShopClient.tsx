@@ -8,6 +8,7 @@ import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
 import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
 import {CARNIVAL_PATH} from '@/lib/carnivalLook';
+import {COSTUME_MASKS_PATH} from '@/lib/costumeMasksLook';
 import {savedLookLabel,type CollectionSavedLook} from '@/lib/collectionSavedLooks';
 import {
   AUDIENCES,
@@ -455,7 +456,7 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
-  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview);
+  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview) || catalogPath === COSTUME_MASKS_PATH;
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);

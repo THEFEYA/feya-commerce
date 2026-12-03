@@ -24,6 +24,7 @@ import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditori
 import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '@/lib/festivalSkirtsEditorial';
 import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
 import {CARNIVAL_PATH} from '@/lib/carnivalLook';
+import {COSTUME_MASKS_PATH,costumeMaskStyles} from '@/lib/costumeMasksLook';
 import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '@/lib/carnivalEditorial';
 import {isSavedLookForPath,savedLookLabel} from '@/lib/collectionSavedLooks';
 import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
@@ -177,11 +178,13 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // additional invariant, not a removable customer filter (Piece uses OR).
   const burningManOwner=candidate.slug==='burning-man-outfits';
   const festivalSkirtsOwner='/collections/'+candidate.slug===FESTIVAL_SKIRTS_PATH;
-  const products=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
+  const path=`/collections/${candidate.slug}`;
+  const costumeMasks=path===COSTUME_MASKS_PATH;
+  const members=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
+  const products=costumeMasks?members.map(costumeMaskStyles):members;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
-  const path=`/collections/${candidate.slug}`;
   const filteredProducts=filterShopProducts(products,navigation.filters);
   if(navigation.page>Math.max(1,Math.ceil(filteredProducts.length/SHOP_PAGE_SIZE)))notFound();
   const canonicalPath=catalogPageHref(navigation.page,navigation.filters,path);
@@ -261,7 +264,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         if(key==='look'&&typeof values==='string'&&isSavedLookForPath(values,path))filters.look=values;
         else if(Array.isArray(values))(filters as unknown as Record<string,string[]>)[key]=[...values];
       }
-      if(carnivalOwner || filterShopProducts(products,filters).length>=2){
+      if(carnivalOwner || costumeMasks || filterShopProducts(products,filters).length>=2){
         const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[savedLookLabel(filters.look)]:[])];
         return [entry.id,{href:`${catalogPageHref(1,filters,path)}#catalog`,filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...applied])]}];
       }
@@ -292,13 +295,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       : carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
     const pieceCount=`${count} pieces`;
-    const presetSub=carnivalOwner&&preset?.filters.look
+    const presetSub=(carnivalOwner||costumeMasks)&&preset?.filters.look
       ? pieceCount
       : [...(shownLabels.length?shownLabels:preset?.labels||[]),pieceCount].join(' · ');
     const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?presetSub:`${entry.picks.length} curated picks`;
     const configured=(art?.looks?.[tile.key]?.split||[]).map(artImage).filter((image):image is NonNullable<typeof image>=>Boolean(image));
     const pickImages=(entry?.picks||[]).filter(pick=>pick.imageUrl).map(pick=>({imageUrl:pick.imageUrl!,objectPosition:'50% 18%'}));
-    const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
+    // Both wide Masks tiles keep their original changing photographs.
+    const split=costumeMasks?null:configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
     // Preserve the previously owner-approved Rave Outfits pair reversal only on that route.
     const swap=raveOutfits&&Boolean(hover);
     const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:override?.alt||tile.imageAlt;
@@ -320,6 +324,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
   const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>(!burningManOwner||!['skirt','skirts'].includes(label.trim().toLowerCase()))&&!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
+    if(costumeMasks&&(label==='Gold'||label==='Silver')){
+      // Shop starts with photographed colors, even for a single matching item.
+      return {label,href:catalogPageHref(1,{...defaultShopFilters(),color:[label]},path)+'#catalog'};
+    }
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
