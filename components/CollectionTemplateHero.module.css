@@ -54,14 +54,30 @@
 .photoFigure{overflow:hidden;mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}
 .photoFigure .portrait{object-fit:cover;filter:saturate(.96) contrast(1.03)}
 .zoomBox{position:absolute;inset:0}
-/* The cat's upper ear reaches the edge of the source photo. Extend the dark
- * studio background into the small inset above this cover. */
+/* The mask portraits fill their panels. Keep the faces in daylight and the
+ * captions together along the lower edge. The gold cat needs a little headroom. */
+.compactPair .photo{width:100%;mask-image:none;-webkit-mask-image:none}
+.compactPair .pictures::after{
+  background:linear-gradient(180deg,transparent 38%,rgba(13,10,12,.12) 53%,rgba(13,10,12,.78) 81%,#100d10 100%);
+}
 .compactPair .s0 .baseImage{background-color:#0b0b0d}
+.compactPair .tileText{
+  left:11%;right:16%;bottom:8%;width:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:7px 10px;
+}
+.compactPair .s1 .tileText{right:8%}
+.compactPair .tileText span{font-size:clamp(20px,1.8vw,32px);line-height:1.04}
+.compactPair .tileText small{grid-column:1;font-size:clamp(8px,.64vw,11px);letter-spacing:.13em}
+.compactPair .tileText svg{grid-column:2;grid-row:1 / 3;align-self:end;margin:0;width:17px;height:17px}
 @media(min-width:900px){
-  .compactPair .tile{top:50%;height:46%;transform:translateY(-50%)}
+  .compactPair .tile{top:5%;height:90%}
 }
 @media(max-width:899px){
-  .compactPair .tile{height:clamp(108px,21vw,155px);aspect-ratio:auto}
+  .compactPair .tile{height:clamp(170px,42vw,265px);aspect-ratio:auto}
+  .compactPair .tileText,.compactPair .s1 .tileText{left:8%;right:8%;bottom:8%;gap:5px 4px}
+  .compactPair .tileText span{font-size:clamp(16px,2.7vw,23px)}
+  .compactPair .tileText small{font-size:8px;letter-spacing:.08em}
+  .compactPair .tileText svg{width:13px;height:13px}
 }
 /* Wide tile with two photos and a thin gold diagonal seam. */
 .tile[data-slant=wide] .splitPhoto{width:64%}
@@ -111,3 +127,20 @@
 }
 @media(max-width:480px){.wrap{padding-inline:10px}.copy{padding:20px 8px 15px;min-height:295px;width:62%}.copy h1{font-size:calc(39px * var(--fit,1));line-height:.92}.intro,.hero[data-long-lead] .intro{font-size:11px}.figure,.photoFigure{left:43%;width:62%;height:295px}.tileText span{font-size:13px}.tileText small{font-size:6px}.tileText{gap:3px}.chips a,.chips span{padding:4px 6px}.tiles{gap:5px;margin-inline:5px}}
 @media(prefers-reduced-motion:reduce){.photo img,.frame,.cta,.more summary,.more summary svg{transition:none!important}.tile:hover .hoverImage,.tile:focus-visible .hoverImage,.tile:hover .baseImage,.tile:focus-visible .baseImage{transform:none}}
+
+/* Alternate art direction for the side-by-side design review. */
+@media(min-width:900px){
+  .hero:target .photoFigure{left:28%;width:30%}
+  .hero:target .compactPair .tile{left:59.6%;width:38.9%;top:5%;height:44%}
+  .hero:target .compactPair .s1{left:57.6%;width:40.9%;top:51%}
+  .hero:target .compactPair .photo{
+    width:66%;mask-image:linear-gradient(90deg,transparent,#000 29%);
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 29%);
+  }
+  .hero:target .compactPair .pictures::after{
+    background:linear-gradient(90deg,#100e10 8%,rgba(15,13,16,.91) 27%,rgba(15,13,16,.22) 50%,transparent 68%);
+  }
+  .hero:target .compactPair .tileText{left:12%;right:auto;width:45%;bottom:18%;gap:7px;display:flex}
+  .hero:target .compactPair .tileText span{font-size:clamp(18px,1.55vw,26px)}
+  .hero:target .compactPair .tileText svg{align-self:flex-start;width:14px;height:14px}
+}

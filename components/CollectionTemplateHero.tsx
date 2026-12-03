@@ -59,6 +59,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
   const shown=tiles.slice(0,4);
   const paired=compactPair&&shown.length===2;
   const layout=slots(shown.length,paired);
+  const pairedImageSizes='(max-width: 899px) 50vw, (max-width: 1920px) 28vw, 538px';
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=split?.[1]||intro;
   // A long first sentence is shown in three lines; the disclosure then carries
@@ -67,7 +68,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
   const rest=longLead?intro:split?.[2]||'';
   const fit=titleFit(title);
   return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-template-hero">
-    <div className={styles.hero} data-long-lead={longLead?'true':undefined}>
+    <div className={styles.hero} id={paired?'mask-layout-stacked':undefined} data-long-lead={longLead?'true':undefined}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
         <clipPath id="feya-ed-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>
@@ -103,9 +104,9 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
                   <svg className={styles.seam} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="55" y1="0" x2="45" y2="100" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke"/></svg>
                 </div>:<div className={styles.photo}>
                   <div className={styles.zoomBox} style={zoomStyle(tile.zoom,tile.objectPosition)}>
-                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={paired?pairedImageSizes:tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
                   </div>
-                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={tile.hoverCrop?.zoom&&tile.hoverCrop.zoom>=1.5?'(max-width: 899px) 60vw, 32vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.zoom?tile.hoverCrop.objectPosition:undefined}} loading="lazy"/>:null}
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={paired?pairedImageSizes:tile.hoverCrop?.zoom&&tile.hoverCrop.zoom>=1.5?'(max-width: 899px) 60vw, 32vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.zoom?tile.hoverCrop.objectPosition:undefined}} loading="lazy"/>:null}
                 </div>}
               </div>
               <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>
