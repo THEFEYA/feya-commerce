@@ -33,7 +33,7 @@ test('collection arc links only to existing collections and shop facets',()=>{
  const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
  const hrefs=[...collections.matchAll(/href:'([^']+)'/g)].map(m=>m[1]);
  assert.ok(hrefs.length>=7);
- for(const href of hrefs)assert.match(href,/^\/(collections\/[a-z-]+|shop\?(dance|performance)=[A-Za-z%0-9-]+)$/,href);
+ for(const href of hrefs)assert.match(href,/^\/(collections\/[a-z-]+|shop\?(dance|performance|style)=[A-Za-z%0-9-]+)$/,href);
  assert.match(collections,/HOME_COLLECTION_START='go-go-dancer'/);
 });
 
@@ -245,5 +245,22 @@ test('Stage & Fashion uses independent alpha portrait and scoped red velvet tona
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
  assert.equal(asset.subarray(8,12).toString(),'WEBP');
  assert.equal(asset.length,136360);
+ assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});
+
+test('Futuristic Outfits replaces only the homepage Men’s Harnesses tile and uses the existing style filter',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const future=collections.split('\n').find(line=>line.includes("id:'futuristic-outfits'"));
+ assert.ok(future);
+ assert.match(future,/href:'\/shop\?style=Futuristic'/);
+ assert.match(future,/cutout:'\/editorial\/home-couture\/futuristic-card-cutout-v1\.webp'/);
+ assert.doesNotMatch(collections,/id:'mens-harnesses'/);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,9);
+ assert.match(css,/\.arcTile\[data-collection="futuristic-outfits"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/futuristic-card-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,155542);
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
