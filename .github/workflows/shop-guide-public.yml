@@ -1,0 +1,42 @@
+name: Public mobile photographs, buyer guide and cart before and after the Shop change
+on:
+  push:
+    branches:
+      - qa/shop-guide-public
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright
+        run: npm ci --no-fund --no-audit --silent
+      - name: Check existing production and measure baseline
+        run: node tests/performance/shop-guide-public.mjs before
+      - name: Publish baseline evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-guide-public-before
+          path: runtime-results/shop-guide-public/before.json
+          if-no-files-found: error
+      - name: Wait for approved PR and public domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tests/performance/shop-guide-public.mjs wait
+      - name: Check released production and compare on the same runner
+        run: node tests/performance/shop-guide-public.mjs after
+      - name: Publish evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-guide-public-results
+          path: runtime-results/shop-guide-public/
+          if-no-files-found: ignore
