@@ -274,6 +274,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
+    // Owner-selected exact V19 Home carousel silhouette; only Burning Man changes.
+    if(candidate.slug==='burning-man-outfits')return {imageUrl:'/editorial/home-couture/burning-man-card-cutout-v2.webp',imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
     if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
     const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
