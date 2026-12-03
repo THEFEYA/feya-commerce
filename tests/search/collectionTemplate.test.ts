@@ -43,6 +43,8 @@ test('EDC keeps its two color looks and moves their existing portraits to the le
   const holo='edit-holographic-sets-that-catch-the-lights';
   const glam='edit-gold-and-silver-sets-for-a-glam-look';
   assert.deepEqual(shown,[holo,glam]);
+  assert.ok(page.includes('showCatalogLink={!edcOutfits}'));
+  assert.ok(hero.includes('{showCatalogLink&&<a className={styles.cta}'));
   assert.deepEqual(COLLECTION_LOOK_PRESETS['edc-outfits'],{[holo]:{color:['Holographic']},[glam]:{color:['Gold','Silver']}});
   for(const id of shown){
     assert.ok((art.looks?.[id]?.lowerPortraitOffsetX??0)<0);

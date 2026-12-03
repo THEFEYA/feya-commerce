@@ -55,7 +55,7 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact'}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact';showCatalogLink?:boolean}){
   const shown=tiles.slice(0,4);
   const paired=Boolean(pairLayout)&&shown.length===2;
   const layout=slots(shown.length,paired);
@@ -90,7 +90,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
         <div className={styles.eyebrow}>{eyebrow}</div>
         <h1 style={{['--fit' as string]:fit}}>{title}</h1>
         <p className={styles.intro}>{lead}</p>
-        <a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>
+        {showCatalogLink&&<a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>}
         {chips.length?<nav className={styles.chips} aria-label="Collection themes">{chips.map(c=>c.href?<Link key={c.label} href={c.href} prefetch={false}>{c.label}</Link>:<span key={c.label}>{c.label}</span>)}</nav>:null}
       </div>
       <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}${paired?' '+styles.compactPair:''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
