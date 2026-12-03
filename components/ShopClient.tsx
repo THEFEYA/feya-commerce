@@ -493,7 +493,7 @@ export function ShopClient({
     if (nextSearch) setSearch(nextSearch);
   }, [navigation, initialNavigation, embedded]);
 
-  const filters = useMemo(
+  const filters = useMemo<ShopFilters>(
     () => ({
       piece,
       part,
@@ -511,7 +511,7 @@ export function ShopClient({
       effect,
       search,
       sort,
-      ...(look?{look}:{}),
+      look,
     }),
     [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look],
   );
