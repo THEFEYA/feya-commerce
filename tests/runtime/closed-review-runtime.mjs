@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { prepareReviewPresentation } from '../../lib/searchReviewPresentation.ts';
+import { PUBLIC_V13_BRANCH, PUBLIC_V13_PROJECT } from '../../lib/approvedV13Presentation.ts';
 
 export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
@@ -953,6 +954,56 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         observed.push(metrics);
       }
       report.release_lab_asset_budget={budgets,observed,note:'CI regression guard only; not field Core Web Vitals.'};
+    });
+
+    await check('The V13 PDP hydrates its own information panel and keeps mobile and desktop controls usable',async()=>{
+      await stop();
+      await start({VERCEL:'1',VERCEL_PROJECT_ID:PUBLIC_V13_PROJECT,VERCEL_GIT_COMMIT_REF:PUBLIC_V13_BRANCH});
+      const context=await browser.newContext({storageState:await ownerPage.context().storageState(),viewport:{width:390,height:844}});
+      try{
+        const detail=await context.newPage();
+        const pageErrors=[];
+        detail.on('pageerror',error=>pageErrors.push(error.message));
+        await detail.route('**/*',route=>{
+          const type=route.request().resourceType();
+          if(type==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"/>'});
+          if(type==='media')return route.abort();
+          return route.continue();
+        });
+        const panel=detail.locator('.owner-pdp-polish-v2 [data-testid="product-page"] #description > div:nth-child(2)');
+        const control=panel.getByRole('button',{name:'Additional information',includeHidden:true});
+        const section=panel.locator(':scope > div[id]').first();
+        const response=await detail.goto(base+path);
+        assert.equal(response.status(),200);
+        const serverHtml=await response.text();
+        assert.doesNotMatch(serverHtml,/<button[^>]*class="owner-mobile-pdp-info-trigger"/);
+        await control.waitFor();
+        assert.equal(await control.count(),1);
+        assert.equal(await control.getAttribute('aria-expanded'),'false');
+        assert.equal(await section.isVisible(),false);
+        const id=await section.getAttribute('id');
+        assert.ok(id && serverHtml.includes('id="'+id+'"'),'The server must deliver the information before JavaScript');
+        await control.focus();
+        await detail.keyboard.press('Enter');
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.keyboard.press('Space');
+        await section.waitFor({state:'hidden'});
+        await detail.evaluate(id=>{location.hash=id;},id);
+        await section.waitFor({state:'visible'});
+        await detail.reload();
+        await control.waitFor();
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.setViewportSize({width:1440,height:900});
+        await detail.goto(base+release.entries[1].copy.metadata.canonical_path);
+        await control.waitFor({state:'attached'});
+        assert.equal(await control.count(),1);
+        assert.equal(await control.isVisible(),false);
+        assert.equal(await section.isVisible(),true);
+        assert.deepEqual(pageErrors,[]);
+        report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
+      }finally{await context.close();}
     });
 
     await check('Mistaken production/index flags cannot expose a closed release or populate sitemap',async()=>{

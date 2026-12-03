@@ -24,7 +24,7 @@ test('V13 responsive shell preserves original product, SEO, legal and money trut
  assert.ok(template.includes('OwnerShopFooterPreview'));
  assert.ok(css.includes('thefeya-approved-logo-transparent.webp'));
  assert.ok(css.includes('collection-related-links'));
- assert.ok(pdp.includes('OwnerPdpMobileInfoToggle'));
+ assert.ok(pdp.includes('<OwnerPdpMobileInfoScope>{children}</OwnerPdpMobileInfoScope>'));
  assert.ok(pdpCss.includes(':has(> .owner-mobile-pdp-info-trigger) > div'));
  assert.ok(cart.includes('isApprovedV13Presentation(process.env)'));
  assert.ok(cart.includes('robots:{index:false,follow:false}'));
