@@ -6,6 +6,7 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { ProductCard } from '@/components/ProductCard';
 import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
+import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LABEL,type FestivalSkirtsLook} from '@/lib/festivalSkirtsLook';
 import {
   AUDIENCES,
   BODY_AREA_TREE,
@@ -450,6 +451,7 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
+  const [look,setLook]=useState<FestivalSkirtsLook|undefined>(catalogPath===FESTIVAL_SKIRTS_PATH?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -504,22 +506,24 @@ export function ShopClient({
       effect,
       search,
       sort,
+      ...(look?{look}:{}),
     }),
-    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort],
+    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look],
   );
 
   useEffect(() => {
-    if (navigation || embedded || typeof window==='undefined') return;
-    const baseHref=shopPageHref(1,filters);
+    if (navigation || (embedded&&catalogPath!==FESTIVAL_SKIRTS_PATH) || typeof window==='undefined') return;
+    const baseHref=catalogPath===FESTIVAL_SKIRTS_PATH?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters);
     const target=new URL(baseHref,window.location.origin);
     const current=new URLSearchParams(window.location.search);
     for (const [key,value] of current.entries()) {
       if (isShopTrackingParam(key)) target.searchParams.append(key,value);
     }
-    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'');
-    const currentHref=window.location.pathname+window.location.search;
+    const hash=catalogPath===FESTIVAL_SKIRTS_PATH?window.location.hash:'';
+    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'')+hash;
+    const currentHref=window.location.pathname+window.location.search+hash;
     if (nextHref!==currentHref) window.history.replaceState(window.history.state,'',nextHref);
-  }, [navigation, embedded, filters]);
+  }, [navigation, embedded, filters, catalogPath]);
 
   const deferredFilters = useDeferredValue(filters);
   const filtered = useMemo(() => filterShopProducts(products, deferredFilters), [products, deferredFilters]);
@@ -557,7 +561,7 @@ export function ShopClient({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort]);
+  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look]);
 
   const visibleProducts = navigation
     ? filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -582,6 +586,7 @@ export function ShopClient({
     setEffect([]);
     setSearch('');
     setSort(SORTS[0]);
+    setLook(undefined);
   };
 
   const activeCount =
@@ -597,7 +602,7 @@ export function ShopClient({
     audience.length +
     material.length +
     effect.length +
-    Number(Boolean(search));
+    Number(Boolean(search)) + Number(Boolean(look));
 
   const panelProps: FilterPanelProps = {
     filters,
@@ -623,6 +628,7 @@ export function ShopClient({
   };
 
   const activeChips = [
+    ...(look?[{key:'look:'+look,label:SCULPTURAL_SKIRTS_LABEL,remove:()=>setLook(undefined)}]:[]),
     ...audience.map((value) => ({ key: `audience:${value}`, label: value, remove: () => setAudience((current) => current.filter((item) => item !== value)) })),
     ...part.map((value) => ({ key: `part:${value}`, label: value, remove: () => setPart((current) => current.filter((item) => item !== value)) })),
     ...piece.map((value) => ({ key: `piece:${value}`, label: value, remove: () => setPiece((current) => current.filter((item) => item !== value)) })),

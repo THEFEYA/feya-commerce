@@ -20,6 +20,8 @@ import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
 import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditorialArt';
+import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '@/lib/festivalSkirtsEditorial';
+import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LABEL} from '@/lib/festivalSkirtsLook';
 import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
 import burningManArtStyles from './burningManOwnerArt.module.css';
@@ -57,7 +59,7 @@ export async function generateMetadata({params,searchParams}:PageProps):Promise<
   if(!candidate)return {title:'Collection not found',robots:{index:false,follow:true}};
 
   const path=`/collections/${candidate.slug}`;
-  const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
+  const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:path});
   const canonicalPath=navigation?catalogPageHref(navigation.page,navigation.filters,path):path;
   const [metadata,robots]=await Promise.all([
     readSearchLandingMetadata(slug),
@@ -149,7 +151,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Request URL state resolves inside Suspense. The governed page version and
   // full collection membership keep the existing shared persistent cache.
   const params=await searchParams;
-  const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
+  const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:'/collections/'+slug});
   if(!navigation)notFound();
   const release=await readCachedSearchLandingRelease(slug);
   if(!release)notFound();
@@ -160,6 +162,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Immutable release membership is the outer bound; a Shoulder facet is an
   // additional invariant, not a removable customer filter (Piece uses OR).
   const burningManOwner=candidate.slug==='burning-man-outfits';
+  const festivalSkirtsOwner='/collections/'+candidate.slug===FESTIVAL_SKIRTS_PATH;
   const products=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
@@ -179,10 +182,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const art=burningManOwner?BURNING_MAN_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
+  const art=burningManOwner?BURNING_MAN_OWNER_ART:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
   const raveOutfits=candidate.slug==='rave-outfits';
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
-  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):entry).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
+  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
     const look=art?.looks?.[entry.id];
     return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;
@@ -234,15 +237,18 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // (AND across groups, the collection scope shown as a permanent first check);
   // a curated preset with fewer than two pieces falls back to the derived filter.
   const scopeLabel=burningManOwner?'Burning Man':COLLECTION_SCOPE_LABEL[candidate.slug];
-  const curatedPresets=burningManOwner?BURNING_MAN_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
+  const curatedPresets=burningManOwner?BURNING_MAN_OWNER_PRESETS:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
-      for(const [key,values] of Object.entries(spec))(filters as unknown as Record<string,string[]>)[key]=[...(values as string[])];
+      for(const [key,values] of Object.entries(spec)){
+        if(key==='look'&&festivalSkirtsOwner&&typeof values==='string')filters.look=values as typeof filters.look;
+        else if(Array.isArray(values))(filters as unknown as Record<string,string[]>)[key]=[...values];
+      }
       if(filterShopProducts(products,filters).length>=2){
-        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance];
+        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[SCULPTURAL_SKIRTS_LABEL]:[])];
         return [entry.id,{href:`${catalogPageHref(1,filters,path)}#catalog`,filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...applied])]}];
       }
     }
@@ -277,6 +283,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
+    if(festivalSkirtsOwner)return {imageUrl:FESTIVAL_SKIRTS_OWNER_PORTRAIT,imageAlt:'Gold fringe festival skirt from the back',objectPosition:'67% 72%'};
     // Owner-approved Carnival hero from #315, independent of all other collections.
     if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
     // New owner-supplied original retains the opaque thighs and cape structure.

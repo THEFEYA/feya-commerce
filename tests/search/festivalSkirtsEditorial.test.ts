@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import type {StorefrontProduct} from '../../lib/types.ts';
+import {defaultShopFilters,filterShopProducts,parseShopNavigation,catalogPageHref,shopNavigationNeedsNormalization} from '../../lib/shopCatalogNavigation.ts';
+import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LOOK,SCULPTURAL_SKIRTS_IDS,SCULPTURAL_SKIRTS_LABEL} from '../../lib/festivalSkirtsLook.ts';
+import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '../../lib/festivalSkirtsEditorial.ts';
+
+test('Owner curated sculptural skirt selection is route-local, exact, removable, intersects filters and has canonical URLs',()=>{
+ const f={...defaultShopFilters(),look:SCULPTURAL_SKIRTS_LOOK};
+ const href=catalogPageHref(1,f,FESTIVAL_SKIRTS_PATH);assert.equal(href,FESTIVAL_SKIRTS_PATH+'?look='+SCULPTURAL_SKIRTS_LOOK);
+ const p=(id:string,color:string)=>({canonical_product_id:id,photo_color_filter_values:[color],facets:{subtypes:['Skirt']}} as unknown as StorefrontProduct);
+ const products=[...SCULPTURAL_SKIRTS_IDS.map((id,i)=>p(id,i%2?'Silver':'Gold')),p('ordinary','Silver')];
+ const n=parseShopNavigation({look:SCULPTURAL_SKIRTS_LOOK},{collectionPath:FESTIVAL_SKIRTS_PATH});assert.ok(n);
+ assert.equal(shopNavigationNeedsNormalization({look:SCULPTURAL_SKIRTS_LOOK},n),false);
+ assert.deepEqual(filterShopProducts(products,n.filters).map(p=>p.canonical_product_id),SCULPTURAL_SKIRTS_IDS);
+ assert.equal(filterShopProducts(products,{...n.filters,color:['Silver']}).length,5);
+ assert.equal(filterShopProducts(products,defaultShopFilters()).length,11);
+ assert.equal(parseShopNavigation({look:SCULPTURAL_SKIRTS_LOOK}),null);
+ assert.equal(parseShopNavigation({look:'unapproved'},{collectionPath:FESTIVAL_SKIRTS_PATH}),null);
+ assert.throws(()=>catalogPageHref(1,f,'/collections/burning-man-outfits'));
+ const both=parseShopNavigation({color:'Silver',page:'2',look:SCULPTURAL_SKIRTS_LOOK},{collectionPath:FESTIVAL_SKIRTS_PATH});assert.ok(both);assert.equal(catalogPageHref(2,both.filters,FESTIVAL_SKIRTS_PATH),FESTIVAL_SKIRTS_PATH+'?color=Silver&page=2&look='+SCULPTURAL_SKIRTS_LOOK);
+});
+test('Festival Skirts keeps both unrelated panels unchanged and exact owner photos and mini cards',()=>{
+ assert.match(FESTIVAL_SKIRTS_OWNER_PORTRAIT,/6696170658/);
+ assert.deepEqual(FESTIVAL_SKIRTS_OWNER_ART.hiddenChips,['mirror','glam']);
+ assert.deepEqual(FESTIVAL_SKIRTS_OWNER_PRESETS['edit-metallic-skirt-and-top-sets'],{color:['Silver']});
+ assert.deepEqual(FESTIVAL_SKIRTS_OWNER_PRESETS['edit-holographic-and-white-skirts'],{color:['White','Holographic']});
+ assert.equal(FESTIVAL_SKIRTS_OWNER_ART.looks!['edit-fringe-skirts-that-move'],undefined);
+ assert.equal(FESTIVAL_SKIRTS_OWNER_ART.looks!['edit-holographic-and-white-skirts'],undefined);
+ const art=FESTIVAL_SKIRTS_OWNER_ART.looks!;
+ assert.equal(art['edit-metallic-skirt-and-top-sets'].image?.productId,'657bd6d8-fbe1-4441-abad-f574e3380897');
+ assert.equal(art['edit-metallic-skirt-and-top-sets'].hover?.productId,'e247cf0a-cea9-4570-ab68-c8a5505a7845');
+ assert.equal(art['edit-armor-skirts'].displayHeading,SCULPTURAL_SKIRTS_LABEL);
+ assert.equal(art['edit-armor-skirts'].image?.productId,'a875757c-140d-4fea-83f9-93098406c3b1');
+ assert.equal(art['edit-armor-skirts'].lowerImage?.productId,'a875757c-140d-4fea-83f9-93098406c3b1');
+ const ids=['657bd6d8-fbe1-4441-abad-f574e3380897','9d1d101d-e1d1-48fd-ac41-65c07dd5ce05','79754caa-9c09-4241-8c08-d0c9e60db460','a875757c-140d-4fea-83f9-93098406c3b1','d0625355-308f-4edd-9c28-e358491c12a3','df2227dc-3d74-4b19-848f-f9210e46dccd'];
+ const products=ids.map(id=>({canonical_product_id:id,product_slug:id,card_title:id,primary_image_url:'https://example.com/'+id+'.jpg'} as unknown as StorefrontProduct));
+ const entry=(id:string)=>({id,heading:id,body:'copy',imageUrl:null,imageAlt:'',objectPosition:'50% 20%',picks:[]});
+ assert.deepEqual(festivalSkirtsOwnerEntry(entry('edit-metallic-skirt-and-top-sets'),products).picks.map(p=>p.productId),ids.slice(0,3));
+ assert.deepEqual(festivalSkirtsOwnerEntry(entry('edit-armor-skirts'),products).picks.map(p=>p.productId),ids.slice(3));
+ const original=entry('edit-fringe-skirts-that-move');assert.equal(festivalSkirtsOwnerEntry(original,products),original);
+ const client=readFileSync('components/ShopClient.tsx','utf8');assert.ok(client.includes('setLook(undefined)'));assert.ok(client.includes('SCULPTURAL_SKIRTS_LABEL'));
+});
