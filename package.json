@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm run check:admin-boundary && npm run check:product-os-freeze && npm run check:owner-ui && next build",
+    "build": "node scripts/catalog-v4-hosted-benchmark.mjs && npm run check:admin-boundary && npm run check:product-os-freeze && npm run check:owner-ui && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
