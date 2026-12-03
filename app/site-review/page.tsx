@@ -32,12 +32,12 @@ const approved=[
   ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
   ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
   ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
+  ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
 ] as const;
 const visualReview=[
   ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
   ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
-  ['Carnival Costumes','/collections/carnival-costumes','Дополнительная визуальная доработка'],
 ] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]
@@ -108,7 +108,7 @@ export default function OwnerSiteReviewPage(){
       </div>
 
       <div className="mt-14">
-        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">{visualReview.length} коллекций — дополнительная визуальная доработка</h2>
+        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">Коллекции на визуальную доработку ({visualReview.length})</h2>
         <Links data={visualReview}/>
       </div>
 

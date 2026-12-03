@@ -50,7 +50,7 @@ test('directory covers all seventeen existing SEO owners and exactly one visual 
  assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
 });
 
-test('owner review records fifteen accepted designs and the four pending collections',()=>{
+test('owner review records sixteen accepted designs and the three pending collections',()=>{
  const review=readFileSync('app/site-review/page.tsx','utf8');
  const sections = review.split('const visualReview=');
  assert.equal(sections.length, 2);
@@ -59,14 +59,14 @@ test('owner review records fifteen accepted designs and the four pending collect
  );
  const approved = collectionPaths(sections[0]);
  const pending = collectionPaths(sections[1]);
- assert.equal(approved.length, 15);
- for (const slug of ['burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks']) {
+ assert.equal(approved.length, 16);
+ for (const slug of ['burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks','carnival-costumes']) {
    assert.ok(approved.includes('/collections/' + slug), slug);
  }
- assert.deepEqual(pending, ['costume-belts','mens-rave-outfits','edc-outfits','carnival-costumes'].map(slug => '/collections/' + slug));
+ assert.deepEqual(pending, ['costume-belts','mens-rave-outfits','edc-outfits'].map(slug => '/collections/' + slug));
  const directoryPaths = COLLECTION_DIRECTORY_GROUPS.flatMap(group => group.tiles.map(tile => tile.href));
  assert.deepEqual([...approved, ...pending].sort(), [...directoryPaths, '/collections/cosplay-costumes'].sort());
  assert.ok(review.includes('{approved.length} согласованных коллекций'));
- assert.ok(review.includes('{visualReview.length} коллекций — дополнительная визуальная доработка'));
+ assert.ok(review.includes('Коллекции на визуальную доработку ({visualReview.length})'));
  assert.match(review,/VERCEL_ENV!=='preview'/);
 });
