@@ -157,3 +157,18 @@ test('Cyberpunk uses independent approved alpha artwork on its own two-tone stud
  assert.equal(asset.length,127352);
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
+
+test('Shoulder Armor uses a separate alpha character and scoped warm studio background',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const shoulder=collections.split('\n').find(line=>line.includes("id:'shoulder-armor'"));
+ assert.ok(shoulder);
+ assert.match(shoulder,/href:'\/collections\/shoulder-armor'/);
+ assert.match(shoulder,/cutout:'\/editorial\/home-couture\/shoulder-armor-card-cutout-v1\.webp'/);
+ assert.match(css,/\.arcTile\[data-collection="shoulder-armor"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/shoulder-armor-card-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,118958);
+ assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});

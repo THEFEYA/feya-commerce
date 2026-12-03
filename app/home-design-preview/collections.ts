@@ -18,7 +18,7 @@ type CollectionSpec={
 export type CollectionTile={id:string;label:string;lines:string[];href:string;imageUrl:string;imageAlt:string;position:string;tone:string;cutout?:string};
 
 export const HOME_COLLECTIONS:CollectionSpec[]=[
- {id:'shoulder-armor',label:'Shoulder Armor',lines:['Shoulder','Armor'],href:'/collections/shoulder-armor',image:'/editorial/shoulder-looks/full-portrait.webp',position:'50% 10%',tone:'#9a7444'},
+ {id:'shoulder-armor',label:'Shoulder Armor',lines:['Shoulder','Armor'],href:'/collections/shoulder-armor',image:'/editorial/shoulder-looks/full-portrait.webp',cutout:'/editorial/home-couture/shoulder-armor-card-cutout-v1.webp',position:'50% 10%',tone:'#9a7444'},
  {id:'bodysuits',label:'Bodysuits',lines:['Bodysuits'],href:'/collections/bodysuits',productId:'df030151-5853-46c1-be89-06f059224a44',cutout:'/editorial/home-couture/bodysuit-provisional.webp',position:'50% 16%',tone:'#8c8279'},
  {id:'mens-harnesses',label:'Men’s Harnesses',lines:['Men’s','Harnesses'],href:'/collections/mens-chest-harnesses',productId:'88d4332c-95bc-4859-a31e-33d6ee89fb4d',position:'50% 12%',tone:'#6f6660'},
  {id:'go-go-dancer',label:'Go-Go Dancer',lines:['Go-Go','Dancer'],href:'/shop?dance=Go-Go%20Dancer',productId:'40384eea-fd82-40f4-98e7-804383c42796',position:'50% 18%',tone:'#b48a52'},
