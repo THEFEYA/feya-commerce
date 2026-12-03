@@ -94,7 +94,7 @@ export default function HomePage() {
 }
 
 function HomeBodyFallback() {
-  return <div className="min-h-[80vh]" aria-busy="true" />;
+  return <div className="min-h-screen" aria-busy="true" />;
 }
 
 async function HomeBody() {
