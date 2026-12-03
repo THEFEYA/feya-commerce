@@ -115,7 +115,7 @@ test('Costume Headpieces crops the three requested looks independently and opens
  assert.equal(masks.image,undefined);
  assert.equal(masks.hover?.productId,'c7b07eb1-d003-471b-a3f9-40b1c98edc19');
  assert.equal(masks.lowerImage?.productId,'72d8461a-1f64-40eb-b3f7-959a19a0c8fa');
- assert.ok([horns,fantasy,masks].every(look=>(look.lowerImage?.shiftX??0)<0));
+ assert.ok([horns,fantasy,masks].every(look=>look.lowerPortraitOffsetX===-9&&look.lowerImage?.shiftX===undefined));
  assert.deepEqual(masks.featuredProductIds,['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','c7b07eb1-d003-471b-a3f9-40b1c98edc19']);
  assert.deepEqual(presets['edit-bunny-and-cat-looks'],{piece:['Mask']});
  assert.deepEqual(presets['edit-fantasy-and-sci-fi-characters'],{style:['Sci-Fi','Fantasy']});
