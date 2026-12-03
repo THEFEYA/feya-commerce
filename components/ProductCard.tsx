@@ -8,7 +8,6 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { BONANZA_COLOR_PARTS, productAvailableBaseColors } from '@/lib/bonanzaColorChoices';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
 import { SalePrice } from '@/components/SalePrice';
-import { storefrontCardImageSizes as cardSizes } from '@/lib/storefrontCardImageSizes';
 import type { StorefrontProduct } from '@/lib/types';
 import { colorOptions, mainCompareAtPrice, mainRegularPrice, productSlug, productTitle, worldLabel } from '@/lib/storefront';
 
@@ -129,6 +128,8 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
       router.prefetch(href);
     }
   };
+  const cardSizes = '(max-width: 639px) calc(50vw - 26px), (max-width: 1023px) calc(50vw - 32px), (max-width: 1279px) calc(25vw - 28px), (max-width: 1600px) calc(20vw - 20px), 285px';
+
   return (
     <Link
       prefetch={false}
