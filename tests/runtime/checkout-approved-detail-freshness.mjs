@@ -8,7 +8,9 @@ import {productA,lineA} from '../payments/fixtures.ts';
 export async function verifyCheckoutApprovedDetailFreshness({db,env,check,report}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
   assert.equal(new URL(env.NEXT_PUBLIC_SUPABASE_URL).hostname,'127.0.0.1');
-  const base='http://127.0.0.1:3000',product=productA(),slug=product.product_slug;
+  // NextURL normalizes loopback addresses to localhost. Match the actual browser
+  // origin; do not modify or bypass the application CSRF boundary.
+  const base='http://localhost:3000',product=productA(),slug=product.product_slug;
   const original=(await db.query("select pg_get_viewdef('public.feya_storefront_product_details_v1'::regclass,true) def")).rows[0].def;
   assert.ok(original);
   const restore=async()=>{
@@ -40,11 +42,13 @@ export async function verifyCheckoutApprovedDetailFreshness({db,env,check,report
         await new Promise(resolve=>setTimeout(resolve,200));
       }
       assert.ok(ready,'Synthetic detail source unavailable');
-      const quote=async()=>{const r=await fetch(base+'/api/checkout/quote',{method:'POST',
-        headers:{'content-type':'application/json',origin:base},
+      const quote=async(origin=base)=>{const r=await fetch(base+'/api/checkout/quote',{method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+        headers:{'content-type':'application/json',origin},
         body:JSON.stringify({lines:[lineA()],method:'standard',country:'DE',gift_card:false,gift_box:false})});
         assert.match(r.headers.get('cache-control')||'',/no-store/);
         return {status:r.status,body:await r.json()};};
+      const foreign=await quote('https://foreign.example.invalid');
+      assert.equal(foreign.status,403);assert.equal(foreign.body.code,'same_origin_required');
       const first=await quote();assert.equal(first.status,200,JSON.stringify(first.body));assert.equal(first.body.lines[0].unit_minor,18900);
       const changed=structuredClone(product);changed.configurations[0].display_price_amount=207;
       await db.query('update public.runtime_checkout_approved_detail_fixture set product_json=$1::jsonb',[JSON.stringify(changed)]);
