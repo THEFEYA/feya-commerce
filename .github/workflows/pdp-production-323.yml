@@ -1,0 +1,43 @@
+name: Verify public product information across the PDP release
+on:
+  push:
+    branches: [qa/pdp-323-public]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    env:
+      EXPECTED_BASE_SHA: 687c36190e93d4cf2099ee473d359b9649bb56bc
+      EXPECTED_PR_SHA: ad34488395c52fededcae0ccdd4e20d87b2995c8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-fund --no-audit --silent
+      - name: Record published product facts and browser errors
+        run: node tests/performance/pdp-production-323.mjs before
+      - name: Save control
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdp-323-before
+          path: runtime-results/pdp-production/before.json
+          if-no-files-found: error
+      - name: Wait for the reviewed release on the canonical domain
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tests/performance/pdp-production-323.mjs wait
+      - name: Verify the original product facts, error-free hydration and working controls
+        run: node tests/performance/pdp-production-323.mjs after
+      - name: Save evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdp-323-public
+          path: runtime-results/pdp-production/
+          if-no-files-found: ignore
