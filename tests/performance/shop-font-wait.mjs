@@ -3,7 +3,7 @@ import {writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 
 const deadline=Date.now()+32*60*1000;
-const head='1239c9ff4aac168bd5266cc148b7294017a06ef9';
+const head='7ec68c0650852fbf77768d6494fd8cf8cc01f01a';
 let target;
 while (Date.now()<deadline) {
   if (!target) {
