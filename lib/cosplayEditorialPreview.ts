@@ -1,0 +1,59 @@
+import type {StorefrontProduct} from './types.ts';
+import {catalogPageHref,defaultShopFilters,filterShopProducts,type ShopFilters} from './shopCatalogNavigation.ts';
+import {collectionEditAnchor,collectionEditObjectPosition,type CollectionEditTile} from './collectionEditTiles.ts';
+import {editorialPresetLabels,type EditorialCanonModel,type EditorialLook} from './collectionEditorialCanon.ts';
+
+export const COSPLAY_PREVIEW_PATH='/collections/cosplay-costumes';
+export const COSPLAY_TITLE='Cosplay Costumes';
+export const COSPLAY_INTRO='Discover original fantasy and cosplay costumes with sculptural silhouettes, dramatic headpieces and metallic-looking finishes. Explore our own character looks rather than replicas. Choose a complete design or individual pieces where offered; materials, fit and included accessories are specified on each product page.';
+export const COSPLAY_FAQ=[
+ {q:'Do you make replicas of existing characters?',a:'Our collection features original TheFEYA designs. Choose from our existing costumes and accessories to build your own character look.'},
+ {q:'Can I request a different size or colour?',a:'Check the available options for the design and contact us with your measurements or requested adjustments. We can discuss what is feasible for that design rather than promise a new costume from scratch.'},
+ {q:'What comes with a costume?',a:'The selected configuration on the product page determines the included items. A mask, headpiece, wings, spine or tail shown in a photo may be part of a set rather than separately purchasable.'},
+ {q:'Can I order for a particular event?',a:'Contact us with your event date, destination, chosen design and measurements before ordering so that we can discuss production and delivery options.'},
+] as const;
+
+type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];artId:string};
+const LOOKS:LookSpec[]=[
+ {heading:'Dark fantasy costumes',tileTitle:'Dark\nFantasy',subtitle:'GOTHIC LOOKS',body:'Discover black gothic costumes with dramatic silhouettes, witch-inspired details and sculptural pieces. Compare the included components on each product page.',selection:{color:['Black'],style:['Goth']},artId:'83ea907b-a523-47cf-834f-5a1b16b80339',ids:['83ea907b-a523-47cf-834f-5a1b16b80339','5124ce7f-daf1-45f7-bbe2-0f97f17ecaea']},
+ {heading:'Gold fantasy costumes',tileTitle:'Gold\nFantasy',subtitle:'GOLDEN CHARACTERS',body:'Gold fantasy designs range from sculptural corsets and warrior looks to dramatic headpieces and creature-inspired costumes. Choose the configuration that suits your character.',selection:{color:['Gold'],style:['Fantasy']},artId:'641ba42d-8ad9-4178-b0c6-d41c14fc8f66',ids:['641ba42d-8ad9-4178-b0c6-d41c14fc8f66','4243eca2-4f2a-4a63-a352-b71e9fcb8256']},
+ {heading:'Silver futuristic costumes',tileTitle:'Silver &\nFuturistic',subtitle:'SCULPTURAL LOOKS',body:'Explore silver futuristic designs, from robot-inspired armor and bodysuits to sculptural costume elements. Choose an original look and check the materials and fit of the design.',selection:{color:['Silver'],style:['Futuristic']},artId:'13300fb8-c39d-476f-9485-75747c4e6599',ids:['13300fb8-c39d-476f-9485-75747c4e6599','7bb70eab-b2f5-4079-96e7-d116484d1466' ]},
+ {heading:'Costume masks and wings',tileTitle:'Masks &\nWings',subtitle:'CHARACTER DETAILS',body:'Build a distinctive character with designs featuring a mask or wings. Explore animal-inspired masks, winged silhouettes and futuristic looks; exact included pieces depend on the selected configuration.',selection:{piece:['Mask','Wings']},artId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',ids:['12a0faf1-9c3c-44e2-bbf1-1583ac309a46','c9ec5047-d7ca-4a97-9247-8d3fb56a3953']},
+];
+// Base membership is the existing approved event facet, not an expanded SEO collection.
+export function cosplayPreviewProducts(products:StorefrontProduct[]){
+ return filterShopProducts(products,{...defaultShopFilters(),event:['Cosplay']});
+}
+function photo(p:StorefrontProduct|undefined){
+ if(!p?.primary_image_url)return null;
+ const hover=p.hover_image_url||p.secondary_image_url||'';
+ return {src:p.primary_image_url,alt:p.primary_image_alt||p.card_title||p.h1||'',...(hover&&hover!==p.primary_image_url?{hover}:{})};
+}
+export function buildCosplayEditorialPreview(allProducts:StorefrontProduct[]):EditorialCanonModel|null{
+ const products=cosplayPreviewProducts(allProducts);
+ const byId=new Map(products.map(p=>[p.canonical_product_id,p]));
+ const looks:EditorialLook[]=[];
+ for(const spec of LOOKS){
+  const filters={...defaultShopFilters(),...spec.selection};
+  const matches=[...new Map(filterShopProducts(products,filters).map(p=>[p.canonical_product_id,p])).values()];
+  if(matches.length<4||matches.length>=products.length)return null;
+  const eligible=matches.filter(p=>p.primary_image_url);
+  const matched=new Set(eligible.map(p=>p.canonical_product_id));
+  const pinned=spec.ids.flatMap(id=>{const p=byId.get(id);return p&&matched.has(id)?[p]:[]});
+  const shown=[...new Map([...pinned,...eligible].map(p=>[p.canonical_product_id,p])).values()].slice(0,2);
+  const art=photo(matched.has(spec.artId)?byId.get(spec.artId):shown[0]);
+  if(shown.length<2||!art)return null;
+  const entry:CollectionEditTile={id:collectionEditAnchor(spec.heading),heading:spec.heading,body:spec.body,imageUrl:art.src,imageAlt:art.alt,objectPosition:collectionEditObjectPosition(spec.heading),picks:shown.map(p=>({productId:p.canonical_product_id,label:p.card_title||p.h1||spec.heading,slug:p.product_slug||p.canonical_product_id,imageUrl:p.primary_image_url||null,imageAlt:p.primary_image_alt||p.card_title||spec.heading}))};
+  const href=catalogPageHref(1,filters,COSPLAY_PREVIEW_PATH)+'#catalog';
+  looks.push({entry,tileTitle:spec.tileTitle,subtitle:spec.subtitle,href,filterLabels:['Cosplay',...editorialPresetLabels(filters)],filterKey:href.split('?')[1]?.split('#')[0]||'',matchCount:matches.length,photo:art,heroPhoto:art,shown});
+ }
+ // Native catalogue photo only: temporary hero, not owner-approved artwork.
+ const heroPhoto=photo(byId.get('27786636-7021-4809-8e81-7f566a3436ae'))||looks[0].heroPhoto;
+ if(!heroPhoto)return null;
+ const heroTiles=looks.flatMap(l=>l.heroPhoto&&l.href?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href,filter:l.filterKey,photo:l.heroPhoto}]:[]);
+ const chips=([{label:'Horns',selection:{piece:['Horns']}},{label:'Wings',selection:{piece:['Wings']}},{label:'Spines & Tails',selection:{piece:['Tail','Spine']}},{label:'Bodysuits',selection:{piece:['Bodysuit']}}] as {label:string;selection:Partial<ShopFilters>}[]).flatMap(({label,selection})=>{
+  const filters={...defaultShopFilters(),...selection};const n=filterShopProducts(products,filters).length;
+  return n>=4&&n<products.length?[{label,href:catalogPageHref(1,filters,COSPLAY_PREVIEW_PATH)+'#catalog'}]:[];
+ });
+ return {looks,heroTiles,heroPhoto,chips};
+}
