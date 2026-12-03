@@ -66,7 +66,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [observed-integration, metric-import, metric-readers, metric-function-hardening, metric-access-boundary, internal-view-access, google-ads-import, variant-draft, commerce-quote, delivery-workspace, offer-promotion, price-baseline-adoption, price-baseline-rehearsal, manual-configuration-repair, manual-price-governance, release-configuration-binding-repair, growth-os-bound-workflow, growth-http-observation-durable-ledger, growth-os-owner-shadow-intake, growth-os-deterministic-gmel-preflight, growth-ai-atomic-spend-gate, gmel-semantic-handoff-lease, growth-gsc-manual-evidence, growth-gsc-official-channel]
+        suite: [observed-integration, metric-import, metric-readers, metric-function-hardening, metric-access-boundary, internal-view-access, google-ads-import, variant-draft, commerce-quote, delivery-workspace, offer-promotion, price-baseline-adoption, price-baseline-rehearsal, manual-configuration-repair, manual-price-governance, release-configuration-binding-repair, growth-os-bound-workflow, growth-http-observation-durable-ledger, growth-os-owner-shadow-intake, growth-os-deterministic-gmel-preflight, growth-ai-atomic-spend-gate, gmel-semantic-handoff-lease, growth-gsc-manual-evidence, growth-gsc-official-channel, catalog-live-query-v4-candidate]
     services:
       postgres:
         image: postgres:17.6
@@ -163,6 +163,37 @@ jobs:
           path: runtime-results/
           retention-days: 7
 
+
+
+  catalog-live-query-postgrest:
+    name: Catalog V4 — isolated PostgREST parity and benchmark
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'perf/catalog-v4-live-query-candidate')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund --silent
+      - name: Local catalog API parity, ACL, source visibility, benchmark and rollback
+        run: node tests/runtime/catalog-live-query-v4-runtime.mjs
+      - name: Catalog benchmark evidence (synthetic aggregate data only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: catalog-live-query-v4-evidence
+          path: runtime-results/catalog-live-query-v4.json
+          retention-days: 7
 
   phase12-production-origin:
     name: Phase 12 production origin crawl
