@@ -1,6 +1,6 @@
 import 'server-only';
 import {randomBytes} from 'node:crypto';
-import {readCachedStorefrontProductPresentation} from '@/lib/storefrontProductPresentationServer';
+import {readApprovedStorefrontProductDetailV1} from '@/lib/storefrontProductDetailReadModelServer';
 import type {StorefrontProduct} from '@/lib/types';
 import {priceCartLineForQuote} from './cartColourRecovery.ts';
 import {priceCartLine, type CartLineInput} from './catalogLinePricing.ts';
@@ -39,8 +39,10 @@ export function checkoutFailure(error: unknown): {code: string; status: number; 
 
 async function productBySlug(slug: string, cache: Map<string, StorefrontProduct | null>) {
   if (!cache.has(slug)) {
-    const presentation = await readCachedStorefrontProductPresentation(slug);
-    cache.set(slug, presentation.product);
+    // Checkout needs the same governed PDP product and published price adapters,
+    // not its shared display cache, collection links or optional recommendations.
+    // Reuse only within this pricing operation; source failures still fail closed.
+    cache.set(slug, await readApprovedStorefrontProductDetailV1(slug));
   }
   return cache.get(slug) ?? null;
 }
