@@ -7,7 +7,6 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {createClient} from '@supabase/supabase-js';
 
-export const runtime='nodejs';
 export const maxDuration=60;
 const branch="perf/catalog-dublin-readonly-probe-20261203";
 const project='prj_ePIymo4sUG33wrRjHBxWrSlaxPID';
