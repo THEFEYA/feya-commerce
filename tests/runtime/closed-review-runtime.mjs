@@ -6,6 +6,7 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { prepareReviewPresentation } from '../../lib/searchReviewPresentation.ts';
+import { PUBLIC_V13_BRANCH, PUBLIC_V13_PROJECT } from '../../lib/approvedV13Presentation.ts';
 
 export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
@@ -420,8 +421,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       blocks:[...d.querySelectorAll('article')].map(a=>([...a.querySelectorAll('p,li')].map(n=>n.textContent).join(' ')).replace(/\s+/g,' ').trim()),
     };
   },html);
-  async function start(extra={}) {
-    server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3004'],{
+  async function start(extra={},command='start') {
+    server=spawn(process.execPath,['node_modules/next/dist/bin/next',command,'--hostname','127.0.0.1','--port','3004'],{
       env:{...env,VERCEL_ENV:'preview',FEYA_CLOSED_REVIEW_RELEASE:binding.release_id,FEYA_SEARCH_INDEXING_ENABLED:'true',FEYA_CANONICAL_ORIGIN_CONFIRMED:'true',NEXT_PUBLIC_SITE_URL:'https://release-fixture.example',...extra},stdio:['ignore','pipe','pipe'],
     });
     server.stdout.on('data',b=>{log+=b;});server.stderr.on('data',b=>{log+=b;});
@@ -953,6 +954,71 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         observed.push(metrics);
       }
       report.release_lab_asset_budget={budgets,observed,note:'CI regression guard only; not field Core Web Vitals.'};
+    });
+
+    await check('The V13 PDP hydrates its own information panel and keeps mobile and desktop controls usable',async()=>{
+      await stop();
+      // The suite's production bundle was compiled with the public V13 shell off.
+      // Compile the V13 route with its actual navigation and presentation flags.
+      // Next dev uses .next/dev and leaves the suite's production build intact.
+      await start({NODE_ENV:'development',VERCEL:'1',VERCEL_PROJECT_ID:PUBLIC_V13_PROJECT,VERCEL_GIT_COMMIT_REF:PUBLIC_V13_BRANCH},'dev');
+      const context=await browser.newContext({storageState:await ownerPage.context().storageState(),viewport:{width:390,height:844}});
+      try{
+        const detail=await context.newPage();
+        const pageErrors=[];
+        detail.on('pageerror',error=>pageErrors.push(error.message));
+        await detail.route('**/*',route=>{
+          const type=route.request().resourceType();
+          if(type==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"/>'});
+          if(type==='media')return route.abort();
+          return route.continue();
+        });
+        const panel=detail.locator('.owner-pdp-polish-v2 [data-testid="product-page"] #description > div:nth-child(2)');
+        const control=panel.getByRole('button',{name:'Additional information',includeHidden:true});
+        const section=panel.locator('div#shipping');
+        const response=await detail.goto(base+path);
+        assert.equal(response.status(),200);
+        // Ask for the blocking SSR document as well. A browser navigation can
+        // receive a resumable shell and obtain the product in a later stream.
+        const crawler=await detail.request.get(base+path,{headers:{'User-Agent':'Googlebot'}});
+        assert.equal(crawler.status(),200);
+        const serverProof=await detail.evaluate(html=>{
+          const doc=new DOMParser().parseFromString(html,'text/html');
+          const shipping=doc.querySelector('[data-testid="product-page"] #description #shipping');
+          return {shippingText:shipping?.textContent?.trim().length||0,buttons:doc.querySelectorAll('button.owner-mobile-pdp-info-trigger').length};
+        },await crawler.text());
+        assert.ok(serverProof.shippingText>0,JSON.stringify(serverProof));
+        assert.equal(serverProof.buttons,0);
+        await control.waitFor();
+        assert.equal(await control.count(),1);
+        assert.equal(await control.getAttribute('aria-expanded'),'false');
+        assert.equal(await section.isVisible(),false);
+        const id='shipping';
+        await control.focus();
+        await detail.keyboard.press('Enter');
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.keyboard.press('Space');
+        await section.waitFor({state:'hidden'});
+        await detail.evaluate(id=>{location.hash=id;},id);
+        await section.waitFor({state:'visible'});
+        await detail.reload();
+        await control.waitFor();
+        await section.waitFor({state:'visible'});
+        assert.equal(await control.getAttribute('aria-expanded'),'true');
+        await detail.setViewportSize({width:1440,height:900});
+        await detail.goto(base+release.entries[1].copy.metadata.canonical_path);
+        await control.waitFor({state:'attached'});
+        assert.equal(await control.count(),1);
+        assert.equal(await control.isVisible(),false);
+        assert.equal(await section.isVisible(),true);
+        assert.deepEqual(pageErrors,[]);
+        report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
+      }finally{
+        await context.close();
+        await stop();
+        await start();
+      }
     });
 
     await check('Mistaken production/index flags cannot expose a closed release or populate sitemap',async()=>{
