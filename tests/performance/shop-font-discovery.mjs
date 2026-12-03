@@ -13,8 +13,8 @@ const source='https://thefeya.com';
 const liveSha='72a1cbb142f630f2291af4bbdfd6241e43facef2';
 const inputs=[
   {label:'control',sha:liveSha},
-  {label:'font',sha:'900729b196a201bef4a6296d7641b596024851fb'},
-  {label:'row',sha:'44106f5985e68bdffec8d8f1f73b6d4fda970388'},
+  {label:'font',sha:'ce10e9862b86dafbef7d05e5c225f2d3ef144f21'},
+  {label:'row',sha:'7ec68c0650852fbf77768d6494fd8cf8cc01f01a'},
 ];
 const root=process.cwd(), out=resolve('runtime-results/shop-stream');
 const images=new Map(),servers=[],children=[];

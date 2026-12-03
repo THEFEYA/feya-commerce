@@ -15,7 +15,7 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund --silent
       - name: Fetch pinned controls
-        run: git fetch --no-tags --depth=1 origin 72a1cbb142f630f2291af4bbdfd6241e43facef2 900729b196a201bef4a6296d7641b596024851fb 44106f5985e68bdffec8d8f1f73b6d4fda970388
+        run: git fetch --no-tags --depth=1 origin 72a1cbb142f630f2291af4bbdfd6241e43facef2 ce10e9862b86dafbef7d05e5c225f2d3ef144f21 7ec68c0650852fbf77768d6494fd8cf8cc01f01a
       - name: Measure exact storefront routes on one runner
         run: node tests/performance/shop-font-discovery.mjs
       - uses: actions/upload-artifact@v4
