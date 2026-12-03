@@ -12,8 +12,8 @@ import {catalogFromHtml} from './shop-public-fixture.mjs';
 const source='https://thefeya.com';
 const liveSha='a753ca1b6189d75d39b3a0bde4bd88092866928b';
 const inputs=[
-  {label:'control',sha:'dca206e063699e0f6a61177ea62e129d726e148b'},
-  {label:'single',sha:'5b35564cb88855aecb37131a7ed78eb1ae3f91ed'},
+  {label:'control',sha:'605f628b1e07eeecdaf0033a8cce1f8f20d7d0ab'},
+  {label:'hint',sha:'80692625d20590c285c8e1c7d79fea3f952dbc15'},
 ];
 const root=process.cwd(), out=resolve('runtime-results/shop-stream');
 const images=new Map(),servers=[],children=[];
@@ -21,6 +21,7 @@ const report={scope:'One runner, exact Shop builds, captured public catalog, sha
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const route='/shop',card='a[data-testid^="product-card-"]';
+const mobileImageHint='link[rel="preload"][as="image"][media="(max-width: 639px)"]';
 const safeEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!(/^(SUPABASE_|NEXT_PUBLIC_|FEYA_|OPENAI_|GOOGLE_|VERCEL_|GITHUB_TOKEN)/.test(k))));
 const env={...safeEnv,NODE_ENV:'production',NEXT_TELEMETRY_DISABLED:'1',VERCEL:'1',VERCEL_ENV:'production',VERCEL_PROJECT_ID:'prj_ePIymo4sUG33wrRjHBxWrSlaxPID',VERCEL_GIT_COMMIT_REF:'main',FEYA_SEARCH_INDEXING_ENABLED:'false'};
 
@@ -124,9 +125,12 @@ async function measure(browser,input,profile,round,stock){
     const observed=await page.evaluate(()=>{
       const b=window.__shopLab,n=performance.getEntriesByType('navigation')[0];let cls=0,start=0,last=0,sum=0;
       for(const [t,value] of b.shifts){if(!sum||t-last>=1000||t-start>=5000){start=t;sum=0;}sum+=value;last=t;cls=Math.max(cls,sum);}
-      return {lcp:b.lcp,ttfb:n.responseStart,documentEnd:n.responseEnd,transfer:n.encodedBodySize,cls,visible:document.visibilityState==='visible',cards:[...document.querySelectorAll('a[data-testid^="product-card-"]')].map(a=>a.getAttribute('data-testid').slice('product-card-'.length))};
+      const first=document.querySelector('a[data-testid^="product-card-"] img');
+      const imageRequests=performance.getEntriesByName(first.currentSrc,'resource').map(e=>({initiator:e.initiatorType,startMs:e.startTime,endMs:e.responseEnd,bytes:e.transferSize}));
+      return {lcp:b.lcp,imageRequests,ttfb:n.responseStart,documentEnd:n.responseEnd,transfer:n.encodedBodySize,cls,visible:document.visibilityState==='visible',cards:[...document.querySelectorAll('a[data-testid^="product-card-"]')].map(a=>a.getAttribute('data-testid').slice('product-card-'.length))};
     });
     assert.deepEqual(errors,[]);assert.ok(observed.visible&&observed.lcp?.ms);assert.deepEqual(observed.cards,stock);
+    if(profile==='mobile')assert.equal(observed.imageRequests.length,1,'The first mobile card must fetch one image');
     delete observed.cards;
     const row={label:input.label,profile,round,...observed};
     console.log('SHOP_STREAM_SAMPLE '+JSON.stringify(row));report.rows.push(row);
@@ -137,6 +141,14 @@ async function verify(browser,input,profile){
   const {page,context,errors}=await newPage(browser,profile,false);
   try{
     await page.emulateMedia({reducedMotion:'reduce'});await ready(page,input.origin);await page.waitForTimeout(1300);
+    const hint=page.locator(mobileImageHint);
+    assert.equal(await hint.count(),input.label==='hint'?1:0,'Scope the image preload to the candidate');
+    if(input.label==='hint'){
+      const first=page.locator(card).first().locator('img').first();
+      assert.equal(await hint.getAttribute('imagesrcset'),await first.getAttribute('srcset'));
+      assert.equal(await hint.getAttribute('imagesizes'),await first.getAttribute('sizes'));
+      assert.equal(await hint.evaluate(link=>matchMedia(link.media).matches),profile==='mobile');
+    }
     await page.evaluate(async()=>{await Promise.all([...document.images].filter(i=>{const r=i.getBoundingClientRect();return r.width&&r.height&&r.top<innerHeight&&r.bottom>0;}).map(i=>i.decode().catch(()=>{})));});
     const original=await links(page),box=await page.locator('[data-testid="site-header"]').boundingBox();
     const img=await page.screenshot({path:join(out,input.label+'-'+profile+'.png'),animations:'disabled',caret:'hide'});
@@ -158,6 +170,7 @@ async function verify(browser,input,profile){
       assert.deepEqual(await links(page),original);
       const direct=await page.goto(input.origin+'/shop?color=Gold',{waitUntil:'load'});
       assert.equal(direct.status(),200);await page.getByText('Showing 20 of 64 pieces',{exact:true}).waitFor();
+      assert.equal(await page.locator(mobileImageHint).count(),0,'Filtered documents must not preload the unfiltered first card');
       assert.deepEqual(await links(page),filtered);
       await page.goBack({waitUntil:'load'});await page.getByText('Showing 20 of 207 pieces',{exact:true}).waitFor();
       const afterBack=await links(page);assert.deepEqual(afterBack,original);
@@ -188,7 +201,7 @@ try{
       assert.equal(images.size,before,'Unexpected upstream image read during measured pairs');
     }
   }
-  for(const field of ['initial','filtered','expanded'])assert.equal(report.behavior.control[field],report.behavior.single[field]);
+  for(const field of ['initial','filtered','expanded'])assert.equal(report.behavior.control[field],report.behavior.hint[field]);
   const req=createRequire(import.meta.url);
   const {PNG}=req(join(dirname(req.resolve('playwright-core/package.json')),'lib/utilsBundle.js'));
   for(const profile of ['mobile','desktop']){
@@ -203,7 +216,7 @@ try{
     const group=report.rows.filter(x=>x.profile===profile&&x.round>0);
     report.medians[profile]={};
     for(const input of inputs){const rows=group.filter(r=>r.label===input.label);const imgs=rows.filter(r=>r.lcp.imgStart!==null);report.medians[profile][input.label]={n:rows.length,lcp_ms:median(rows.map(r=>r.lcp.ms)),image_start_ms:imgs.length?median(imgs.map(r=>r.lcp.imgStart)):null,ttfb_ms:median(rows.map(r=>r.ttfb)),cls:median(rows.map(r=>r.cls))};}
-    const base=group.filter(x=>x.label==='control'),newer=group.filter(x=>x.label==='single');
+    const base=group.filter(x=>x.label==='control'),newer=group.filter(x=>x.label==='hint');
     report.medians[profile].paired_delta_ms=median(base.map(x=>newer.find(y=>y.round===x.round).lcp.ms-x.lcp.ms));
   }
   report.status='complete';
