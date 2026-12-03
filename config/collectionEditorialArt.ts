@@ -20,6 +20,21 @@ export type CollectionArt={
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
+  'mens-rave-outfits':{
+    intro:'Wear a black chest harness to a club night or take sculpted warrior shoulders to an open-air rave. Layer a harness over mesh or pair gold festival armor with your own trousers.',
+    portrait:{src:'/editorial/mens-rave/festival-dancer.webp',alt:'Festival dancer in a black chest harness and amber glasses, arms outstretched beside an outdoor stage',position:'44% 43%'},
+    hiddenLooks:['edit-armor-sets-for-edc-and-big-rave-nights','edit-cyberpunk-and-sci-fi-armor'],
+    looks:{
+      'edit-desert-warrior-looks-for-dusty-festivals':{
+        displayHeading:'Desert Warrior Festival Looks',
+        displayBody:'Gold shoulders and bracers catch the afternoon light at an open-air rave. Pair them with loose trousers, or choose a segmented armor skirt for a fuller warrior silhouette.',
+      },
+      'edit-harnesses-to-layer-or-to-start-small':{
+        displayHeading:'Men’s Rave Harnesses',
+        displayBody:'A black chest harness lets a mesh tank show through the straps. Wear it on bare skin for a club night or choose a matching choker and leg garters for a Pride festival.',
+      },
+    },
+  },
   'edc-outfits':{
     // Keep the existing central photograph when changing the first catalog row.
     portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},

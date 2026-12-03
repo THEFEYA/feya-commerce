@@ -7,6 +7,7 @@ import {ArrowUpRight,ClipboardCheck,LayoutGrid,PackageSearch,ShieldCheck} from '
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {SEARCH_OWNER_ROUTES} from '@/config/searchOwnerRoutes';
+import {ARCHIVED_COLLECTIONS} from '@/config/collectionArchive';
 
 /** Preview deployment review directory, never a live duplicate catalog or
  * public marketing route. The existing Search Release remains authoritative. */
@@ -35,7 +36,6 @@ const approved=[
   ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
 ] as const;
 const visualReview=[
-  ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
   ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
 ] as const;
@@ -112,13 +112,21 @@ export default function OwnerSiteReviewPage(){
         <Links data={visualReview}/>
       </div>
 
+      {ARCHIVED_COLLECTIONS.length>0&&<div className="mt-14">
+        <h2 className="mb-4 text-[25px] font-medium text-[#f7f3ec]">Архив коллекций ({ARCHIVED_COLLECTIONS.length})</h2>
+        {ARCHIVED_COLLECTIONS.map(collection=><div key={collection.path} className="max-w-3xl">
+          <h3 className="text-[16px] text-[#f7f3ec]">{collection.title}</h3>
+          <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">{collection.reason} {collection.reopenWhen}</p>
+        </div>)}
+      </div>}
+
       <div className="mt-14">
         <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">3 обзорных раздела — будущий редизайн</h2>
         <Links data={hubReview}/>
       </div>
 
       <div className="mt-14">
-        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production — 17 ранее опубликованных адресов</h2>
+        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production ({liveCollections.length})</h2>
         <p className="mb-5 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущий thefeya.com, а не утверждённая Preview-версия.</p>
         <Links data={liveCollections} live/>
       </div>

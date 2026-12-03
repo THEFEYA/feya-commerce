@@ -1,5 +1,7 @@
 import 'server-only';
+import {isArchivedCollectionPath} from '../config/collectionArchive.ts';
 import {CARNIVAL_PATH, carnivalPreviewProductIds} from './carnivalLook.ts';
+import {isMensRaveProduct} from './mensRaveLook.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -267,7 +269,7 @@ async function readApprovedRelatedLinks(
     }
   }
 
-  return content.related_links;
+  return content.related_links.filter(link=>!isArchivedCollectionPath(link.href));
 }
 
 async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview = false): Promise<SearchLandingRelease | null> {
@@ -395,6 +397,7 @@ async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview =
   const carnivalPreview = withCarnivalPreview && urlPath === CARNIVAL_PATH
     && (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
   const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids)
+    : candidate.code === 'MENS_RAVE_OUTFITS' ? ids.filter(isMensRaveProduct)
     : candidate.code === 'EDC_OUTFITS' ? ids.filter(id => id !== EDC_EXCLUDED_PRODUCT_ID)
     : ids;
   let products: StorefrontProduct[] = [];

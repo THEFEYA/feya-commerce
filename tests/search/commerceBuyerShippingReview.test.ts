@@ -94,8 +94,9 @@ test('review hub preserves live landing comparison and exposes exact preview col
   const routes=[
     'shoulder-armor','festival-outfits','rave-outfits','burning-man-outfits',
     'performance-costumes','bodysuits','costume-masks','costume-headpieces',
-    'festival-skirts','costume-belts',
+    'festival-skirts',
   ];
+  assert.match(source,/ARCHIVED_COLLECTIONS/);
   for(const slug of routes) assert.match(source,new RegExp('/collections/'+slug));
   for(const href of ['/checkout-review','/shipping-review','/contact-review','/shipping','/contact'])
     assert.match(source,new RegExp(href));

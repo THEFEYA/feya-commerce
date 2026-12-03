@@ -82,8 +82,8 @@ export const COLLECTION_LOOK_PRESETS:Record<string,Record<string,LookPresetSpec>
     'edit-matching-looks-and-accessories':{audience:['Couples']},
   },
   'mens-rave-outfits':{
-    'edit-armor-sets-for-edc-and-big-rave-nights':{piece:['Full Look']},
-    'edit-cyberpunk-and-sci-fi-armor':{style:['Sci-Fi','Cyberpunk']},
+    'edit-desert-warrior-looks-for-dusty-festivals':{persona:['Warrior']},
+    'edit-harnesses-to-layer-or-to-start-small':{piece:['Harness']},
   },
   'performance-costumes':{
     'edit-robot-sci-fi-and-armor-looks':{style:['Sci-Fi','Cyberpunk']},

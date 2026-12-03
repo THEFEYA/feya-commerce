@@ -1,4 +1,5 @@
 import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
+import {isArchivedCollectionPath} from './collectionArchive.ts';
 import {
   EVENTS_PERFORMANCE_MEGA_PREVIEWS,
   SHOP_MEGA_PREVIEWS,
@@ -77,7 +78,7 @@ const BASE_EVENT_TILES:DiscoveryHubTile[]=[
 // Additional approved existing collection destinations; never infer indexation from a tile.
 const ADDITIONAL_EVENT_TILES:DiscoveryHubTile[]=[
   {code:'edc-outfits',pieceCount:21,label:'EDC Outfits',href:COLLECTION_DISCOVERY_PATHS.edc,eyebrow:'Festival',description:'Outfits and individual pieces for EDM festivals.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'EDC'),imageAlt:'Holographic EDC outfit by TheFEYA',role:'owner'},
-  {code:'mens-rave-outfits',pieceCount:23,label:'Men’s Rave Outfits',href:COLLECTION_DISCOVERY_PATHS.mensRave,eyebrow:'Festival',description:'Men’s armor, harnesses and coordinated rave looks.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Men’s Rave Outfits'),imageAlt:'Gold men’s warrior costume by TheFEYA',role:'owner'},
+  {code:'mens-rave-outfits',pieceCount:17,label:'Men’s Rave Outfits',href:COLLECTION_DISCOVERY_PATHS.mensRave,eyebrow:'Festival',description:'Black chest harnesses and desert warrior outfits for club nights and outdoor festivals.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Men’s Rave Outfits'),imageAlt:'Gold men’s warrior costume by TheFEYA',role:'owner'},
   {code:'carnival-costumes',pieceCount:18,label:'Carnival Costumes',href:COLLECTION_DISCOVERY_PATHS.carnival,eyebrow:'Carnival',description:'Sculptural costumes for carnival and Mardi Gras.',imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Carnival & Mardi Gras'),imageAlt:'Gold crown and carnival costume by TheFEYA',role:'owner'},
   {code:'showgirl-costumes',pieceCount:22,label:'Showgirl Costumes',href:COLLECTION_DISCOVERY_PATHS.showgirl,eyebrow:'Performance',description:'Statement stage sets with metallic finishes and headpieces.',imageUrl:'https://i.etsystatic.com/54033853/r/il/6e18d7/6744208793/il_fullxfull.6744208793_en2a.jpg',imageAlt:'Gold fringe showgirl outfit by TheFEYA',role:'owner'},
   {code:'go-go-dancer-outfits',pieceCount:30,label:'Go-Go Dancer Outfits',href:COLLECTION_DISCOVERY_PATHS.goGo,eyebrow:'Performance',description:'Bodysuits, skirt sets and futuristic dance looks.',imageUrl:'https://i.etsystatic.com/54033853/r/il/fb7e7b/7355470341/il_fullxfull.7355470341_6y5c.jpg',imageAlt:'Silver stage top with pointed shoulders by TheFEYA',role:'support'},
@@ -105,10 +106,11 @@ export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
   role:label==='Cyberpunk'?'owner' as const:'filter' as const,
 }));
 
-// Governed membership snapshots as of 2026-12-02, with the owner's EDC exclusion on 4 December.
+// Governed membership snapshots as of 2026-12-02, with the owner's EDC and Men's Rave exclusions on 4 December.
 // Go-Go is the 30-record discovery scope.
 // These counts are snapshot evidence, not live inventory or sales metrics.
-export const COLLECTION_DIRECTORY_GROUPS: readonly {code:string;label:string;description:string;tiles:readonly DiscoveryHubTile[]}[]=[
+type DirectoryGroup={code:string;label:string;description:string;tiles:readonly DiscoveryHubTile[]};
+const directoryGroups:readonly DirectoryGroup[]=[
   {
     code:'shop',
     label:'Shop by piece',
@@ -162,4 +164,8 @@ export const COLLECTION_DIRECTORY_GROUPS: readonly {code:string;label:string;des
     tiles:[{code:'cyberpunk-outfits',pieceCount:28,label:'Cyberpunk Outfits',href:COLLECTION_DISCOVERY_PATHS.cyberpunk,eyebrow:'Style',description:'Futuristic armor and cyber-inspired costume designs.',imageUrl:imageFrom(STYLE_MEGA_PREVIEWS,'Cyberpunk'),imageAlt:'Silver cyberpunk shoulder armor by TheFEYA',role:'owner'}],
   },
 ];
+
+export const COLLECTION_DIRECTORY_GROUPS=directoryGroups.map(group=>({
+  ...group,tiles:group.tiles.filter(tile=>!isArchivedCollectionPath(tile.href)),
+}));
 

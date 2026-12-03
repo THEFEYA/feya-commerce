@@ -1,4 +1,5 @@
 import type {MetadataRoute} from 'next';
+import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {connection} from 'next/server';
 import {closedReviewRequested} from '@/lib/searchReviewPresentation';
 import {getSiteUrl, isSearchIndexingEnabled} from '@/lib/siteConfig';
@@ -14,7 +15,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
   await connection();
   if(closedReviewRequested(process.env)||!isSearchIndexingEnabled())return[];
 
-  const {release,items}=await readActiveSearchReleaseIndexItems();
+  const {release,items:releaseItems}=await readActiveSearchReleaseIndexItems();
+  const items=releaseItems.filter(item=>!isArchivedCollectionPath(item.path));
   if(!release||!items.length)return[];
 
   const origin=getSiteUrl().origin;

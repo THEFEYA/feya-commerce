@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import {ARCHIVED_COLLECTIONS} from './config/collectionArchive.ts';
 
 // Owner-approved V13 navigation: Production on this project or the two exact
 // protected V13 preview branches. No env flags are enabled for payments.
@@ -26,6 +27,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...ARCHIVED_COLLECTIONS.map(({path})=>({source:path,destination:'/collections',permanent:false})),
       { source: '/collections/burning-man-looks', destination: '/collections/burning-man-outfits', permanent: true },
       { source: '/collections/stage-outfits', destination: '/collections/performance-costumes', permanent: true },
     ];

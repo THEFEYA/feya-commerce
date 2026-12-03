@@ -25,6 +25,7 @@ import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_
 import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
 import {CARNIVAL_PATH} from '@/lib/carnivalLook';
 import {COSTUME_MASKS_PATH,costumeMaskStyles} from '@/lib/costumeMasksLook';
+import {MENS_RAVE_FAQ,MENS_RAVE_PATH} from '@/lib/mensRaveLook';
 import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '@/lib/carnivalEditorial';
 import {isSavedLookForPath,savedLookLabel} from '@/lib/collectionSavedLooks';
 import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
@@ -171,7 +172,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
   const {candidate,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
   const carnivalOwner=release.source==='carnival_owner_preview';
-  const content=carnivalOwner && release.content ? {...release.content,faq:CARNIVAL_FAQ} : release.content;
+  const mensRave='/collections/'+slug===MENS_RAVE_PATH;
+  const faq=carnivalOwner?CARNIVAL_FAQ:mensRave?MENS_RAVE_FAQ:undefined;
+  const content=faq&&release.content?{...release.content,faq}:release.content;
   const compactShoulder=candidate.slug==='shoulder-armor';
   const compactEditorial=compactShoulder||collectionUsesEditorialCanon(candidate.slug);
   // Immutable release membership is the outer bound; a Shoulder facet is an
@@ -265,7 +268,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         if(key==='look'&&typeof values==='string'&&isSavedLookForPath(values,path))filters.look=values;
         else if(Array.isArray(values))(filters as unknown as Record<string,string[]>)[key]=[...values];
       }
-      if(carnivalOwner || costumeMasks || edcOutfits || filterShopProducts(products,filters).length>=2){
+      if(carnivalOwner || costumeMasks || edcOutfits || mensRave || filterShopProducts(products,filters).length>=2){
         const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[savedLookLabel(filters.look)]:[])];
         return [entry.id,{href:`${catalogPageHref(1,filters,path)}#catalog`,filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...applied])]}];
       }
@@ -386,7 +389,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow="TheFEYA collection" title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorial.heroTiles} chips={editorial.chips} heroPhoto={editorial.heroPhoto}/>:template?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={art?.intro||content?.intro||candidate.description} tiles={templateTiles} chips={templateChips} portrait={templatePortrait} pairLayout={costumeMasks?'centered':edcOutfits?'compact':undefined} showCatalogLink={!edcOutfits}/>:<section className="container-feya pb-4 lg:pb-6">
+    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow="TheFEYA collection" title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorial.heroTiles} chips={editorial.chips} heroPhoto={editorial.heroPhoto}/>:template?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={art?.intro||content?.intro||candidate.description} tiles={templateTiles} chips={templateChips} portrait={templatePortrait} pairLayout={costumeMasks?'centered':edcOutfits?'compact':mensRave?'festivalPortrait':undefined} showCatalogLink={!edcOutfits}/>:<section className="container-feya pb-4 lg:pb-6">
       <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>

@@ -1,4 +1,6 @@
 import 'server-only';
+import {isArchivedCollectionPath} from '@/config/collectionArchive';
+import {isMensRaveProduct,MENS_RAVE_PATH} from './mensRaveLook.ts';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
 
@@ -57,7 +59,8 @@ export async function readProductLandingLinks(canonicalProductId:string):Promise
   return pageRows
     .map((page)=>{
       const path=String(page.url_path||'');
-      if(!path.startsWith('/collections/'))return null;
+      if(!path.startsWith('/collections/')||isArchivedCollectionPath(path))return null;
+      if(path===MENS_RAVE_PATH&&!isMensRaveProduct(canonicalProductId))return null;
       const slug=path.split('/').filter(Boolean).pop()||'';
       const candidate=getSearchLandingCandidate(slug);
       if(!candidate||candidate.searchStatus!=='business_case_noindex')return null;
@@ -95,5 +98,8 @@ export async function readLandingCollectionMembers(links:readonly ProductLanding
     set.add(String(row.canonical_product_id));
     bySnapshot.set(String(row.membership_snapshot_id),set);
   }
-  return links.map((link)=>({slug:link.slug,title:link.title,productIds:[...(bySnapshot.get(link.membershipSnapshotId)??[])]}));
+  return links.map(link=>{
+    const ids=[...(bySnapshot.get(link.membershipSnapshotId)??[])];
+    return {slug:link.slug,title:link.title,productIds:link.href===MENS_RAVE_PATH?ids.filter(isMensRaveProduct):ids};
+  });
 }

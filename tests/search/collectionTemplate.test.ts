@@ -20,7 +20,7 @@ test('collections other than Shoulder Armor render the shared editorial template
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
   assert.match(page,/presets=\{templatePresets\}/);
   // Owner-specified filters keep their meaning even if a collection gets smaller.
-  assert.match(page,/if\(carnivalOwner \|\| costumeMasks \|\| edcOutfits \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
+  assert.match(page,/if\(carnivalOwner \|\| costumeMasks \|\| edcOutfits \|\| mensRave \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
   assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);
 });
 

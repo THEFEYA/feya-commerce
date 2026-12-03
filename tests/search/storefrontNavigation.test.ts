@@ -165,12 +165,12 @@ test('all approved owner and visual-discovery collections are reachable from glo
         ...group.items.filter((item)=>item.enabled&&item.href).map((item)=>item.href!),
       ]),
   );
+  assert.equal(hrefs.has('/collections/costume-belts'),false);
   for(const href of [
     '/collections/shoulder-armor',
     '/collections/bodysuits',
     '/collections/costume-masks',
     '/collections/costume-headpieces',
-    '/collections/costume-belts',
     '/collections/festival-outfits',
     '/collections/rave-outfits',
     '/collections/burning-man-outfits',

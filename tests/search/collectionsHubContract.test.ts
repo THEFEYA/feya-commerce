@@ -21,9 +21,9 @@ test('Phase 8 gives Events & Performance and Style dedicated product-led hubs',a
 test('public Collections is a curated owner directory, not a registry tree',async()=>{
   const page=await readFile(new URL('../../app/collections/page.tsx',import.meta.url),'utf8');
   const owners=COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles);
-  assert.equal(owners.length,18);
-  assert.equal(new Set(owners.map((tile)=>tile.href)).size,18);
-  assert.equal(owners.filter(tile=>tile.role==='owner').length,17);
+  assert.equal(owners.length,17);
+  assert.equal(new Set(owners.map((tile)=>tile.href)).size,17);
+  assert.equal(owners.filter(tile=>tile.role==='owner').length,16);
   assert.deepEqual(owners.filter(tile=>tile.role==='support').map(tile=>tile.href),['/collections/go-go-dancer-outfits']);
   assert.match(page,/COLLECTION_DIRECTORY_GROUPS/);
   assert.doesNotMatch(page,/STOREFRONT_NAVIGATION_PANELS|Product DNA|search-owner|registry/i);
@@ -31,14 +31,14 @@ test('public Collections is a curated owner directory, not a registry tree',asyn
   assert.match(page,/href="\/style"/);
 });
 
-test('all eighteen approved destinations have crawlable directory links and Event hub covers its event/performance paths',()=>{
+test('all seventeen active destinations have crawlable directory links and Event hub covers its event/performance paths',()=>{
   const directoryHrefs=new Set(COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles.map((tile)=>tile.href)));
+  assert.equal(directoryHrefs.has('/collections/costume-belts'),false);
   for(const href of [
     '/collections/shoulder-armor',
     '/collections/bodysuits',
     '/collections/costume-masks',
     '/collections/costume-headpieces',
-    '/collections/costume-belts',
     '/collections/mens-chest-harnesses',
     '/collections/festival-outfits',
     '/collections/rave-outfits',
@@ -102,7 +102,6 @@ test('curated directory exposes governed membership count evidence without inven
       '/collections/bodysuits':30,
       '/collections/costume-masks':11,
       '/collections/costume-headpieces':34,
-      '/collections/costume-belts':13,
       '/collections/mens-chest-harnesses':7,
       '/collections/festival-outfits':111,
       '/collections/rave-outfits':40,
@@ -110,7 +109,7 @@ test('curated directory exposes governed membership count evidence without inven
       '/collections/performance-costumes':96,
       '/collections/festival-skirts':56,
       '/collections/edc-outfits':21,
-      '/collections/mens-rave-outfits':23,
+      '/collections/mens-rave-outfits':17,
       '/collections/carnival-costumes':18,
       '/collections/showgirl-costumes':22,
       '/collections/go-go-dancer-outfits':30,

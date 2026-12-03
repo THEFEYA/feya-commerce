@@ -38,11 +38,11 @@ test('approved collection paths are consistent across header, Home and both hub 
  }
 });
 
-test('directory covers all seventeen existing SEO owners and exactly one visual discovery route',()=>{
+test('directory covers the sixteen active SEO owners and exactly one visual discovery route',()=>{
  const tiles=COLLECTION_DIRECTORY_GROUPS.flatMap(g=>g.tiles);
- assert.equal(tiles.length,18);
- assert.equal(new Set(tiles.map(t=>t.href)).size,18);
- assert.deepEqual(tiles.filter(t=>t.role==='owner').map(t=>t.href).sort(),SEARCH_OWNER_ROUTES.map(r=>r.currentPath).sort());
+ assert.equal(tiles.length,17);
+ assert.equal(new Set(tiles.map(t=>t.href)).size,17);
+ assert.deepEqual(tiles.filter(t=>t.role==='owner').map(t=>t.href).sort(),SEARCH_OWNER_ROUTES.map(r=>r.currentPath).filter(path=>path!=='/collections/costume-belts').sort());
  assert.deepEqual(tiles.filter(t=>t.role==='support').map(t=>t.href),[P.goGo]);
  assert.ok(tiles.every(t=>t.imageUrl.startsWith('https://')&&Boolean(t.pieceCount)));
  const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
@@ -50,7 +50,7 @@ test('directory covers all seventeen existing SEO owners and exactly one visual 
  assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
 });
 
-test('owner review records sixteen accepted designs and the three pending collections',()=>{
+test('owner review records sixteen accepted designs and the two pending collections and separate archive',()=>{
  const review=readFileSync('app/site-review/page.tsx','utf8');
  const sections = review.split('const visualReview=');
  assert.equal(sections.length, 2);
@@ -63,7 +63,7 @@ test('owner review records sixteen accepted designs and the three pending collec
  for (const slug of ['burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks','carnival-costumes']) {
    assert.ok(approved.includes('/collections/' + slug), slug);
  }
- assert.deepEqual(pending, ['costume-belts','mens-rave-outfits','edc-outfits'].map(slug => '/collections/' + slug));
+ assert.deepEqual(pending, ['mens-rave-outfits','edc-outfits'].map(slug => '/collections/' + slug));
  const directoryPaths = COLLECTION_DIRECTORY_GROUPS.flatMap(group => group.tiles.map(tile => tile.href));
  assert.deepEqual([...approved, ...pending].sort(), [...directoryPaths, '/collections/cosplay-costumes'].sort());
  assert.ok(review.includes('{approved.length} согласованных коллекций'));

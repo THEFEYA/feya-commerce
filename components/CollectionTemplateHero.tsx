@@ -55,7 +55,7 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact';showCatalogLink?:boolean}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact'|'festivalPortrait';showCatalogLink?:boolean}){
   const shown=tiles.slice(0,4);
   const paired=Boolean(pairLayout)&&shown.length===2;
   const layout=slots(shown.length,paired);
@@ -122,7 +122,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
       </nav>
       {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} aria-hidden="true">
         <div className={styles.zoomBox} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
-          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
+          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
         </div>
       </div>:null}
     </div>
