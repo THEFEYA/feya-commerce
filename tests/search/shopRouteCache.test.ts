@@ -31,3 +31,23 @@ test('Phase 7 direct-filter validation, normalization and review auth stay outsi
   assert.match(page,/initialNavigation=\{initialNavigation\}/);
   assert.doesNotMatch(cache,/readClosedReviewPresentation|closedReviewRequested|cookies\(|headers\(|getClaims|getUser/);
 });
+
+test('Shop keeps a single header outside the catalog streaming boundary',()=>{
+  const page=readFileSync('app/shop/page.tsx','utf8');
+  assert.equal((page.match(/<Header\s*\/>/g)||[]).length,1);
+  assert.match(page,/<Suspense fallback=\{null\}><Header\s*\/><\/Suspense>\s*<Suspense fallback=\{null\}><ResolvedShopPage/);
+});
+
+test('only the default Shop hints the distinct photos of the first mobile row', () => {
+  const page = readFileSync('app/shop/page.tsx', 'utf8');
+  const card = readFileSync('components/ProductCard.tsx', 'utf8');
+  assert.ok(page.includes("normalizedHref === '/shop' ? filteredProducts.slice(0, 2) : []"));
+  assert.ok(page.includes('new Set(firstRow.map(product => product.primary_image_url).filter(Boolean))'));
+  assert.ok(page.includes("getImageProps({ src, alt: ''"));
+  assert.ok(page.includes('imageSrcSet={props.srcSet}'));
+  assert.ok(page.includes('imageSizes={props.sizes}'));
+  assert.ok(page.includes('media="(max-width: 639px)"'));
+  assert.ok(page.includes('sizes: storefrontCardImageSizes'));
+  assert.ok(card.includes("storefrontCardImageSizes as cardSizes"));
+  assert.match(card, /src=\{primary\}[^>]*sizes=\{cardSizes\}/);
+});
