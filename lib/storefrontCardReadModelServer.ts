@@ -10,6 +10,7 @@ import { getSupabaseServiceRoleClient } from '@/lib/supabaseAdmin';
 import { catalogSourceTimingFields, createTimedCatalogFetch, newCatalogSourceTiming } from '@/lib/storefrontSourceTiming';
 import { buildStorefrontFacets } from '@/lib/storefrontFacets';
 import type { StorefrontProduct } from '@/lib/types';
+import {useV4CatalogInProtectedPreview,V4_CATALOG_PREVIEW_VIEW} from './storefrontCardSourcePolicy.ts';
 
 // Phase13 P1 fast physical read with exact original output schema and approvals.
  // Only the source view changes; the 207-row identity, price, media and facet
@@ -87,8 +88,10 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
   // A read failure keeps the existing fail-closed behavior. Telemetry does NOT retry,
   // extend timeouts, reclassify approved content or substitute stale product cards.
   const readStartedAt = Date.now();
+  const previewV4=useV4CatalogInProtectedPreview(process.env);
+  const readerSource=previewV4?V4_CATALOG_PREVIEW_VIEW:STOREFRONT_CARD_READ_MODEL_V1;
   const { data, error } = await service
-    .from(STOREFRONT_CARD_READ_MODEL_V1)
+    .from(readerSource)
     .select(CARD_SELECT)
     .order('canonical_product_id', { ascending: true });
   const elapsedMs = Math.max(0, Date.now() - readStartedAt);
@@ -100,6 +103,7 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
     console.warn('feya_catalog_source_read_v1', JSON.stringify({
       outcome: 'error',
       sql_state: sqlState,
+      source_view: readerSource,
       elapsed_ms: elapsedMs,
       ...timingFields,
     }));
@@ -108,6 +112,7 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
   if (elapsedMs >= 1500) {
     console.info('feya_catalog_source_read_v1', JSON.stringify({
       outcome: 'slow',
+      source_view: readerSource,
       elapsed_ms: elapsedMs,
       ...timingFields,
       rows: Array.isArray(data) ? data.length : 0,
@@ -137,6 +142,7 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
     }
   }
 
+  if(previewV4)console.info('feya_catalog_v4_preview_read_v1',JSON.stringify({source_view:readerSource,elapsed_ms:elapsedMs,rows:rows.length}));
   return rows.map(row => {
     const reviewedCard = applyReviewedProductNamingCard(applyReviewedDanceCostumeCard(row, row.approved_content_sha256), row.approved_content_sha256);
     return applyPublishedCardPrices(applyReviewedPrimaryImageAlt(reviewedCard, row.source_draft_id));

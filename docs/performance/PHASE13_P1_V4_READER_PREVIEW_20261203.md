@@ -1,0 +1,12 @@
+# V4 reader protected preview — not a production cutover
+
+2026-12-03. V4 exists in hosted Supabase as additive read-only ordinary view (migration 20261203142725, tested under PR #316). No new migration here. Base is tested CI relief #318. No production authorization. V3 is still the default for production and all other deployments.
+
+## Matched hosted benchmark
+Protected, expiring diagnostic deployment 9bf353aefeb59d73ee55a8e304351269b6aab72e / dpl_5TuPHQdhHcdQ4Ri4eCqn6qzboajW. Actual function region dub1. Three batches of 22 sequential GETs (one warmup each variant per batch + 10 alternating measured per variant), 30 measured each, 0 failures, all 207 x 41 response values and ordering identical across all batches, same 476560-byte serialized payload. V3 total p50 229.77 / p95 312.85 / p99 355.19 ms; V4 158.03 / 230.84 / 341.64 ms; 26.2% p95 improvement, 31.2% median, 28/30 paired wins. Gateway p95 238 vs 172 ms. Nearest-rank percentiles. Previous IAD benchmark had regression; this quiet-window Dublin test does not prove a global or high-concurrency benefit, nor whole-page or field CWV improvement. Production DB parity rechecked 207/207, exact JSON MD5 equality, dirty 0, Search v23. Diagnostic route is only on separate temporary branch, protected by SSO plus hashed short-lived capabilities, exact environment/region, expires 15:52 UTC, no tickets or product records in evidence. Never merge diagnostic branch.
+
+## Preview reader
+One exact protected branch selects V4 with strict project/branch/preview identity; default V3 for production, local, CI or unknown contexts. Set FEYA_CATALOG_V4_PREVIEW_DISABLED=true and redeploy to disable preview V4. No automatic retry or stale fallback; same single fetch, exact 207 count and other fail-closed validators, same price/name/media/facet adapters, cache tags and policies unchanged. Preview-only aggregate successful-read marker confirms actual source. No data writes or public diagnostic endpoint in this branch. Existing approved designs and pricing untouched.
+
+## Before any release
+Confirm exact-head CI and actual preview read markers; compare rendered catalog and public routes to identical V3 baseline including ordering, visible cards, links, SEO and error boundaries; verify checkout quote without creating orders, all approved designs untouched, test cache freshness separately. No production activation without separate explicit owner approval, current source parity, sufficient measured benefit and rollback. This preview-only code is not itself a production switch.
