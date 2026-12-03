@@ -27,6 +27,7 @@ export const HOME_COLLECTIONS:CollectionSpec[]=[
  {id:'festival-outfits',label:'Festival Outfits',lines:['Festival','Outfits'],href:'/collections/festival-outfits',productId:'5e034423-6c04-459b-b7d7-0d10ad564c4e',cutout:'/editorial/home-couture/festival-card-cutout-v2.webp',position:'50% 14%',tone:'#c08d4e'},
  {id:'rave-outfits',label:'Rave Outfits',lines:['Rave','Outfits'],href:'/collections/rave-outfits',productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',cutout:'/editorial/home-couture/rave-card-cutout-v1.webp',position:'50% 14%',tone:'#8d86a3'},
  {id:'cyberpunk-outfits',label:'Cyberpunk Outfits',lines:['Cyberpunk','Outfits'],href:'/collections/cyberpunk-outfits',image:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',cutout:'/editorial/home-couture/cyberpunk-card-cutout-v1.webp',position:'50% 12%',tone:'#4f6f8c'},
+ {id:'burning-man-outfits',label:'Burning Man',lines:['Burning','Man'],href:'/collections/burning-man-outfits',image:'/editorial/home-couture/burning-man-card-cutout-v2.webp',cutout:'/editorial/home-couture/burning-man-card-cutout-v2.webp',position:'50% 12%',tone:'#a98a64'},
 ];
 
 /** Tile order matches the reference; Go-Go Dancer starts in front. */

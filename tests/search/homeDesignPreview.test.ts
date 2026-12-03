@@ -256,11 +256,31 @@ test('Futuristic Outfits replaces only the homepage Men’s Harnesses tile and u
  assert.match(future,/href:'\/shop\?style=Futuristic'/);
  assert.match(future,/cutout:'\/editorial\/home-couture\/futuristic-card-cutout-v1\.webp'/);
  assert.doesNotMatch(collections,/id:'mens-harnesses'/);
- assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,9);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,10);
  assert.match(css,/\.arcTile\[data-collection="futuristic-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/futuristic-card-cutout-v1.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
  assert.equal(asset.subarray(8,12).toString(),'WEBP');
  assert.equal(asset.length,155542);
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});
+
+test('Burning Man adds one independent original-photo silhouette without removing existing categories',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const bm=collections.split('\n').find(line=>line.includes("id:'burning-man-outfits'"));
+ assert.ok(bm);
+ assert.match(bm,/href:'\/collections\/burning-man-outfits'/);
+ assert.match(bm,/cutout:'\/editorial\/home-couture\/burning-man-card-cutout-v2\.webp'/);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,10);
+ assert.match(css,/\.arcTile\[data-collection="burning-man-outfits"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/burning-man-card-cutout-v2.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,141250);
+ assert.ok(asset.includes(Buffer.from('ALPH')));
+ for(let i=0;i<10;i++)assert.equal(offsetOf(i,(i+1)%10,10),-1);
+ assert.equal(indexOfPhase(-1,10),9);assert.equal(indexOfPhase(10,10),0);
+ assert.equal(projectOffset(offsetOf(0,4.99,10),3).opacity,0);
+ assert.equal(projectOffset(offsetOf(0,5.01,10),3).opacity,0);
 });
