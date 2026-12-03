@@ -6,6 +6,8 @@ import { once } from 'node:events';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { prepareReviewPresentation } from '../../lib/searchReviewPresentation.ts';
+import { createClient } from '@supabase/supabase-js';
+import { readProductLandingLinkRows } from '../../lib/searchProductLandingLinkRows.ts';
 
 export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
@@ -748,6 +750,42 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
     });
 
     await restorePhase12OwnerEvidence();
+
+    await check('One loopback PostgREST read per PDP reproduces every pinned collection link',async()=>{
+      const pages=new Map(ownerEvidence.pages.filter(row=>row.page_type==='landing').map(row=>[row.seo_page_id,row]));
+      const snapshots=new Map(ownerEvidence.membership_snapshots.filter(row=>row.source_revision===ownerEvidence.source_revision).map(row=>[row.membership_snapshot_id,row]));
+      const expected=new Map();
+      for(const item of ownerEvidence.membership_items){
+        if(item.eligibility_status!=='eligible'||item.orderability_status!=='confirmed')continue;
+        const page=pages.get(snapshots.get(item.membership_snapshot_id)?.seo_page_id);
+        if(!page)continue;
+        const rows=expected.get(item.canonical_product_id)??[];
+        rows.push({seo_page_id:page.seo_page_id,url_path:page.url_path,membership_snapshot_id:item.membership_snapshot_id});
+        expected.set(item.canonical_product_id,rows);
+      }
+      let requests=0,links=0,linkedProducts=0;
+      const service=createClient(env.NEXT_PUBLIC_SUPABASE_URL,env.SUPABASE_SERVICE_ROLE_KEY,{
+        auth:{persistSession:false,autoRefreshToken:false},
+        global:{fetch:(input,init)=>{
+          assert.equal(new URL(typeof input==='string'?input:input.url??input).origin,new URL(env.NEXT_PUBLIC_SUPABASE_URL).origin);
+          requests++;
+          return fetch(input,init);
+        }},
+      });
+      const sorted=rows=>[...rows].sort((a,b)=>a.seo_page_id.localeCompare(b.seo_page_id));
+      for(const entry of release.entries){
+        const product=entry.identity.canonical_product_id;
+        const before=requests;
+        const rows=await readProductLandingLinkRows(service,product);
+        assert.deepEqual(sorted(rows),sorted(expected.get(product)??[]),product);
+        assert.equal(requests-before,1,product);
+        links+=rows.length;
+        if(rows.length)linkedProducts++;
+      }
+      assert.equal(links,516);
+      assert.equal(linkedProducts,193);
+      report.product_landing_links={products:release.entries.length,linked_products:linkedProducts,links,requests};
+    });
 
     await check('Phase 12 owner-approved routes preserve governed membership, noindex and permanent aliases',async()=>{
       const owners=[
