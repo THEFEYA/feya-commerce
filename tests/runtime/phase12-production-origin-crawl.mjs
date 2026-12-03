@@ -383,8 +383,8 @@ try{
   const response=await fetchText('/sitemap.xml');
   const urlCount=(response.text.match(/<url(?:\s|>)/gi)||[]).length;
   const locs=[...response.text.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(match=>normalizeUrl(match[1]));
-  const withdrawn=new Set(result.archivedRedirects.filter(entry=>entry.pass).map(entry=>entry.path));
-  const expectedLocs=manifest.indexCandidates.filter(path=>!withdrawn.has(path)).map(path=>normalizeUrl(path)).sort();
+  const withdrawn=new Set(result.archivedRedirects.filter(entry=>entry.pass).map(entry=>normalizeUrl(entry.path)));
+  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).filter(url=>!withdrawn.has(url)).sort();
   const actualLocs=[...locs].sort();
   const exactActiveCorpus=actualLocs.length===expectedLocs.length
     && actualLocs.every((value,index)=>value===expectedLocs[index]);
