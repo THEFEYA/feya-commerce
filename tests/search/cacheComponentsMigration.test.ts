@@ -110,7 +110,7 @@ test('legacy force-dynamic behavior is preserved with connection() until each st
   assert.ok(!shop.includes('await connection()'));
   assert.ok(shop.includes('export const instant = true'));
   assert.ok(shop.includes('readCachedApprovedStorefrontCatalogV1'));
-  assert.ok(shop.includes('<Suspense fallback={<ShopRouteFallback />}>'));
+  assert.match(shop, /<Suspense fallback=\{null\}>\s*<ResolvedShopPage\b[^>]*\/>\s*<\/Suspense>/);
 
   for(const path of [
     'app/about/page.tsx',
