@@ -61,3 +61,15 @@ test('curated look presets never put two AND values into Piece for one look',asy
     if(spec.piece&&spec.piece.length>1)assert.ok(allowedOr.has(spec.piece.join('|')),slug+' '+id+' uses Piece as OR alternatives only');
   }
 });
+
+test('Shoulder Armor uses the owner-approved gold smiling waist-up hero and retains the prior silver asset',()=>{
+  const hero=readFileSync('components/ShoulderArmorHeroPreview.tsx','utf8');
+  assert.match(hero,/ASSETS\+'hero-gold-smile-v1\.webp'/);
+  const gold=readFileSync('public/editorial/shoulder-hero-preview/hero-gold-smile-v1.webp');
+  assert.equal(gold.subarray(0,4).toString(),'RIFF');
+  assert.equal(gold.subarray(8,12).toString(),'WEBP');
+  assert.equal(gold.length,131378);
+  assert.ok(gold.includes(Buffer.from('ALPH')));
+  const silver=readFileSync('public/editorial/shoulder-hero-preview/hero-static-approved.webp');
+  assert.equal(createHash('sha1').update('blob '+silver.length+'\0').update(silver).digest('hex'),'9cf1c146a19e743f4d44292c2951bc1cd41ab1bc');
+});
