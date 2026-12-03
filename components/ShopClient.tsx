@@ -456,7 +456,8 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
-  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview) || catalogPath === COSTUME_MASKS_PATH;
+  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || (catalogPath === CARNIVAL_PATH && carnivalPreview)
+    || catalogPath === COSTUME_MASKS_PATH || catalogPath === '/collections/edc-outfits';
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
