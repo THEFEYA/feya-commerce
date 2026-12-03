@@ -49,6 +49,21 @@
 .figure{position:absolute;z-index:4;bottom:0;left:22.1%;width:26.3%;height:99%;pointer-events:none}
 .portrait{position:absolute!important;inset:0;width:100%;height:100%}
 .cutout .portrait{object-fit:contain;object-position:center bottom!important;filter:drop-shadow(-4px 1px 9px #f5bb6f2e)}
+.figure[data-backlight='blue-violet']::before{
+  content:'';position:absolute;inset:-5% -8% -4%;
+  background:
+    radial-gradient(ellipse 39% 48% at 39% 48%,#5796ffa8 0%,#395ed75c 44%,transparent 100%),
+    radial-gradient(ellipse 37% 49% at 63% 51%,#a271f79c 0%,#713eb852 44%,transparent 100%);
+}
+.figure[data-backlight='blue-violet'] .portrait{
+  filter:drop-shadow(-2px 0 5px #83bcff29) drop-shadow(2px 0 6px #b494ff2e);
+}
+@media(min-width:900px){
+  .figure[data-backlight='blue-violet']{left:24.6%;width:23.2%;height:98%}
+}
+@media(max-width:899px){
+  .figure[data-backlight='blue-violet']{left:auto;right:0;width:52%}
+}
 /* A product photo is not a cut-out: vignette it into the warm backdrop. */
 .photoFigure{left:23.4%;width:24%;height:100%}
 .photoFigure{overflow:hidden;mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}

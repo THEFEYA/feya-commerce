@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import type {PortraitStyle} from '@/config/collectionEditorialArt';
 import styles from './CollectionTemplateHero.module.css';
 
 /**
@@ -24,7 +25,7 @@ export type EditorialHeroTile={
 };
 export type EditorialImage={imageUrl:string;objectPosition:string;zoom?:number;alt?:string};
 export type EditorialChip={label:string;href:string|null};
-export type EditorialPortrait={imageUrl:string;imageAlt:string;objectPosition?:string;zoom?:number;cutout?:boolean};
+export type EditorialPortrait=PortraitStyle & {imageUrl:string;imageAlt:string;objectPosition?:string;zoom?:number};
 
 // Crop-in from the focal point (art direction), separate from the hover scale.
 function zoomStyle(zoom:number|undefined,position:string){
@@ -120,7 +121,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
           </Link>;
         })}
       </nav>
-      {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} aria-hidden="true">
+      {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} data-backlight={portrait.backlight} aria-hidden="true">
         <div className={styles.zoomBox} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
           <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
         </div>

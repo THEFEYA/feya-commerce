@@ -142,7 +142,11 @@ test('Costume Headpieces crops the three requested looks independently and opens
 
 test('release preserves previously approved Rave Outfits visual-only corrections',async()=>{
  const {COLLECTION_EDITORIAL_ART}=await import('../../config/collectionEditorialArt.ts');
- assert.equal(COLLECTION_EDITORIAL_ART['rave-outfits'].portrait?.productId,'f972aed2-6061-4973-8b20-8e1d2c362d77');
+ const portrait=COLLECTION_EDITORIAL_ART['rave-outfits'].portrait;
+ assert.equal(portrait?.src,'/editorial/rave-looks/silver-braid-hero-v1.webp');
+ assert.equal(portrait.cutout,true);
+ assert.equal(portrait.backlight,'blue-violet');
+ assert.ok(readFileSync('public'+portrait.src).includes(Buffer.from('ALPH')));
  assert.match(page,/const raveOutfits=candidate\.slug==='rave-outfits'/);
  assert.match(page,/const swap=raveOutfits&&Boolean\(hover\)/);
  assert.match(page,/imageUrl:swap&&hover\?hover:base/);

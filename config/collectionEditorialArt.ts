@@ -10,9 +10,10 @@ type ArtSource =
   | {productId:string;which?:'primary'|'secondary';galleryUrl?:string;src?:never;alt?:never}
   | {src:`/editorial/${string}`;alt:string;productId?:never;which?:never;galleryUrl?:never};
 export type ArtImage=ArtSource & {position?:string;zoom?:number;shiftX?:number};
+export type PortraitStyle={cutout?:boolean;backlight?:'blue-violet'};
 export type CollectionArt={
   intro?:string;
-  portrait?:ArtImage;
+  portrait?:ArtImage & PortraitStyle;
   hiddenLooks?:string[];
   hiddenChips?:string[];
   heroOrder?:string[];
@@ -127,8 +128,11 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     },
   },
   'rave-outfits':{
-    // Exact previously owner-approved native gallery portrait from #308.
-    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+    portrait:{
+      src:'/editorial/rave-looks/silver-braid-hero-v1.webp',
+      alt:'Rave outfit with sculpted silver shoulders, mirrored sunglasses and a long black braid',
+      position:'50% 100%',cutout:true,backlight:'blue-violet',
+    },
   },
   'rave-tops':{
     hiddenChips:['bra tops','top only'],

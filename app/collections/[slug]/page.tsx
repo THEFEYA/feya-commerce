@@ -325,7 +325,10 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     // The existing Home carousel silhouette is deliberately unchanged.
     if(burningManOwner)return {imageUrl:BURNING_MAN_OWNER_PORTRAIT,imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
-    if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
+    if(configured)return {
+      imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom,
+      cutout:art?.portrait?.cutout,backlight:art?.portrait?.backlight,
+    };
     const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
     // Skip the first catalog row so the portrait does not repeat the first cards.
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
