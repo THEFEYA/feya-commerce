@@ -15,7 +15,7 @@ jobs:
           node-version: 24
       - run: npm ci --no-audit --no-fund --silent
       - name: Fetch pinned controls
-        run: git fetch --no-tags --depth=1 origin 605f628b1e07eeecdaf0033a8cce1f8f20d7d0ab 80692625d20590c285c8e1c7d79fea3f952dbc15
+        run: git fetch --no-tags --depth=1 origin 605f628b1e07eeecdaf0033a8cce1f8f20d7d0ab 6b45223a08fd6340fe40909815f647ab5e44417d
       - name: Measure exact storefront routes on one runner
         run: node tests/performance/shop-stream-comparison.mjs
       - uses: actions/upload-artifact@v4
