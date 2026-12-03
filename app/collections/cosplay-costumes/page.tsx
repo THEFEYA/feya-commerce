@@ -10,6 +10,7 @@ import {ShopClient} from '@/components/ShopClient';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
 import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
+import artStyles from './cosplayOwnerArt.module.css';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {catalogPageHref,filterShopProducts,parseShopNavigation,SHOP_PAGE_SIZE,shopNavigationNeedsNormalization,shopHrefWithTracking} from '@/lib/shopCatalogNavigation';
 import {COSPLAY_TITLE,COSPLAY_INTRO,COSPLAY_FAQ,COSPLAY_PREVIEW_PATH,buildCosplayEditorialPreview,cosplayPreviewProducts} from '@/lib/cosplayEditorialPreview';
@@ -20,7 +21,7 @@ type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 export default function CosplayPreviewPage(props:Props){
  // Preview only; no Search Release owner, new sitemap or production route.
  if(process.env.VERCEL_ENV!=='preview'&&process.env.NODE_ENV==='production')notFound();
- return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip"><Suspense fallback={null}><Header/></Suspense><Suspense fallback={<div className="min-h-screen"/>}><ResolvedCosplayPreview {...props}/></Suspense><Footer/></main>;
+ return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip ${artStyles.scope}`}><Suspense fallback={null}><Header/></Suspense><Suspense fallback={<div className="min-h-screen"/>}><ResolvedCosplayPreview {...props}/></Suspense><Footer/></main>;
 }
 async function ResolvedCosplayPreview({searchParams}:Props){
  const params=await searchParams;

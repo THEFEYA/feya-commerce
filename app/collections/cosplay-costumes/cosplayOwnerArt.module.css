@@ -1,0 +1,8 @@
+/* Owner's supplied transparent original and two expressly requested crop corrections.
+ * This module is attached only to the Cosplay preview route. */
+.scope :global(section[aria-label="Cosplay Costumes editorial"] div:has(> img[data-testid="editorial-hero-photo"])){mask-image:none!important;-webkit-mask-image:none!important}
+.scope :global(img[data-testid="editorial-hero-photo"]){object-fit:contain!important;object-position:center bottom!important;mask-image:none!important;-webkit-mask-image:none!important}
+.scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){object-fit:contain!important;object-position:right top!important}
+.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:40%}
+.scope :global(article#edit-dark-fantasy-costumes > div:first-child img){object-position:75% 15%!important}
+@media(max-width:649px){.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:54%}}

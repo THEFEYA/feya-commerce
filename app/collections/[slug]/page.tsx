@@ -274,6 +274,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
+    // Owner-approved Carnival hero from #315, independent of all other collections.
+    if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
     // Owner-selected exact V19 Home carousel silhouette; only Burning Man changes.
     if(candidate.slug==='burning-man-outfits')return {imageUrl:'/editorial/home-couture/burning-man-card-cutout-v2.webp',imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
