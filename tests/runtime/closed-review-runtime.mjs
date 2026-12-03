@@ -619,6 +619,54 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       report.limitations.push('Phase 7 mobile filtering is verified as a zero-network lab interaction only; field INP requires post-launch RUM.');
     });
 
+    await check('Audited media invalidation refreshes the already-warm public catalog and restores exact image',async()=>{
+      const publicBase='http://127.0.0.1:3000';
+      const url=publicBase+'/shop?search=Gold';
+      const get=async()=>{const r=await fetch(url);assert.equal(r.status,200);return r.text();};
+      const before=await get();
+      const doc=await documentData(before);
+      const slug=doc.cards[0]?.replace(/^\/shop\//,'');
+      assert.ok(slug);
+      const original=(await db.query('select canonical_product_id,primary_image_url from public.feya_storefront_product_card_snapshots_v1 where product_slug=$1',[slug])).rows[0];
+      assert.ok(original?.primary_image_url);
+      const marker='runtime-cache-media-'+randomUUID();
+      const synthetic='https://i.etsystatic.com/'+marker+'.jpg';
+      const invalidate=async phase=>{
+        const key='runtime-catalog-media-'+phase+'-'+randomUUID();
+        const body={event_type:'product_media_changed',canonical_product_id:original.canonical_product_id,product_slug:slug,source_ref:'runtime:cache-media-'+phase};
+        const call=()=>fetch(publicBase+'/api/internal/storefront-revalidate',{method:'POST',
+          headers:{'Content-Type':'application/json','Idempotency-Key':key,'x-feya-storefront-revalidation-token':env.FEYA_STOREFRONT_REVALIDATION_TOKEN},
+          body:JSON.stringify(body)});
+        const first=await call();assert.equal(first.status,202,await first.clone().text());
+        const receipt=await first.json();assert.ok(receipt.tags.includes('catalog'));
+        const replay=await call();assert.equal(replay.status,200);assert.equal((await replay.json()).invalidation_id,receipt.invalidation_id);
+        const audit=(await db.query('select delivery_status,count(*)::int n from public.feya_storefront_cache_invalidations_v1 where request_key=$1 group by delivery_status',[key])).rows;
+        assert.deepEqual(audit,[{delivery_status:'delivered',n:1}]);
+      };
+      const waitFor=async expected=>{
+        for(let i=0;i<20;i++){
+          const html=await get();
+          if(html.includes(marker)===expected){
+            const d=await documentData(html);assert.ok(d.cards.includes('/shop/'+slug));return i+1;
+          }
+          await new Promise(resolve=>setTimeout(resolve,250));
+        }
+        throw new Error('Public catalog did not reflect audited media invalidation');
+      };
+      assert.ok(!before.includes(marker));
+      let updatedAttempts,restoredAttempts;
+      try{
+        await db.query('update public.feya_storefront_product_card_snapshots_v1 set primary_image_url=$1 where canonical_product_id=$2',[synthetic,original.canonical_product_id]);
+        const actual=(await db.query('select primary_image_url from public.feya_storefront_product_cards_fast_v3 where canonical_product_id=$1',[original.canonical_product_id])).rows[0];
+        assert.equal(actual.primary_image_url,synthetic);
+        await invalidate('publish');updatedAttempts=await waitFor(true);
+      }finally{
+        await db.query('update public.feya_storefront_product_card_snapshots_v1 set primary_image_url=$1 where canonical_product_id=$2',[original.primary_image_url,original.canonical_product_id]);
+        await invalidate('restore');restoredAttempts=await waitFor(false);
+      }
+      report.catalog_media_cache_freshness={scope:'loopback snapshot mutation and real audited invalidation; not production writes',updatedAttempts,restoredAttempts};
+    });
+
     await check('Hydrated and JavaScript-disabled pagination, filters, related links, hover and gallery work',async()=>{
       await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/shop');
       await page.getByRole('link',{name:'Show 20 more',exact:true}).click();await page.waitForURL('**/shop?page=2');
