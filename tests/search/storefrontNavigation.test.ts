@@ -155,7 +155,7 @@ test('search-owner collection routes remain separate from shopper filter URLs', 
 });
 
 
-test('all ten approved owners are one click from the global navigation',()=>{
+test('all nine active Wave A owners are one click from the global navigation',()=>{
   const hrefs=new Set(
     Object.values(STOREFRONT_NAVIGATION_PANELS)
       .flatMap((panel)=>panel.groups)
@@ -164,12 +164,12 @@ test('all ten approved owners are one click from the global navigation',()=>{
         ...group.items.filter((item)=>item.enabled&&item.href).map((item)=>item.href!),
       ]),
   );
+  assert.equal(hrefs.has('/collections/costume-belts'),false);
   for(const href of [
     '/collections/shoulder-armor',
     '/collections/bodysuits',
     '/collections/costume-masks',
     '/collections/costume-headpieces',
-    '/collections/costume-belts',
     '/collections/festival-outfits',
     '/collections/rave-outfits',
     '/collections/burning-man-outfits',

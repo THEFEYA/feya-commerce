@@ -1,4 +1,5 @@
 import 'server-only';
+import {isArchivedCollectionPath} from '../config/collectionArchive.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -264,7 +265,7 @@ async function readApprovedRelatedLinks(
     }
   }
 
-  return content.related_links;
+  return content.related_links.filter(link=>!isArchivedCollectionPath(link.href));
 }
 
 async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandingRelease | null> {

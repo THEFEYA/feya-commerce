@@ -1,3 +1,4 @@
+import {isArchivedCollectionPath} from './collectionArchive.ts';
 import {
   EVENTS_PERFORMANCE_MEGA_PREVIEWS,
   SHOP_MEGA_PREVIEWS,
@@ -95,7 +96,8 @@ export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
 
 // Governed counts from the latest approved pre-index membership snapshots (2026-10-01).
 // They are snapshot evidence, not live inventory or sales metrics.
-export const COLLECTION_DIRECTORY_GROUPS=[
+type DirectoryGroup={code:string;label:string;description:string;tiles:readonly DiscoveryHubTile[]};
+const directoryGroups:readonly DirectoryGroup[]=[
   {
     code:'shop',
     label:'Shop by piece',
@@ -140,3 +142,7 @@ export const COLLECTION_DIRECTORY_GROUPS=[
     tiles:EVENTS_PERFORMANCE_HUB_TILES,
   },
 ] as const;
+
+export const COLLECTION_DIRECTORY_GROUPS=directoryGroups.map(group=>({
+  ...group,tiles:group.tiles.filter(tile=>!isArchivedCollectionPath(tile.href)),
+}));

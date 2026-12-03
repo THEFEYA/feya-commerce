@@ -6,7 +6,7 @@
     "app/shop/page.tsx": "c39a3e6bc3163d99bfa881be3aec3e20b39e8ce0",
     "app/shop/[slug]/page.tsx": "c87f6d8b7aec7c3bbbfde7cfa3be59bdf6db8c94",
     "components/Header.tsx": "cb9c91a025567701154b2d9565505140d57b70de",
-    "components/Footer.tsx": "73ae561b0d8c582f86e823acc525b85ed4f76d65",
+    "components/Footer.tsx": "64fe66b2f26171779201a6e59187f58e54256257",
     "components/ProductCard.tsx": "f39d8c5f15df7ae958876072738ec32f138262de",
     "components/ProductDetailClient.tsx": "d7634685f16d8f6ba6c24d552d1dd689c4009196",
     "components/ShopClient.tsx": "7f5eeb41425e3d56fc5f97203a2680d92a124429",

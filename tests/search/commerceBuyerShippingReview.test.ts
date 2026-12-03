@@ -89,13 +89,14 @@ test('review routes are PREVIEW-only and noindex, never replace indexed v12 ship
   assert.match(liveBag,/Online checkout is not active yet/);
   assert.match(liveBag,/robots:\{index:false,follow:false\}/);
 });
-test('review hub gives owner all 10 live landings plus three honest proposals',()=>{
+test('review hub gives owner all 9 active Wave A landings plus three honest proposals',()=>{
   const source=readFileSync('app/site-review/page.tsx','utf8');
   const routes=[
     'shoulder-armor','festival-outfits','rave-outfits','burning-man-outfits',
     'performance-costumes','bodysuits','costume-masks','costume-headpieces',
-    'festival-skirts','costume-belts',
+    'festival-skirts',
   ];
+  assert.match(source,/ARCHIVED_COLLECTIONS/);
   for(const slug of routes) assert.match(source,new RegExp('/collections/'+slug));
   for(const href of ['/checkout-review','/shipping-review','/contact-review','/shipping','/contact'])
     assert.match(source,new RegExp(href));
