@@ -101,10 +101,10 @@ test('review hub preserves live landing comparison and exposes exact preview col
     assert.match(source,new RegExp(href));
   assert.match(source,/Preview-домене/);
   assert.match(source,/https:\/\/thefeya\.com\$\{href\}/);
-  assert.match(source,/<Links data=\{commercial\}\/>/);
+  assert.match(source,/<Links data=\{approved\}\/>/);
   assert.match(source,/<Links data=\{visualReview\}\/>/);
   assert.match(source,/<Links data=\{liveCollections\} live\/>/);
-  assert.match(source,/commercial\.filter\(item=>item\[1\]!==\'\/collections\/go-go-dancer-outfits\'\),\.\.\.visualReview/);
+  assert.ok(source.includes('.filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))'));
   assert.match(source,/<Links data=\{proposals\}\/>/);
   assert.match(source,/VERCEL_ENV!=='preview'/);
 });
