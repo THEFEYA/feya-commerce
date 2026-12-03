@@ -87,9 +87,9 @@
     mask-image:linear-gradient(90deg,transparent 4%,rgba(0,0,0,.18) 23%,#000 46%);
   }
   .hero[data-pair-layout='centered'] .tileText,.hero[data-pair-layout='centered'] .s1 .tileText{left:8%;right:8%;bottom:8%;gap:5px 4px}
-  .hero[data-pair-layout='centered'] .tileText span{font-size:clamp(16px,2.7vw,23px)}
+  .hero[data-pair-layout='centered'] .tileText span{grid-column:1 / -1;font-size:clamp(16px,2.7vw,23px)}
   .hero[data-pair-layout='centered'] .tileText small{font-size:8px;letter-spacing:.08em}
-  .hero[data-pair-layout='centered'] .tileText svg{width:13px;height:13px}
+  .hero[data-pair-layout='centered'] .tileText svg{grid-row:2;width:13px;height:13px}
 }
 /* Wide tile with two photos and a thin gold diagonal seam. */
 .tile[data-slant=wide] .splitPhoto{width:64%}
