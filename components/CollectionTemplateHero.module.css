@@ -54,6 +54,15 @@
 .photoFigure{overflow:hidden;mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}
 .photoFigure .portrait{object-fit:cover;filter:saturate(.96) contrast(1.03)}
 .zoomBox{position:absolute;inset:0}
+/* The cat's upper ear reaches the edge of the source photo. Extend the dark
+ * studio background into the small inset above this cover. */
+.compactPair .s0 .baseImage{background-color:#0b0b0d}
+@media(min-width:900px){
+  .compactPair .tile{top:50%;height:46%;transform:translateY(-50%)}
+}
+@media(max-width:899px){
+  .compactPair .tile{height:clamp(108px,21vw,155px);aspect-ratio:auto}
+}
 /* Wide tile with two photos and a thin gold diagonal seam. */
 .tile[data-slant=wide] .splitPhoto{width:64%}
 .pane{position:absolute;top:0;bottom:0;width:56%;overflow:hidden}

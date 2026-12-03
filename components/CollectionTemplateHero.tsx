@@ -38,8 +38,9 @@ const SLANT_WIDE='M .065 .005 H .978 Q .998 .005 .998 .09 V .91 Q .998 .995 .978
 
 type Slot={cls:string;path:'left'|'right'|'wide'};
 // 4 tiles: the approved 2x2. 3 tiles: two on top, one wide below.
-// 2 tiles: two wide rows. Extra looks appear in "Shop by look" below the catalog.
-function slots(count:number):Slot[]{
+// 2 tiles: two wide rows by default, or a single compact pair for Costume Masks.
+function slots(count:number,compactPair:boolean):Slot[]{
+  if(compactPair)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'}];
   if(count>=4)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'s2',path:'left'},{cls:'s3',path:'right'}];
   if(count===3)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'wideBottom',path:'wide'}];
   return [{cls:'wideTop',path:'wide'},{cls:'wideBottom',path:'wide'}];
@@ -54,9 +55,10 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,compactPair=false}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;compactPair?:boolean}){
   const shown=tiles.slice(0,4);
-  const layout=slots(shown.length);
+  const paired=compactPair&&shown.length===2;
+  const layout=slots(shown.length,paired);
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=split?.[1]||intro;
   // A long first sentence is shown in three lines; the disclosure then carries
@@ -88,7 +90,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
         <a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>
         {chips.length?<nav className={styles.chips} aria-label="Collection themes">{chips.map(c=>c.href?<Link key={c.label} href={c.href} prefetch={false}>{c.label}</Link>:<span key={c.label}>{c.label}</span>)}</nav>:null}
       </div>
-      <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
+      <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}${paired?' '+styles.compactPair:''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
         {shown.map((tile,index)=>{
           const slot=layout[index]||layout[layout.length-1];
           return <Link className={`${styles.tile} ${styles[slot.cls]}`} data-slant={slot.path} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>

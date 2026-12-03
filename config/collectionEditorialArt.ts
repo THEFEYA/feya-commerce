@@ -28,7 +28,7 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
       'edit-gold-cat-and-bunny-masks':{
         displayHeading:'Animal Masquerade Masks',
         displayBody:'Tall mirrored rabbit ears and a sculpted gold cat mask frame the face. Wear them with a fitted corset or matching top for a masquerade ball or festival set.',
-        image:{productId:MASK_PRODUCTS.goldCat,position:'50% 12%'},
+        image:{productId:MASK_PRODUCTS.goldCat,position:'50% clamp(7px, 0.75vw, 12px)'},
         hover:{productId:MASK_PRODUCTS.goldBunny,position:'50% 12%'},
         lowerImage:{productId:MASK_PRODUCTS.goldCat,position:'76% 14%',zoom:1.13},
         lowerPortraitOffsetX:-11,
