@@ -742,7 +742,7 @@ export function ShopClient({
           </div> : null}
 
           <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-            {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
+            {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} matchingColors={filters.colorMode === 'available' ? filters.color : []} priorityMedia={!embedded && catalogPath === '/shop' && index < 2} />)}
           </div>
 
           {navigation ? (

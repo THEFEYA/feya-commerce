@@ -4,8 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {CHECKOUT_POLICY_BUNDLE_V1} from '../../lib/payments/checkoutPolicyEvidence.ts';
 
-function gitBlobSha(path:string){
-  const body=readFileSync(path);
+function gitBlobSha(body:Buffer){
   return createHash('sha1').update(`blob ${body.length}\0`).update(body).digest('hex');
 }
 
@@ -22,8 +21,19 @@ test('Phase 12 foundational v2 pins exact current Wave A source blobs',()=>{
     ['/contact','app/contact/page.tsx'],
   ] as const;
   for(const [path,file] of sources){
-    const sha=gitBlobSha(file);
-    if(path==='/returns'){
+    const body=readFileSync(file);
+    const sha=gitBlobSha(body);
+    if(path==='/'){
+      // Reconstruct the historical Home blob using only the reviewed footer move.
+      // Edits to any other byte still invalidate the original Search release pin.
+      const currentFooter='        <HomeBody />\n        <Footer />\n      </Suspense>';
+      const historicalFooter='        <HomeBody />\n      </Suspense>\n      <Footer />';
+      const current=body.toString('utf8');
+      assert.ok(current.includes(currentFooter),'Expected the reviewed streaming boundary');
+      const historicalSha=gitBlobSha(Buffer.from(current.replace(currentFooter,historicalFooter)));
+      assert.ok(migration.includes(`('/','home','app/page.tsx','${historicalSha}'`),
+        'The streaming-only Home change must match the immutable release source');
+    }else if(path==='/returns'){
       // This 2026-10-01 immutable migration must retain its ORIGINAL historical
       // source blob. Current EU-rights policy gets a separate immutable paid
       // checkout bundle pin, never a fabricated rewrite of past Search evidence.

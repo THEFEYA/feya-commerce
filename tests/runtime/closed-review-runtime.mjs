@@ -902,6 +902,14 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const firstCardImage=page.locator('a[data-testid^="product-card-"] img').first();
       await firstCardImage.waitFor();
       assert.match(await firstCardImage.getAttribute('src'),/^\/_next\/image\?/);
+      // The first mobile row is the only eager/high-priority catalog exception.
+      const cardImages=page.locator('a[data-testid^="product-card-"] .img-wrap > img:first-child');
+      assert.equal(await cardImages.count(),20);
+      for(let i=0;i<20;i++){
+        assert.equal(await cardImages.nth(i).getAttribute('loading'),i<2?'eager':'lazy');
+        assert.equal(await cardImages.nth(i).getAttribute('fetchpriority'),i<2?'high':null);
+      }
+      assert.equal(await page.locator('a[data-testid^="product-card-"] .hover-media').count(),0);
 
       const hoverSource=String(hoverEntry.product.hover_image_url);
       assert.equal(requestedSources.includes(hoverSource),false,'Hidden hover media must not transfer before intent');
@@ -912,6 +920,31 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await hoverRequest;
       page.off('request',collect);
 
+      // Observe actual stream insertion: no visible footer may precede the hero.
+      const homeContext=await browser.newContext({storageState:await ownerPage.context().storageState(),viewport:{width:1440,height:900}});
+      try {
+        await homeContext.addInitScript(()=>{
+          window.__feyaFooterBeforeHero=false;
+          const inspect=()=>{
+            const hero=document.querySelector('section[aria-label="Hero"]');
+            const footer=document.querySelector('main > footer');
+            if(footer?.getClientRects().length&&footer.getBoundingClientRect().height>0&&(!hero||!hero.getClientRects().length))
+              window.__feyaFooterBeforeHero=true;
+          };
+          new MutationObserver(inspect).observe(document,{subtree:true,childList:true});
+        });
+        const streamedHome=await homeContext.newPage();
+        await streamedHome.route('**/*',route=>{
+          if(route.request().resourceType()==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"><rect width="600" height="800" fill="#393128"/></svg>'});
+          if(route.request().resourceType()==='media')return route.abort();
+          return route.continue();
+        });
+        await streamedHome.goto(base+'/',{waitUntil:'domcontentloaded'});
+        await streamedHome.locator('section[aria-label="Hero"]').waitFor();
+        await streamedHome.locator('main > footer').waitFor();
+        assert.equal(await streamedHome.evaluate(()=>window.__feyaFooterBeforeHero),false,'Footer must not paint before the streamed hero');
+        assert.ok(await streamedHome.locator('main > footer').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('section[aria-label="Hero"]').getBoundingClientRect().bottom));
+      }finally{await homeContext.close();}
       await page.goto(base+'/',{waitUntil:'networkidle'});
       assert.equal(await page.locator('img[fetchpriority="high"]').count(),1,'Homepage must expose one high-priority LCP image');
       const fontRequests=await page.evaluate(()=>performance.getEntriesByType('resource')
