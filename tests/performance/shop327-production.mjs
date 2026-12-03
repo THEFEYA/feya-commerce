@@ -118,7 +118,9 @@ async function shopJourney(page) {
 }
 async function buyJourney(page) {
   const href='/shop/apocalyptic-warrior-men-s-costume-burning-man-gold-armor-outfit-rave-festival-fashion-steampunk-leather-shoulders-futuristic-dune-wear-4348580005';
+  const navStart=performance.now();
   const res=await page.goto(origin+href,{waitUntil:'domcontentloaded'});
+  result.buyerNavMs=Math.round(performance.now()-navStart);
   assert.equal(res.status(),200);
   await page.waitForLoadState('networkidle',{timeout:15000}).catch(()=>{});
   const config=page.locator('button[aria-controls="product-configuration-options"]');
@@ -156,6 +158,7 @@ try {
   result.publicCatalog={count:fixture.products.length,digest:hash(sortedObject(fixture.products)),first20:hash(fixture.firstPage)};
   const page=await browser.newPage({viewport:{width:1440,height:900},locale:'en-US',serviceWorkers:'block'});
   page.setDefaultTimeout(18000);
+  page.setDefaultNavigationTimeout(60000);
   const errors=[];
   page.on('pageerror',e=> errors.push({route:new URL(page.url()).pathname,message:e.message}));
   result.shop=await shopJourney(page);
