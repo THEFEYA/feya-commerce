@@ -148,8 +148,10 @@ test('Cyberpunk uses independent approved alpha artwork on its own two-tone stud
  assert.ok(cyber);
  assert.match(cyber,/href:'\/collections\/cyberpunk-outfits'/);
  assert.match(cyber,/cutout:'\/editorial\/home-couture\/cyberpunk-card-cutout-v1\.webp'/);
- const body=collections.split('\n').find(line=>line.includes("id:'bodysuits'"));
- assert.match(body||'',/cutout:'\/editorial\/home-couture\/bodysuit-provisional\.webp'/);
+ assert.doesNotMatch(collections,/id:'bodysuits'/);
+ const families=readFileSync('app/home-design-preview/families.ts','utf8');
+ assert.match(families,/id:'bodysuits'/);
+ assert.match(families,/src:'\/editorial\/home-couture\/bodysuit-provisional\.webp'/);
  assert.match(css,/\.arcTile\[data-collection="cyberpunk-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/cyberpunk-card-cutout-v1.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -158,13 +160,12 @@ test('Cyberpunk uses independent approved alpha artwork on its own two-tone stud
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
 
-test('Shoulder Armor uses a separate alpha character and scoped warm studio background',()=>{
+test('Shoulder Armor leaves the upper carousel only; its approved artwork and lower arms family remain',()=>{
  const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
  const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
- const shoulder=collections.split('\n').find(line=>line.includes("id:'shoulder-armor'"));
- assert.ok(shoulder);
- assert.match(shoulder,/href:'\/collections\/shoulder-armor'/);
- assert.match(shoulder,/cutout:'\/editorial\/home-couture\/shoulder-armor-card-cutout-v1\.webp'/);
+ assert.doesNotMatch(collections,/id:'shoulder-armor'/);
+ const families=readFileSync('app/home-design-preview/families.ts','utf8');
+ assert.match(families,/id:'arms',label:'Arms & Shoulders'/);
  assert.match(css,/\.arcTile\[data-collection="shoulder-armor"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/shoulder-armor-card-cutout-v1.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -256,7 +257,7 @@ test('Futuristic Outfits replaces only the homepage Men’s Harnesses tile and u
  assert.match(future,/href:'\/shop\?style=Futuristic'/);
  assert.match(future,/cutout:'\/editorial\/home-couture\/futuristic-card-cutout-v1\.webp'/);
  assert.doesNotMatch(collections,/id:'mens-harnesses'/);
- assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,10);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,8);
  assert.match(css,/\.arcTile\[data-collection="futuristic-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/futuristic-card-cutout-v1.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -265,14 +266,15 @@ test('Futuristic Outfits replaces only the homepage Men’s Harnesses tile and u
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
 
-test('Burning Man adds one independent original-photo silhouette without removing existing categories',()=>{
+test('Burning Man Outfits retains its independent silhouette and full category label',()=>{
  const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
  const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
  const bm=collections.split('\n').find(line=>line.includes("id:'burning-man-outfits'"));
  assert.ok(bm);
+ assert.match(bm,/label:'Burning Man Outfits',lines:\['Burning Man','Outfits'\]/);
  assert.match(bm,/href:'\/collections\/burning-man-outfits'/);
  assert.match(bm,/cutout:'\/editorial\/home-couture\/burning-man-card-cutout-v2\.webp'/);
- assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,10);
+ assert.equal([...collections.matchAll(/\{id:'[^']+'/g)].length,8);
  assert.match(css,/\.arcTile\[data-collection="burning-man-outfits"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/burning-man-card-cutout-v2.webp');
  assert.equal(asset.subarray(0,4).toString(),'RIFF');
@@ -283,4 +285,18 @@ test('Burning Man adds one independent original-photo silhouette without removin
  assert.equal(indexOfPhase(-1,10),9);assert.equal(indexOfPhase(10,10),0);
  assert.equal(projectOffset(offsetOf(0,4.99,10),3).opacity,0);
  assert.equal(projectOffset(offsetOf(0,5.01,10),3).opacity,0);
+});
+
+test('top carousel contains eight broad style and occasion categories in approved order',()=>{
+ const source=readFileSync('app/home-design-preview/collections.ts','utf8');
+ assert.deepEqual([...source.matchAll(/\{id:'([^']+)'/g)].map(m=>m[1]),['futuristic-outfits','go-go-dancer','drag-queen','stage-fashion','festival-outfits','rave-outfits','cyberpunk-outfits','burning-man-outfits']);
+ for(const range of [1,2,3]){
+  for(let phase=0;phase<8;phase++){
+   assert.equal(Array.from({length:8},(_,i)=>projectOffset(offsetOf(i,phase,8),range)).filter(p=>p.opacity===1).length,range*2+1);
+   assert.equal(offsetOf(phase,(phase+1)%8,8),-1);
+  }
+  assert.equal(projectOffset(offsetOf(0,3.99,8),range).opacity,0);
+  assert.equal(projectOffset(offsetOf(0,4.01,8),range).opacity,0);
+ }
+ assert.equal(indexOfPhase(-1,8),7);assert.equal(indexOfPhase(8,8),0);
 });

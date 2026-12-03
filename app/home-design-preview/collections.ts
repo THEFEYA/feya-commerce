@@ -18,8 +18,6 @@ type CollectionSpec={
 export type CollectionTile={id:string;label:string;lines:string[];href:string;imageUrl:string;imageAlt:string;position:string;tone:string;cutout?:string};
 
 export const HOME_COLLECTIONS:CollectionSpec[]=[
- {id:'shoulder-armor',label:'Shoulder Armor',lines:['Shoulder','Armor'],href:'/collections/shoulder-armor',image:'/editorial/shoulder-looks/full-portrait.webp',cutout:'/editorial/home-couture/shoulder-armor-card-cutout-v1.webp',position:'50% 10%',tone:'#9a7444'},
- {id:'bodysuits',label:'Bodysuits',lines:['Bodysuits'],href:'/collections/bodysuits',productId:'df030151-5853-46c1-be89-06f059224a44',cutout:'/editorial/home-couture/bodysuit-provisional.webp',position:'50% 16%',tone:'#8c8279'},
  {id:'futuristic-outfits',label:'Futuristic Outfits',lines:['Futuristic','Outfits'],href:'/shop?style=Futuristic',image:'/editorial/home-couture/futuristic-card-cutout-v1.webp',cutout:'/editorial/home-couture/futuristic-card-cutout-v1.webp',position:'50% 12%',tone:'#7d8893'},
  {id:'go-go-dancer',label:'Go-Go Dancer',lines:['Go-Go','Dancer'],href:'/shop?dance=Go-Go%20Dancer',productId:'40384eea-fd82-40f4-98e7-804383c42796',cutout:'/editorial/home-couture/go-go-dancer-card-cutout-v1.webp',position:'50% 18%',tone:'#b48a52'},
  {id:'drag-queen',label:'Drag Queen',lines:['Drag','Queen'],href:'/shop?performance=Drag%20Queen',productId:'81224290-77db-4738-923b-65a16d1c691a',cutout:'/editorial/home-couture/drag-queen-card-cutout-v1.webp',position:'50% 14%',tone:'#b2477d'},
@@ -27,7 +25,7 @@ export const HOME_COLLECTIONS:CollectionSpec[]=[
  {id:'festival-outfits',label:'Festival Outfits',lines:['Festival','Outfits'],href:'/collections/festival-outfits',productId:'5e034423-6c04-459b-b7d7-0d10ad564c4e',cutout:'/editorial/home-couture/festival-card-cutout-v2.webp',position:'50% 14%',tone:'#c08d4e'},
  {id:'rave-outfits',label:'Rave Outfits',lines:['Rave','Outfits'],href:'/collections/rave-outfits',productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',cutout:'/editorial/home-couture/rave-card-cutout-v1.webp',position:'50% 14%',tone:'#8d86a3'},
  {id:'cyberpunk-outfits',label:'Cyberpunk Outfits',lines:['Cyberpunk','Outfits'],href:'/collections/cyberpunk-outfits',image:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',cutout:'/editorial/home-couture/cyberpunk-card-cutout-v1.webp',position:'50% 12%',tone:'#4f6f8c'},
- {id:'burning-man-outfits',label:'Burning Man',lines:['Burning','Man'],href:'/collections/burning-man-outfits',image:'/editorial/home-couture/burning-man-card-cutout-v2.webp',cutout:'/editorial/home-couture/burning-man-card-cutout-v2.webp',position:'50% 12%',tone:'#a98a64'},
+ {id:'burning-man-outfits',label:'Burning Man Outfits',lines:['Burning Man','Outfits'],href:'/collections/burning-man-outfits',image:'/editorial/home-couture/burning-man-card-cutout-v2.webp',cutout:'/editorial/home-couture/burning-man-card-cutout-v2.webp',position:'50% 12%',tone:'#a98a64'},
 ];
 
 /** Tile order matches the reference; Go-Go Dancer starts in front. */
