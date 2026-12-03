@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
-import {gunzipSync} from 'node:zlib';
+import {gunzipSync,brotliCompressSync} from 'node:zlib';
+import {createServer} from 'node:http';
+import https from 'node:https';
 import {chromium} from 'playwright';
 
 const live='https://thefeya.com';
@@ -20,27 +22,48 @@ assert.equal(checks[2],versions.released.sha);
 const direct=checks[0]===versions.original.sha && checks[1]===versions.released.sha;
 const report={checks,mode:direct?'immutable-production':'replay-production-documents',rounds:[],public:[]};
 console.log('TRANSPORT',report.mode,checks);
-const docs={};
+const replayOrigins={}, servers=[];
 if (!direct) {
   for (const [label,v] of Object.entries(versions)) {
     const body=gunzipSync(await readFile('tests/performance/327-qa/'+label+'.html.gz')).toString('utf8');
     assert.ok(body.startsWith('<!DOCTYPE html>') && body.includes('data-dpl-id="'+v.dpl+'"')&&body.includes('</html>'));
-    docs[label]=body;
+    const encoded=brotliCompressSync(Buffer.from(body));
+    const server=createServer((req,res)=>{
+      if(req.url==='/shop') {
+        res.writeHead(200,{'content-type':'text/html; charset=utf-8','content-encoding':'br','content-length':encoded.length,'cache-control':'no-store'});
+        res.end(encoded);
+        return;
+      }
+      const path=new URL(req.url,'http://127.0.0.1');
+      if(req.method!=='GET'||(!path.pathname.startsWith('/_next/')&&!path.pathname.startsWith('/fonts/')&&!path.pathname.startsWith('/images/')&&!path.pathname.match(/\.(woff2?|ttf|avif|gif|png|jpe?g|webp|svg|ico)$/i))) {
+        res.writeHead(404);res.end();return;
+      }
+      const headers={};
+      for(const key of ['accept','accept-encoding','range','user-agent'])if(req.headers[key])headers[key]=req.headers[key];
+      const up=https.get(live+path.pathname+path.search,{headers},r=>{
+        const out={};
+        for(const key of ['content-type','content-encoding','content-length','cache-control','content-range','accept-ranges','vary','location'])if(r.headers[key])out[key]=r.headers[key];
+        res.writeHead(r.statusCode,out); r.pipe(res);
+      });
+      up.on('error',()=>{if(!res.headersSent)res.writeHead(502);res.end();});
+      res.on('close',()=>up.destroy());
+    });
+    await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+    servers.push(server);
+    replayOrigins[label]='http://127.0.0.1:'+server.address().port;
   }
 }
 const browser=await chromium.launch({channel:'chrome',headless:true});
 report.browser=browser.version();
 const card='a[data-testid^="product-card-"]';
 async function measure(label,isLive=false) {
-  const v=versions[label], origin=isLive||!direct?live:v.url;
-  const replay=!isLive&&!direct;
+  const v=versions[label], origin=isLive?live:(direct?v.url:replayOrigins[label]);
   const ctx=await browser.newContext({viewport:{width:360,height:800},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'en-US',serviceWorkers:'block'});
   try {
     const page=await ctx.newPage(), cdp=await ctx.newCDPSession(page);
     const errors=[],failed=[];
     page.on('pageerror',e=>errors.push(e.message));
     page.on('response',r=>{if(r.status()>=400 && r.url().includes('/_next/static/')) failed.push([r.status(),new URL(r.url()).pathname]);});
-    if(replay) await page.route(live+'/shop',route=>route.fulfill({status:200,contentType:'text/html; charset=utf-8',body:docs[label]}));
     await cdp.send('Network.enable');
     await cdp.send('Network.setCacheDisabled',{cacheDisabled:true});
     await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
@@ -61,11 +84,12 @@ async function measure(label,isLive=false) {
         const src=a.querySelector('img')?.currentSrc;
         return data.filter(r=>r.name===src).map(r=>Math.round(r.startTime));
       });
-      return {lcp:window.observedLcp,firstRow,ttfb:Math.round(nav.responseStart),dpl:document.documentElement.dataset.dplId,fonts:document.fonts.status,hints:document.querySelectorAll('link[as="image"][media="(max-width: 639px)"]').length};
+      return {imagesReady:[...document.querySelectorAll(selector)].slice(0,2).every(a=>a.querySelector('img')?.naturalWidth>0),lcp:window.observedLcp,firstRow,ttfb:Math.round(nav.responseStart),dpl:document.documentElement.dataset.dplId,fonts:document.fonts.status,hints:document.querySelectorAll('link[as="image"][media="(max-width: 639px)"]').length};
     },card);
     assert.equal(measured.dpl,v.dpl);
     assert.equal(measured.hints,label==='original'?0:2);
     assert.ok(measured.lcp?.ms>0);
+    assert.ok(measured.imagesReady);
     assert.deepEqual(errors,[]);
     assert.deepEqual(failed,[],'Static asset responses');
     const headers=await res.allHeaders();
@@ -84,7 +108,7 @@ try {
   const title=await first.getByRole('heading').innerText();
   await first.click();
   await page.waitForURL(live+href);
-  await page.getByRole('heading',{name:title,exact:true}).waitFor();
+  await page.getByRole('heading',{name:title,exact:true,level:1}).waitFor();
   await page.getByRole('button',{name:/Add to bag/i}).first().waitFor();
   report.clicked={href,title};
   await page.close();
@@ -104,4 +128,5 @@ try {
   await mkdir('runtime-results/release327-repeat',{recursive:true});
   await writeFile('runtime-results/release327-repeat/result.json',JSON.stringify(report,null,2));
   await browser.close();
+  for(const server of servers){server.closeAllConnections();server.close();}
 }
