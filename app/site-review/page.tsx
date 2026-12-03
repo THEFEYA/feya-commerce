@@ -6,6 +6,7 @@ import {notFound} from 'next/navigation';
 import {ArrowUpRight,ClipboardCheck,LayoutGrid,PackageSearch,ShieldCheck} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
+import {SEARCH_OWNER_ROUTES} from '@/config/searchOwnerRoutes';
 
 /** Preview deployment review directory, never a live duplicate catalog or
  * public marketing route. The existing Search Release remains authoritative. */
@@ -15,9 +16,7 @@ export const metadata:Metadata={
   robots:{index:false,follow:false,nocache:true,noarchive:true},
 };
 
-// Owner 2026-12-03: preserve ten individually accepted visuals; eight
-// existing template collections remain queued for further visual refinement.
-const commercial=[
+const approved=[
   ['Shoulder Armor','/collections/shoulder-armor','Дизайн согласован'],
   ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Дизайн согласован'],
   ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
@@ -28,10 +27,11 @@ const commercial=[
   ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
   ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
+  ['Burning Man Outfits','/collections/burning-man-outfits','Дизайн согласован'],
+  ['Cosplay Costumes','/collections/cosplay-costumes','Дизайн согласован'],
+  ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
 ] as const;
 const visualReview=[
-  ['Burning Man Outfits','/collections/burning-man-outfits','Дополнительная визуальная доработка'],
-  ['Festival Skirts','/collections/festival-skirts','Дополнительная визуальная доработка'],
   ['Costume Headpieces','/collections/costume-headpieces','Дополнительная визуальная доработка'],
   ['Costume Masks','/collections/costume-masks','Дополнительная визуальная доработка'],
   ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
@@ -39,10 +39,10 @@ const visualReview=[
   ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
   ['Carnival Costumes','/collections/carnival-costumes','Дополнительная визуальная доработка'],
 ] as const;
-// These seventeen URLs already exist on the live domain; this does not assert
-// that the approved preview visuals have shipped. Go-Go is deliberately not
-// listed as a previously published production landing.
-const liveCollections=[...commercial.filter(item=>item[1]!=='/collections/go-go-dancer-outfits'),...visualReview].map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
+// Only the existing published collection routes have a live comparison.
+const liveCollections=[...approved,...visualReview]
+  .filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))
+  .map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
 const hubReview=[
   ['Events & Performance','/events-performance','Будущий редизайн тематического раздела'],
   ['Style','/style','Будущий редизайн обзора стилей'],
@@ -101,14 +101,14 @@ export default function OwnerSiteReviewPage(){
       <div className="mt-12">
         <div className="mb-5 flex items-center gap-3">
           <LayoutGrid size={22} className="text-[#d4b26a]" aria-hidden="true"/>
-          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">10 согласованных коллекций</h2>
+          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">{approved.length} согласованных коллекций</h2>
             <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущая сборка Preview; сохраняем утверждённый дизайн.</p></div>
         </div>
-        <Links data={commercial}/>
+        <Links data={approved}/>
       </div>
 
       <div className="mt-14">
-        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">8 коллекций — дополнительная визуальная доработка</h2>
+        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">{visualReview.length} коллекций — дополнительная визуальная доработка</h2>
         <Links data={visualReview}/>
       </div>
 
