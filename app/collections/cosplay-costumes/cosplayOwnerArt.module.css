@@ -2,7 +2,34 @@
  * This module is attached only to the Cosplay preview route. */
 .scope :global(section[aria-label="Cosplay Costumes editorial"] div:has(> img[data-testid="editorial-hero-photo"])){mask-image:none!important;-webkit-mask-image:none!important}
 .scope :global(img[data-testid="editorial-hero-photo"]){object-fit:contain!important;object-position:center bottom!important;mask-image:none!important;-webkit-mask-image:none!important}
-.scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){object-fit:contain!important;object-position:right top!important}
+/* Scale the supplied cutout about its bottom edge. The existing hero clips the
+ * tips at the upper banner boundary; no asset pixels or other layout are edited. */
+.scope :global(img[data-testid="editorial-hero-photo"]){transform:scale(1.11);transform-origin:center bottom}
+/* The arc is a diffuse light behind the figure, not a bright metallic line.
+ * Leave the bottom edge glow and every other collection's SVG unchanged. */
+.scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[stroke="url(#feya-arc-stroke)"]){opacity:.26;stroke-width:1.6px;filter:blur(.65px)}
+.scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[filter="url(#feya-arc-glow)"]){opacity:.25}
+/* Feather each actual photo's left edge before compositing it over the tile.
+ * This removes the straight seam at the 66% image rectangle, including hover. */
+.scope :global(nav[data-testid="collection-edit-tiles"] a img){
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.48) 19%,rgba(0,0,0,.86) 32%,#000 46%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.48) 19%,rgba(0,0,0,.86) 32%,#000 46%);
+}
+.scope :global(nav[data-testid="collection-edit-tiles"] a > div > div:has(> img))::after{
+  background:linear-gradient(90deg,#100e10 0%,#100e10 18%,rgba(16,14,16,.91) 29%,rgba(16,14,16,.57) 43%,rgba(16,14,16,.20) 57%,rgba(16,14,16,.04) 70%,transparent 80%);
+}
+/* Dark Fantasy: both gallery states use their intrinsic aspect ratio.
+ * With top alignment, a 1.42x height shows the head through roughly the knees;
+ * the cape extends naturally left into the feathered transition. */
+.scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){
+  width:auto!important;height:142%!important;max-width:none!important;
+  left:auto!important;right:0!important;top:0!important;bottom:auto!important;
+  object-fit:contain!important;object-position:right top!important;transform-origin:75% 15%;
+}
+@media(max-width:899px){
+  .scope :global(img[data-testid="editorial-hero-photo"]){transform:scale(1.075)}
+  .scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){height:138%!important}
+}
 .scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:40%}
 .scope :global(article#edit-dark-fantasy-costumes > div:first-child img){object-position:75% 15%!important}
 @media(max-width:649px){.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:54%}}

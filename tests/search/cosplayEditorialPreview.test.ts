@@ -20,7 +20,7 @@ const products=[
 test('Cosplay is the existing event scope; four real query presets use AND across axes and OR within Piece',()=>{
  const base=cosplayPreviewProducts(products);assert.equal(base.length,19);
  const model=buildCosplayEditorialPreview(products);assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
- assert.deepEqual(model.looks.map(l=>l.matchCount),[4,4,4,4]);
+ assert.deepEqual(model.looks.map(l=>l.matchCount),[4,5,4,4]); // Gold + Glam OR Fantasy includes the explicit Glam-only fixture.
  assert.deepEqual(model.heroTiles.map(t=>t.title),['Dark\nFantasy','Golden\nGlamour','Futuristic\nCosplay','Creature-Inspired\nCosplay']);
  assert.ok(model.looks[0].filterLabels.includes('Fantasy'));
  assert.ok(model.looks[0].filterLabels.includes('Goth'));
@@ -67,3 +67,18 @@ test('preview is noindex and seeded on direct page-one filter URLs, not a releas
  for(const look of m.looks){assert.ok(look.entry.body.split(/\s+/).length<=20);assert.doesNotMatch(look.entry.body,/choose|check|configuration|imagine|create/i);const u=new URL(look.href!,'https://thefeya.invalid');const n=parseShopNavigation(Object.fromEntries(u.searchParams))!;const matches=filterShopProducts(cosplayPreviewProducts(all),n.filters);assert.ok(look.shown.every(p=>matches.some(x=>x.canonical_product_id===p.canonical_product_id)));}
  assert.ok(!demon.facets!.subtypes.includes('Tail'),'do not mutate original catalog object');
  });
+
+test('Cosplay-only owner banner and tile refinements retain original photos and lower panels',()=>{
+ const page=readFileSync(new URL('../../app/collections/cosplay-costumes/page.tsx',import.meta.url),'utf8');
+ const css=readFileSync(new URL('../../app/collections/cosplay-costumes/cosplayOwnerArt.module.css',import.meta.url),'utf8');
+ assert.ok(page.includes('artStyles.scope'));
+ assert.doesNotMatch(page,/aria-label="Related collections"/);
+ assert.ok(page.includes('<CollectionEditorialLooks looks={model.looks}/>'));
+ assert.ok(page.includes('<CollectionEditorialFaq faq={COSPLAY_FAQ}/>'));
+ assert.match(css,/transform:scale\(1\.11\);transform-origin:center bottom/);
+ assert.match(css,/feya-arc-stroke[\s\S]*?opacity:\.26/);
+ assert.match(css,/feya-arc-glow[\s\S]*?opacity:\.25/);
+ assert.match(css,/a:first-child img\)[\s\S]*?height:142%!important/);
+ assert.match(css,/mask-image:linear-gradient\(90deg,transparent/);
+ assert.ok(css.includes('height:138%!important'));
+});

@@ -38,7 +38,6 @@ async function ResolvedCosplayPreview({searchParams}:Props){
   <CollectionEditorialHero eyebrow="ORIGINAL CHARACTER LOOKS" title={COSPLAY_TITLE} intro={COSPLAY_INTRO} tiles={model.heroTiles} chips={model.chips} heroPhoto={model.heroPhoto}/>
   <section id="catalog" className="container-feya scroll-mt-24 pb-2"><h2 className="sr-only">Shop cosplay costumes</h2><div className={catalogStyles.catalog}><ShopClient key={href} products={products} embedded catalogPath={COSPLAY_PREVIEW_PATH} navigation={navigation.page>1?navigation:undefined} initialNavigation={navigation.page===1?navigation:undefined}/></div></section>
   <CollectionEditorialLooks looks={model.looks}/>
-  <div className="container-feya pb-6"><nav className="flex flex-wrap gap-3 text-xs" aria-label="Related collections"><Link href="/collections/costume-headpieces">Costume Headpieces</Link><Link href="/collections/shoulder-armor">Shoulder Armor</Link><Link href="/collections/costume-masks">Costume Masks</Link></nav></div>
   <CollectionEditorialFaq faq={COSPLAY_FAQ}/>
  </>;
 }
