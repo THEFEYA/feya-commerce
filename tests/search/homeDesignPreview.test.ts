@@ -187,3 +187,18 @@ test('Go-Go Dancer uses its separate approved alpha character and scoped champag
  assert.equal(asset.length,163072);
  assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
 });
+
+test('Festival Outfits uses its separate approved alpha character and scoped champagne slate studio background',()=>{
+ const collections=readFileSync('app/home-design-preview/collections.ts','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const festival=collections.split('\n').find(line=>line.includes("id:'festival-outfits'"));
+ assert.ok(festival);
+ assert.match(festival,/href:'\/collections\/festival-outfits'/);
+ assert.match(festival,/cutout:'\/editorial\/home-couture\/festival-card-cutout-v1\.webp'/);
+ assert.match(css,/\.arcTile\[data-collection="festival-outfits"\] \.arcMedia\{background:radial-gradient/);
+ const asset=readFileSync('public/editorial/home-couture/festival-card-cutout-v1.webp');
+ assert.equal(asset.subarray(0,4).toString(),'RIFF');
+ assert.equal(asset.subarray(8,12).toString(),'WEBP');
+ assert.equal(asset.length,135912);
+ assert.ok(asset.includes(Buffer.from('ALPH')),'WebP includes an alpha channel');
+});
