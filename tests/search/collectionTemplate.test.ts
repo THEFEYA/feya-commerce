@@ -20,7 +20,7 @@ test('collections other than Shoulder Armor render the shared editorial template
   assert.match(page,/return \{\.\.\.tile,href:preset\?\.href\|\|tile\.href/);
   assert.match(page,/presets=\{templatePresets\}/);
   // Curated presets: AND across groups, scope as the first check, fallback below two pieces.
-  assert.match(page,/if\(filterShopProducts\(products,filters\)\.length>=2\)/);
+  assert.match(page,/if\(carnivalOwner \|\| filterShopProducts\(products,filters\)\.length>=2\)/);
   assert.match(page,/labels:\[\.\.\.new Set\(\[\.\.\.\(scopeLabel\?\[scopeLabel\]:\[\]\),\.\.\.applied\]\)\]/);
 });
 

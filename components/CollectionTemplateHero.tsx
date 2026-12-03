@@ -17,6 +17,7 @@ export type EditorialHeroTile={
   key:string;href:string;filter:string;label:string;sub:string;
   imageUrl:string;imageAlt:string;objectPosition:string;
   hoverImageUrl?:string|null;
+  hoverCrop?:{objectPosition:string;zoom?:number};
   zoom?:number;
   // Wide tiles: two photos split by a diagonal seam instead of one stretched shot.
   split?:EditorialImage[]|null;
@@ -102,7 +103,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
                   <div className={styles.zoomBox} style={zoomStyle(tile.zoom,tile.objectPosition)}>
                     <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
                   </div>
-                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.objectPosition}} loading="lazy"/>:null}
                 </div>}
               </div>
               <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>

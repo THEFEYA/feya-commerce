@@ -21,7 +21,10 @@ import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,t
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
 import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditorialArt';
 import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '@/lib/festivalSkirtsEditorial';
-import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LABEL} from '@/lib/festivalSkirtsLook';
+import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
+import {CARNIVAL_PATH} from '@/lib/carnivalLook';
+import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '@/lib/carnivalEditorial';
+import {isSavedLookForPath,savedLookLabel} from '@/lib/collectionSavedLooks';
 import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
 import burningManArtStyles from './burningManOwnerArt.module.css';
@@ -44,6 +47,10 @@ import {
 
 type CollectionSearchParams=Record<string,string|string[]|undefined>;
 type PageProps={params:Promise<{slug:string}>;searchParams:Promise<CollectionSearchParams>};
+
+function isCarnivalReview(path:string) {
+  return path===CARNIVAL_PATH && (process.env.VERCEL_ENV==='preview' || process.env.NODE_ENV==='development');
+}
 
 function jsonLd(value:unknown){
   return {__html:JSON.stringify(value).replace(/</g,'\\u003c')};
@@ -71,7 +78,9 @@ export async function generateMetadata({params,searchParams}:PageProps):Promise<
 
   return {
     title:brandAwareTitle(content?.seo_title || candidate.title),
-    description:content?.meta_description || candidate.description,
+    description:isCarnivalReview(path)
+      ? 'Explore made-to-order carnival costumes with crown headpieces, gold sets, moving fringe and colorful holographic looks for Mardi Gras and stage.'
+      : content?.meta_description || candidate.description,
     alternates:{canonical:canonicalPath},
     robots:navigation?robots:{index:false,follow:true},
   };
@@ -153,10 +162,14 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const params=await searchParams;
   const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:'/collections/'+slug});
   if(!navigation)notFound();
-  const release=await readCachedSearchLandingRelease(slug);
+  const carnivalReview=isCarnivalReview('/collections/'+slug);
+  if(slug==='carnival-costumes' && navigation.filters.look && !carnivalReview)notFound();
+  const release=carnivalReview ? await readCachedSearchLandingRelease(slug,true) : await readCachedSearchLandingRelease(slug);
   if(!release)notFound();
 
-  const {candidate,content,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const {candidate,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const carnivalOwner=release.source==='carnival_owner_preview';
+  const content=carnivalOwner && release.content ? {...release.content,faq:CARNIVAL_FAQ} : release.content;
   const compactShoulder=candidate.slug==='shoulder-armor';
   const compactEditorial=compactShoulder||collectionUsesEditorialCanon(candidate.slug);
   // Immutable release membership is the outer bound; a Shoulder facet is an
@@ -182,7 +195,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const art=burningManOwner?BURNING_MAN_OWNER_ART:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
+  const art=carnivalOwner?CARNIVAL_ART:burningManOwner?BURNING_MAN_OWNER_ART:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
   const raveOutfits=candidate.slug==='rave-outfits';
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
   const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
@@ -237,18 +250,18 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // (AND across groups, the collection scope shown as a permanent first check);
   // a curated preset with fewer than two pieces falls back to the derived filter.
   const scopeLabel=burningManOwner?'Burning Man':COLLECTION_SCOPE_LABEL[candidate.slug];
-  const curatedPresets=burningManOwner?BURNING_MAN_OWNER_PRESETS:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
+  const curatedPresets=carnivalOwner?CARNIVAL_PRESETS:burningManOwner?BURNING_MAN_OWNER_PRESETS:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
       for(const [key,values] of Object.entries(spec)){
-        if(key==='look'&&festivalSkirtsOwner&&typeof values==='string')filters.look=values as typeof filters.look;
+        if(key==='look'&&typeof values==='string'&&isSavedLookForPath(values,path))filters.look=values;
         else if(Array.isArray(values))(filters as unknown as Record<string,string[]>)[key]=[...values];
       }
-      if(filterShopProducts(products,filters).length>=2){
-        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[SCULPTURAL_SKIRTS_LABEL]:[])];
+      if(carnivalOwner || filterShopProducts(products,filters).length>=2){
+        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[savedLookLabel(filters.look)]:[])];
         return [entry.id,{href:`${catalogPageHref(1,filters,path)}#catalog`,filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...applied])]}];
       }
     }
@@ -279,7 +292,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     // Preserve the previously owner-approved Rave Outfits pair reversal only on that route.
     const swap=raveOutfits&&Boolean(hover);
     const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:override?.alt||tile.imageAlt;
-    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,split};
+    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,hoverCrop:carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined,split};
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
@@ -395,7 +408,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
-          ? (template?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
+          ? (template?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation} carnivalPreview={carnivalOwner}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 

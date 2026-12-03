@@ -1,6 +1,6 @@
 import type { StorefrontProduct } from './types.ts';
 import { mainRegularPrice, productTitle } from './storefront.ts';
-import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LOOK,matchesFestivalSkirtsLook,type FestivalSkirtsLook} from './festivalSkirtsLook.ts';
+import {hasCollectionSavedLooks,isSavedLookForPath,matchesCollectionSavedLook,type CollectionSavedLook} from './collectionSavedLooks.ts';
 
 export const SHOP_PAGE_SIZE = 20;
 export const SHOP_MAX_PARAM_LENGTH = 512;
@@ -62,7 +62,7 @@ export type ShopFilters = {
   effect: string[];
   search: string;
   sort: string;
-  look?: FestivalSkirtsLook;
+  look?: CollectionSavedLook;
 };
 
 export const defaultShopFilters = (): ShopFilters => ({
@@ -122,8 +122,8 @@ export function parseShopNavigation(
   options: { ignoreUnknownParams?: boolean; collectionPath?: string } = {},
 ): ShopNavigation | null {
   const scalar = (key: string) => typeof params[key] === 'string' ? params[key] as string : '';
-  const allowSkirtLook=options.collectionPath===FESTIVAL_SKIRTS_PATH;
-  const known:readonly string[]=allowSkirtLook?[...SHOP_FILTER_PARAM_ORDER,'look']:SHOP_FILTER_PARAM_ORDER;
+  const allowSavedLook=hasCollectionSavedLooks(options.collectionPath);
+  const known:readonly string[]=allowSavedLook?[...SHOP_FILTER_PARAM_ORDER,'look']:SHOP_FILTER_PARAM_ORDER;
   if (known.some((key) => typeof params[key] === 'string' && (params[key] as string).length > SHOP_MAX_PARAM_LENGTH)) return null;
   if (!options.ignoreUnknownParams && Object.keys(params).some((key) => !known.includes(key as typeof known[number]) && !isShopTrackingParam(key))) return null;
   if (known.some((key) => Array.isArray(params[key]))) return null;
@@ -134,9 +134,9 @@ export function parseShopNavigation(
   if (!Number.isSafeInteger(page)) return null;
 
   const filters = defaultShopFilters();
-  if(allowSkirtLook&&params.look!==undefined){
+  if(allowSavedLook&&params.look!==undefined){
     const look=scalar('look');
-    if(look!==SCULPTURAL_SKIRTS_LOOK)return null;
+    if(!isSavedLookForPath(look,options.collectionPath))return null;
     filters.look=look;
   }
 
@@ -221,7 +221,7 @@ export function catalogPageHref(page: number, filters: ShopFilters, basePath = '
   if (basePath !== '/shop' && !/^\/collections\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(basePath)) {
     throw new Error('INVALID_CATALOG_PATH');
   }
-  if(filters.look&&basePath!==FESTIVAL_SKIRTS_PATH)throw new Error('INVALID_COLLECTION_LOOK_PATH');
+  if(filters.look&&!isSavedLookForPath(filters.look,basePath))throw new Error('INVALID_COLLECTION_LOOK_PATH');
   return basePath + shopPageHref(page, filters).slice('/shop'.length);
 }
 
@@ -297,7 +297,7 @@ export function filterShopProducts(products: StorefrontProduct[], filters: ShopF
   let list = products.filter((product) => {
     const price = mainRegularPrice(product) || 0;
     const facets = product.facets;
-    if(!matchesFestivalSkirtsLook(product.canonical_product_id,filters.look))return false;
+    if(filters.look&&!matchesCollectionSavedLook(product,filters.look))return false;
 
     if (!matchesAnyPiece(filters.piece, facets?.subtypes)) return false;
     if (!matchesAny(filters.part, facets?.parts)) return false;

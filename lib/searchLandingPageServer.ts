@@ -1,4 +1,5 @@
 import 'server-only';
+import {CARNIVAL_PATH, carnivalPreviewProductIds} from './carnivalLook.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -68,7 +69,7 @@ export type SearchLandingRelease = {
   relatedLinks: SearchLandingRelatedLink[];
   membershipCount: number;
   holdReason: string | null;
-  source: 'immutable_page_version' | 'hold_noindex';
+  source: 'immutable_page_version' | 'carnival_owner_preview' | 'hold_noindex';
 };
 
 
@@ -267,7 +268,7 @@ async function readApprovedRelatedLinks(
   return content.related_links;
 }
 
-async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandingRelease | null> {
+async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview = false): Promise<SearchLandingRelease | null> {
   const candidate = getSearchLandingCandidate(slug);
   if (!candidate) return null;
 
@@ -387,6 +388,11 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     throw new Error('SEARCH_LANDING_MEMBERSHIP_COUNT_MISMATCH');
   }
 
+  // Validate the governed snapshot first. The owner review uses the same already-read
+  // approved catalog and its orderable cards, without changing the release or reading it again.
+  const carnivalPreview = withCarnivalPreview && urlPath === CARNIVAL_PATH
+    && (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
+  const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids) : ids;
   let products: StorefrontProduct[] = [];
   if (ids.length) {
     let typedRows: StorefrontProduct[];
@@ -416,7 +422,7 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     const missing = ids.filter((id) => !byId.has(id));
     if (missing.length) throw new Error(`SEARCH_LANDING_STOREFRONT_PARITY_FAILED:${missing.length}`);
 
-    products = ids
+    products = displayIds
       .map((id) => byId.get(id))
       .filter((row): row is StorefrontProduct => Boolean(row))
       .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'))
@@ -448,9 +454,9 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     products,
     breadcrumbs,
     relatedLinks,
-    membershipCount:ids.length,
+    membershipCount:carnivalPreview ? products.length : ids.length,
     holdReason:null,
-    source:'immutable_page_version',
+    source:carnivalPreview ? 'carnival_owner_preview' : 'immutable_page_version',
   };
 }
 
@@ -469,7 +475,7 @@ async function readCachedSearchLandingMetadataInner(slug:string):Promise<SearchL
   return readSearchLandingMetadataInner(candidate.slug);
 }
 
-async function readCachedSearchLandingReleaseInner(slug:string):Promise<SearchLandingRelease|null>{
+async function readCachedSearchLandingReleaseInner(slug:string, withCarnivalPreview = false):Promise<SearchLandingRelease|null>{
   'use cache';
   const candidate=getSearchLandingCandidate(slug);
   if(!candidate)return null;
@@ -482,7 +488,7 @@ async function readCachedSearchLandingReleaseInner(slug:string):Promise<SearchLa
     storefrontCacheTagForCollection(candidate.slug),
   );
 
-  const release=await readSearchLandingReleaseInner(candidate.slug);
+  const release=await readSearchLandingReleaseInner(candidate.slug,withCarnivalPreview);
   if(!release||!release.products.length)return release;
 
   return{

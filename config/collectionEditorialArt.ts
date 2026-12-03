@@ -10,7 +10,7 @@ export type CollectionArt={
   hiddenLooks?:string[];
   hiddenChips?:string[];
   heroOrder?:string[];
-  looks?:Record<string,{image?:ArtImage;lowerImage?:ArtImage;hover?:ArtImage;split?:ArtImage[];displayHeading?:string;displayBody?:string;includePortraitCard?:boolean;cardReplacements?:Record<string,string>}>;
+  looks?:Record<string,{image?:ArtImage;lowerImage?:ArtImage;hover?:ArtImage;split?:ArtImage[];displayHeading?:string;displayBody?:string;includePortraitCard?:boolean;featuredProductIds?:readonly string[];cardReplacements?:Record<string,string>}>;
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={

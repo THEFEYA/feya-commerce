@@ -51,7 +51,9 @@ export function CollectionTemplateLooks({entries,products,presets,art,lookConfig
         const config=lookConfig?.[tile.id];
         const restore=config?.includePortraitCard&&portraitId&&(!preset||ids.has(portraitId))?byId.get(portraitId):undefined;
         const baseShown=[...inPreset,...fill,...(restore?[restore]:[])].slice(0,wide?4:2);
-        const shown=[...new Map(baseShown.map(product=>{
+        const shown=config?.featuredProductIds
+          ? config.featuredProductIds.flatMap(id=>byId.get(id)??[]).slice(0,wide?4:2)
+          : [...new Map(baseShown.map(product=>{
           const replacement=config?.cardReplacements?.[product.canonical_product_id];
           const chosen=(replacement?byId.get(replacement):undefined)||product;
           return [chosen.canonical_product_id,chosen] as const;

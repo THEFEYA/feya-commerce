@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {savedLookLabel} from '../../lib/collectionSavedLooks.ts';
 import type {StorefrontProduct} from '../../lib/types.ts';
 import {defaultShopFilters,filterShopProducts,parseShopNavigation,catalogPageHref,shopNavigationNeedsNormalization} from '../../lib/shopCatalogNavigation.ts';
 import {FESTIVAL_SKIRTS_PATH,SCULPTURAL_SKIRTS_LOOK,SCULPTURAL_SKIRTS_IDS,SCULPTURAL_SKIRTS_LABEL} from '../../lib/festivalSkirtsLook.ts';
@@ -40,5 +41,5 @@ test('Festival Skirts keeps both unrelated panels unchanged and exact owner phot
  assert.deepEqual(festivalSkirtsOwnerEntry(entry('edit-metallic-skirt-and-top-sets'),products).picks.map(p=>p.productId),ids.slice(0,3));
  assert.deepEqual(festivalSkirtsOwnerEntry(entry('edit-armor-skirts'),products).picks.map(p=>p.productId),ids.slice(3));
  const original=entry('edit-fringe-skirts-that-move');assert.equal(festivalSkirtsOwnerEntry(original,products),original);
- const client=readFileSync('components/ShopClient.tsx','utf8');assert.ok(client.includes('setLook(undefined)'));assert.ok(client.includes('SCULPTURAL_SKIRTS_LABEL'));
+ const client=readFileSync('components/ShopClient.tsx','utf8');assert.ok(client.includes('setLook(undefined)'));assert.ok(client.includes('label:savedLookLabel(look)'));assert.equal(savedLookLabel(SCULPTURAL_SKIRTS_LOOK),SCULPTURAL_SKIRTS_LABEL);
 });
