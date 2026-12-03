@@ -1,0 +1,27 @@
+name: Shop 327 restored public production
+on:
+  push:
+    branches:
+      - qa/release-327-restored
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked Playwright
+        run: npm ci --no-fund --no-audit --silent
+      - name: Repeat original production buyer and mobile checks after rollback
+        run: node tests/performance/shop327-production.mjs before
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shop327-restored
+          path: runtime-results/release327/before.json
