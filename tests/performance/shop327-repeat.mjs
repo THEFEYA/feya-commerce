@@ -86,7 +86,10 @@ async function measure(label,isLive=false) {
       });
       return {imagesReady:[...document.querySelectorAll(selector)].slice(0,2).every(a=>a.querySelector('img')?.naturalWidth>0),lcp:window.observedLcp,firstRow,ttfb:Math.round(nav.responseStart),dpl:document.documentElement.dataset.dplId,fonts:document.fonts.status,hints:document.querySelectorAll('link[as="image"][media="(max-width: 639px)"]').length};
     },card);
-    assert.equal(measured.dpl,v.dpl);
+    const wire=await res.text();
+    const wireId=/^<!DOCTYPE html><html[^>]+data-dpl-id="([^"]+)"/i.exec(wire)?.[1];
+    assert.equal(wireId,v.dpl,'Navigation response deployment');
+    measured.wireId=wireId;
     assert.equal(measured.hints,label==='original'?0:2);
     assert.ok(measured.lcp?.ms>0);
     assert.ok(measured.imagesReady);
