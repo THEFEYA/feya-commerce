@@ -339,14 +339,14 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
               setMobileOpen(false);
               setSearchOpen((value) => !value);
             }}
-            className="flex w-9 h-9 items-center justify-center rounded-full border border-transparent text-[#C8C2B5] hover:text-white hover:border-[rgba(216,214,211,0.4)] transition-all"
+            className="flex w-11 h-11 sm:w-9 sm:h-9 items-center justify-center rounded-full border border-transparent text-[#C8C2B5] hover:text-white hover:border-[rgba(216,214,211,0.4)] transition-all"
           >
             {searchOpen ? <X size={15} strokeWidth={1.4} /> : <Search size={15} strokeWidth={1.4} />}
           </button>
           <Link href="/account" aria-label="Account" className="hidden sm:flex w-9 h-9 items-center justify-center rounded-full border border-transparent text-[#C8C2B5] hover:text-white hover:border-[rgba(216,214,211,0.4)] transition-all">
             <User size={15} strokeWidth={1.4} />
           </Link>
-          <Link href="/cart" aria-label="Bag" className={`relative flex items-center gap-2 px-3.5 h-9 rounded-full border transition-all ${
+          <Link href="/cart" aria-label="Bag" className={`relative flex items-center gap-2 px-3.5 h-11 sm:h-9 rounded-full border transition-all ${
             count > 0
               ? 'border-[var(--gold)] text-white bg-[rgba(212,178,106,0.10)]'
               : 'border-[rgba(216,214,211,0.4)] text-white'
@@ -362,7 +362,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-navigation"
             onClick={() => setMobileOpen((value) => !value)}
-            className="lg:hidden w-9 h-9 flex items-center justify-center rounded-full border border-[rgba(216,214,211,0.18)] text-white"
+            className="lg:hidden w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-[rgba(216,214,211,0.18)] text-white"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -573,11 +573,11 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                   </Link>
                   {mobileGroups.map((group) => (
                     <div key={group.code} className="border-t border-white/[0.06] py-1">
-                      {group.href ? (
+                      {group.href === item.href ? null : group.href ? (
                         <Link
                           href={group.href}
                           onClick={() => setMobileOpen(false)}
-                          className="inline-flex min-h-10 items-center text-[10px] uppercase tracking-[0.18em] text-[var(--gold-warm)]"
+                          className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.18em] text-[var(--gold-warm)]"
                         >
                           {group.label}
                         </Link>
@@ -585,7 +585,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                         <div className="text-[10px] uppercase tracking-[0.26em] text-[var(--gold-warm)]">{group.label}</div>
                       )}
                       <div className="mt-2 pl-3">
-                        {group.items.filter((child) => child.enabled).map((child) => (
+                        {group.items.filter(child => child.enabled && (child.href || child.children?.length) && child.href !== item.href).map((child) => (
                           <MegaLeaf key={child.code} item={child} onNavigate={() => setMobileOpen(false)} />
                         ))}
                       </div>

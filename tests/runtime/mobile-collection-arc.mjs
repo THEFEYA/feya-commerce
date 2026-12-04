@@ -20,27 +20,33 @@ export async function verifyMobileCollectionArc(browser, homeUrl) {
     const railX = () => port.evaluate(el => el.scrollLeft);
     async function atRest() {
       let last = await railX();
+      let still = 0;
       for (let i = 0; i < 80; i++) {
         await delay(165);
         const current = await railX();
-        if (Math.abs(current - last) < 1) return current;
+        still = Math.abs(current - last) < 1 ? still + 1 : 0;
+        if (still >= 2) return current;
         last = current;
       }
       throw new Error('Mobile rail did not come to rest');
     }
 
     const input = await context.newCDPSession(page);
-    const send = (type, x, y) => input.send('Input.dispatchTouchEvent', {
-      type, touchPoints: type === 'touchEnd' ? [] : [{x: Math.round(x), y: Math.round(y)}],
+    const send = (type, x, y, timestamp) => input.send('Input.dispatchTouchEvent', {
+      type, timestamp, touchPoints: type === 'touchEnd' ? [] : [{x: Math.round(x), y: Math.round(y)}],
     });
     async function swipe(x, y, dx, dy, slow = false) {
-      await send('touchStart', x, y);
+      // Input timestamps define the finger's speed independently of CI's
+      // variable renderer and CDP round-trip times.
+      const interval = slow ? .065 : .007;
+      const start = Date.now() / 1000 - (slow ? 0 : .055);
+      await send('touchStart', x, y, start);
       for (let part = 1; part <= 6; part++) {
         if (slow) await delay(65);
-        await send('touchMove', x + dx * part / 6, y + dy * part / 6);
+        await send('touchMove', x + dx * part / 6, y + dy * part / 6, start + interval * part);
       }
       if (slow) await delay(140);
-      await send('touchEnd');
+      await send('touchEnd', 0, 0, start + interval * 6 + (slow ? .14 : .005));
     }
     const box = await front.boundingBox();
     const viewport = await port.boundingBox();
@@ -95,6 +101,19 @@ export async function verifyMobileCollectionArc(browser, homeUrl) {
     await page.waitForFunction(before => window.scrollY > before + 25, top);
     assert.ok(Math.abs(await railX() - xBeforeVertical) < 3);
     await arc.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    // A lap by keyboard also verifies focus navigation and immediate steps
+    // under reduced motion, including the wrap in both directions.
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await arc.getByRole('button',{name:'Next collection'}).focus();
+    const beforeLap = await front.getAttribute('data-collection');
+    const count = await arc.locator('a[data-collection]').count();
+    for (let i=0; i<count; i++) {
+      const current = await front.getAttribute('data-collection');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(old => document.querySelector('[data-front="true"][data-collection]')?.getAttribute('data-collection') !== old, current);
+    }
+    assert.equal(await front.getAttribute('data-collection'), beforeLap);
+    await atRest();
     const href = await front.getAttribute('href');
     await front.tap();
     await page.waitForURL(new URL(href,homeUrl).href);

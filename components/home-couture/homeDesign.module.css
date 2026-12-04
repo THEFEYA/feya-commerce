@@ -720,7 +720,7 @@
   .stage {
     --home-collection-drop: 0px;
     --collection-menu-gap: 18px;
-    padding-top: 70px;
+    padding-top: 62px;
     background: radial-gradient(ellipse 120% 60% at 60% 46%,#3d3029,#231c1b 44%,#100d10 82%);
   }
 
@@ -890,6 +890,12 @@
   }
 }
 
+@media (max-width:359px) {
+  .heroCopy h1 { font-size: clamp(27px,8.65vw,31px); }
+  .heroActions { gap: 5px; }
+  .heroActions a { padding-inline: 8px; letter-spacing: .06em; }
+}
+
 @media (prefers-reduced-motion:reduce) {
   .arcTile,
   .arcArt,
@@ -919,6 +925,14 @@
   --tile-w: min(53vw,280px);
   --tile-h: min(54vw,285px);
 }
+.mobileArc .arcAmbientShadow,
+.mobileArc .arcFloorShadow { display: none; }
+.nativeRunway .arcFrame,
+.nativeRunway .arcMedia,
+.nativeRunway .arcArt,
+.nativeRunway .arcReflection,
+.nativeRunway .arcCutout img { transition: none; }
+.nativeRunway .arcCutout img { filter: none; }
 .nativePort {
   position: absolute;
   inset: 0;
