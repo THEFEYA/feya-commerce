@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import {performance} from 'node:perf_hooks';
+import {setTimeout as delay} from 'node:timers/promises';
 
-// Chromium creates an implicit capture on the touched link. Mouse drags and
-// dispatching synthetic PointerEvents cannot exercise that capture transfer.
+// Use trusted touch events and the native compositor. A mouse drag cannot check
+// touch hit testing above the image frame or the velocity of an actual fling.
 export async function verifyMobileCollectionArc(browser, homeUrl) {
   const context = await browser.newContext({
     viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
@@ -10,56 +10,114 @@ export async function verifyMobileCollectionArc(browser, homeUrl) {
   try {
     const page = await context.newPage();
     await page.goto(homeUrl, {waitUntil: 'domcontentloaded'});
-    const arc = page.locator('[data-testid="home-collection-arc"][data-ready="true"]');
-    await arc.waitFor();
-    const consent = page.getByRole('button', {name: 'Decline', exact: true});
-    if (await consent.isVisible()) await consent.click();
+    const arc = page.getByTestId('home-collection-arc');
+    const port = arc.locator('[data-collection-scrollport]');
+    await port.waitFor();
     const pause = arc.getByRole('button', {name: 'Pause collection rotation'});
     if (await pause.isVisible()) await pause.click();
     await arc.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
     const front = arc.locator('[data-front="true"]');
-    const start = await front.getAttribute('data-collection');
-    const next = await arc.locator('[data-offset="1"]').getAttribute('data-collection');
-    const box = await front.boundingBox();
-    assert.ok(box);
-    const x = Math.round(box.x + box.width / 2);
-    const y = Math.round(box.y + box.height / 2);
-    const input = await context.newCDPSession(page);
-    const send = (type, px=x, py=y) => input.send('Input.dispatchTouchEvent', {
-      type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{x:px,y:py}],
-    });
-    const settled = arc.locator('[data-front="true"]');
-    const waitForRest = () => page.locator('[data-testid="home-collection-arc"][data-moving="false"][data-dragging="false"]').waitFor();
-    const times = [];
-    for (const [direction, expected] of [[-1,next],[1,start]]) {
-      await send('touchStart');
-      for (const distance of [12,35,65,90]) await send('touchMove', x + direction * distance);
-      assert.equal(await arc.getAttribute('data-dragging'), 'true', 'Touch originating on a product link must still be dragging');
-      assert.equal(new URL(page.url()).pathname, new URL(homeUrl).pathname);
-      const released = performance.now();
-      await send('touchEnd');
-      await waitForRest();
-      times.push(Math.round(performance.now()-released));
-      assert.equal(await settled.getAttribute('data-collection'), expected, 'Swipe selects the adjacent collection');
+    const railX = () => port.evaluate(el => el.scrollLeft);
+    async function atRest() {
+      let last = await railX();
+      let still = 0;
+      for (let i = 0; i < 80; i++) {
+        await delay(165);
+        const current = await railX();
+        still = Math.abs(current - last) < 1 ? still + 1 : 0;
+        if (still >= 2) return current;
+        last = current;
+      }
+      throw new Error('Mobile rail did not come to rest');
     }
 
-    await send('touchStart');
-    await send('touchMove', x-26, y);
-    await send('touchCancel');
-    await waitForRest();
-    assert.equal(await front.getAttribute('data-collection'), start);
-    const top = await page.evaluate(() => window.scrollY);
-    await send('touchStart');
-    for (const offset of [16,45,85,118]) await send('touchMove',x+2,y-offset);
-    await send('touchEnd');
-    await page.waitForFunction(before => window.scrollY > before+20, top);
-    assert.equal(await front.getAttribute('data-collection'), start, 'Vertical scroll keeps the collection selected');
+    const input = await context.newCDPSession(page);
+    const send = (type, x, y, timestamp) => input.send('Input.dispatchTouchEvent', {
+      type, timestamp, touchPoints: type === 'touchEnd' ? [] : [{x: Math.round(x), y: Math.round(y)}],
+    });
+    async function swipe(x, y, dx, dy, slow = false) {
+      // Input timestamps define the finger's speed independently of CI's
+      // variable renderer and CDP round-trip times.
+      const interval = slow ? .065 : .007;
+      const start = Date.now() / 1000 - (slow ? 0 : .055);
+      await send('touchStart', x, y, start);
+      for (let part = 1; part <= 6; part++) {
+        if (slow) await delay(65);
+        await send('touchMove', x + dx * part / 6, y + dy * part / 6, start + interval * part);
+      }
+      if (slow) await delay(140);
+      await send('touchEnd', 0, 0, start + interval * 6 + (slow ? .14 : .005));
+    }
+    const box = await front.boundingBox();
+    const viewport = await port.boundingBox();
+    assert.ok(box && viewport);
+    const head = {x: box.x + box.width / 2, y: box.y - box.height * .09};
+    const edge = {x: viewport.x + viewport.width - 22, y: box.y + box.height * .78};
+    for (const point of [head, edge]) {
+      assert.ok(await page.evaluate(({x,y}) =>
+        Boolean(document.elementFromPoint(x,y)?.closest('a[data-collection]')), point), 'Head and edge are part of a collection link');
+    }
 
+    const start = await atRest();
+    await swipe(head.x, head.y, -120, 0, true);
+    const slowEnd = await atRest();
+    const slowTravel = slowEnd - start;
+    assert.ok(slowTravel > 60 && slowTravel < 190, 'Slow movement follows the finger without returning');
+    await swipe(edge.x, edge.y, -120, 0);
+    const fastEnd = await atRest();
+    const fastTravel = fastEnd - slowEnd;
+    const step = await port.evaluate(el => parseFloat(el.style.getPropertyValue('--slot-step')));
+    assert.ok(fastTravel > Math.max(slowTravel * 1.5, step * 1.5), 'A fast flick crosses multiple collections: ' + fastTravel);
+
+    // Keep spinning and then catch the moving rail with a stationary finger.
+    await swipe(head.x, head.y, -145, 0);
+    await delay(65);
+    const afterFirst = await railX();
+    await swipe(edge.x, edge.y, -145, 0);
+    await delay(65);
+    assert.ok(await railX() > afterFirst + 60);
+    await send('touchStart', head.x, head.y);
+    await delay(80);
+    const stopped = await railX();
+    await delay(200);
+    assert.ok(Math.abs((await railX()) - stopped) < 3, 'Touch holds the rail still');
+    await send('touchEnd');
+    assert.equal(new URL(page.url()).pathname, new URL(homeUrl).pathname);
+
+    const previous = await atRest();
+    await swipe(head.x, head.y, 120, 0, true);
+    assert.ok(await atRest() < previous - 60, 'Reverse swipe moves immediately');
+    const arrowStart = await front.getAttribute('data-collection');
+    await arc.getByRole('button',{name:'Next collection'}).click();
+    await atRest();
+    assert.notEqual(await front.getAttribute('data-collection'), arrowStart);
+    await arc.getByRole('button',{name:'Previous collection'}).click();
+    await atRest();
+    assert.equal(await front.getAttribute('data-collection'), arrowStart);
+
+    const top = await page.evaluate(() => window.scrollY);
+    const xBeforeVertical = await railX();
+    await swipe(head.x, box.y + box.height / 2, 1, -115, true);
+    await page.waitForFunction(before => window.scrollY > before + 25, top);
+    assert.ok(Math.abs(await railX() - xBeforeVertical) < 3);
+    await arc.evaluate(el => el.scrollIntoView({block:'center',behavior:'instant'}));
+    // A lap by keyboard also verifies focus navigation and immediate steps
+    // under reduced motion, including the wrap in both directions.
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await arc.getByRole('button',{name:'Next collection'}).focus();
+    const beforeLap = await front.getAttribute('data-collection');
+    const count = await arc.locator('a[data-collection]').count();
+    for (let i=0; i<count; i++) {
+      const current = await front.getAttribute('data-collection');
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(old => document.querySelector('[data-front="true"][data-collection]')?.getAttribute('data-collection') !== old, current);
+    }
+    assert.equal(await front.getAttribute('data-collection'), beforeLap);
+    await atRest();
     const href = await front.getAttribute('href');
-    assert.ok(href);
     await front.tap();
     await page.waitForURL(new URL(href,homeUrl).href);
-    return {start,next,settleMs:times};
+    return {slowTravelPx: Math.round(slowTravel), fastTravelPx: Math.round(fastTravel), cardSpacingPx: step};
   } finally {
     await context.close();
   }

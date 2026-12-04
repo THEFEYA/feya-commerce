@@ -9,8 +9,7 @@ test('measurement runtime is mounted globally but remains environment gated',asy
   const policy=await readFile(new URL('../../lib/privacyControllerPolicy.ts',import.meta.url),'utf8');
   assert.match(route,/getStorefrontAnalyticsState\(\)/);
   assert.match(policy,/environment !== 'production'/);
-  assert.match(layout,/AnalyticsConsentBanner/);
-  assert.match(layout,/getStorefrontAnalyticsState\(\)\.enabled/);
+  assert.doesNotMatch(layout,/AnalyticsConsentBanner/);
   assert.match(policy,/FEYA_GA4_MEASUREMENT_ID/);
   assert.match(route,/measurement_private_surface_excluded/);
   assert.match(route,/Cache-Control':'no-store/);

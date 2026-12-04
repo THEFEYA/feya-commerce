@@ -335,12 +335,17 @@
   /* Mobile nav: exactly ONE divider between consecutive Shop groups.
      The last leaf no longer introduces an extra trailing underline. */
   .owner-visual-v2-root [id^="mobile-panel-"] > div.border-t {
-    padding-top:.75rem!important;
-    padding-bottom:.75rem!important;
+    padding-block:.25rem!important;
+  }
+  #mobile-site-navigation [id^="mobile-panel-"] > div > .mt-2 {
+    margin-top: 0;
+  }
+  #mobile-site-navigation [id^="mobile-panel-"] .group {
+    min-height: 44px;
+    padding-block: .35rem;
   }
   .owner-visual-v2-root [id^="mobile-panel-"] > div > div.mt-2.pl-3 > div:last-child > a,
   .owner-visual-v2-root [id^="mobile-panel-"] > div > div.mt-2.pl-3 > div:last-child > div[aria-disabled="true"] {
     border-bottom:0!important;
-    padding-bottom:.35rem!important;
   }
 }

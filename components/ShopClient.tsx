@@ -491,6 +491,26 @@ export function ShopClient({
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const filterDialog = useRef<HTMLDialogElement>(null);
+  const filterTrigger = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileFiltersOpen || !filterDialog.current) return;
+    const dialog = filterDialog.current;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const onResize = () => { if (desktop.matches) setMobileFiltersOpen(false); };
+    const previousOverflow = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    dialog.showModal();
+    desktop.addEventListener('change', onResize);
+    return () => {
+      desktop.removeEventListener('change', onResize);
+      dialog.close();
+      document.documentElement.style.overflow = previousOverflow;
+      filterTrigger.current?.focus({preventScroll: true});
+    };
+  }, [mobileFiltersOpen]);
+
 
   useEffect(() => {
     if (navigation || initialNavigation || embedded) return;
@@ -703,10 +723,15 @@ export function ShopClient({
         <h1 className="visual-display text-[clamp(48px,6vw,88px)] font-medium leading-[.92] tracking-[-.045em] text-[#f7f3ec]">
           Find your piece.
         </h1>
-        <p className="mt-5 max-w-2xl text-[15px] leading-7 text-[#aaa2a0]">
-          Start with who you are shopping for, then narrow by body area and product type. Price, color and context come next.
-        </p>
-        <Link href="/collections" prefetch={false} className="mt-4 inline-flex items-center gap-1.5 text-sm text-[var(--gold-warm)] hover:underline">Browse collections <ArrowUpRight size={14} aria-hidden="true"/></Link>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <p className="max-w-2xl flex-[1_1_23rem] text-[15px] leading-6 text-[#aaa2a0]">
+            Filter by audience, style or piece, or explore looks our studio has put together.
+          </p>
+          <Link href="/collections" prefetch={false}
+            className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#b99458] bg-[#211b16] px-5 text-xs font-medium text-[#ecd2a2] shadow-[inset_0_1px_0_#fff3d414,0_4px_14px_#0005] transition-colors hover:border-[#edcf96] hover:bg-[#30251b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+            Explore curated collections <ArrowUpRight size={14} aria-hidden="true"/>
+          </Link>
+        </div>
       </section> : null}
 
       {syncCollectionUrl && <CollectionCatalogScope/>}
@@ -722,6 +747,8 @@ export function ShopClient({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                ref={filterTrigger}
+                aria-haspopup="dialog"
                 onClick={() => setMobileFiltersOpen(true)}
                 className="chip flex items-center gap-2 lg:hidden"
               >
@@ -828,38 +855,32 @@ export function ShopClient({
       </section>
 
       {mobileFiltersOpen ? (
-        <div className="fixed inset-0 z-[90] lg:hidden">
-          <button
-            aria-label="Close filters"
-            className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-            onClick={() => setMobileFiltersOpen(false)}
-          />
-          <aside className="absolute right-0 top-0 h-full w-[min(92vw,390px)] overflow-y-auto border-l border-white/10 bg-[#0c0c10] p-5 shadow-[-30px_0_80px_rgba(0,0,0,.62)]">
-            <div className="mb-5 flex items-center justify-between border-b border-white/10 pb-4">
+        <dialog ref={filterDialog} aria-label="Catalog filters"
+          onCancel={event => {event.preventDefault(); setMobileFiltersOpen(false);}}
+          onClick={event => {if (event.target === event.currentTarget) setMobileFiltersOpen(false);}}
+          className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none border-0 bg-transparent p-0 text-inherit backdrop:bg-black/70 lg:hidden">
+          <div className="ml-auto flex h-full w-full flex-col bg-[#0c0c10] px-[max(1.25rem,env(safe-area-inset-left),env(safe-area-inset-right))] pt-[max(.75rem,env(safe-area-inset-top))] sm:max-w-[26rem] sm:border-l sm:border-white/10">
+            <div className="flex shrink-0 items-center justify-between border-b border-white/10 pb-3">
               <div>
                 <div className="eyebrow-gold">Filters</div>
-                <div className="mt-1 text-[12px] text-[var(--bone-dim)]">{filtered.length} matching pieces</div>
+                <div aria-live="polite" className="mt-1 text-[12px] text-[var(--bone-dim)]">{filtered.length} matching pieces</div>
               </div>
-              <button
-                type="button"
-                aria-label="Close filters"
-                onClick={() => setMobileFiltersOpen(false)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white"
-              >
-                <X size={15} />
+              <button type="button" aria-label="Close filters" autoFocus onClick={() => setMobileFiltersOpen(false)}
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-white">
+                <X size={17} />
               </button>
             </div>
-
-            {syncCollectionUrl && <div className="mb-4"><CollectionCatalogScope/></div>}
-            <CatalogFilterPanel {...panelProps} />
-
-            <div className="sticky bottom-0 mt-6 border-t border-white/10 bg-[rgba(7,7,10,.96)] py-4">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain py-4">
+              {syncCollectionUrl && <div className="mb-4"><CollectionCatalogScope/></div>}
+              <CatalogFilterPanel {...panelProps} />
+            </div>
+            <div className="shrink-0 border-t border-white/10 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
               <button type="button" onClick={() => setMobileFiltersOpen(false)} className="btn-chrome w-full justify-center">
                 View {filtered.length} pieces
               </button>
             </div>
-          </aside>
-        </div>
+          </div>
+        </dialog>
       ) : null}
     </div>
   );

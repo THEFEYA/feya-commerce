@@ -22,7 +22,7 @@ test('analytics stays fail-closed until the actual privacy-controller identity i
   const privacy=readFileSync('app/privacy/page.tsx','utf8');
   const measurement=readFileSync('app/api/measurement/context/route.ts','utf8');
 
-  assert.match(layout,/getStorefrontAnalyticsState\(\)\.enabled/);
+  assert.doesNotMatch(layout,/AnalyticsConsentBanner/);
   assert.match(privacy,/getPublicPrivacyController\(\)/);
   assert.match(privacy,/const analyticsReady=getStorefrontAnalyticsState\(\)\.enabled/);
   assert.match(measurement,/const analyticsState=getStorefrontAnalyticsState\(\)/);
