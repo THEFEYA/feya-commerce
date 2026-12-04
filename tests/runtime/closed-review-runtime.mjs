@@ -460,12 +460,12 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       report.closed_review_crawlable_products=seen.size;report.closed_review_pagination_pages=pages;
       const homeResponse=await request('/');const homeHtml=await homeResponse.text();const home=await documentData(homeHtml);
       assert.equal(home.cards.length,8);assert.ok(home.cards.every(p=>seen.has(p)));assert.match(home.robots,/noindex/);
+      assert.ok(!homeHtml.includes('href="/collections/costume-belts"'),'Archived Costume Belts must not be linked from Home');
       for(const href of [
         '/collections/bodysuits',
         '/collections/shoulder-armor',
         '/collections/costume-masks',
         '/collections/costume-headpieces',
-        '/collections/costume-belts',
         '/collections/festival-outfits',
         '/collections/rave-outfits',
         '/collections/burning-man-outfits',
@@ -685,7 +685,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
     await check('Phase 8 navigation hubs preserve keyboard and owner-link parity',async()=>{
       const owners=[
         '/collections/shoulder-armor','/collections/bodysuits','/collections/costume-masks',
-        '/collections/costume-headpieces','/collections/costume-belts','/collections/festival-outfits',
+        '/collections/costume-headpieces','/collections/festival-outfits',
         '/collections/rave-outfits','/collections/burning-man-outfits','/collections/performance-costumes',
         '/collections/festival-skirts',
       ];
@@ -721,6 +721,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         desktop:[...document.querySelectorAll('[id^="nav-panel-"] a[href]')].map(n=>n.getAttribute('href')),
         mobile:[...document.querySelectorAll('#mobile-site-navigation a[href]')].map(n=>n.getAttribute('href')),
       }));
+      assert.ok(!hrefs.desktop.includes('/collections/costume-belts'));
+      assert.ok(!hrefs.mobile.includes('/collections/costume-belts'));
       for(const href of owners){
         assert.ok(hrefs.desktop.includes(href),href);
         assert.ok(hrefs.mobile.includes(href),href);
@@ -755,13 +757,15 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         ['/collections/bodysuits',30],
         ['/collections/costume-masks',11],
         ['/collections/costume-headpieces',34],
-        ['/collections/costume-belts',13],
         ['/collections/festival-outfits',111],
         ['/collections/rave-outfits',40],
         ['/collections/burning-man-outfits',45],
         ['/collections/performance-costumes',96],
         ['/collections/festival-skirts',56],
       ];
+      const archived=await ownerPage.request.get(base+'/collections/costume-belts',{maxRedirects:0});
+      assert.equal(archived.status(),307);
+      assert.equal(new URL(archived.headers().location,base).pathname,'/collections');
       for(const [ownerPath,count] of owners){
         const response=await request(ownerPath);
         assert.equal(response.status(),200,ownerPath);
