@@ -107,7 +107,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     description: "Showgirl headpieces, dance sets, sci-fi armor and sculptural drag costumes.",
     hero: "/editorial/collections-directory/silver-stage-set.webp",
     alt: "Silver stage costume with a mask, sculpted top and skirt.",
-    position: "50% 20%",
+    position: "76% 20%",
     productIds: [
       "6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f",
       "f473fb62-0440-473c-a7fb-a52dccafebc6",
@@ -162,7 +162,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     description: "Feathered crowns, fringed skirts and colorful holographic parade looks.",
     hero: "/editorial/collections-directory/gold-carnival-set.webp",
     alt: "Gold carnival costume with reflective strips and a matching handheld mask.",
-    position: "50% 100%",
+    position: "12% 100%",
     productIds: [
       "7bc4e89c-155d-45b8-982f-46253b7ed18d",
       "5e034423-6c04-459b-b7d7-0d10ad564c4e",
