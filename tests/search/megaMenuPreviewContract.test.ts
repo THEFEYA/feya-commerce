@@ -25,6 +25,7 @@ function enabledClickableLabels(panelCode: string) {
 test('Shop mega-menu has curated visual previews for every live clickable shopper path', () => {
   const missing = enabledClickableLabels('shop').filter((label) => !SHOP_MEGA_PREVIEWS[label]);
   assert.deepEqual(missing, []);
+  assert.equal(SHOP_MEGA_PREVIEWS['All Collections'].collectionHref, '/collections');
 });
 
 test('Events & Performance mega-menu has visual previews for every live path', () => {

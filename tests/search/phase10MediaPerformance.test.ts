@@ -40,7 +40,7 @@ test('Phase 10 optimizes all initial public storefront media while preserving on
     '../../app/page.tsx',
     '../../components/HomePieceCarousel.tsx',
     '../../components/DiscoveryHubPage.tsx',
-    '../../app/collections/page.tsx',
+    '../../components/CollectionsDirectoryV13.tsx',
     '../../components/Header.tsx',
     '../../components/ProductDetailClient.tsx',
   ];
