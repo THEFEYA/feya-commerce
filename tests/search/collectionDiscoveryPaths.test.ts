@@ -29,9 +29,8 @@ test('approved collection paths are consistent across header, Home and both hub 
    assert.equal(tiles.find(t=>t.label==='Cyberpunk')?.href,P.cyberpunk);
  }
  const shop=enabledNavigationGroups('shop');
- assert.ok(shop.find(g=>g.code==='upper_body')?.items.find(t=>t.code==='tops_bras')?.children?.some(t=>t.href===P.raveTops));
- assert.ok(shop.find(g=>g.code==='lower_body')?.items.find(t=>t.code==='skirts')?.children?.some(t=>t.href===P.festivalSkirts));
- assert.ok(enabledNavigationGroups('events_performance').find(g=>g.code==='festival')?.items.find(t=>t.code==='rave')?.children?.some(t=>t.href===P.mensRave));
+ assert.ok(shop.find(g=>g.code==='shop_all')?.items.some(t=>t.href==='/collections'));
+ for (const code of ['tops_bras','skirts','harnesses','rave']) assert.equal(leaf(code)?.children,undefined);
  // The broad product and role facets remain available rather than silently narrowing catalog browsing.
  for(const [code,href] of [['tops_bras','/shop?piece=Tops%20%26%20Bras'],['skirts','/shop?piece=Skirt'],['drag_queen','/shop?performance=Drag%20Queen'],['pole_dancer','/shop?dance=Pole%20Dancer'],['robot','/shop?persona=Robot'],['warrior','/shop?persona=Warrior']]){
    assert.equal(leaf(code)?.href,href,code);

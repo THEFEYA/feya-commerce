@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFile} from 'node:fs/promises';
+import {DIRECTORY_SECTIONS} from '../../config/collectionDirectoryEdits.ts';
 import {COLLECTION_DIRECTORY_GROUPS,EVENTS_PERFORMANCE_HUB_TILES,STYLE_HUB_TILES} from '../../config/discoveryHubs.ts';
 
 test('Phase 8 gives Events & Performance and Style dedicated product-led hubs',async()=>{
@@ -25,10 +26,20 @@ test('public Collections is a curated owner directory, not a registry tree',asyn
   assert.equal(new Set(owners.map((tile)=>tile.href)).size,18);
   assert.equal(owners.filter(tile=>tile.role==='owner').length,16);
   assert.deepEqual(owners.filter(tile=>tile.role==='support').map(tile=>tile.href),['/collections/go-go-dancer-outfits','/collections/cosplay-costumes']);
-  assert.match(page,/COLLECTION_DIRECTORY_GROUPS/);
+  assert.match(page,/CollectionsDirectoryV13/);
   assert.doesNotMatch(page,/STOREFRONT_NAVIGATION_PANELS|Product DNA|search-owner|registry/i);
-  assert.match(page,/href="\/events-performance"/);
-  assert.match(page,/href="\/style"/);
+  assert.deepEqual(DIRECTORY_SECTIONS.flatMap(section=>section.collections.map(c=>c.href)).sort(),owners.map(t=>t.href).sort());
+  assert.deepEqual(DIRECTORY_SECTIONS.map(s=>s.collections.length),[5,4,2,7]);
+  const allLooks=DIRECTORY_SECTIONS.flatMap(section=>section.collections.flatMap(c=>c.looks));
+  assert.equal(new Set(allLooks.map(l=>l.href)).size,65);
+  for (const section of DIRECTORY_SECTIONS) {
+    for (const c of section.collections) {
+      assert.ok(c.hero && c.alt && c.description);
+      assert.ok(c.productIds.length>=2);
+      assert.equal(new Set(c.productIds).size,c.productIds.length);
+      assert.ok(c.looks.every(look=>look.href.startsWith(c.href+'?')||look.href.startsWith(c.href+'#')));
+    }
+  }
 });
 
 test('all eighteen active destinations have crawlable directory links and Event hub covers its event/performance paths',()=>{
@@ -60,9 +71,7 @@ test('all eighteen active destinations have crawlable directory links and Event 
       '/collections/rave-outfits',
       '/collections/burning-man-outfits',
       '/collections/performance-costumes',
-      '/collections/festival-skirts',
       '/collections/edc-outfits',
-      '/collections/mens-rave-outfits',
       '/collections/carnival-costumes',
       '/collections/showgirl-costumes',
       '/collections/go-go-dancer-outfits',

@@ -2,8 +2,6 @@
 
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import { PIECE_COLLECTION_LINKS } from '@/config/collectionDiscoveryPaths';
-import branches from './NavigationBranch.module.css';
 import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
@@ -105,20 +103,17 @@ function CheckboxList({
   selected,
   onToggle,
   available,
-  collectionLinks,
 }: {
   values: readonly string[];
   selected: string[];
   onToggle: (value: string) => void;
   available?: Set<string>;
-  collectionLinks?: Readonly<Record<string, {label: string; href: string} | undefined>>;
 }) {
   return (
     <div className="space-y-0.5">
       {values.map((value) => {
         const checked = selected.includes(value);
         const disabled = Boolean(available && !available.has(value) && !checked);
-        const collection = collectionLinks?.[value];
         return (
           <div key={value}>
             <button
@@ -135,11 +130,6 @@ function CheckboxList({
               </span>
               {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
             </button>
-            {collection && !disabled && (
-              <Link href={collection.href} prefetch={false} className={`${branches.link} ml-5 flex min-h-8 items-center gap-1 text-[12px] text-[var(--gold-warm)] hover:underline focus-visible:underline`}>
-                {collection.label}<ArrowUpRight size={12} aria-hidden="true" />
-              </Link>
-            )}
           </div>
         );
       })}
@@ -154,7 +144,6 @@ function BodyAreaTree({
   onTogglePiece,
   availableParts,
   availablePieces,
-  showCollections,
 }: {
   parts: string[];
   pieces: string[];
@@ -162,7 +151,6 @@ function BodyAreaTree({
   onTogglePiece: (value: string) => void;
   availableParts: Set<string>;
   availablePieces: Set<string>;
-  showCollections: boolean;
 }) {
   const initiallyExpanded = BODY_AREA_TREE
     .filter((group) => parts.includes(group.part) || group.pieces.some((piece) => pieces.includes(piece)))
@@ -215,7 +203,7 @@ function BodyAreaTree({
 
             {isOpen ? (
               <div className="border-t border-white/[0.06] py-2 pl-7">
-                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} collectionLinks={showCollections ? PIECE_COLLECTION_LINKS : undefined} />
+                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} />
               </div>
             ) : null}
           </div>
@@ -226,7 +214,7 @@ function BodyAreaTree({
 }
 
 type FilterPanelProps = {
-  showPieceCollections: boolean;
+  inCollection: boolean;
   filters: ShopFilters;
   setSearch: (value: string) => void;
   setAudience: (value: string[]) => void;
@@ -261,7 +249,7 @@ type FilterPanelProps = {
 };
 
 function CatalogFilterPanel({
-  showPieceCollections,
+  inCollection,
   filters,
   setSearch,
   setAudience,
@@ -303,7 +291,7 @@ function CatalogFilterPanel({
           <input
             value={filters.search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search TheFEYA…"
+            placeholder={inCollection ? "Search this collection…" : "Search TheFEYA…"}
             className="w-full h-9 rounded-md bg-[rgba(255,255,255,0.03)] border border-[rgba(216,214,211,0.18)] text-bone pl-9 pr-3 text-[12.5px] focus:outline-none focus:border-white"
           />
         </div>
@@ -315,7 +303,6 @@ function CatalogFilterPanel({
 
       <FilterSection title="Body Area" activeCount={filters.part.length + filters.piece.length} defaultOpen>
         <BodyAreaTree
-          showCollections={showPieceCollections}
           parts={filters.part}
           pieces={filters.piece}
           onTogglePart={togglePart}
@@ -447,6 +434,18 @@ function CollectionFilterLocation({catalogPath, onNavigate}: {
     if (navigation?.page === 1) onNavigate(navigation.filters);
   }, [catalogPath, query, onNavigate]);
   return null;
+}
+
+function CollectionCatalogScope() {
+  return (
+    <div data-testid="collection-catalog-scope" className="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 border-b border-white/10 py-3 text-[13px] leading-5 text-[var(--bone-dim)]">
+      <span>Filters apply to this collection.</span>
+      <nav aria-label="Browse beyond this collection" className="flex flex-wrap gap-x-4">
+        <Link prefetch={false} href="/shop" className="text-[var(--gold-warm)] underline decoration-white/25 underline-offset-4 hover:decoration-current">Shop all</Link>
+        <Link prefetch={false} href="/collections" className="underline decoration-white/25 underline-offset-4 hover:text-white">All collections</Link>
+      </nav>
+    </div>
+  );
 }
 
 export function ShopClient({
@@ -647,7 +646,7 @@ export function ShopClient({
     Number(Boolean(search)) + Number(Boolean(look));
 
   const panelProps: FilterPanelProps = {
-    showPieceCollections: !embedded && catalogPath === '/shop',
+    inCollection: syncCollectionUrl,
     filters,
     setSearch,
     setAudience,
@@ -707,8 +706,10 @@ export function ShopClient({
         <p className="mt-5 max-w-2xl text-[15px] leading-7 text-[#aaa2a0]">
           Start with who you are shopping for, then narrow by body area and product type. Price, color and context come next.
         </p>
+        <Link href="/collections" prefetch={false} className="mt-4 inline-flex items-center gap-1.5 text-sm text-[var(--gold-warm)] hover:underline">Browse collections <ArrowUpRight size={14} aria-hidden="true"/></Link>
       </section> : null}
 
+      {syncCollectionUrl && <CollectionCatalogScope/>}
       <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-2 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
         <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
           <CatalogFilterPanel {...panelProps} />
@@ -849,6 +850,7 @@ export function ShopClient({
               </button>
             </div>
 
+            {syncCollectionUrl && <div className="mb-4"><CollectionCatalogScope/></div>}
             <CatalogFilterPanel {...panelProps} />
 
             <div className="sticky bottom-0 mt-6 border-t border-white/10 bg-[rgba(7,7,10,.96)] py-4">

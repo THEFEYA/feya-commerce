@@ -1,4 +1,4 @@
-import { COLLECTION_DISCOVERY_PATHS, PIECE_COLLECTION_LINKS } from './collectionDiscoveryPaths.ts';
+import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
 import {isArchivedCollectionPath} from './collectionArchive.ts';
 
 export type StorefrontNavigationRole = 'owner' | 'support' | 'filter' | 'group' | 'hold';
@@ -34,11 +34,6 @@ const owner = (code:string,label:string,href:string,children?:StorefrontNavigati
   code,label,href,role:'owner',enabled:!isArchivedCollectionPath(href),children,
 });
 
-function pieceCollection(code: string, piece: keyof typeof PIECE_COLLECTION_LINKS) {
-  const {label, href} = PIECE_COLLECTION_LINKS[piece];
-  return owner(code, label, href);
-}
-
 export const PRIMARY_NAVIGATION = [
   { code: 'shop', label: 'Shop', href: '/shop', panel: 'shop' },
   { code: 'events_performance', label: 'Events & Performance', href: '/events-performance', panel: 'events_performance' },
@@ -60,6 +55,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Browse the complete catalog or start with a coordinated look.',
         items: [
           { code:'shop_all', label:'Shop All', href:'/shop', role:'support', enabled:true },
+          { code:'all_collections', label:'All Collections', href:'/collections', role:'support', enabled:true },
           filter('full_looks','Full Looks','/shop?piece=Full%20Look'),
           { code:'sale', label:'Sale', role:'hold', enabled:true },
           { code:'new_arrivals', label:'New Arrivals', role:'hold', enabled:true },
@@ -94,13 +90,9 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         href: '/shop?part=Upper%20Body',
         description: 'Tops, bra tops, corsets and harness-led pieces.',
         items: [
-          filter('tops_bras','Tops & Bras','/shop?piece=Tops%20%26%20Bras',[
-            pieceCollection('rave_tops','Tops & Bras'),
-          ]),
+          filter('tops_bras','Tops & Bras','/shop?piece=Tops%20%26%20Bras'),
           filter('corsets','Corsets','/shop?piece=Corset'),
-          filter('harnesses','Harnesses','/shop?piece=Harness',[
-            pieceCollection('mens_chest_harnesses','Harness'),
-          ]),
+          filter('harnesses','Harnesses','/shop?piece=Harness'),
         ],
       },
       {
@@ -121,9 +113,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         href: '/shop?part=Lower%20Body',
         description: 'Skirts, belts and bottoms.',
         items: [
-          filter('skirts','Skirts','/shop?piece=Skirt',[
-            pieceCollection('festival_skirts_shop','Skirt'),
-          ]),
+          filter('skirts','Skirts','/shop?piece=Skirt'),
           owner('belts','Belts','/collections/costume-belts'),
           filter('bottoms','Bottoms','/shop?piece=Panties%20%2F%20Bottom'),
         ],
@@ -177,12 +167,9 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         href: '/collections/festival-outfits',
         description: 'Festival is the broad entry. Rave and Burning Man remain distinct shopper paths.',
         items: [
-          owner('rave','Rave','/collections/rave-outfits',[
-            owner('mens_rave_outfits','Men’s Rave Outfits',COLLECTION_DISCOVERY_PATHS.mensRave),
-          ]),
+          owner('rave','Rave','/collections/rave-outfits'),
           owner('edc','EDC','/collections/edc-outfits'),
           owner('burning_man','Burning Man','/collections/burning-man-outfits'),
-          owner('festival_skirts','Festival Skirts','/collections/festival-skirts'),
         ],
       },
       {

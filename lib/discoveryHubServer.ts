@@ -17,7 +17,7 @@ function dedupe(products:StorefrontProduct[]){
   });
 }
 
-async function readDiscoveryHubCatalog(){
+export async function readDiscoveryHubCatalog(){
   const review=await readClosedReviewPresentation();
   if(review.status==='blocked')return null;
   const products=await readCachedApprovedStorefrontCatalogV1();

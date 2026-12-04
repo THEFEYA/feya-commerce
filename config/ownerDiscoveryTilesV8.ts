@@ -15,8 +15,6 @@ const EVENT_CHOICES=[
   ['Rave','rave','/collections/rave-outfits','Rave','owner'],
   ['Burning Man','burning-man','/collections/burning-man-outfits','Burning Man','owner'],
   ['EDC','edc',COLLECTION_DISCOVERY_PATHS.edc,'EDC','owner'],
-  ['Men’s Rave Outfits','mens-rave-outfits',COLLECTION_DISCOVERY_PATHS.mensRave,'Men’s Rave Outfits','owner'],
-  ['Festival Skirts','festival-skirts',COLLECTION_DISCOVERY_PATHS.festivalSkirts,'Festival Skirts','owner'],
   ['Carnival & Mardi Gras','carnival',COLLECTION_DISCOVERY_PATHS.carnival,'Carnival & Mardi Gras','owner'],
   ['Halloween','halloween','/shop?event=Halloween','Halloween','filter'],
   ['Pride','pride','/shop?event=Pride','Pride','filter'],

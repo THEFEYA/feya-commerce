@@ -451,7 +451,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <CollectionRelatedLinks compact={compactEditorial||quietLayout} links={relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces')}/>
+      <CollectionRelatedLinks collectionPath={path} compact={compactEditorial||quietLayout} links={relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces')}/>
 
       {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionEditorialFaq faq={content.faq}/>:template?<CollectionTemplateFaq faq={content.faq}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'
