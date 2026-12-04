@@ -184,7 +184,7 @@ test('Go-Go Dancer uses its separate approved alpha character and scoped champag
  const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
  const gogo=collections.split('\n').find(line=>line.includes("id:'go-go-dancer'"));
  assert.ok(gogo);
- assert.match(gogo,/href:'\/shop\?dance=Go-Go%20Dancer'/);
+ assert.match(gogo,/href:COLLECTION_DISCOVERY_PATHS\.goGo/);
  assert.match(gogo,/cutout:'\/editorial\/home-couture\/go-go-dancer-card-cutout-v1\.webp'/);
  assert.match(css,/\.arcTile\[data-collection="go-go-dancer"\] \.arcMedia\{background:radial-gradient/);
  const asset=readFileSync('public/editorial/home-couture/go-go-dancer-card-cutout-v1.webp');

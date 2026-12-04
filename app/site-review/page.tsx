@@ -34,11 +34,10 @@ const approved=[
   ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дизайн согласован'],
   ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Согласованы обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
+  ['Cosplay Costumes','/collections/cosplay-costumes','Страница полностью одобрена 4 декабря 2026 года'],
+  ['Costume Bodysuits','/collections/bodysuits','Страница полностью одобрена 4 декабря 2026 года'],
 ] as const;
-const visualReview=[
-  ['Cosplay Costumes','/collections/cosplay-costumes','На просмотре смена фотографий в баннере, обложки и тематические ссылки'],
-  ['Costume Bodysuits','/collections/bodysuits','На просмотре тени в баннере и кадрирование четырёх обложек'],
-] as const;
+const visualReview=[] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]
   .filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))
@@ -104,13 +103,14 @@ export default function OwnerSiteReviewPage(){
           <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">{approved.length} согласованных коллекций</h2>
             <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущая сборка Preview; сохраняем утверждённый дизайн.</p></div>
         </div>
+        <p className="mb-5 text-sm"><Link href="/home-design-preview#home-collection-heading" className="text-[#e8ca87] underline underline-offset-4">Утверждённая карусель на главной</Link></p>
         <Links data={approved}/>
       </div>
 
-      <div className="mt-14">
+      {visualReview.length>0&&<div className="mt-14">
         <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">Коллекции на визуальную доработку ({visualReview.length})</h2>
         <Links data={visualReview}/>
-      </div>
+      </div>}
 
       {ARCHIVED_COLLECTIONS.length>0&&<div className="mt-14">
         <h2 className="mb-4 text-[25px] font-medium text-[#f7f3ec]">Архив коллекций ({ARCHIVED_COLLECTIONS.length})</h2>

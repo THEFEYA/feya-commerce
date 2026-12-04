@@ -1,4 +1,4 @@
-import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
+import { COLLECTION_DISCOVERY_PATHS, collectionReviewEnabled } from './collectionDiscoveryPaths.ts';
 import {isArchivedCollectionPath} from './collectionArchive.ts';
 import {
   EVENTS_PERFORMANCE_MEGA_PREVIEWS,
@@ -85,6 +85,15 @@ const ADDITIONAL_EVENT_TILES:DiscoveryHubTile[]=[
 ];
 
 export const EVENTS_PERFORMANCE_HUB_TILES:DiscoveryHubTile[]=[...BASE_EVENT_TILES,...ADDITIONAL_EVENT_TILES];
+
+if (collectionReviewEnabled) {
+  EVENTS_PERFORMANCE_HUB_TILES.push({
+    code:'cosplay-costumes',label:'Cosplay Costumes',href:COLLECTION_DISCOVERY_PATHS.cosplay,
+    eyebrow:'Cosplay',description:'Original fantasy costumes, sculptural armor and creature-inspired looks.',
+    imageUrl:imageFrom(EVENTS_PERFORMANCE_MEGA_PREVIEWS,'Cosplay'),imageAlt:'Gold bodysuit and tall curved horns against a coral background',
+    pieceCount:52,role:'support',
+  });
+}
 
 export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
   ['Glam','Glam'],
