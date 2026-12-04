@@ -27,7 +27,7 @@ const approved=[
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
   ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
   ['Burning Man Outfits','/collections/burning-man-outfits','Дизайн согласован'],
-  ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
+  ['Festival Skirts','/collections/festival-skirts','Страница полностью одобрена 4 декабря 2026 года'],
   ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
   ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
   ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
