@@ -25,6 +25,7 @@ import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_
 import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
 import {CARNIVAL_PATH} from '@/lib/carnivalLook';
 import {COSTUME_MASKS_PATH,costumeMaskStyles} from '@/lib/costumeMasksLook';
+import {CYBERPUNK_HIDDEN_LOOKS,cyberpunkLookFacets} from '@/lib/cyberpunkLooks';
 import {MENS_RAVE_FAQ,MENS_RAVE_PATH} from '@/lib/mensRaveLook';
 import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '@/lib/carnivalEditorial';
 import {isSavedLookForPath,savedLookLabel} from '@/lib/collectionSavedLooks';
@@ -96,7 +97,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
-  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${slug==='festival-outfits'?' '+editorialStyles.festivalFraming:''}`}>
+  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${slug==='festival-outfits'?' '+editorialStyles.festivalFraming:slug==='cyberpunk-outfits'?' '+editorialStyles.cyberpunkFraming:''}`}>
     <Suspense fallback={null}><Header/></Suspense>
     <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
       <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
@@ -184,8 +185,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const path=`/collections/${candidate.slug}`;
   const costumeMasks=path===COSTUME_MASKS_PATH;
   const edcOutfits=candidate.code==='EDC_OUTFITS';
+  const cyberpunkOutfits=candidate.slug==='cyberpunk-outfits';
   const members=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
-  const products=costumeMasks?members.map(costumeMaskStyles):members;
+  const products=costumeMasks?members.map(costumeMaskStyles):cyberpunkOutfits?members.map(cyberpunkLookFacets):members;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
@@ -206,7 +208,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const art=carnivalOwner?CARNIVAL_ART:burningManOwner?BURNING_MAN_OWNER_ART:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
   const raveOutfits=candidate.slug==='rave-outfits';
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
-  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
+  const hiddenLooks=cyberpunkOutfits?CYBERPUNK_HIDDEN_LOOKS:art?.hiddenLooks;
+  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!hiddenLooks?.includes(entry.id)).map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
     const look=art?.looks?.[entry.id];
     return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;

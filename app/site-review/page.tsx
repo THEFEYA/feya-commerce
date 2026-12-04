@@ -19,12 +19,11 @@ export const metadata:Metadata={
 
 const approved=[
   ['Shoulder Armor','/collections/shoulder-armor','Дизайн согласован'],
-  ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Дизайн согласован'],
   ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
   ['Costume Bodysuits','/collections/bodysuits','Дизайн согласован'],
   ['Stage & Performance','/collections/performance-costumes','Дизайн согласован'],
   ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Дизайн согласован; визуальная коллекция, SEO HOLD'],
-  ['Rave Outfits','/collections/rave-outfits','Дизайн согласован'],
+  ['Rave Outfits','/collections/rave-outfits','Согласовано с обновлённым баннером в сине-фиолетовом свете'],
   ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
   ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
@@ -37,6 +36,7 @@ const approved=[
   ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
 ] as const;
 const visualReview=[
+  ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Обновлены четыре подборки и кадрирование баннера'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
 ] as const;
 // Only the existing published collection routes have a live comparison.

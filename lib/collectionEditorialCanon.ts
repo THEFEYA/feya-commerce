@@ -16,8 +16,10 @@ const CANON:Record<string,CanonConfig>={
       {heading:'Silver and chrome cyber armor',displayHeading:'Women’s silver and chrome cyber armor',tileTitle:'Women’s Silver &\nChrome Cyber Armor',subtitle:'METALLIC LOOKS',selections:[{color:['Silver'],style:['Cyberpunk'],audience:['Women']}],strictSelection:true,portraitId:'2973f3ae-6097-49c0-ab91-21a9697560cc'},
       {heading:'Robot and cyborg costumes',tileTitle:'Robot & Cyborg\nCostumes',subtitle:'ANDROID LOOKS',selections:[{persona:['Robot']}],portraitId:'e39f9164-4001-4f63-9407-a1ddd3d962dd'},
       {heading:'Holographic and winged cyber looks',tileTitle:'Holographic\nCyber Looks',subtitle:'NEON & FANTASY',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'74634519-add3-490f-8ef3-3b4d74a7ca7d'},
-      {heading:'Men’s cyberpunk armor',tileTitle:'Cyberpunk Armor\nfor Men',subtitle:'STAGE & PERFORMANCE',selections:[{style:['Cyberpunk'],audience:['Men']}],strictSelection:true,portraitId:'13300fb8-c39d-476f-9485-75747c4e6599'},
-      {heading:'Black and gold post-apocalyptic sets',displayHeading:'Post-apocalyptic glam outfits',displayBody:'Sculptural armor, glossy finishes and bold silhouettes bring a polished, fashion-forward edge to post-apocalyptic styling for stage, festivals and editorial shoots.',tileTitle:'Post-Apocalyptic\nGlam Outfits',subtitle:'DARK CYBER',selections:[{style:['Post-Apocalyptic']}],strictSelection:true,portraitId:'39d33dfd-1a01-458a-94c7-8372f344bce5'},
+      {heading:'Black and gold post-apocalyptic sets',displayHeading:'Post-apocalyptic glam outfits',displayBody:'Sculptural armor, glossy finishes and bold silhouettes bring a polished, fashion-forward edge to post-apocalyptic styling for stage, festivals and editorial shoots.',tileTitle:'Post-Apocalyptic\nGlam Outfits',subtitle:'DARK CYBER',selections:[{style:['Post-Apocalyptic']}],strictSelection:true,portraitId:'39d33dfd-1a01-458a-94c7-8372f344bce5',shownProductIds:[
+        'ff0996b6-f369-4313-baf5-2d465d9c06f2', // Gold Burning Man Costume For Women
+        'a83b1b51-79be-4cae-a943-661060a34080', // Cyberpunk Arm and Leg Armor Set for Burning Man
+      ]},
     ],
     chips:[
       {label:'Shoulders',selection:{piece:['Shoulder']}},

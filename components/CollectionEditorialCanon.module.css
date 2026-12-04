@@ -39,3 +39,26 @@
 .festivalFraming :global(#edit-matching-looks-and-accessories) {
   --festival-portrait-shift: -10%;
 }
+
+.neonHero .tilePhoto::after {
+  background:linear-gradient(90deg,
+    #100e10 34%,rgba(16,14,16,.97) 38%,rgba(16,14,16,.82) 43%,
+    rgba(16,14,16,.55) 49%,rgba(16,14,16,.28) 56%,
+    rgba(16,14,16,.09) 64%,rgba(16,14,16,.015) 72%,transparent 80%);
+}
+.neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img{
+  --editorial-tile-position:center top;
+}
+.neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img + img{
+  scale:1.48;
+  transform-origin:48% 0;
+}
+@media(max-width:649px){
+  .neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img + img{scale:1.8}
+}
+.cyberpunkFraming :global(#edit-black-and-gold-post-apocalyptic-sets > div:has(> img)){
+  translate:max(-46px,-17%) 0;
+}
+.cyberpunkFraming :global(#edit-holographic-and-winged-cyber-looks > div:has(> img)){
+  translate:max(-40px,-14%) 0;
+}

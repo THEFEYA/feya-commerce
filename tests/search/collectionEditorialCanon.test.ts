@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {collectionUsesEditorialCanon,buildCollectionEditorialCanon} from '../../lib/collectionEditorialCanon.ts';
-import type {CollectionEditTile} from '../../lib/collectionEditTiles.ts';
+import {collectionEditAnchor,type CollectionEditTile} from '../../lib/collectionEditTiles.ts';
+import {CYBERPUNK_HIDDEN_LOOKS,cyberpunkLookFacets} from '../../lib/cyberpunkLooks.ts';
 import type {StorefrontProduct} from '../../lib/types.ts';
 import {parseShopNavigation,filterShopProducts,defaultShopFilters} from '../../lib/shopCatalogNavigation.ts';
 
@@ -10,12 +11,13 @@ test('editorial canon is explicit and derives matching preset labels and product
   const products=[mk('s1','Silver','Warrior','Women','Cyberpunk'),mk('s2','Silver','Robot','Women','Cyberpunk'),mk('r2','Gold','Robot','Women','Futuristic'),mk('h1','Holographic','Alien','Women','Fantasy'),mk('h2','Holographic','Alien','Women','Fantasy'),mk('m1','Gold','Warrior','Men','Cyberpunk'),mk('m2','Silver','Robot','Men','Cyberpunk'),mk('m3','Silver','Warrior','Men','Futuristic'),mk('w3','Silver','Warrior','Women','Futuristic'),mk('p1','Black','Warrior','Women','Post-Apocalyptic'),mk('p2','Gold','Warrior','Women','Post-Apocalyptic')];
   const headings=['Silver and chrome cyber armor','Robot and cyborg costumes','Holographic and winged cyber looks','Men’s cyberpunk armor','Black and gold post-apocalyptic sets'];
   const ids=[['s1','s2'],['s2','r2'],['h1','h2'],['m1','m2'],['p1','p2']];
-  const entries=headings.map((heading,i)=>({id:'edit-'+i,heading,body:'approved copy',picks:ids[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
+  const entries=headings.map((heading,i)=>({id:collectionEditAnchor(heading),heading,body:'approved copy',picks:ids[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile))
+    .filter(entry=>!CYBERPUNK_HIDDEN_LOOKS.includes(entry.id));
   assert.equal(collectionUsesEditorialCanon('shoulder-armor'),false,'approved original remains separate');
   assert.equal(collectionUsesEditorialCanon('cyberpunk-outfits'),true);
   assert.equal(buildCollectionEditorialCanon('unknown',entries,products,'/collections/unknown',new Map()),null);
   const model=buildCollectionEditorialCanon('cyberpunk-outfits',entries,products,'/collections/cyberpunk-outfits',new Map());
-  assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,5);
+  assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
   for(const [i,l] of model.looks.entries()){
     assert.ok(l.href);const url=new URL(l.href,'https://thefeya.invalid');
     assert.equal(url.pathname,'/collections/cyberpunk-outfits');assert.equal(url.hash,'#catalog');
@@ -23,31 +25,44 @@ test('editorial canon is explicit and derives matching preset labels and product
     const matches=filterShopProducts(products,nav.filters);
     assert.equal(l.matchCount,matches.length);assert.equal(l.shown.length,2);
     assert.ok(l.shown.every(p=>matches.includes(p)));assert.ok(l.filterLabels.length);
-    if(i<4)assert.equal(model.heroTiles[i].href,l.href);
+    assert.equal(model.heroTiles[i].href,l.href);
   }
   assert.deepEqual(model.looks[0].filterLabels,['Silver','Cyberpunk','Women']);
   assert.deepEqual(model.looks[1].filterLabels,['Robot']);
   assert.deepEqual(model.looks[2].filterLabels,['Available: Holographic']);
-  assert.deepEqual(model.looks[3].filterLabels,['Cyberpunk','Men']);
-  assert.deepEqual(model.looks[4].filterLabels,['Post-Apocalyptic']);
+  assert.deepEqual(model.looks[3].filterLabels,['Post-Apocalyptic']);
   assert.equal(model.looks[0].matchCount,2);
   assert.equal(model.looks[3].matchCount,2);
   assert.equal(model.looks[1].matchCount,3,'robot includes both audiences');
   assert.match(model.looks[0].entry.heading,/Women/);
   assert.equal(model.looks[0].entry.id,entries[0].id,'existing anchor remains stable');
-  assert.equal(model.looks[4].entry.heading,'Post-apocalyptic glam outfits');
-  assert.doesNotMatch(model.looks[4].entry.body,/black|gold/i);
-  assert.equal(entries[4].heading,'Black and gold post-apocalyptic sets','governed source unchanged');
+  assert.equal(model.looks[3].entry.heading,'Post-apocalyptic glam outfits');
+  assert.doesNotMatch(model.looks[3].entry.body,/black|gold/i);
+  assert.equal(entries[3].heading,'Black and gold post-apocalyptic sets','governed source unchanged');
+  assert.ok(model.chips.some(chip=>chip.label==='Men'));
   assert.equal(model.heroPhoto.src,'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp');
   assert.equal(model.heroPhoto.theme,'neon-blue');
   assert.ok(!model.chips.some(chip=>['Mirror','Couples'].includes(chip.label)));
   const navSilver=()=>({...defaultShopFilters(),color:['Silver']});
   const noWomenCyberpunk=products.filter(p=>!['s1','s2'].includes(p.canonical_product_id));
-  const strict=buildCollectionEditorialCanon('cyberpunk-outfits',entries,noWomenCyberpunk,'/collections/cyberpunk-outfits',new Map([['edit-0',{filters:navSilver()}]]));
+  const strict=buildCollectionEditorialCanon('cyberpunk-outfits',entries,noWomenCyberpunk,'/collections/cyberpunk-outfits',new Map([[entries[0].id,{filters:navSilver()}]]));
   if(strict)assert.equal(strict.looks[0].href,null,'never silently broaden owner-approved filter');
 
 });
 
+test('Cyberpunk look additions combine with existing facets without modifying catalog products',()=>{
+  const robots=['85752f94-b2d7-465e-ace2-40bb77977461','e51e0a66-8358-41f9-bd51-2ab4833b24b3','4da73818-2f50-43de-b326-8b2c63b17983'];
+  const glam=['fefd1c3e-2fd1-47c9-970f-c30962c1a737','4b0c8180-774d-4d5c-a12c-0864f305d1cb','3ec78c4d-7cdb-4628-aa3b-083acefcbe45'];
+  const catalog=[...robots,...glam,'other'].map(canonical_product_id=>({
+    canonical_product_id,facets:{personas:['Warrior'],styles:['Futuristic']},
+  } as StorefrontProduct));
+  const local=catalog.map(cyberpunkLookFacets);
+  const results=(filters:Partial<ReturnType<typeof defaultShopFilters>>)=>filterShopProducts(local,{...defaultShopFilters(),...filters}).map(p=>p.canonical_product_id);
+  assert.deepEqual(results({persona:['Robot'],style:['Futuristic']}),robots);
+  assert.deepEqual(results({style:['Post-Apocalyptic'],persona:['Warrior']}),glam);
+  assert.ok(catalog.every(p=>p.facets?.styles.length===1&&p.facets.personas.length===1));
+  assert.ok(local.every(p=>cyberpunkLookFacets(p)===p));
+});
 
 test('performance editorial canon uses actual collection facets without leaking into other routes',()=>{
   const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>)=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'.jpg',facets:{subtypes:[],performance:[],dance:[],personas:[],...facets}} as unknown as StorefrontProduct);
