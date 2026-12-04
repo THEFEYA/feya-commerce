@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {connection} from 'next/server';
 import {cache, Suspense, type CSSProperties} from 'react';
-import {ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-react';
+import {ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {SalePrice} from '@/components/SalePrice';
@@ -125,9 +125,15 @@ function CollectionIntro() {
     <div className="container-feya">
       <div className={styles.directoryNav}>
         <nav className={styles.index} aria-label="Collection families">
-          {DIRECTORY_SECTIONS.map(section => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}
+          {DIRECTORY_SECTIONS.map(section => (
+            <a key={section.id} href={`#${section.id}`}>
+              {section.label}<ArrowDownRight size={14} strokeWidth={1.6} aria-hidden="true"/>
+            </a>
+          ))}
         </nav>
-        <Link href="/shop" prefetch={false} className={styles.shopAll}>Shop all pieces <ArrowRight size={15} aria-hidden="true"/></Link>
+        <Link href="/shop" prefetch={false} className={styles.shopAll} aria-label="Shop all pieces">
+          <span>Shop all<span className={styles.shopAllSuffix}> pieces</span></span><ArrowRight size={15} aria-hidden="true"/>
+        </Link>
       </div>
     </div>
   </>;
