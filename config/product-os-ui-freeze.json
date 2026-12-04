@@ -47,16 +47,16 @@
     "app/events-performance/page.tsx": "320f63d32458a8f605f89f1d5a38c6d37f7947cb",
     "app/style/page.tsx": "b7e5b0313f8b757088b99c040da38938656eb443",
     "app/collections/page.tsx": "01ad67202841aa0968f366123cd2d73264c21648",
-    "components/ShoulderArmorLooks.tsx": "68a8675f12d30c15f765c43560fa50405b5b1374",
+    "components/ShoulderArmorLooks.tsx": "c68ef3ef5e6cc68ef4c26a9e8e9e03ba990a4120",
     "components/ShoulderArmorLooks.module.css": "fc043df72dd8be90f8ab552b9a5622773a2fb680",
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
     "components/ShoulderArmorHeroPreview.tsx": "181fbd24e38c5534eb668d21da59f259daebe213",
     "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
-    "lib/collectionEditorialCanon.ts": "b2ec8441c7b3ff715e5106e7638c61db52163af1",
+    "lib/collectionEditorialCanon.ts": "5f9967c730623e152603453f62d19867015eeb8c",
     "components/CollectionEditorialCanon.module.css": "9e36d2f2759fb0b63c40a6b2d22dfc6f62738287",
     "components/CollectionEditorialHero.tsx": "985aafa2889a948ff49d95bee078951f0b2add17",
-    "components/CollectionEditorialLooks.tsx": "cf61120e863dad61e7bf3a6d49e4f398ced8f5f6",
-    "app/collections/[slug]/page.tsx": "20812b735625019b7886017dedfd5d7c462d4630",
+    "components/CollectionEditorialLooks.tsx": "2f2558610fa69a0daefa36f8869725808f01e354",
+    "app/collections/[slug]/page.tsx": "58ad4f5a6d61d8e20283c894db9a283e0fa6ecfe",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"
   }
 }

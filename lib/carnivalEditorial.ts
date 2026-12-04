@@ -29,7 +29,7 @@ export const CARNIVAL_ART: CollectionArt = {
     },
     [gold]: {
       displayHeading: 'Gold Carnival Costumes',
-      displayBody: 'Mirror-finish tops, gold armor and open skirts catch the light as you turn. Explore the gold looks for a parade or a stage entrance.',
+      displayBody: 'Choose a fringe skirt for movement or a sculpted armor set for your entrance.',
       image: {...goldCarnivalPhoto, position: '50% 5%'},
       hover: {productId: p.showgirl, which: 'secondary'},
       lowerImage: {...goldCarnivalPhoto, position: '55% 8%'},
@@ -38,13 +38,13 @@ export const CARNIVAL_ART: CollectionArt = {
     },
     [fringe]: {
       displayHeading: CARNIVAL_FRINGE_LABEL,
-      displayBody: 'Long fringe swings with each step. Layered petals and feather-shaped pieces add movement at the waist, shoulders or crown.',
+      displayBody: 'Fringe follows each step, while feather-shaped layers frame the waist or shoulders.',
       lowerImage: {productId: p.goldFringe, position: '58% 50%', zoom: 1.09, shiftX: -7},
       featuredProductIds: [p.prideFeathers, p.goldGoddess],
     },
     [colors]: {
       displayHeading: CARNIVAL_COLOR_LABEL,
-      displayBody: 'Red stage sets, pink bodysuits and holographic wings bring color to a carnival look. Iridescent panels change shade as you move through the lights.',
+      displayBody: 'Explore vivid reds, bright pinks and shifting iridescent tones for a parade look.',
       image: {productId: p.wings, position: '50% 20%'},
       hover: {productId: p.wings, which: 'secondary', position: '50% 18%'},
       lowerImage: {productId: p.wings, position: '56% 22%', zoom: 1.09, shiftX: -8},

@@ -35,14 +35,14 @@ export const FESTIVAL_SKIRTS_OWNER_ART:CollectionArt={
  hiddenChips:['mirror','glam'],
  looks:{
   [SILVER]:{
-    displayHeading:'Silver & Metallic Skirts',displayBody:'Silver skirts and matching sets with glossy chrome finishes for festival, rave and stage looks.',
+    displayHeading:'Silver & Metallic Skirts',displayBody:'Compare the movement of silver fringe with the crisp lines of an armor skirt.',
     image:{productId:IDS.silverArt,position:'50% 68%'},hover:{productId:IDS.silverHover,position:'50% 68%'},
     lowerPortraitOffsetX:-6,
   },
   'edit-fringe-skirts-that-move':{lowerPortraitOffsetX:-8},
   'edit-holographic-and-white-skirts':{lowerPortraitOffsetX:-9},
   [ARMOR]:{
-    displayHeading:SCULPTURAL_SKIRTS_LABEL,displayBody:'Architectural silhouettes, sculpted shapes, segmented panels and armor-inspired skirts for striking festival and stage looks.',
+    displayHeading:SCULPTURAL_SKIRTS_LABEL,displayBody:'Open skirts and segmented panels frame the hips like pieces of armor.',
     image:{productId:IDS.amazon,position:'50% 64%'},hover:{productId:IDS.amazon,which:'secondary',position:'50% 64%'},
     lowerImage:{productId:IDS.amazon,position:'50% 32%'},lowerPortraitOffsetX:-7,
   },

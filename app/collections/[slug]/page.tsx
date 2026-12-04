@@ -21,6 +21,7 @@ import {buildCollectionEditorialCanon,collectionUsesEditorialCanon} from '@/lib/
 import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionTemplateHero';
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
+import {COLLECTION_LOOK_SUMMARIES} from '@/config/collectionLookSummaries';
 import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditorialArt';
 import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '@/lib/festivalSkirtsEditorial';
 import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
@@ -210,9 +211,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
   const hiddenLooks=cyberpunkOutfits?CYBERPUNK_HIDDEN_LOOKS:art?.hiddenLooks;
   const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!hiddenLooks?.includes(entry.id)).map(entry=>{
-    if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
     const look=art?.looks?.[entry.id];
-    return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;
+    return {...entry,heading:look?.displayHeading||entry.heading,body:look?.displayBody??COLLECTION_LOOK_SUMMARIES[candidate.slug]?.[entry.id]??entry.body};
   });
   // At most four tiles keep the 2x2 grid beside the title; every module still
   // appears in "Shop by look". Three tiles: the first spans the full row.
