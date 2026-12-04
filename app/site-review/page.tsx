@@ -5,6 +5,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {ArrowUpRight,ClipboardCheck,LayoutGrid,PackageSearch,ShieldCheck} from 'lucide-react';
 import {Header} from '@/components/Header';
+import {ARCHIVED_COLLECTIONS} from '@/config/collectionArchive';
 import {Footer} from '@/components/Footer';
 
 /** Preview deployment review directory, never a live duplicate catalog or
@@ -25,7 +26,6 @@ const commercial=[
   ['Costume Masks','/collections/costume-masks','Маски'],
   ['Costume Headpieces','/collections/costume-headpieces','Головные уборы'],
   ['Festival Skirts','/collections/festival-skirts','Юбки'],
-  ['Costume Belts','/collections/costume-belts','Пояса'],
 ] as const;
 const current=[
   ['Главная','/'],['Все коллекции','/collections'],['Каталог с фильтрами','/shop'],
@@ -80,10 +80,11 @@ export default function OwnerSiteReviewPage(){
       <div className="mt-12">
         <div className="mb-5 flex items-center gap-3">
           <LayoutGrid size={22} className="text-[#d4b26a]" aria-hidden="true"/>
-          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">10 коммерческих посадочных страниц</h2>
+          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">Действующие коллекции ({commercial.length})</h2>
             <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Кликни в каждую коллекцию и посмотри реальные товары, которые в неё входят. Это действующие страницы Wave A.</p></div>
         </div>
         <Links data={commercial} live/>
+        {ARCHIVED_COLLECTIONS.map(collection=><p key={collection.path} className="mt-4 text-[13px] leading-6 text-[var(--bone-dim)]">В архиве · {collection.title}. {collection.reason} {collection.reopenWhen}</p>)}
       </div>
 
       <div className="mt-14">

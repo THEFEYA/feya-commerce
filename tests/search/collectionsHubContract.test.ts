@@ -21,8 +21,8 @@ test('Phase 8 gives Events & Performance and Style dedicated product-led hubs',a
 test('public Collections is a curated owner directory, not a registry tree',async()=>{
   const page=await readFile(new URL('../../app/collections/page.tsx',import.meta.url),'utf8');
   const owners=COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles);
-  assert.equal(owners.length,11);
-  assert.equal(new Set(owners.map((tile)=>tile.href)).size,11);
+  assert.equal(owners.length,10);
+  assert.equal(new Set(owners.map((tile)=>tile.href)).size,10);
   assert.equal(owners.every((tile)=>tile.role==='owner'),true);
   assert.match(page,/COLLECTION_DIRECTORY_GROUPS/);
   assert.doesNotMatch(page,/STOREFRONT_NAVIGATION_PANELS|Product DNA|search-owner|registry/i);
@@ -30,14 +30,14 @@ test('public Collections is a curated owner directory, not a registry tree',asyn
   assert.match(page,/href="\/style"/);
 });
 
-test('all eleven approved owners have crawlable directory links and Event hub covers its five owners',()=>{
+test('all ten active owners have crawlable directory links and Event hub covers its five owners',()=>{
   const directoryHrefs=new Set(COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles.map((tile)=>tile.href)));
+  assert.equal(directoryHrefs.has('/collections/costume-belts'),false);
   for(const href of [
     '/collections/shoulder-armor',
     '/collections/bodysuits',
     '/collections/costume-masks',
     '/collections/costume-headpieces',
-    '/collections/costume-belts',
     '/collections/mens-chest-harnesses',
     '/collections/festival-outfits',
     '/collections/rave-outfits',
@@ -89,7 +89,6 @@ test('curated directory exposes governed membership count evidence without inven
       '/collections/bodysuits':30,
       '/collections/costume-masks':11,
       '/collections/costume-headpieces':34,
-      '/collections/costume-belts':13,
       '/collections/mens-chest-harnesses':7,
       '/collections/festival-outfits':111,
       '/collections/rave-outfits':40,

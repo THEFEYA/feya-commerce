@@ -1,4 +1,5 @@
 import 'server-only';
+import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
 
@@ -57,7 +58,7 @@ export async function readProductLandingLinks(canonicalProductId:string):Promise
   return pageRows
     .map((page)=>{
       const path=String(page.url_path||'');
-      if(!path.startsWith('/collections/'))return null;
+      if(!path.startsWith('/collections/')||isArchivedCollectionPath(path))return null;
       const slug=path.split('/').filter(Boolean).pop()||'';
       const candidate=getSearchLandingCandidate(slug);
       if(!candidate||candidate.searchStatus!=='business_case_noindex')return null;

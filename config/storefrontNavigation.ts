@@ -1,3 +1,5 @@
+import {isArchivedCollectionPath} from './collectionArchive.ts';
+
 export type StorefrontNavigationRole = 'owner' | 'support' | 'filter' | 'group' | 'hold';
 
 export type StorefrontNavigationItem = {
@@ -28,7 +30,7 @@ const filter = (code:string,label:string,href:string,children?:StorefrontNavigat
 });
 
 const owner = (code:string,label:string,href:string,children?:StorefrontNavigationItem[]):StorefrontNavigationItem => ({
-  code,label,href,role:'owner',enabled:true,children,
+  code,label,href,role:'owner',enabled:!isArchivedCollectionPath(href),children,
 });
 
 export const PRIMARY_NAVIGATION = [

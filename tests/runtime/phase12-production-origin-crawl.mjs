@@ -1,5 +1,6 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve4, resolve6, resolveCname } from 'node:dns/promises';
+import {isArchivedCollectionPath} from '../../config/collectionArchive.ts';
 import {buildProductionOriginCrawlPlan} from './production-origin-crawl-plan.mjs';
 
 const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v23-production-crawl.json',import.meta.url),'utf8'));
@@ -23,6 +24,7 @@ const result={
   originChecks:[],
   indexCandidates:[],
   retiredRedirects:[],
+  archivedRedirects:[],
   productNoindex:{
     manifestExpected:manifest.productNoindexPaths.length,
     httpSampleExpected:productNoindexSamplePaths.length,
@@ -176,6 +178,14 @@ async function checkNoindexPath(path,{canonical=true,allow404=false}={}){
 
 async function checkIndexPath(path){
   const response=await fetchHead(path);
+  // PRs crawl the currently deployed main. Until the withdrawal ships it must
+  // still pass the original index/canonical and sitemap contracts together.
+  if(isArchivedCollectionPath(path)&&(response.status!==200||process.env.GITHUB_EVENT_NAME!=='pull_request')){
+    const location=response.headers.get('location');
+    const destination=location?normalizeUrl(new URL(location,origin).toString()):null;
+    const pass=response.status===307&&destination===normalizeUrl('/collections');
+    return{path,status:response.status,archived:true,destination,pass};
+  }
   const signals=headSignals(response.html);
   const expected=normalizeUrl(path);
   const entry={
@@ -270,6 +280,11 @@ const indexCandidateEntries=await mapLimit(
   async path=>releaseActive?checkIndexPath(path):checkNoindexPath(path)
 );
 for(const entry of indexCandidateEntries){
+  if(entry.archived){
+    result.archivedRedirects.push(entry);
+    if(!entry.pass)fail('Archived collection must redirect temporarily to the collections directory',entry);
+    continue;
+  }
   result.indexCandidates.push(entry);
   if(!entry.pass)fail(
     entry.error
@@ -368,7 +383,8 @@ try{
   const response=await fetchText('/sitemap.xml');
   const urlCount=(response.text.match(/<url(?:\s|>)/gi)||[]).length;
   const locs=[...response.text.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(match=>normalizeUrl(match[1]));
-  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).sort();
+  const withdrawn=new Set(result.archivedRedirects.filter(entry=>entry.pass).map(entry=>normalizeUrl(entry.path)));
+  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).filter(url=>!withdrawn.has(url)).sort();
   const actualLocs=[...locs].sort();
   const exactActiveCorpus=actualLocs.length===expectedLocs.length
     && actualLocs.every((value,index)=>value===expectedLocs[index]);
@@ -380,7 +396,7 @@ try{
     body:response.text.slice(0,4000),
     pass:response.status===200
       && (releaseActive
-        ?urlCount===manifest.indexCandidates.length&&exactActiveCorpus
+        ?urlCount===expectedLocs.length&&exactActiveCorpus
         :urlCount===0)
   };
   result.sitemap=entry;
@@ -398,7 +414,8 @@ result.summary={
   crawlScope:plan.scope,
   indexCandidatesManifestExpected:manifest.indexCandidates.length,
   indexCandidatesHttpSampleExpected:plan.indexCandidates.length,
-  indexCandidatesUntested:manifest.indexCandidates.length-result.indexCandidates.length,
+  indexCandidatesUntested:manifest.indexCandidates.length-result.indexCandidates.length-result.archivedRedirects.length,
+  archivedRedirectsPassed:result.archivedRedirects.filter(entry=>entry.pass).length,
   indexCandidatesChecked:result.indexCandidates.length,
   indexCandidatesPassed:result.indexCandidates.filter(x=>x.pass).length,
   productNoindexManifestExpected:result.productNoindex.manifestExpected,

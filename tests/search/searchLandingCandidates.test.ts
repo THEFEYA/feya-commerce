@@ -8,11 +8,12 @@ import {
 
 test('commercial landing candidates include the approved men’s harness and winter collections',()=>{
   const business=getBusinessCaseLandingCandidates();
-  assert.equal(business.length,17);
+  assert.equal(business.length,16);
+  assert.equal(getSearchLandingCandidate('costume-belts')?.primaryCluster,'QC_US_EN_COSTUME_BELT');
   assert.deepEqual(
     business.map((x)=>x.slug).sort(),
     [
-      'bodysuits','burning-man-outfits','carnival-costumes','costume-belts','costume-headpieces','costume-masks','edc-outfits',
+      'bodysuits','burning-man-outfits','carnival-costumes','costume-headpieces','costume-masks','edc-outfits',
       'festival-outfits','festival-skirts','mens-chest-harnesses','mens-rave-outfits','performance-costumes','rave-outfits','shoulder-armor','showgirl-costumes','cyberpunk-outfits','rave-tops',
     ].sort(),
   );

@@ -1,3 +1,5 @@
+import {isArchivedCollectionPath} from './collectionArchive.ts';
+
 export type SearchLandingStatus = 'business_case_noindex' | 'hold_noindex';
 
 export type SearchLandingCandidate = {
@@ -231,5 +233,5 @@ export function getSearchLandingCandidate(slug: string) {
 }
 
 export function getBusinessCaseLandingCandidates() {
-  return SEARCH_LANDING_CANDIDATES.filter((candidate) => candidate.searchStatus === 'business_case_noindex');
+  return SEARCH_LANDING_CANDIDATES.filter((candidate) => candidate.searchStatus === 'business_case_noindex'&&!isArchivedCollectionPath('/collections/'+candidate.slug));
 }
