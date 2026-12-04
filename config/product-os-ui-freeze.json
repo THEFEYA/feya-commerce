@@ -53,8 +53,8 @@
     "components/ShoulderArmorHeroPreview.tsx": "181fbd24e38c5534eb668d21da59f259daebe213",
     "components/ShoulderArmorHeroPreview.module.css": "ba199809904bcf00382ed2ba1634170c24328a5c",
     "lib/collectionEditorialCanon.ts": "88f71d3029f80f0f1fd30cf6161d7e5968154def",
-    "components/CollectionEditorialCanon.module.css": "c8e7a5776ed2126bbd2adb116e108aa81bf6c635",
-    "components/CollectionEditorialHero.tsx": "746130bcdd55d2fe0f20cb4fd6e6b43f8a6b8113",
+    "components/CollectionEditorialCanon.module.css": "1c89ed34dc7956fc4442cc4bcd185444720caecf",
+    "components/CollectionEditorialHero.tsx": "2864f1f7b7530a6327d9e3098cbab170632cc795",
     "components/CollectionEditorialLooks.tsx": "c8fa1bef923dc620e3a4f061fc764937ba0a966f",
     "app/collections/[slug]/page.tsx": "30b60af97739514ba8612cad00682df31cdb2f24",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"

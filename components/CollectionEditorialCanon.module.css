@@ -46,16 +46,27 @@
     rgba(16,14,16,.55) 49%,rgba(16,14,16,.28) 56%,
     rgba(16,14,16,.09) 64%,rgba(16,14,16,.015) 72%,transparent 80%);
 }
-.neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img{
+.neonHero .silverArmorPair{
   --editorial-tile-position:center top;
+  --silver-headroom:8px;
+  --silver-shift:18%;
+  background:linear-gradient(90deg,#100e10 34%,#b4b8b7 62%,#d1d4d2 78%,#b8bab8);
 }
-.neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img + img{
+.silverArmorPair > img:first-child{
+  --editorial-tile-position:50% var(--silver-headroom);
+  translate:var(--silver-shift) 0;
+  mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,transparent 3px,#000 15px);
+  mask-composite:intersect;
+}
+.silverArmorPair > img + img{
   scale:1.48;
   transform-origin:48% 0;
 }
 @media(max-width:649px){
-  .neonHero [data-testid="collection-edit-tiles"] > a:first-child .tilePhoto img + img{scale:1.8}
+  .neonHero .silverArmorPair{--silver-shift:25%;--silver-headroom:5px}
+  .silverArmorPair > img + img{scale:1.8}
 }
+.neonHero [data-testid="collection-edit-tiles"] > a:last-child .tilePhoto{--editorial-tile-position:center 4%}
 .cyberpunkFraming :global(#edit-black-and-gold-post-apocalyptic-sets > div:has(> img)){
   translate:max(-46px,-17%) 0;
 }

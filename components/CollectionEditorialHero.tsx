@@ -53,7 +53,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
           const right=index===1||index===3;
           return <Link className={`${styles.tile} ${styles[id]}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
-              <div className={`${styles.pictures} ${photoStyles.tilePhoto}`}>
+              <div className={`${styles.pictures} ${photoStyles.tilePhoto}${neon&&tile.key==='edit-silver-and-chrome-cyber-armor'?' '+photoStyles.silverArmorPair:''}`}>
                 <Image className={styles.baseImage} src={tile.photo.src} alt={tile.photo.alt||tile.label} fill sizes="(max-width: 899px) 32vw, 19vw" style={tile.photo.position?{'--editorial-tile-position':tile.photo.position} as CSSProperties:undefined}/>
                 {tile.photo.hover?<Image className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy" style={tile.photo.hoverPosition?{'--editorial-tile-position':tile.photo.hoverPosition} as CSSProperties:undefined}/>:null}
               </div>
