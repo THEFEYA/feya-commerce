@@ -406,6 +406,28 @@ test('v23 requires full 232-path observation and rejects sampled PR evidence',()
   const exact=projectG2cOriginEvidence(f);
   assert.equal(exact.verdict,'PRODUCTION_HTTP_OBSERVED',exact.reasonCodes.join(','));
   assert.equal(exact.coverage.indexIntent.verified,232);
+
+  const afterArchive=clone(f);
+  const updated=afterArchive.crawl as typeof crawl;
+  const belt='/collections/costume-belts';
+  updated.archivedRedirects=[{path:belt,archived:true,status:307,destination:indexUrl('/collections'),pass:true}];
+  updated.indexCandidates=updated.indexCandidates.filter((hit:{path:string})=>hit.path!==belt);
+  updated.sitemap={pass:true,urlCount:231,locs:updated.indexCandidates.map((hit:{path:string})=>indexUrl(hit.path))};
+  Object.assign(updated.summary,{indexCandidatesChecked:231,indexCandidatesPassed:231,archivedRedirectsPassed:1});
+  const withdrawn=projectG2cOriginEvidence(afterArchive);
+  assert.equal(withdrawn.verdict,'PRODUCTION_HTTP_OBSERVED',withdrawn.reasonCodes.join(','));
+  assert.deepEqual(withdrawn.coverage.indexIntent,{expected:231,verified:231});
+  for(const change of [{status:308},{destination:indexUrl('/shop')},{path:'/collections/bodysuits'}]){
+    const wrong=clone(afterArchive);
+    Object.assign((wrong.crawl as typeof crawl).archivedRedirects[0],change);
+    assert.notEqual(projectG2cOriginEvidence(wrong).verdict,'PRODUCTION_HTTP_OBSERVED');
+  }
+  const orphaned=clone(afterArchive);
+  delete (orphaned.crawl as typeof crawl).archivedRedirects;
+  assert.notEqual(projectG2cOriginEvidence(orphaned).verdict,'PRODUCTION_HTTP_OBSERVED');
+  const staleSitemap=clone(afterArchive);
+  (staleSitemap.crawl as typeof crawl).sitemap=crawl.sitemap;
+  assert.notEqual(projectG2cOriginEvidence(staleSitemap).verdict,'PRODUCTION_HTTP_OBSERVED');
   crawl.crawlScope='PR_BASELINE_SAMPLE';
   assert.notEqual(projectG2cOriginEvidence(f).verdict,'PRODUCTION_HTTP_OBSERVED');
   crawl.crawlScope='FULL_RELEASE';
