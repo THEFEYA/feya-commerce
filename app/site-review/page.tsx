@@ -34,10 +34,10 @@ const approved=[
   ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
   ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
   ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
+  ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дизайн согласован'],
 ] as const;
 const visualReview=[
   ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','На просмотре обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
-  ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
 ] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]

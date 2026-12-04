@@ -59,11 +59,12 @@ test('owner review records the approved Rave and Cyberpunk designs and the updat
  );
  const approved = collectionPaths(sections[0]);
  const pending = collectionPaths(sections[1]);
- assert.equal(approved.length, 16);
+ assert.equal(approved.length, 17);
  for (const slug of ['cyberpunk-outfits','rave-outfits','burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks','carnival-costumes','edc-outfits']) {
    assert.ok(approved.includes('/collections/' + slug), slug);
  }
- assert.deepEqual(pending, ['/collections/go-go-dancer-outfits','/collections/mens-rave-outfits']);
+ assert.ok(approved.includes('/collections/mens-rave-outfits'));
+ assert.deepEqual(pending, ['/collections/go-go-dancer-outfits']);
  const directoryPaths = COLLECTION_DIRECTORY_GROUPS.flatMap(group => group.tiles.map(tile => tile.href));
  assert.deepEqual([...approved, ...pending].sort(), [...directoryPaths, '/collections/cosplay-costumes'].sort());
  assert.ok(review.includes('{approved.length} согласованных коллекций'));
