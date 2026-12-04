@@ -83,7 +83,7 @@ function hasNoindex(signals,headers){
   if(xrobots.includes('noindex'))return true;
   return signals.robots.some(r=>r.content.includes('noindex'));
 }
-async function fetchHead(path,{redirect='manual',timeoutMs=20000,maxBytes=1572864}={}){
+async function fetchHead(path,{redirect='manual',timeoutMs=20000,maxBytes=1572864,stopAfterMetadata=true}={}){
   let lastError;
   for(let attempt=1;attempt<=plan.maxAttempts;attempt++){
     const controller=new AbortController();
@@ -110,7 +110,7 @@ async function fetchHead(path,{redirect='manual',timeoutMs=20000,maxBytes=157286
             const hasCanonical=/<link\b[^>]*rel=["'][^"']*canonical[^"']*["'][^>]*>/i.test(html)
               || /<link\b[^>]*href=["'][^"']+["'][^>]*rel=["'][^"']*canonical[^"']*["'][^>]*>/i.test(html);
             const hasRobots=/<meta\b[^>]*name=["'](?:robots|googlebot)["'][^>]*>/i.test(html);
-            if(hasCanonical&&hasRobots)break;
+            if(stopAfterMetadata&&hasCanonical&&hasRobots)break;
           }
         }finally{
           // Do not await stream cancellation: some production streaming responses
@@ -224,7 +224,8 @@ for(const [label,resolver] of [['A',resolve4],['AAAA',resolve6],['CNAME',resolve
 }
 
 try{
-  const home=await fetchHead('/');
+  // The navigation links that establish storefront identity arrive in the streamed body.
+  const home=await fetchHead('/',{stopAfterMetadata:false});
   const signals=headSignals(home.html);
   const markerA=home.html.includes('/collections/burning-man-outfits');
   const markerB=home.html.includes('/collections/performance-costumes');
