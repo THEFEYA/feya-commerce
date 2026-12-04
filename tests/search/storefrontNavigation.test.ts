@@ -88,7 +88,12 @@ test('Head & Face and Special retain the agreed launch branches only', () => {
   const head = groups.find((group) => group.code === 'head_face');
   const special = groups.find((group) => group.code === 'special');
 
-  assert.deepEqual(head?.items.map((item)=>item.label),['Masks','Headpieces','Horns','Crowns','Chokers']);
+  assert.deepEqual(head?.items.map((item)=>item.label),['Masks','Headpieces','Chokers']);
+  const headpieces = head?.items.find((item)=>item.code==='headpieces');
+  assert.deepEqual(headpieces?.children?.map(({label,href})=>[label,href]),[
+    ['Horns','/shop?piece=Horns'],
+    ['Crowns','/shop?piece=Crown'],
+  ]);
   assert.deepEqual(special?.items.map((item)=>item.label),['Wings','Tail','Spine']);
 
   const legs = groups.find((group)=>group.code==='legs');

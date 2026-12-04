@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
 import { PIECE_COLLECTION_LINKS } from '@/config/collectionDiscoveryPaths';
+import branches from './NavigationBranch.module.css';
 import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
@@ -135,7 +136,7 @@ function CheckboxList({
               {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
             </button>
             {collection && !disabled && (
-              <Link href={collection.href} prefetch={false} className="ml-5 flex min-h-8 items-center gap-1 border-l border-white/15 pl-3 text-[12px] text-[var(--gold-warm)] hover:underline focus-visible:underline">
+              <Link href={collection.href} prefetch={false} className={`${branches.link} ml-5 flex min-h-8 items-center gap-1 text-[12px] text-[var(--gold-warm)] hover:underline focus-visible:underline`}>
                 {collection.label}<ArrowUpRight size={12} aria-hidden="true" />
               </Link>
             )}
