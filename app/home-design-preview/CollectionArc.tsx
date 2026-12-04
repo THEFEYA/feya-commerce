@@ -1,117 +1,193 @@
 'use client';
-import {useCallback,useEffect,useRef,useState,type CSSProperties,type KeyboardEvent} from 'react';
+import {useCallback,useEffect,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ArrowUpRight} from 'lucide-react';
+import {ArrowLeft,ArrowRight,ArrowUpRight,Pause,Play} from 'lucide-react';
 import type {CollectionTile} from './collections';
+import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,projectDepthAppearance} from './arcGeometry';
 import s from './homeDesign.module.css';
 
-// Tiles sit on an imagined semicircle that bows toward the viewer: the front tile is the
-// largest and lifted, the others shrink, turn their inner edge forward and step back.
-const SCALE=[1.2,0.97,0.9,0.84,0.78];
-const LIFT=[-16,0,5,9,12];
-const TURN=9; // degrees of rotateY per step away from the front
-const AUTOPLAY_MS=3200;
-
-function offsetOf(index:number,active:number,count:number){
- let d=((index-active)%count+count)%count;
- if(d>count/2)d-=count;
- return d;
-}
-function visibleRange(){
- if(typeof window==='undefined')return 3;
- if(window.matchMedia('(max-width: 700px)').matches)return 1;
- if(window.matchMedia('(max-width: 1100px)').matches)return 2;
- return 3;
-}
-
+type Gesture={id:number;x:number;y:number;step:number;phase:number;dragging:boolean};
 export function CollectionArc({items,startId}:{items:CollectionTile[];startId:string}){
  const count=items.length;
- const [active,setActive]=useState(()=>Math.max(0,items.findIndex(item=>item.id===startId)));
+ const [phase,setPhase]=useState(()=>Math.max(0,items.findIndex(item=>item.id===startId)));
  const [hovered,setHovered]=useState<number|null>(null);
  const [range,setRange]=useState(3);
- const [paused,setPaused]=useState(false);
+ const [over,setOver]=useState(false);
+ const [playing,setPlaying]=useState(true);
  const [reduced,setReduced]=useState(false);
+ const [ready,setReady]=useState(false);
+ const [moving,setMoving]=useState(false);
+ const [dragging,setDragging]=useState(false);
  const [announce,setAnnounce]=useState('');
  const root=useRef<HTMLDivElement>(null);
+ const gesture=useRef<Gesture|null>(null);
+ const suppressClick=useRef(false);
+ const phaseRef=useRef(phase);
+ const targetRef=useRef(phase);
+ const frame=useRef<number|null>(null);
+ const reducedRef=useRef(false);
+
+ const stopFrame=useCallback(()=>{
+  if(frame.current!==null)window.cancelAnimationFrame(frame.current);
+  frame.current=null;
+ },[]);
+ const updatePhase=useCallback((value:number)=>{
+  phaseRef.current=value;
+  setPhase(value);
+ },[]);
+ const settle=useCallback((value:number,manual:boolean)=>{
+  const index=indexOfPhase(value,count);
+  targetRef.current=index;
+  updatePhase(index);
+  setMoving(false);
+  if(manual)setAnnounce(`${items[index]?.label}, ${index+1} of ${count}`);
+ },[count,items,updatePhase]);
+ const animateTo=useCallback((target:number,manual=true)=>{
+  stopFrame();
+  targetRef.current=target;
+  setHovered(null);
+  const from=phaseRef.current;
+  if(reducedRef.current||document.hidden||Math.abs(target-from)<.001){settle(target,manual);return;}
+  setMoving(true);
+  const duration=Math.min(1050,Math.max(460,740*Math.sqrt(Math.abs(target-from))));
+  let started:number|null=null;
+  const tick=(now:number)=>{
+   if(started===null)started=now;
+   const t=Math.min(1,(now-started)/duration);
+   if(t>=1){frame.current=null;settle(target,manual);return;}
+   // Evaluate the curve itself, not a straight interpolation of screen positions.
+   updatePhase(from+(target-from)*easeArc(t));
+   frame.current=window.requestAnimationFrame(tick);
+  };
+  frame.current=window.requestAnimationFrame(tick);
+ },[stopFrame,settle,updatePhase]);
 
  useEffect(()=>{
-  const update=()=>{setRange(visibleRange());setReduced(window.matchMedia('(prefers-reduced-motion: reduce)').matches);};
-  update();
-  window.addEventListener('resize',update);
-  return()=>window.removeEventListener('resize',update);
- },[]);
+  const media=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const resize=()=>setRange(rangeForWidth(window.innerWidth));
+  const motion=()=>{
+   reducedRef.current=media.matches;setReduced(media.matches);
+   if(media.matches){setPlaying(false);if(frame.current!==null){stopFrame();settle(targetRef.current,false);}}
+  };
+  const visibility=()=>{if(document.hidden&&frame.current!==null){stopFrame();settle(targetRef.current,false);}};
+  resize();motion();setReady(true);
+  window.addEventListener('resize',resize);
+  document.addEventListener('visibilitychange',visibility);
+  media.addEventListener('change',motion);
+  return()=>{stopFrame();window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);media.removeEventListener('change',motion);};
+ },[stopFrame,settle]);
 
  const go=useCallback((step:number,manual=true)=>{
-  setHovered(null);
-  setActive(current=>{
-   const next=((current+step)%count+count)%count;
-   if(manual)setAnnounce(`${items[next]?.label}, ${next+1} of ${count}`);
-   return next;
-  });
- },[count,items]);
-
- // Autoplay: one step every ~3 s; stops while the visitor points at or focuses the carousel,
- // while the tab is hidden, and entirely for reduced-motion users.
+  if(count<2)return;
+  animateTo(targetRef.current+step,manual);
+ },[count,animateTo]);
  useEffect(()=>{
-  if(paused||reduced||count<2)return;
-  const timer=setInterval(()=>{if(!document.hidden)go(1,false);},AUTOPLAY_MS);
-  return()=>clearInterval(timer);
- },[paused,reduced,count,go]);
+  if(!playing||over||reduced||dragging||count<2)return;
+  const timer=window.setInterval(()=>{if(!document.hidden&&!gesture.current&&frame.current===null)go(1,false);},AUTOPLAY_MS);
+  return()=>window.clearInterval(timer);
+ },[playing,over,reduced,dragging,count,go]);
 
  function key(event:KeyboardEvent<HTMLDivElement>){
-  if(event.key==='ArrowRight'){event.preventDefault();go(1);}
-  else if(event.key==='ArrowLeft'){event.preventDefault();go(-1);}
+  if(event.key==='ArrowRight'){event.preventDefault();setPlaying(false);go(1);}
+  else if(event.key==='ArrowLeft'){event.preventDefault();setPlaying(false);go(-1);}
+ }
+ function down(event:PointerEvent<HTMLDivElement>){
+  if(!event.isPrimary||event.button!==0||count<2)return;
+  suppressClick.current=false;
+  const width=event.currentTarget.clientWidth;
+  gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY,step:width*(range===1?.45:range===2?.22:.165),phase:phaseRef.current,dragging:false};
+ }
+ function move(event:PointerEvent<HTMLDivElement>){
+  const g=gesture.current;
+  if(!g||g.id!==event.pointerId)return;
+  const dx=event.clientX-g.x,dy=event.clientY-g.y;
+  if(!g.dragging){
+   if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){gesture.current=null;return;}
+   if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy))return;
+   stopFrame();g.phase=phaseRef.current;g.dragging=true;
+   event.currentTarget.setPointerCapture(event.pointerId);
+   suppressClick.current=true;
+   setHovered(null);setMoving(false);setDragging(true);setPlaying(false);
+  }
+  updatePhase(g.phase-Math.max(-1.15,Math.min(1.15,dx/Math.max(1,g.step))));
+ }
+ function finish(event:PointerEvent<HTMLDivElement>,cancel=false){
+  const g=gesture.current;
+  if(!g||g.id!==event.pointerId)return;
+  gesture.current=null;
+  if(g.dragging){
+   const dx=event.clientX-g.x;
+   const step=!cancel&&Math.abs(dx)>Math.min(65,g.step*.25)?(dx<0?1:-1):0;
+   setDragging(false);
+   animateTo(Math.round(g.phase)+step,true);
+   if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+  }
  }
  if(!count)return null;
- const hoverOffset=hovered===null?null:offsetOf(hovered,active,count);
+ const nearest=indexOfPhase(phase,count);
 
  return <div ref={root} className={s.arc} data-testid="home-collection-arc" role="region" aria-roledescription="carousel" aria-label="Shop by collection"
-  onPointerEnter={()=>setPaused(true)} onPointerLeave={()=>{setPaused(false);setHovered(null);}}
-  onFocus={()=>setPaused(true)} onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node))setPaused(false);}} onKeyDown={key}>
-  <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>go(-1)}><ArrowLeft size={18} strokeWidth={1.4}/></button>
-  <div className={s.arcTrack}>
+  data-ready={ready?'true':'false'} data-dragging={dragging?'true':'false'} data-moving={moving?'true':'false'}
+  onPointerEnter={event=>{if(event.pointerType==='mouse')setOver(true);}}
+  onPointerLeave={()=>{setOver(false);setHovered(null);}}
+  onFocus={event=>{if(!root.current?.contains(event.relatedTarget as Node|null)&&event.target.matches(':focus-visible'))setPlaying(false);}}
+  onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node|null))setHovered(null);}}
+  onKeyDown={key}>
+  <svg className={s.arcFloor} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+   <defs><linearGradient id="couture-ellipse-light" x1="0" x2="1"><stop stopColor="#ab8051" stopOpacity=".12"/><stop offset=".18" stopColor="#d2a56d" stopOpacity=".65"/><stop offset=".5" stopColor="#ffe7b7" stopOpacity=".96"/><stop offset=".82" stopColor="#d2a56d" stopOpacity=".65"/><stop offset="1" stopColor="#ab8051" stopOpacity=".12"/></linearGradient><filter id="couture-ellipse-inner-shadow" x="-10%" y="-70%" width="120%" height="240%"><feGaussianBlur stdDeviation="9"/></filter><filter id="couture-ellipse-ambient-shadow" filterUnits="userSpaceOnUse" x="-220" y="-330" width="1440" height="600"><feGaussianBlur stdDeviation="38 36"/></filter></defs>
+   <path className={s.arcAmbientShadow} d="M0 5 A577.3503 180 0 0 0 1000 5" transform="translate(0 -133)" fill="none" stroke="#08060a" strokeOpacity=".48" strokeWidth="155" strokeLinecap="round" filter="url(#couture-ellipse-ambient-shadow)"/>
+   <path className={s.arcFloorShadow} d="M0 5 A577.3503 180 0 0 0 1000 5" transform="translate(0 -14)" fill="none" stroke="#080607" strokeOpacity=".64" strokeWidth="28" filter="url(#couture-ellipse-inner-shadow)"/>
+   <path className={s.arcFloorLight} d="M0 5 A577.3503 180 0 0 0 1000 5" fill="none" stroke="url(#couture-ellipse-light)" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>
+  </svg>
+  {!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
+  <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{setPlaying(false);go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
+  <div className={s.arcTrack} onPointerDown={down} onPointerMove={move} onPointerUp={finish} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
+   onPointerLeave={event=>{if(!gesture.current?.dragging&&gesture.current?.id===event.pointerId)gesture.current=null;}}
+   onClickCapture={event=>{if(suppressClick.current){suppressClick.current=false;event.preventDefault();event.stopPropagation();}}}>
    {items.map((item,i)=>{
-    const d=offsetOf(i,active,count);
-    const distance=Math.abs(d);
-    const visible=distance<=range;
-    const front=d===0;
-    const isHovered=hovered===i&&visible;
-    let push=0;
-    if(hoverOffset!==null&&!isHovered&&visible){
-     const gap=d-hoverOffset;
-     push=Math.sign(gap)*(Math.abs(gap)===1?46:24);
-    }
-    const scale=(SCALE[Math.min(distance,SCALE.length-1)]??0.78)+(isHovered?0.1:0);
-    const lift=(LIFT[Math.min(distance,LIFT.length-1)]??12)+(isHovered?-10:0);
+    const d=offsetOf(i,phase,count);
+    const projected=projectOffset(d,range);
+    const appearance=projectDepthAppearance(d,range);
+    const visible=projected.opacity>=.85;
+    const front=i===nearest;
+    const isHovered=hovered===i&&visible&&!dragging&&!moving;
     const style={
-     '--d':d,
-     '--push':push+'px',
-     '--s':scale,
-     '--y':lift+'px',
-     '--ry':(-d*TURN)+'deg',
-     '--rz':front&&!isHovered?'-2deg':'0deg',
+     '--x':projected.x,
+     '--s':projected.scale,
+     '--y':projected.y,
      '--tone':item.tone,
-     zIndex:isHovered?30:20-distance,
-     opacity:visible?1:0,
+     '--rest-light':appearance.light,
+     '--hover-light':appearance.hoverLight,
+     '--hover-boost':appearance.hoverScale,
+     '--figure-boost':appearance.figureScale,
+     '--photo-boost':appearance.photoScale,
+     '--rest-reflection':appearance.reflection,
+     '--hover-reflection':appearance.hoverReflection,
+     zIndex:isHovered?100:Math.max(1,50-Math.round(Math.abs(d)*8)),
+     opacity:projected.opacity,
     } as CSSProperties;
     return <Link key={item.id} href={item.href} prefetch={false} className={s.arcTile} style={style}
-     data-collection={item.id} data-offset={d} data-front={front?'true':'false'} data-hovered={isHovered?'true':'false'} data-cutout={item.cutout?'true':'false'}
+     data-collection={item.id} data-offset={offsetOf(i,nearest,count)} data-front={front?'true':'false'} data-hovered={isHovered?'true':'false'} data-cutout={item.cutout?'true':'false'}
      aria-hidden={visible?undefined:true} tabIndex={visible?undefined:-1} aria-label={item.label}
-     onPointerEnter={()=>{if(visible)setHovered(i);}} onFocus={()=>{if(visible)setHovered(i);}} draggable={false}>
+     onPointerEnter={event=>{if(event.pointerType==='mouse'&&visible&&!gesture.current?.dragging)setHovered(i);}}
+     onPointerLeave={()=>setHovered(v=>v===i?null:v)} onFocus={()=>{if(visible)setHovered(i);}} onBlur={()=>setHovered(v=>v===i?null:v)} draggable={false}>
+     <span className={s.arcShadow} aria-hidden="true"/>
      <span className={s.arcReflection} aria-hidden="true"/>
+     <span className={s.arcArt}>
      <span className={s.arcFrame}>
       <span className={s.arcMedia}>
-       {!item.cutout?<Image src={item.imageUrl} alt="" fill sizes="(max-width: 700px) 62vw, (max-width: 1100px) 30vw, 22vw" style={{objectPosition:item.position}} className={s.arcPhoto} draggable={false}/>:null}
+       {!item.cutout?<Image src={item.imageUrl} alt="" fill sizes="(max-width: 700px) 65vw, (max-width: 1100px) 30vw, 22vw" style={{objectPosition:item.position}} className={s.arcPhoto} draggable={false}/>:null}
       </span>
      </span>
-     {item.cutout?<span className={s.arcCutout} aria-hidden="true"><Image src={item.cutout} alt="" fill sizes="(max-width: 700px) 62vw, 24vw" unoptimized draggable={false}/></span>:null}
+     {item.cutout?<span className={s.arcCutout} aria-hidden="true"><Image src={item.cutout} alt="" fill sizes="(max-width: 700px) 65vw, 24vw" unoptimized draggable={false}/></span>:null}
      <span className={s.arcShade} aria-hidden="true"/>
-     <span className={s.arcLabel}><span>{item.lines.map((line,k)=><span key={k}>{line}</span>)}</span><ArrowUpRight size={18} strokeWidth={1.4} aria-hidden="true"/></span>
+     <span className={s.arcLabel}><span>{item.lines.map((line,k)=><span key={k}>{line}</span>)}</span><ArrowUpRight size={16} strokeWidth={1.4} aria-hidden="true"/></span>
+     </span>
     </Link>;
    })}
   </div>
-  <button type="button" className={s.arcArrow+' '+s.arcNext} aria-label="Next collection" onClick={()=>go(1)}><ArrowRight size={18} strokeWidth={1.4}/></button>
+  <button type="button" className={s.arcArrow+' '+s.arcNext} aria-label="Next collection" onClick={()=>{setPlaying(false);go(1);}}><ArrowRight size={18} strokeWidth={1.4}/></button>
   <span className="sr-only" aria-live="polite">{announce}</span>
  </div>;
 }

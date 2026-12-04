@@ -23,7 +23,7 @@ import {HOME_COLLECTION_START,homeCollectionTiles} from './collections';
 import s from './homeDesign.module.css';
 
 export const metadata:Metadata={title:'Homepage couture design review',robots:{index:false,follow:false},alternates:{canonical:'/'}};
-const HERO='/editorial/home-couture/home-hero-dsc4953-v1.webp';
+const HERO='/editorial/home-couture/home-hero-editorial-v3.webp';
 type Catalog=Map<string,StorefrontProduct>;
 async function getProducts(){
  const review=isHybridVisualPreviewDeployment(process.env)?{status:'disabled' as const,release:null}:await readClosedReviewPresentation();
@@ -40,8 +40,8 @@ function StageAtmosphere(){
  // The costume stays the brightest thing on the page.
  return <svg className={s.atmosphere} viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
   <defs>
-   <radialGradient id="cGlow" cx=".63" cy=".33" r=".52"><stop stopColor="#6b5442" stopOpacity=".95"/><stop offset=".38" stopColor="#3b2f28" stopOpacity=".9"/><stop offset=".74" stopColor="#1a1517" stopOpacity=".6"/><stop offset="1" stopColor="#100d0f" stopOpacity="0"/></radialGradient>
-   <linearGradient id="cHalo" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#c99a5e" stopOpacity="0"/><stop offset=".3" stopColor="#d6a86a" stopOpacity=".55"/><stop offset=".6" stopColor="#f3d6a2" stopOpacity=".95"/><stop offset=".85" stopColor="#d9b07a" stopOpacity=".45"/><stop offset="1" stopColor="#a8835a" stopOpacity="0"/></linearGradient>
+   <radialGradient id="cGlow" cx=".63" cy=".33" r=".52"><stop stopColor="#755a44" stopOpacity=".82"/><stop offset=".38" stopColor="#392d26" stopOpacity=".75"/><stop offset=".74" stopColor="#121012" stopOpacity=".32"/><stop offset="1" stopColor="#100d0f" stopOpacity="0"/></radialGradient>
+   <linearGradient id="cHalo" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#c99a5e" stopOpacity="0"/><stop offset=".27" stopColor="#d6a86a" stopOpacity=".7"/><stop offset=".47" stopColor="#ffe4b2" stopOpacity="1"/><stop offset=".65" stopColor="#cfa779" stopOpacity=".55"/><stop offset=".85" stopColor="#d9b07a" stopOpacity=".25"/><stop offset="1" stopColor="#a8835a" stopOpacity="0"/></linearGradient>
    <linearGradient id="cRibbonL" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#14100f" stopOpacity="0"/><stop offset=".42" stopColor="#5d4b3e" stopOpacity=".75"/><stop offset=".55" stopColor="#c9a983" stopOpacity=".7"/><stop offset=".62" stopColor="#6a5546" stopOpacity=".7"/><stop offset="1" stopColor="#14100f" stopOpacity="0"/></linearGradient>
    <linearGradient id="cRibbonFadeL" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#fff"/><stop offset=".62" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
    <linearGradient id="cRibbonFadeR" x1="1" y1="0" x2="0" y2="0"><stop stopColor="#fff"/><stop offset=".55" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity="0"/></linearGradient>
@@ -54,17 +54,17 @@ function StageAtmosphere(){
   <rect width="1600" height="900" fill="url(#cGlow)"/>
   <g transform="rotate(-12 1030 352)">
    <ellipse cx="1030" cy="352" rx="350" ry="222" fill="none" stroke="#e2b77c" strokeOpacity=".2" strokeWidth="14" filter="url(#cSoft)"/>
-   <ellipse cx="1030" cy="352" rx="350" ry="222" fill="none" stroke="url(#cHalo)" strokeWidth="1.5"/>
+   <ellipse cx="1030" cy="352" rx="350" ry="222" fill="none" stroke="url(#cHalo)" strokeWidth="2"/>
   </g>
   <g mask="url(#cMaskL)">
-   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510 L1000 572 C880 612 760 630 610 626 C360 620 170 548 -60 520Z" fill="url(#cRibbonL)"/>
-   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="2.4" filter="url(#cBloom)"/>
-   <path d="M-60 430 C210 470 380 560 640 566 C800 570 900 540 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="1"/>
+   <path d="M-60 540 C210 600 365 590 590 506 C780 427 874 478 1000 510 L1000 575 C860 615 760 568 615 570 C352 658 160 644 -60 608Z" fill="url(#cRibbonL)"/>
+   <path d="M-60 540 C210 600 365 590 590 506 C780 427 874 478 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="2.4" filter="url(#cBloom)"/>
+   <path d="M-60 540 C210 600 365 590 590 506 C780 427 874 478 1000 510" fill="none" stroke="url(#cEdge)" strokeWidth="1"/>
   </g>
   <g mask="url(#cMaskR)">
-   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540 L900 600 C1010 610 1110 604 1220 576 C1400 530 1520 430 1660 392Z" fill="url(#cRibbonL)" opacity=".9"/>
-   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540" fill="none" stroke="url(#cEdge)" strokeWidth="2.2" filter="url(#cBloom)"/>
-   <path d="M1660 300 C1480 360 1360 470 1180 520 C1080 548 990 548 900 540" fill="none" stroke="url(#cEdge)" strokeWidth=".9"/>
+   <path d="M1660 174 C1515 248 1505 394 1320 490 C1130 587 995 551 900 540 L900 600 C1060 631 1220 624 1380 540 C1515 471 1580 353 1660 300Z" fill="url(#cRibbonL)" opacity=".9"/>
+   <path d="M1660 174 C1515 248 1505 394 1320 490 C1130 587 995 551 900 540" fill="none" stroke="url(#cEdge)" strokeWidth="2.2" filter="url(#cBloom)"/>
+   <path d="M1660 174 C1515 248 1505 394 1320 490 C1130 587 995 551 900 540" fill="none" stroke="url(#cEdge)" strokeWidth=".9"/>
   </g>
   <path d="M1640 120 C1480 170 1370 250 1250 300" fill="none" stroke="#c9a57a" strokeOpacity=".16" strokeWidth="22" filter="url(#cSoft)"/>
  </svg>;
@@ -81,7 +81,9 @@ function Hero(){
    <p className={s.heroDescription}>Handmade statement pieces and full looks for stage, dance, festivals, drag, DJ sets and fashion performances.</p>
    <div className={s.heroActions}><Link href="/shop" className={s.goldButton}>Shop catalog <ArrowUpRight size={17}/></Link><Link href="/shop?piece=Full+Look" className={s.outlineButton}>Explore full looks</Link></div>
   </div>
-  <Image src={HERO} alt="Silver sculptural costume with layered shoulders, mirror-finish cups, white bodysuit and open skirt, from the supplied TheFEYA portrait" width={684} height={805} priority unoptimized className={s.heroSubject}/>
+  <div className={s.heroPortrait} data-testid="home-editorial-portrait">
+   <Image src={HERO} alt="Silver sculptural costume with layered shoulders, mirror-finish cups, white bodysuit and open skirt — AI-assisted TheFEYA editorial illustration" width={950} height={1196} priority unoptimized className={s.heroSubject}/>
+  </div>
   <div className={s.benefits} aria-label="TheFEYA benefits">
    <div><Diamond/><span>Handmade<br/>designs</span></div>
    <div><Shirt/><span>Fit<br/>guidance</span></div>
