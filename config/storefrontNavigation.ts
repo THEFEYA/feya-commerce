@@ -135,9 +135,10 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
         description: 'Masks, headpieces and neck pieces.',
         items: [
           owner('masks','Masks','/collections/costume-masks'),
-          owner('headpieces','Headpieces','/collections/costume-headpieces'),
-          filter('horns','Horns','/shop?piece=Horns'),
-          filter('crowns','Crowns','/shop?piece=Crown'),
+          owner('headpieces','Headpieces','/collections/costume-headpieces',[
+            filter('horns','Horns','/shop?piece=Horns'),
+            filter('crowns','Crowns','/shop?piece=Crown'),
+          ]),
           filter('chokers','Chokers','/shop?piece=Choker%20%2F%20Collar'),
         ],
       },

@@ -1,0 +1,30 @@
+.node,
+.link {
+  position: relative;
+}
+
+.link {
+  padding-inline-start: 1.65rem;
+}
+
+.link::before,
+.node:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset-inline-start: 0.32rem;
+  border-inline-start: 1px solid #96835e;
+}
+
+.link::before {
+  inset-block-start: -0.25rem;
+  inset-block-end: 50%;
+  inline-size: 0.72rem;
+  border-block-end: 1px solid #96835e;
+  border-end-start-radius: 0.25rem;
+}
+
+/* A shared stem passes earlier siblings and ends at the final elbow. */
+.node:not(:last-child)::before {
+  inset-block: 0;
+}

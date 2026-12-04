@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Search, ShoppingBag, User, Menu, ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FeyaButterfly, FeyaMark } from '@/components/FeyaMark';
+import branches from './NavigationBranch.module.css';
 import {
   enabledNavigationGroups,
   navigationPanel,
@@ -41,10 +42,10 @@ function MegaLeaf({
 }) {
   if (!item.enabled) return null;
 
-  const rowClass = `group flex items-center justify-between border-b border-white/[0.07] py-2.5 transition-colors ${nested ? 'pl-4 text-[10px] tracking-[0.14em]' : 'text-[11px] tracking-[0.16em]'} uppercase`;
+  const rowClass = `group flex items-center justify-between border-b border-white/[0.07] py-2.5 transition-colors ${nested ? `${branches.link} text-[10px] tracking-[0.14em]` : 'text-[11px] tracking-[0.16em]'} uppercase`;
 
   return (
-    <div>
+    <div className={nested ? branches.node : undefined}>
       {item.href ? (
         <Link
           href={item.href}
@@ -62,7 +63,7 @@ function MegaLeaf({
         </div>
       )}
       {item.children?.length ? (
-        <div className="border-l border-white/10">
+        <div>
           {item.children.filter((child) => child.enabled).map((child) => (
             <MegaLeaf key={child.code} item={child} onNavigate={onNavigate} onPreview={onPreview} nested />
           ))}
