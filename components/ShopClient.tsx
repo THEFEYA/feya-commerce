@@ -1,11 +1,18 @@
 'use client';
 
-import { Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
+import Link from 'next/link';
+import { PIECE_COLLECTION_LINKS } from '@/config/collectionDiscoveryPaths';
+import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { ProductCard } from '@/components/ProductCard';
 import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
+import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
+import {CARNIVAL_PATH} from '@/lib/carnivalLook';
+import {MENS_RAVE_PATH} from '@/lib/mensRaveLook';
+import {COSTUME_MASKS_PATH} from '@/lib/costumeMasksLook';
+import {savedLookLabel,type CollectionSavedLook} from '@/lib/collectionSavedLooks';
 import {
   AUDIENCES,
   BODY_AREA_TREE,
@@ -99,33 +106,42 @@ function CheckboxList({
   selected,
   onToggle,
   available,
+  collectionLinks,
 }: {
   values: readonly string[];
   selected: string[];
   onToggle: (value: string) => void;
   available?: Set<string>;
+  collectionLinks?: Readonly<Record<string, {label: string; href: string} | undefined>>;
 }) {
   return (
     <div className="space-y-0.5">
       {values.map((value) => {
         const checked = selected.includes(value);
         const disabled = Boolean(available && !available.has(value) && !checked);
+        const collection = collectionLinks?.[value];
         return (
-          <button
-            key={value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onToggle(value)}
-            className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition-colors ${
-              disabled ? 'cursor-not-allowed text-[rgba(170,162,160,.38)]' : 'text-[var(--bone-dim)] hover:text-white'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <FilterBox checked={checked} />
-              <span>{value}</span>
-            </span>
-            {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
-          </button>
+          <div key={value}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onToggle(value)}
+              className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition-colors ${
+                disabled ? 'cursor-not-allowed text-[rgba(170,162,160,.38)]' : 'text-[var(--bone-dim)] hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <FilterBox checked={checked} />
+                <span>{value}</span>
+              </span>
+              {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
+            </button>
+            {collection && !disabled && (
+              <Link href={collection.href} prefetch={false} className="ml-5 flex min-h-8 items-center gap-1 border-l border-white/15 pl-3 text-[12px] text-[var(--gold-warm)] hover:underline focus-visible:underline">
+                {collection.label}<ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         );
       })}
     </div>
@@ -139,6 +155,7 @@ function BodyAreaTree({
   onTogglePiece,
   availableParts,
   availablePieces,
+  showCollections,
 }: {
   parts: string[];
   pieces: string[];
@@ -146,6 +163,7 @@ function BodyAreaTree({
   onTogglePiece: (value: string) => void;
   availableParts: Set<string>;
   availablePieces: Set<string>;
+  showCollections: boolean;
 }) {
   const initiallyExpanded = BODY_AREA_TREE
     .filter((group) => parts.includes(group.part) || group.pieces.some((piece) => pieces.includes(piece)))
@@ -198,7 +216,7 @@ function BodyAreaTree({
 
             {isOpen ? (
               <div className="border-t border-white/[0.06] py-2 pl-7">
-                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} />
+                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} collectionLinks={showCollections ? PIECE_COLLECTION_LINKS : undefined} />
               </div>
             ) : null}
           </div>
@@ -209,6 +227,7 @@ function BodyAreaTree({
 }
 
 type FilterPanelProps = {
+  showPieceCollections: boolean;
   filters: ShopFilters;
   setSearch: (value: string) => void;
   setAudience: (value: string[]) => void;
@@ -243,6 +262,7 @@ type FilterPanelProps = {
 };
 
 function CatalogFilterPanel({
+  showPieceCollections,
   filters,
   setSearch,
   setAudience,
@@ -296,6 +316,7 @@ function CatalogFilterPanel({
 
       <FilterSection title="Body Area" activeCount={filters.part.length + filters.piece.length} defaultOpen>
         <BodyAreaTree
+          showCollections={showPieceCollections}
           parts={filters.part}
           pieces={filters.piece}
           onTogglePart={togglePart}
@@ -429,7 +450,7 @@ export function ShopClient({
   embedded?: boolean;
   catalogPath?: string;
 }) {
-  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits');
+  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits'||catalogPath==='/collections/performance-costumes'||catalogPath==='/collections/festival-outfits'||catalogPath==='/collections/bodysuits');
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
@@ -450,6 +471,9 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
+  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || catalogPath === CARNIVAL_PATH
+    || catalogPath === COSTUME_MASKS_PATH || catalogPath === '/collections/edc-outfits' || catalogPath === MENS_RAVE_PATH;
+  const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -486,7 +510,7 @@ export function ShopClient({
     if (nextSearch) setSearch(nextSearch);
   }, [navigation, initialNavigation, embedded]);
 
-  const filters = useMemo(
+  const filters = useMemo<ShopFilters>(
     () => ({
       piece,
       part,
@@ -504,22 +528,24 @@ export function ShopClient({
       effect,
       search,
       sort,
+      look,
     }),
-    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort],
+    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look],
   );
 
   useEffect(() => {
-    if (navigation || embedded || typeof window==='undefined') return;
-    const baseHref=shopPageHref(1,filters);
+    if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;
+    const baseHref=syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters);
     const target=new URL(baseHref,window.location.origin);
     const current=new URLSearchParams(window.location.search);
     for (const [key,value] of current.entries()) {
       if (isShopTrackingParam(key)) target.searchParams.append(key,value);
     }
-    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'');
-    const currentHref=window.location.pathname+window.location.search;
+    const hash=syncCollectionUrl?window.location.hash:'';
+    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'')+hash;
+    const currentHref=window.location.pathname+window.location.search+hash;
     if (nextHref!==currentHref) window.history.replaceState(window.history.state,'',nextHref);
-  }, [navigation, embedded, filters]);
+  }, [navigation, embedded, filters, catalogPath, syncCollectionUrl]);
 
   const deferredFilters = useDeferredValue(filters);
   const filtered = useMemo(() => filterShopProducts(products, deferredFilters), [products, deferredFilters]);
@@ -557,7 +583,7 @@ export function ShopClient({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort]);
+  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look]);
 
   const visibleProducts = navigation
     ? filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -582,6 +608,7 @@ export function ShopClient({
     setEffect([]);
     setSearch('');
     setSort(SORTS[0]);
+    setLook(undefined);
   };
 
   const activeCount =
@@ -597,9 +624,10 @@ export function ShopClient({
     audience.length +
     material.length +
     effect.length +
-    Number(Boolean(search));
+    Number(Boolean(search)) + Number(Boolean(look));
 
   const panelProps: FilterPanelProps = {
+    showPieceCollections: !embedded && catalogPath === '/shop',
     filters,
     setSearch,
     setAudience,
@@ -623,6 +651,7 @@ export function ShopClient({
   };
 
   const activeChips = [
+    ...(look?[{key:'look:'+look,label:savedLookLabel(look),remove:()=>setLook(undefined)}]:[]),
     ...audience.map((value) => ({ key: `audience:${value}`, label: value, remove: () => setAudience((current) => current.filter((item) => item !== value)) })),
     ...part.map((value) => ({ key: `part:${value}`, label: value, remove: () => setPart((current) => current.filter((item) => item !== value)) })),
     ...piece.map((value) => ({ key: `piece:${value}`, label: value, remove: () => setPiece((current) => current.filter((item) => item !== value)) })),

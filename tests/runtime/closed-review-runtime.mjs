@@ -761,7 +761,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         ['/collections/festival-outfits',111],
         ['/collections/rave-outfits',40],
         ['/collections/burning-man-outfits',45],
-        ['/collections/performance-costumes',96],
+        ['/collections/performance-costumes',94],
         ['/collections/festival-skirts',56],
       ];
       const archived=await ownerPage.request.get(base+'/collections/costume-belts',{maxRedirects:0});

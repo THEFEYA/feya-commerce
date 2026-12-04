@@ -14,23 +14,24 @@ test('Phase 8 gives Events & Performance and Style dedicated product-led hubs',a
   }
   assert.match(events,/EVENTS_PERFORMANCE_HUB_TILES/);
   assert.match(style,/readStyleTileAvailability/);
-  assert.equal(EVENTS_PERFORMANCE_HUB_TILES.every((tile)=>tile.role==='owner'),true);
-  assert.equal(STYLE_HUB_TILES.every((tile)=>tile.role==='filter'),true);
+  assert.deepEqual(EVENTS_PERFORMANCE_HUB_TILES.filter(tile=>tile.role!=='owner').map(tile=>[tile.href,tile.role]),[['/collections/go-go-dancer-outfits','support']]);
+  assert.deepEqual(STYLE_HUB_TILES.filter(tile=>tile.role!=='filter').map(tile=>[tile.href,tile.role]),[['/collections/cyberpunk-outfits','owner']]);
 });
 
 test('public Collections is a curated owner directory, not a registry tree',async()=>{
   const page=await readFile(new URL('../../app/collections/page.tsx',import.meta.url),'utf8');
   const owners=COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles);
-  assert.equal(owners.length,10);
-  assert.equal(new Set(owners.map((tile)=>tile.href)).size,10);
-  assert.equal(owners.every((tile)=>tile.role==='owner'),true);
+  assert.equal(owners.length,18);
+  assert.equal(new Set(owners.map((tile)=>tile.href)).size,18);
+  assert.equal(owners.filter(tile=>tile.role==='owner').length,16);
+  assert.deepEqual(owners.filter(tile=>tile.role==='support').map(tile=>tile.href),['/collections/go-go-dancer-outfits','/collections/cosplay-costumes']);
   assert.match(page,/COLLECTION_DIRECTORY_GROUPS/);
   assert.doesNotMatch(page,/STOREFRONT_NAVIGATION_PANELS|Product DNA|search-owner|registry/i);
   assert.match(page,/href="\/events-performance"/);
   assert.match(page,/href="\/style"/);
 });
 
-test('all ten active owners have crawlable directory links and Event hub covers its five owners',()=>{
+test('all eighteen active destinations have crawlable directory links and Event hub covers its event/performance paths',()=>{
   const directoryHrefs=new Set(COLLECTION_DIRECTORY_GROUPS.flatMap((group)=>group.tiles.map((tile)=>tile.href)));
   assert.equal(directoryHrefs.has('/collections/costume-belts'),false);
   for(const href of [
@@ -44,6 +45,13 @@ test('all ten active owners have crawlable directory links and Event hub covers 
     '/collections/burning-man-outfits',
     '/collections/performance-costumes',
     '/collections/festival-skirts',
+    '/collections/showgirl-costumes',
+    '/collections/go-go-dancer-outfits',
+    '/collections/cyberpunk-outfits',
+    '/collections/rave-tops',
+    '/collections/mens-rave-outfits',
+    '/collections/edc-outfits',
+    '/collections/carnival-costumes',
   ]) assert.equal(directoryHrefs.has(href),true,href);
   assert.deepEqual(
     EVENTS_PERFORMANCE_HUB_TILES.map((tile)=>tile.href),
@@ -53,6 +61,12 @@ test('all ten active owners have crawlable directory links and Event hub covers 
       '/collections/burning-man-outfits',
       '/collections/performance-costumes',
       '/collections/festival-skirts',
+      '/collections/edc-outfits',
+      '/collections/mens-rave-outfits',
+      '/collections/carnival-costumes',
+      '/collections/showgirl-costumes',
+      '/collections/go-go-dancer-outfits',
+      '/collections/cosplay-costumes',
     ],
   );
 });
@@ -93,8 +107,16 @@ test('curated directory exposes governed membership count evidence without inven
       '/collections/festival-outfits':111,
       '/collections/rave-outfits':40,
       '/collections/burning-man-outfits':45,
-      '/collections/performance-costumes':96,
+      '/collections/performance-costumes':94,
       '/collections/festival-skirts':56,
+      '/collections/edc-outfits':21,
+      '/collections/mens-rave-outfits':17,
+      '/collections/carnival-costumes':26,
+      '/collections/cosplay-costumes':52,
+      '/collections/showgirl-costumes':22,
+      '/collections/go-go-dancer-outfits':30,
+      '/collections/rave-tops':42,
+      '/collections/cyberpunk-outfits':28,
     },
   );
 });

@@ -4,6 +4,7 @@ import {ArrowUpRight,ArrowRight,ChevronDown,Filter,Check} from 'lucide-react';
 import {ProductCard} from '@/components/ProductCard';
 import type {StorefrontProduct} from '@/lib/types';
 import type {CollectionEditTile} from '@/lib/collectionEditTiles';
+import type {CollectionArt} from '@/config/collectionEditorialArt';
 import {filterShopProducts,type ShopFilters} from '@/lib/shopCatalogNavigation';
 import styles from './CollectionTemplateLooks.module.css';
 
@@ -25,9 +26,9 @@ function orderLooks(entries:CollectionEditTile[],matchCount:(entry:CollectionEdi
   return {ordered:[...entries.filter(entry=>entry.id!==wide.id),wide],wideId:wide.id};
 }
 
-export type EditorialLookArt={imageUrl:string;objectPosition:string;zoom?:number};
+export type EditorialLookArt={imageUrl:string;objectPosition:string;zoom?:number;shiftX?:number;alt?:string};
 
-export function CollectionTemplateLooks({entries,products,presets,art}:{entries:CollectionEditTile[];products:StorefrontProduct[];presets:Map<string,EditorialLookPreset|null>;art?:Map<string,EditorialLookArt>}){
+export function CollectionTemplateLooks({entries,products,presets,art,lookConfig}:{entries:CollectionEditTile[];products:StorefrontProduct[];presets:Map<string,EditorialLookPreset|null>;art?:Map<string,EditorialLookArt>;lookConfig?:CollectionArt['looks']}){
   const byId=new Map(products.map(product=>[product.canonical_product_id,product]));
   const matchesFor=new Map(entries.map(entry=>{const preset=presets.get(entry.id);return [entry.id,preset?filterShopProducts(products,preset.filters):[]] as const;}));
   const {ordered,wideId}=orderLooks(entries,entry=>matchesFor.get(entry.id)?.length||entry.picks.length);
@@ -45,9 +46,24 @@ export function CollectionTemplateLooks({entries,products,presets,art}:{entries:
         const curated=tile.picks.map(pick=>byId.get(pick.productId)).filter((p):p is StorefrontProduct=>Boolean(p)&&p!.canonical_product_id!==portraitId);
         const inPreset=preset?curated.filter(p=>ids.has(p.canonical_product_id)):curated;
         const fill=preset?matches.filter(p=>p.canonical_product_id!==portraitId&&!inPreset.includes(p)):[];
-        const shown=[...inPreset,...fill].slice(0,wide?4:2);
+        // Explicit route-local owner picks are independent of the existing filter.
+        // Never invent an extra item or modify membership to fill a card slot.
+        const config=lookConfig?.[tile.id];
+        // Move the portrait and its fade together so no image edge shows beside the copy.
+        const portraitStyle=config?.lowerPortraitOffsetX
+          ? {transform:`translateX(${config.lowerPortraitOffsetX}%)`}
+          : undefined;
+        const restore=config?.includePortraitCard&&portraitId&&(!preset||ids.has(portraitId))?byId.get(portraitId):undefined;
+        const baseShown=[...inPreset,...fill,...(restore?[restore]:[])].slice(0,wide?4:2);
+        const shown=config?.featuredProductIds
+          ? config.featuredProductIds.flatMap(id=>byId.get(id)??[]).slice(0,wide?4:2)
+          : [...new Map(baseShown.map(product=>{
+          const replacement=config?.cardReplacements?.[product.canonical_product_id];
+          const chosen=(replacement?byId.get(replacement):undefined)||product;
+          return [chosen.canonical_product_id,chosen] as const;
+        })).values()];
         return <article id={tile.id} key={tile.id} className={`${styles.panel} ${wide?styles.wide:''}`} data-look-match-count={preset?matches.length:undefined} data-look-preset={preset?.href}>
-          {lookArt||tile.imageUrl?<div className={styles.portrait}><div className={styles.zoomBox} style={lookArt?.zoom&&lookArt.zoom!==1?{transform:`scale(${lookArt.zoom})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
+          {lookArt||tile.imageUrl?<div className={styles.portrait} style={portraitStyle}><div className={styles.zoomBox} style={lookArt&&(lookArt.shiftX||(lookArt.zoom&&lookArt.zoom!==1))?{transform:`translateX(${lookArt.shiftX||0}%) scale(${lookArt.zoom||1})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={lookArt?.alt||tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
           <div className={styles.copy}>
             <h3 className={styles.title}>{preset?<Link href={preset.href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>

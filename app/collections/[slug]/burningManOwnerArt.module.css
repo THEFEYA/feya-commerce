@@ -1,0 +1,7 @@
+/* Burning Man only. The image fades to zero before the translated image's
+ * right edge (92% for the existing -8% crop), eliminating a vertical seam.
+ * Keep the original panel structure, product cards, text and responsive grid. */
+.scope :global(section[data-testid="collection-template-looks"] article > div:first-child:has(> div > img)){
+  -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 34%,rgba(0,0,0,.96) 44%,rgba(0,0,0,.82) 54%,rgba(0,0,0,.58) 64%,rgba(0,0,0,.29) 74%,rgba(0,0,0,.08) 84%,transparent 90%);
+  mask-image:linear-gradient(90deg,#000 0%,#000 34%,rgba(0,0,0,.96) 44%,rgba(0,0,0,.82) 54%,rgba(0,0,0,.58) 64%,rgba(0,0,0,.29) 74%,rgba(0,0,0,.08) 84%,transparent 90%);
+}

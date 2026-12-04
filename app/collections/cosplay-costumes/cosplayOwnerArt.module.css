@@ -1,0 +1,90 @@
+/* Blend the coral studio backdrop into the hero around the raised arm. */
+.scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+  --portrait-vignette:radial-gradient(ellipse 50% 92% at 50% 46%,#000 46%,rgba(0,0,0,.92) 58%,rgba(0,0,0,.5) 77%,rgba(0,0,0,.12) 91%,transparent 100%);
+  top:0;
+  overflow:hidden;
+  -webkit-mask-image:var(--portrait-vignette);
+  mask-image:var(--portrait-vignette);
+}
+.scope :global(img[data-testid="editorial-hero-photo"]) {
+  --portrait-foot:linear-gradient(to bottom,#000 84%,rgba(0,0,0,.90) 92%,rgba(0,0,0,.4) 98%,transparent);
+  object-fit:cover!important;
+  object-position:50% top!important;
+  filter:none;
+  -webkit-mask-image:var(--portrait-foot);
+  mask-image:var(--portrait-foot);
+}
+@media(min-width:900px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){height:100%}
+}
+@media(max-width:899px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){
+    left:auto;right:0;width:min(65%,335px);
+  }
+}
+@media(max-width:480px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){right:-4%}
+  .scope :global(img[data-testid="editorial-hero-photo"]){object-position:38% top!important}
+}
+@media(max-width:374px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){
+    --portrait-vignette:linear-gradient(90deg,transparent 11%,rgba(0,0,0,.12) 25%,#000 51%,#000 76%,rgba(0,0,0,.54) 89%,transparent);
+  }
+  .scope :global(img[data-testid="editorial-hero-photo"]){object-position:32% top!important}
+}
+/* The arc is a diffuse light behind the figure, not a bright metallic line.
+ * Leave the bottom edge glow and every other collection's SVG unchanged. */
+.scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[stroke="url(#feya-arc-stroke)"]){opacity:.26;stroke-width:1.6px;filter:blur(.65px)}
+.scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[filter="url(#feya-arc-glow)"]){opacity:.25}
+/* Feather each actual photo's left edge before compositing it over the tile.
+ * This removes the straight seam at the 66% image rectangle, including hover. */
+.scope :global(nav[data-testid="collection-edit-tiles"] a img){
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.48) 19%,rgba(0,0,0,.86) 32%,#000 46%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.12) 8%,rgba(0,0,0,.48) 19%,rgba(0,0,0,.86) 32%,#000 46%);
+}
+.scope :global(nav[data-testid="collection-edit-tiles"] a > div > div:has(> img))::after{
+  background:linear-gradient(90deg,#100e10 0%,#100e10 18%,rgba(16,14,16,.91) 29%,rgba(16,14,16,.57) 43%,rgba(16,14,16,.20) 57%,rgba(16,14,16,.04) 70%,transparent 80%);
+}
+/* The feather and different crops expose the base photo unless both layers
+ * crossfade. Keep the base visible until the alternate has decoded. */
+.scope :global(nav[data-testid="collection-edit-tiles"] img + img:not([data-hover-ready])) {
+  opacity:0;
+}
+.scope :global(nav[data-testid="collection-edit-tiles"] a:focus-visible img:has(+ img[data-hover-ready])) {
+  opacity:0;
+}
+@media (hover:hover) and (pointer:fine) {
+  .scope :global(nav[data-testid="collection-edit-tiles"] a:hover img:has(+ img[data-hover-ready])) {
+    opacity:0;
+  }
+}
+/* Dark Fantasy: both gallery states use their intrinsic aspect ratio.
+ * With top alignment, a 1.42x height shows the head through roughly the knees;
+ * the cape extends naturally left into the feathered transition. */
+.scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){
+  width:auto!important;height:142%!important;max-width:none!important;
+  left:auto!important;right:0!important;top:0!important;bottom:auto!important;
+  object-fit:contain!important;object-position:right top!important;transform-origin:75% 15%;
+}
+@media(max-width:899px){
+  .scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){height:138%!important}
+}
+.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:40%}
+.scope :global(article#edit-dark-fantasy-costumes > div:first-child img){object-position:75% 15%!important}
+@media(max-width:649px){.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:54%}}
+
+.scope :global([data-testid="editorial-faq"] > div:first-child) {
+  margin-bottom:clamp(14px,1.25vw,18px);
+}
+@media (max-width:649px) {
+  .scope :global(nav[data-testid="collection-related-links"]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:2px 12px;
+  }
+  .scope :global(nav[data-testid="collection-related-links"] > a) {
+    min-height:36px;
+    letter-spacing:.075em;
+    line-height:1.35;
+  }
+}

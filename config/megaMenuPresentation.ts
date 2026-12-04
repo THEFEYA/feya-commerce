@@ -1,3 +1,4 @@
+
 export type MegaPreview = {
   label: string;
   axis: 'Style' | 'Persona';
@@ -160,6 +161,20 @@ export const DEFAULT_STYLE_MEGA_PREVIEW = 'Futuristic';
 
 
 export const SHOP_MEGA_PREVIEWS: Record<string, MegaPreview> = {
+  'Rave Tops': {
+    label: 'Rave Tops',
+    axis: 'Style',
+    productId: '28c84d65-57b4-4b83-a2bc-6e4370ac188a',
+    productSlug: 'futuristic-metallic-top-and-belt-cyber-stage-costume-set-4374165306',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/8b83a9/7269374765/il_fullxfull.7269374765_4hpk.jpg',
+  },
+  'Festival Skirts': {
+    label: 'Festival Skirts',
+    axis: 'Style',
+    productId: '0403df9f-3ff9-498d-b3d9-69ad64b3dd4c',
+    productSlug: 'cosmic-festival-outfit-with-top-skirt-metallic-costume-set-party-rave-wear-unique-futuristic-outfit-cyber-punk-clothing-accessories-4367470907',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/c27048/7236051841/il_fullxfull.7236051841_f214.jpg',
+  },
   'Shop': {
     label: 'Full Look',
     axis: 'Style',
@@ -412,6 +427,7 @@ export const DEFAULT_SHOP_MEGA_PREVIEW = 'Shop';
 export const EVENTS_PERFORMANCE_MEGA_PREVIEWS: Record<string, MegaPreview> = {
   'Festival': { ...SHOP_MEGA_PREVIEWS['Full Looks'], label: 'Festival' },
   'Rave': { ...SHOP_MEGA_PREVIEWS['Full Looks'], label: 'Rave' },
+  'Men’s Rave Outfits': { ...SHOP_MEGA_PREVIEWS['Men'], label: 'Men’s Rave Outfits' },
   'EDC': {
     label: 'EDC',
     axis: 'Style',
@@ -436,7 +452,13 @@ export const EVENTS_PERFORMANCE_MEGA_PREVIEWS: Record<string, MegaPreview> = {
     productSlug: 'gold-cyberpunk-costume-festival-armor-outfit-futuristic-burning-man-wear-4460639798',
     imageUrl: 'https://i.etsystatic.com/54033853/r/il/c3fa19/7777842881/il_fullxfull.7777842881_jqk2.jpg',
   },
-  'Cosplay': { ...STYLE_MEGA_PREVIEWS['Fantasy'], label: 'Cosplay' },
+  'Cosplay': {
+    label: 'Cosplay',
+    axis: 'Style',
+    productId: 'a767a1c1-65e7-4c0a-bd18-7a92f8ea4986',
+    productSlug: 'golden-horns-costume-set-metallic-bodysuit-with-horns-and-leg-covers-for-cosplay-parties-shows-carnivals-performances-1780729637',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/03b585/6255675971/il_fullxfull.6255675971_4lum.jpg',
+  },
   'Performance': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Performance' },
   'Stage & Fashion': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Stage & Fashion' },
   'Showgirl': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Showgirl' },

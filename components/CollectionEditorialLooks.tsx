@@ -10,9 +10,9 @@ export function CollectionEditorialLooks({looks}:{looks:EditorialLook[]}){
     <div className={styles.headingRow}><h2 id="collection-style-guide" className={styles.eyebrow}>Shop by look</h2><span aria-hidden="true"/></div>
     <p className={styles.guide}>Find your style with curated selections, then refine the filters to make it your own.</p>
     <div className={styles.grid}>
-      {looks.map(({entry,href,filterLabels,matchCount,photo,shown})=>
+      {looks.map(({entry,href,filterLabels,matchCount,photo,lowerPortraitOffsetX,shown})=>
         <article id={entry.id} key={entry.id} className={styles.panel} data-look-match-count={matchCount} data-look-preset={href||undefined}>
-          {photo?<div className={styles.portrait}><Image src={photo.src} alt={photo.alt||entry.heading} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy"/></div>:null}
+          {photo?<div className={styles.portrait} style={lowerPortraitOffsetX?{translate:`max(-3rem, ${lowerPortraitOffsetX}%) 0`}:undefined}><Image src={photo.src} alt={photo.alt||entry.heading} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy" style={photo.position?{objectPosition:photo.position}:undefined}/></div>:null}
           <div className={styles.copy}>
             <h3 className={styles.title}>{href?<Link href={href} prefetch={false}>{entry.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:entry.heading}</h3>
             <p className={styles.body}>{entry.body}</p>

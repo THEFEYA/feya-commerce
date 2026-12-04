@@ -66,7 +66,6 @@ test('Upper Body and Arms preserve owner-approved distinct product concepts', ()
       {label:'Tops & Bras',href:'/shop?piece=Tops%20%26%20Bras'},
       {label:'Corsets',href:'/shop?piece=Corset'},
       {label:'Harnesses',href:'/shop?piece=Harness'},
-      {label:'Men’s Chest Harnesses',href:'/collections/mens-chest-harnesses'},
     ],
   );
   // Shop For lists audiences only (who the piece is for); product types live in their body-area group.
@@ -108,7 +107,7 @@ test('combined Events & Performance panel keeps events and one unified Performan
 
   assert.equal(festival?.href,'/collections/festival-outfits');
   assert.equal(rave?.href,'/collections/rave-outfits');
-  assert.equal(rave?.children,undefined);
+  assert.deepEqual(rave?.children?.map(child=>child.href),['/collections/mens-rave-outfits']);
   assert.equal(festival?.items.find((item) => item.code === 'burning_man')?.href,'/collections/burning-man-outfits');
   assert.equal(festival?.items.find((item) => item.code === 'festival_skirts')?.href,'/collections/festival-skirts');
   assert.equal(festival?.items.find((item) => item.code === 'edc')?.href,'/collections/edc-outfits');
@@ -155,13 +154,13 @@ test('search-owner collection routes remain separate from shopper filter URLs', 
 });
 
 
-test('all nine active Wave A owners are one click from the global navigation',()=>{
+test('all approved owner and visual-discovery collections are reachable from global navigation',()=>{
   const hrefs=new Set(
     Object.values(STOREFRONT_NAVIGATION_PANELS)
       .flatMap((panel)=>panel.groups)
       .flatMap((group)=>[
         ...(group.href ? [group.href] : []),
-        ...group.items.filter((item)=>item.enabled&&item.href).map((item)=>item.href!),
+        ...group.items.flatMap(item=>[item,...(item.children||[])]).filter(item=>item.enabled&&item.href).map(item=>item.href!),
       ]),
   );
   assert.equal(hrefs.has('/collections/costume-belts'),false);
@@ -177,5 +176,12 @@ test('all nine active Wave A owners are one click from the global navigation',()
     '/collections/festival-skirts',
     '/collections/edc-outfits',
     '/collections/carnival-costumes',
+    '/collections/mens-chest-harnesses',
+    '/collections/mens-rave-outfits',
+    '/collections/showgirl-costumes',
+    '/collections/cyberpunk-outfits',
+    '/collections/rave-tops',
+    '/collections/go-go-dancer-outfits',
+    '/collections/cosplay-costumes',
   ]) assert.equal(hrefs.has(href),true,href);
 });

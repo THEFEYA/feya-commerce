@@ -1,5 +1,6 @@
 import 'server-only';
 import {isArchivedCollectionPath} from '@/config/collectionArchive';
+import {collectionDisplayIds,showsCollectionProduct} from './collectionDisplayMembership.ts';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
 
@@ -59,6 +60,7 @@ export async function readProductLandingLinks(canonicalProductId:string):Promise
     .map((page)=>{
       const path=String(page.url_path||'');
       if(!path.startsWith('/collections/')||isArchivedCollectionPath(path))return null;
+      if(!showsCollectionProduct(path,canonicalProductId))return null;
       const slug=path.split('/').filter(Boolean).pop()||'';
       const candidate=getSearchLandingCandidate(slug);
       if(!candidate||candidate.searchStatus!=='business_case_noindex')return null;
@@ -96,5 +98,8 @@ export async function readLandingCollectionMembers(links:readonly ProductLanding
     set.add(String(row.canonical_product_id));
     bySnapshot.set(String(row.membership_snapshot_id),set);
   }
-  return links.map((link)=>({slug:link.slug,title:link.title,productIds:[...(bySnapshot.get(link.membershipSnapshotId)??[])]}));
+  return links.map(link=>{
+    const ids=[...(bySnapshot.get(link.membershipSnapshotId)??[])];
+    return {slug:link.slug,title:link.title,productIds:collectionDisplayIds(link.href,ids)};
+  });
 }
