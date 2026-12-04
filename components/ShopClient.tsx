@@ -1,11 +1,15 @@
 'use client';
 
-import { Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
+import { PIECE_COLLECTION_LINKS } from '@/config/collectionDiscoveryPaths';
+import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { ProductCard } from '@/components/ProductCard';
 import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
+import {savedLookLabel,type CollectionSavedLook} from '@/lib/collectionSavedLooks';
 import {
   AUDIENCES,
   BODY_AREA_TREE,
@@ -23,6 +27,7 @@ import {
   defaultShopFilters,
   catalogPageHref,
   filterShopProducts,
+  parseShopNavigation,
   isShopTrackingParam,
   shopPageHref,
   type ShopFilters,
@@ -99,33 +104,42 @@ function CheckboxList({
   selected,
   onToggle,
   available,
+  collectionLinks,
 }: {
   values: readonly string[];
   selected: string[];
   onToggle: (value: string) => void;
   available?: Set<string>;
+  collectionLinks?: Readonly<Record<string, {label: string; href: string} | undefined>>;
 }) {
   return (
     <div className="space-y-0.5">
       {values.map((value) => {
         const checked = selected.includes(value);
         const disabled = Boolean(available && !available.has(value) && !checked);
+        const collection = collectionLinks?.[value];
         return (
-          <button
-            key={value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onToggle(value)}
-            className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition-colors ${
-              disabled ? 'cursor-not-allowed text-[rgba(170,162,160,.38)]' : 'text-[var(--bone-dim)] hover:text-white'
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              <FilterBox checked={checked} />
-              <span>{value}</span>
-            </span>
-            {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
-          </button>
+          <div key={value}>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() => onToggle(value)}
+              className={`flex w-full items-center justify-between gap-2 py-1.5 text-left text-[12px] transition-colors ${
+                disabled ? 'cursor-not-allowed text-[rgba(170,162,160,.38)]' : 'text-[var(--bone-dim)] hover:text-white'
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <FilterBox checked={checked} />
+                <span>{value}</span>
+              </span>
+              {disabled ? <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-white/[.10]" /> : null}
+            </button>
+            {collection && !disabled && (
+              <Link href={collection.href} prefetch={false} className="ml-5 flex min-h-8 items-center gap-1 border-l border-white/15 pl-3 text-[12px] text-[var(--gold-warm)] hover:underline focus-visible:underline">
+                {collection.label}<ArrowUpRight size={12} aria-hidden="true" />
+              </Link>
+            )}
+          </div>
         );
       })}
     </div>
@@ -139,6 +153,7 @@ function BodyAreaTree({
   onTogglePiece,
   availableParts,
   availablePieces,
+  showCollections,
 }: {
   parts: string[];
   pieces: string[];
@@ -146,6 +161,7 @@ function BodyAreaTree({
   onTogglePiece: (value: string) => void;
   availableParts: Set<string>;
   availablePieces: Set<string>;
+  showCollections: boolean;
 }) {
   const initiallyExpanded = BODY_AREA_TREE
     .filter((group) => parts.includes(group.part) || group.pieces.some((piece) => pieces.includes(piece)))
@@ -198,7 +214,7 @@ function BodyAreaTree({
 
             {isOpen ? (
               <div className="border-t border-white/[0.06] py-2 pl-7">
-                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} />
+                <CheckboxList values={group.pieces} selected={pieces} onToggle={onTogglePiece} available={availablePieces} collectionLinks={showCollections ? PIECE_COLLECTION_LINKS : undefined} />
               </div>
             ) : null}
           </div>
@@ -209,6 +225,7 @@ function BodyAreaTree({
 }
 
 type FilterPanelProps = {
+  showPieceCollections: boolean;
   filters: ShopFilters;
   setSearch: (value: string) => void;
   setAudience: (value: string[]) => void;
@@ -243,6 +260,7 @@ type FilterPanelProps = {
 };
 
 function CatalogFilterPanel({
+  showPieceCollections,
   filters,
   setSearch,
   setAudience,
@@ -296,6 +314,7 @@ function CatalogFilterPanel({
 
       <FilterSection title="Body Area" activeCount={filters.part.length + filters.piece.length} defaultOpen>
         <BodyAreaTree
+          showCollections={showPieceCollections}
           parts={filters.part}
           pieces={filters.piece}
           onTogglePart={togglePart}
@@ -412,6 +431,23 @@ function CatalogFilterPanel({
   );
 }
 
+function CollectionFilterLocation({catalogPath, onNavigate}: {
+  catalogPath: string;
+  onNavigate: (filters: ShopFilters) => void;
+}) {
+  const query = useSearchParams().toString();
+  const previous = useRef(query);
+  useEffect(() => {
+    if (previous.current === query) return;
+    previous.current = query;
+    const params = new URLSearchParams(query);
+    if (window.location.pathname !== catalogPath || new URLSearchParams(window.location.search).toString() !== query) return;
+    const navigation = parseShopNavigation(Object.fromEntries(params), {collectionPath:catalogPath, ignoreUnknownParams:true});
+    if (navigation?.page === 1) onNavigate(navigation.filters);
+  }, [catalogPath, query, onNavigate]);
+  return null;
+}
+
 export function ShopClient({
   products,
   error,
@@ -429,7 +465,7 @@ export function ShopClient({
   embedded?: boolean;
   catalogPath?: string;
 }) {
-  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits');
+  const compactShoulder=embedded&&(catalogPath==='/collections/shoulder-armor'||catalogPath==='/collections/cyberpunk-outfits'||catalogPath==='/collections/performance-costumes'||catalogPath==='/collections/festival-outfits'||catalogPath==='/collections/bodysuits');
   const seedNavigation=navigation ?? initialNavigation;
   const initial = seedNavigation?.filters ?? defaultShopFilters();
 
@@ -450,6 +486,8 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
+  const syncCollectionUrl = embedded && catalogPath.startsWith('/collections/');
+  const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -486,7 +524,7 @@ export function ShopClient({
     if (nextSearch) setSearch(nextSearch);
   }, [navigation, initialNavigation, embedded]);
 
-  const filters = useMemo(
+  const filters = useMemo<ShopFilters>(
     () => ({
       piece,
       part,
@@ -504,22 +542,25 @@ export function ShopClient({
       effect,
       search,
       sort,
+      look,
     }),
-    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort],
+    [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look],
   );
 
   useEffect(() => {
-    if (navigation || embedded || typeof window==='undefined') return;
-    const baseHref=shopPageHref(1,filters);
+    if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;
+    const baseHref=syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters);
     const target=new URL(baseHref,window.location.origin);
     const current=new URLSearchParams(window.location.search);
     for (const [key,value] of current.entries()) {
       if (isShopTrackingParam(key)) target.searchParams.append(key,value);
     }
-    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'');
-    const currentHref=window.location.pathname+window.location.search;
-    if (nextHref!==currentHref) window.history.replaceState(window.history.state,'',nextHref);
-  }, [navigation, embedded, filters]);
+    const hash=syncCollectionUrl?window.location.hash:'';
+    const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'')+hash;
+    const currentHref=window.location.pathname+window.location.search+hash;
+    // Next observes native URL changes when they are made as shopper navigation.
+    if (nextHref!==currentHref) window.history.replaceState(syncCollectionUrl ? null : window.history.state,'',nextHref);
+  }, [navigation, embedded, filters, catalogPath, syncCollectionUrl]);
 
   const deferredFilters = useDeferredValue(filters);
   const filtered = useMemo(() => filterShopProducts(products, deferredFilters), [products, deferredFilters]);
@@ -557,7 +598,7 @@ export function ShopClient({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort]);
+  }, [piece, part, priceMin, priceMax, color, colorMode, event, performance, dance, style, persona, audience, material, effect, search, sort, look]);
 
   const visibleProducts = navigation
     ? filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
@@ -565,23 +606,28 @@ export function ShopClient({
 
   const canLoadMore = visibleCount < filtered.length;
 
-  const clear = () => {
-    setPiece([]);
-    setPart([]);
-    setPriceMin(0);
-    setPriceMax(1000);
-    setColor([]);
-    setColorMode('photo');
-    setEvent([]);
-    setPerformance([]);
-    setDance([]);
-    setStyle([]);
-    setPersona([]);
-    setAudience([]);
-    setMaterial([]);
-    setEffect([]);
-    setSearch('');
-    setSort(SORTS[0]);
+  const applyFilters = (next: ShopFilters) => {
+    setPiece(next.piece);
+    setPart(next.part);
+    setPriceMin(next.priceMin);
+    setPriceMax(next.priceMax);
+    setColor(next.color);
+    setColorMode(next.colorMode);
+    setEvent(next.event);
+    setPerformance(next.performance);
+    setDance(next.dance);
+    setStyle(next.style);
+    setPersona(next.persona);
+    setAudience(next.audience);
+    setMaterial(next.material);
+    setEffect(next.effect);
+    setSearch(next.search);
+    setSort(next.sort);
+    setLook(next.look);
+  };
+  const clear = () => applyFilters(defaultShopFilters());
+  const restoreCollectionFilters = (next: ShopFilters) => {
+    if (catalogPageHref(1, next, catalogPath) !== catalogPageHref(1, filters, catalogPath)) applyFilters(next);
   };
 
   const activeCount =
@@ -597,9 +643,10 @@ export function ShopClient({
     audience.length +
     material.length +
     effect.length +
-    Number(Boolean(search));
+    Number(Boolean(search)) + Number(Boolean(look));
 
   const panelProps: FilterPanelProps = {
+    showPieceCollections: !embedded && catalogPath === '/shop',
     filters,
     setSearch,
     setAudience,
@@ -623,6 +670,7 @@ export function ShopClient({
   };
 
   const activeChips = [
+    ...(look?[{key:'look:'+look,label:savedLookLabel(look),remove:()=>setLook(undefined)}]:[]),
     ...audience.map((value) => ({ key: `audience:${value}`, label: value, remove: () => setAudience((current) => current.filter((item) => item !== value)) })),
     ...part.map((value) => ({ key: `part:${value}`, label: value, remove: () => setPart((current) => current.filter((item) => item !== value)) })),
     ...piece.map((value) => ({ key: `piece:${value}`, label: value, remove: () => setPiece((current) => current.filter((item) => item !== value)) })),
@@ -640,6 +688,9 @@ export function ShopClient({
 
   return (
     <div data-testid="shop-page" className={`visual-commerce-shell relative ${embedded ? 'visual-commerce-embedded pt-0' : 'pt-24 lg:pt-28'}`}>
+      {syncCollectionUrl && !navigation && (
+        <Suspense fallback={null}><CollectionFilterLocation catalogPath={catalogPath} onNavigate={restoreCollectionFilters}/></Suspense>
+      )}
       {!embedded && activeChips.length ? <section data-testid="shop-filtered-hero" className="container-feya border-b border-white/[0.08] py-5 lg:py-7">
         <div className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#aaa2a0]">TheFEYA catalog · filtered</div>
         <h1 className="visual-display text-[clamp(34px,4vw,56px)] font-medium leading-[.95] tracking-[-.04em] text-[#f7f3ec]">

@@ -1,6 +1,6 @@
 /* Only temporary existing catalog photographs need adaptation. The approved
  * Shoulder Armor geometry, typography, clip paths and breakpoints stay locked. */
-.tilePhoto img{left:auto!important;right:0!important;width:66%!important;height:100%!important;object-fit:cover!important;object-position:center 25%!important}
+.tilePhoto img{left:auto!important;right:0!important;width:66%!important;height:100%!important;object-fit:cover!important;object-position:var(--editorial-tile-position,center 25%)!important}
 .tilePhoto::after{background:linear-gradient(90deg,#100e10 0%,#100e10 30%,#100e10bb 44%,#100e1022 63%,transparent 100%)}
 .heroPhoto{mask-image:linear-gradient(90deg,transparent 0%,#000 26%,#000 76%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 26%,#000 76%,transparent 100%)}
 .heroPhoto img{object-fit:cover!important;object-position:50% 20%!important;mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent);-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 14%,#000 95%,transparent)}
@@ -12,3 +12,65 @@
 .neonHero{background:radial-gradient(ellipse at 42% 72%,#142c4b 0%,#111b2d 23%,#10141e 42%,#0b0c11 67%,#08090d 100%);border-bottom-color:#2874a86b}
 .neonHero .heroPhoto{mask-image:linear-gradient(90deg,transparent 0%,#000 15%,#000 85%,transparent 100%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 15%,#000 85%,transparent 100%)}
 .neonHero .heroPhoto img{object-position:50% 0%!important;mask-image:linear-gradient(180deg,#000 0%,#000 94%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 94%,transparent 100%);filter:drop-shadow(-4px 1px 9px #26adff30)}
+
+/* Stage title is longer; fit only this title inside the approved hero slots. */
+@media(min-width:900px){.stageCopy{top:9%}.stageCopy h1{font-size:clamp(34px,3.8vw,64px);line-height:.92;margin-bottom:12px}.stageCopy p{margin-bottom:12px}}
+@media(max-width:899px){.stageCopy h1{font-size:clamp(29px,5.4vw,48px);line-height:.93;margin-bottom:10px}}
+
+/* The tile photos occupy the right 66%. Keep the overlay opaque across
+ * their left edge, then ease it out over both gallery states. */
+.festivalFraming .tilePhoto::after,
+.bodysuitsFraming .tilePhoto::after {
+  background: linear-gradient(90deg,
+    #100e10 34%, rgba(16, 14, 16, .97) 39%, rgba(16, 14, 16, .85) 45%,
+    rgba(16, 14, 16, .62) 52%, rgba(16, 14, 16, .35) 60%,
+    rgba(16, 14, 16, .13) 68%, rgba(16, 14, 16, .025) 76%, transparent 83%);
+}
+
+/* Move each lower portrait together with its feathered edge. The shift is a
+ * fraction of the portrait width, capped for wide, single-column panels. */
+.festivalFraming :global([data-testid="editorial-shop-by-look"] article > div:has(> img)) {
+  translate: max(-3rem, var(--festival-portrait-shift, -17%)) 0;
+}
+
+.festivalFraming :global(#edit-holographic-and-fringe-looks) {
+  --festival-portrait-shift: -13%;
+}
+
+.festivalFraming :global(#edit-matching-looks-and-accessories) {
+  --festival-portrait-shift: -10%;
+}
+
+.neonHero .tilePhoto::after {
+  background:linear-gradient(90deg,
+    #100e10 34%,rgba(16,14,16,.97) 38%,rgba(16,14,16,.82) 43%,
+    rgba(16,14,16,.55) 49%,rgba(16,14,16,.28) 56%,
+    rgba(16,14,16,.09) 64%,rgba(16,14,16,.015) 72%,transparent 80%);
+}
+.neonHero .silverArmorPair{
+  --editorial-tile-position:center top;
+  --silver-headroom:8px;
+  --silver-shift:18%;
+  background:linear-gradient(90deg,#100e10 34%,#b4b8b7 62%,#d1d4d2 78%,#b8bab8);
+}
+.silverArmorPair > img:first-child{
+  --editorial-tile-position:50% var(--silver-headroom);
+  translate:var(--silver-shift) 0;
+  mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(180deg,transparent 3px,#000 15px);
+  mask-composite:intersect;
+}
+.silverArmorPair > img + img{
+  scale:1.48;
+  transform-origin:48% 0;
+}
+@media(max-width:649px){
+  .neonHero .silverArmorPair{--silver-shift:25%;--silver-headroom:5px}
+  .silverArmorPair > img + img{scale:1.8}
+}
+.neonHero [data-testid="collection-edit-tiles"] > a:last-child .tilePhoto{--editorial-tile-position:center 4%}
+.cyberpunkFraming :global(#edit-black-and-gold-post-apocalyptic-sets > div:has(> img)){
+  translate:max(-46px,-17%) 0;
+}
+.cyberpunkFraming :global(#edit-holographic-and-winged-cyber-looks > div:has(> img)){
+  translate:max(-40px,-14%) 0;
+}

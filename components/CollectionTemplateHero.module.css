@@ -49,11 +49,63 @@
 .figure{position:absolute;z-index:4;bottom:0;left:22.1%;width:26.3%;height:99%;pointer-events:none}
 .portrait{position:absolute!important;inset:0;width:100%;height:100%}
 .cutout .portrait{object-fit:contain;object-position:center bottom!important;filter:drop-shadow(-4px 1px 9px #f5bb6f2e)}
+.figure[data-backlight='blue-violet']::before{
+  content:'';position:absolute;inset:-5% -8% -4%;
+  background:
+    radial-gradient(ellipse 39% 48% at 39% 48%,#5796ffa8 0%,#395ed75c 44%,transparent 100%),
+    radial-gradient(ellipse 37% 49% at 63% 51%,#a271f79c 0%,#713eb852 44%,transparent 100%);
+}
+.figure[data-backlight='blue-violet'] .portrait{
+  filter:drop-shadow(-2px 0 5px #83bcff29) drop-shadow(2px 0 6px #b494ff2e);
+}
+@media(min-width:900px){
+  .figure[data-backlight='blue-violet']{left:24.6%;width:23.2%;height:98%}
+}
+@media(max-width:899px){
+  .figure[data-backlight='blue-violet']{left:auto;right:0;width:52%}
+}
 /* A product photo is not a cut-out: vignette it into the warm backdrop. */
 .photoFigure{left:23.4%;width:24%;height:100%}
 .photoFigure{overflow:hidden;mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}
 .photoFigure .portrait{object-fit:cover;filter:saturate(.96) contrast(1.03)}
 .zoomBox{position:absolute;inset:0}
+@media(min-width:900px){
+  .compactPair .tile{top:50%;height:46%;transform:translateY(-50%)}
+}
+@media(max-width:899px){
+  .compactPair .tile{height:clamp(108px,21vw,155px);aspect-ratio:auto}
+}
+/* The mask portraits fill their panels. Keep the faces in daylight and the
+ * captions together along the lower edge. The gold cat needs a little headroom. */
+.hero[data-pair-layout='centered'] .photo{width:100%;mask-image:none;-webkit-mask-image:none}
+.hero[data-pair-layout='centered'] .pictures::after{
+  background:linear-gradient(180deg,transparent 38%,rgba(13,10,12,.12) 53%,rgba(13,10,12,.78) 81%,#100d10 100%);
+}
+.hero[data-pair-layout='centered'] .s0 .baseImage{background-color:#0b0b0d}
+.hero[data-pair-layout='centered'] .s0 .hoverImage{
+  background:linear-gradient(90deg,#302426,#463a3c 31%,#a69ca7 42%,#e4d7e0 50%,#fff 64%);
+}
+.hero[data-pair-layout='centered'] .tileText{
+  left:11%;right:16%;bottom:8%;width:auto;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:7px 10px;
+}
+.hero[data-pair-layout='centered'] .s1 .tileText{right:8%}
+.hero[data-pair-layout='centered'] .tileText span{font-size:clamp(20px,1.8vw,32px);line-height:1.04}
+.hero[data-pair-layout='centered'] .tileText small{grid-column:1;font-size:clamp(8px,.64vw,11px);letter-spacing:.13em}
+.hero[data-pair-layout='centered'] .tileText svg{grid-column:2;grid-row:1 / 3;align-self:end;margin:0;width:17px;height:17px}
+@media(min-width:900px){
+  .hero[data-pair-layout='centered'] .tile{top:5%;height:90%;transform:none}
+}
+@media(max-width:899px){
+  .hero[data-pair-layout='centered'] .tile{height:clamp(170px,42vw,265px);aspect-ratio:auto}
+  .hero[data-pair-layout='centered'] .portrait{
+    mask-image:linear-gradient(90deg,transparent 4%,rgba(0,0,0,.18) 23%,#000 46%);
+  }
+  .hero[data-pair-layout='centered'] .tileText,.hero[data-pair-layout='centered'] .s1 .tileText{left:8%;right:8%;bottom:8%;gap:5px 4px}
+  .hero[data-pair-layout='centered'] .tileText span{grid-column:1 / -1;font-size:clamp(16px,2.7vw,23px)}
+  .hero[data-pair-layout='centered'] .tileText small{font-size:8px;letter-spacing:.08em}
+  .hero[data-pair-layout='centered'] .tileText svg{grid-row:2;width:13px;height:13px}
+}
 /* Wide tile with two photos and a thin gold diagonal seam. */
 .tile[data-slant=wide] .splitPhoto{width:64%}
 .pane{position:absolute;top:0;bottom:0;width:56%;overflow:hidden}
@@ -101,4 +153,49 @@
   .more div{margin:0;padding:1px 8px 7px;font-size:13px;line-height:1.55}
 }
 @media(max-width:480px){.wrap{padding-inline:10px}.copy{padding:20px 8px 15px;min-height:295px;width:62%}.copy h1{font-size:calc(39px * var(--fit,1));line-height:.92}.intro,.hero[data-long-lead] .intro{font-size:11px}.figure,.photoFigure{left:43%;width:62%;height:295px}.tileText span{font-size:13px}.tileText small{font-size:6px}.tileText{gap:3px}.chips a,.chips span{padding:4px 6px}.tiles{gap:5px;margin-inline:5px}}
+.hero[data-pair-layout='compact'] .intro:last-child{margin-bottom:0}
+@media(min-width:900px){
+  .hero[data-pair-layout='compact']{
+    display:flex;
+    align-items:center;
+    height:auto;
+    min-height:clamp(270px,21.5vw,350px);
+  }
+  .hero[data-pair-layout='compact'] .copy{
+    position:relative;
+    top:auto;
+    padding-block:clamp(18px,2vw,32px);
+  }
+  .hero[data-pair-layout='compact'] .tile{height:67%}
+}
+@media(max-width:899px){
+  .hero[data-pair-layout='compact'] .copy{min-height:clamp(214px,38vw,268px)}
+  .hero[data-pair-layout='compact'] .photoFigure{height:clamp(214px,38vw,268px)}
+  .hero[data-pair-layout='compact'] .tileText span{-webkit-line-clamp:4}
+}
 @media(prefers-reduced-motion:reduce){.photo img,.frame,.cta,.more summary,.more summary svg{transition:none!important}.tile:hover .hoverImage,.tile:focus-visible .hoverImage,.tile:hover .baseImage,.tile:focus-visible .baseImage{transform:none}}
+
+/* Preserve the square photo's proportions. The transparent edges make room
+ * for the headline and the two looks without darkening the dancer's face. */
+.hero[data-pair-layout='festivalPortrait'] .photoFigure{
+  z-index:1;
+  mask-image:linear-gradient(90deg,transparent 0%,#0004 10%,#000 29%,#000 76%,transparent 100%);
+}
+.hero[data-pair-layout='festivalPortrait'] .portrait{filter:none}
+@media(min-width:900px){
+  .hero[data-pair-layout='festivalPortrait'] .photoFigure{left:18.5%;width:41%;height:100%}
+  .hero[data-pair-layout='festivalPortrait'] .s0{left:50.5%;width:25.5%}
+  .hero[data-pair-layout='festivalPortrait'] .s1{left:74.2%;width:24.1%}
+  .hero[data-pair-layout='festivalPortrait'] .tile{height:64%;top:50%;transform:translateY(-50%)}
+}
+@media(max-width:899px){
+  .hero[data-pair-layout='festivalPortrait'] .photoFigure{
+    left:34%;width:71%;height:300px;
+    mask-image:linear-gradient(90deg,transparent 0%,#0008 19%,#000 36%,#000 100%);
+  }
+  .hero[data-pair-layout='festivalPortrait'] .copy{width:53%}
+  .hero[data-pair-layout='festivalPortrait'] .tiles{margin-top:4px}
+  .hero[data-pair-layout='festivalPortrait'] .tile{height:clamp(128px,28vw,175px)}
+  .hero[data-pair-layout='festivalPortrait'] .tileText{width:57%;left:5%}
+  .hero[data-pair-layout='festivalPortrait'] .tileText span{-webkit-line-clamp:3}
+}

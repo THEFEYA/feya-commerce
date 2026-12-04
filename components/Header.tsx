@@ -256,7 +256,7 @@ export function Header() {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpenPanel(null);
       }}
     >
-      {!compactShoulder?<div className={`overflow-hidden transition-all duration-500 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'}`}>
+      {!compactShoulder?<div data-header-announcement className={`overflow-hidden transition-all duration-500 ${scrolled ? 'max-h-0 opacity-0' : 'max-h-10 opacity-100'}`}>
         <div className="bg-gradient-to-r from-transparent via-[rgba(212,178,106,0.10)] to-transparent text-center py-2 text-[10px] tracking-[0.32em] uppercase text-silver">
           Express DHL · Worldwide shipping · Made to order in our atelier
         </div>

@@ -16,6 +16,11 @@ test('embedded ShopClient preserves membership scope and only filters the suppli
   const source = readFileSync('components/ShopClient.tsx','utf8');
   assert.match(source,/embedded = false/);
   assert.match(source,/filterShopProducts\(products, deferredFilters\)/);
-  assert.match(source,/if \(navigation \|\| embedded \|\| typeof window==='undefined'\) return;/);
+  assert.ok(source.includes("embedded && catalogPath.startsWith('/collections/')"));
+  assert.ok(source.includes('useSearchParams().toString()'));
+  assert.ok(source.includes('window.history.replaceState(syncCollectionUrl ? null : window.history.state'));
+  assert.ok(source.includes('onNavigate={restoreCollectionFilters}'));
+  assert.ok(source.includes("if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;"));
+  assert.ok(source.includes('syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters)'));
   assert.doesNotMatch(source,/fetch\(|supabase/i);
 });

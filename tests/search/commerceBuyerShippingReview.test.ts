@@ -89,7 +89,7 @@ test('review routes are PREVIEW-only and noindex, never replace indexed v12 ship
   assert.match(liveBag,/Online checkout is not active yet/);
   assert.match(liveBag,/robots:\{index:false,follow:false\}/);
 });
-test('review hub gives owner all 9 active Wave A landings plus three honest proposals',()=>{
+test('review hub preserves live landing comparison and exposes exact preview collection review plus honest proposals',()=>{
   const source=readFileSync('app/site-review/page.tsx','utf8');
   const routes=[
     'shoulder-armor','festival-outfits','rave-outfits','burning-man-outfits',
@@ -102,7 +102,12 @@ test('review hub gives owner all 9 active Wave A landings plus three honest prop
     assert.match(source,new RegExp(href));
   assert.match(source,/Preview-домене/);
   assert.match(source,/https:\/\/thefeya\.com\$\{href\}/);
-  assert.match(source,/<Links data=\{commercial\} live\/>/);
+  assert.match(source,/<Links data=\{approved\}\/>/);
+  assert.match(source,/<Links data=\{visualReview\}\/>/);
+  assert.match(source,/<Links data=\{liveCollections\} live\/>/);
+  assert.ok(source.includes('const liveCollections=approved'));
+  assert.match(source,/<Links data=\{proposals\}\/>/);
+  assert.match(source,/VERCEL_ENV!=='preview'/);
 });
 test('buyer-facing prototype does not request weight/dimensions, contact info, carrier product or signature',()=>{
   const sample=readFileSync('components/BuyerCheckoutReviewClient.tsx','utf8');

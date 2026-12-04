@@ -41,7 +41,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const guideAfter=page.search(/[{:]hasEditTiles&&editEntries\.length\?<section/);
   const shoulderLooks=page.indexOf('<ShoulderArmorLooks ');
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
-  const related=page.indexOf('data-testid="collection-related-links"');
+  const related=page.indexOf('<CollectionRelatedLinks ');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
   assert.doesNotMatch(page,/filterLayout/);
   assert.doesNotMatch(page,/ORDER_FACTS|How ordering works/);
@@ -54,7 +54,8 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   assert.match(page,/href:lookHrefs\.get\(tile\.id\)\?\.href\|\|`#\$\{tile\.id\}`/);
   assert.match(page,/href=\{tile\.href\}/);
   assert.match(page,/id=\{tile\.id\}/);
-  assert.match(page,/collectionEditTilesWithCover\(editEntries\)\.slice\(0,4\)/);
+  assert.match(page,/const eligibleEditTiles=collectionEditTilesWithCover\(editEntries\)/);
+  assert.match(page,/const editTiles=\(art\?\.heroOrder\?art\.heroOrder\.flatMap\(id=>eligibleEditTiles\.filter\(tile=>tile\.id===id\)\):eligibleEditTiles\)\.slice\(0,4\)/);
   const intro=readFileSync('components/CollectionIntroText.tsx','utf8');
   assert.match(intro,/max-sm:line-clamp-3/);
   assert.doesNotMatch(intro,/sm:line-clamp-none/);

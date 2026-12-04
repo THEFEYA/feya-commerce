@@ -1,0 +1,57 @@
+/* Owner-approved art direction, restricted to this preview route.
+   Do not modify the shared collection hero or product-card CSS. */
+/* Owner selected the exact first photo of listing 4390447995.
+   Blend the original photographic background into the existing gold arc. */
+.scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+  mask-image: linear-gradient(90deg, transparent, #000 19%, #000 77%, transparent) !important;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 19%, #000 77%, transparent) !important;
+  left: 22.1%;
+  width: 26.3%;
+  height: 100%;
+}
+.scope :global(img[data-testid="editorial-hero-photo"]) {
+  object-fit: cover !important;
+  object-position: 50% 12% !important;
+  mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent) !important;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 9%, #000 91%, transparent) !important;
+  filter: drop-shadow(0 3px 8px #170e0a55);
+}
+@media (min-width: 900px) and (max-width: 1190px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    left: 25%;
+    width: 23%;
+    height: 97%;
+  }
+}
+.scope :global(#edit-bodysuits-for-go-go-dancers > div:first-child > img) {
+  transform: translateX(-8%) scale(1.05);
+  transform-origin: 70% 20%;
+}
+.scope :global(#edit-skirt-looks-for-dance-performances > div:first-child > img) {
+  transform: translateX(-5%) scale(1.06);
+  transform-origin: 58% 20%;
+}
+.scope :global(#edit-futuristic-go-go-costumes > div:first-child > img) {
+  transform: translateX(-5%) scale(1.06);
+  transform-origin: 65% 5%;
+}
+@media (max-width: 899px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    left: auto;
+    right: 0;
+    width: 45%;
+    height: 300px;
+    top: 0;
+    bottom: auto;
+  }
+}
+@media (max-width: 480px) {
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+    width: 45%;
+    height: 295px;
+  }
+}
+@media (max-width: 649px) {
+  .scope :global(#edit-bodysuits-for-go-go-dancers > div:first-child > img) { transform: translateX(-4%) scale(1.03); }
+  .scope :global(#edit-skirt-looks-for-dance-performances > div:first-child > img) { transform: translateX(-3%) scale(1.04); }
+}
