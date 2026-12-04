@@ -2,6 +2,7 @@ import 'server-only';
 import {isArchivedCollectionPath} from '../config/collectionArchive.ts';
 import {CARNIVAL_PATH, carnivalPreviewProductIds} from './carnivalLook.ts';
 import {isMensRaveProduct} from './mensRaveLook.ts';
+import {isStagePerformanceProduct, stagePerformanceFacets} from './stagePerformanceLook.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -399,6 +400,7 @@ async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview =
   const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids)
     : candidate.code === 'MENS_RAVE_OUTFITS' ? ids.filter(isMensRaveProduct)
     : candidate.code === 'EDC_OUTFITS' ? ids.filter(id => id !== EDC_EXCLUDED_PRODUCT_ID)
+    : candidate.code === 'PERFORMANCE_COSTUMES' ? ids.filter(isStagePerformanceProduct)
     : ids;
   let products: StorefrontProduct[] = [];
   if (ids.length) {
@@ -498,9 +500,10 @@ async function readCachedSearchLandingReleaseInner(slug:string, withCarnivalPrev
   const release=await readSearchLandingReleaseInner(candidate.slug,withCarnivalPreview);
   if(!release||!release.products.length)return release;
 
+  const products=await attachStorefrontFacets(release.products);
   return{
     ...release,
-    products:await attachStorefrontFacets(release.products),
+    products:candidate.code==='PERFORMANCE_COSTUMES'?products.map(stagePerformanceFacets):products,
   };
 }
 

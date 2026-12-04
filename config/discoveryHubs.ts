@@ -54,7 +54,7 @@ const BASE_EVENT_TILES:DiscoveryHubTile[]=[
     role:'owner',
   },
   {
-    code:'performance-costumes',pieceCount:96,
+    code:'performance-costumes',pieceCount:94,
     label:'Stage & Performance',
     href:'/collections/performance-costumes',
     eyebrow:'Performance',
@@ -106,7 +106,7 @@ export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
   role:label==='Cyberpunk'?'owner' as const:'filter' as const,
 }));
 
-// Governed membership snapshots as of 2026-12-02, with the owner's EDC and Men's Rave exclusions on 4 December.
+// Governed membership snapshots as of 2026-12-02, with EDC, Men's Rave and Stage exclusions on 4 December.
 // Go-Go is the 30-record discovery scope.
 // These counts are snapshot evidence, not live inventory or sales metrics.
 type DirectoryGroup={code:string;label:string;description:string;tiles:readonly DiscoveryHubTile[]};

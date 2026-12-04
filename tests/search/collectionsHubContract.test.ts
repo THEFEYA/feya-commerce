@@ -106,7 +106,7 @@ test('curated directory exposes governed membership count evidence without inven
       '/collections/festival-outfits':111,
       '/collections/rave-outfits':40,
       '/collections/burning-man-outfits':45,
-      '/collections/performance-costumes':96,
+      '/collections/performance-costumes':94,
       '/collections/festival-skirts':56,
       '/collections/edc-outfits':21,
       '/collections/mens-rave-outfits':17,

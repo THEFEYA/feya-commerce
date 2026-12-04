@@ -1,9 +1,10 @@
 import type { StorefrontProduct } from './types.ts';
 import type { CollectionEditTile } from './collectionEditTiles.ts';
 import { catalogPageHref, defaultShopFilters, filterShopProducts, type ShopFilters } from './shopCatalogNavigation.ts';
+import { STAGE_DRAG_GOLD_SET_ID } from './stagePerformanceLook.ts';
 
 type Selection = Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'event'|'effect'|'performance'|'dance'|'material'|'part'|'colorMode'>>;
-type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; heroPortraitId?:string; heroTilePhoto?:{productId:string;photo:Photo}; lowerPhoto?:{productId:string;src:string;alt:string;position:string}; shownProductIds?:string[]; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
+type LookConfig = { heading:string; tileTitle:string; subtitle:string; selections:Selection[]; portraitId?:string; heroPortraitId?:string; heroTilePhoto?:{productId:string;photo:Photo}; lowerPhoto?:{productId:string;src:string;alt:string;position:string}; lowerPortraitOffsetX?:number; shownProductIds?:string[]; displayHeading?:string; displayBody?:string; strictSelection?:boolean };
 type CanonConfig = { heroProductId:string; heroPhoto?:Photo; looks:LookConfig[]; chips:{label:string;selection:Selection}[] };
 
 // Only expressly onboarded collections use the canon. The approved membership,
@@ -31,10 +32,21 @@ const CANON:Record<string,CanonConfig>={
   'performance-costumes':{
     heroProductId:'d0625355-308f-4edd-9c28-e358491c12a3',
     looks:[
-      {heading:'Showgirl and headpiece sets',tileTitle:'Showgirl &\nHeadpiece Sets',subtitle:'CABARET & STAGE',selections:[{piece:['Headpiece']}],strictSelection:true,portraitId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',lowerPhoto:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',src:'https://i.etsystatic.com/54033853/r/il/9bced1/6800388536/il_fullxfull.6800388536_t05m.jpg',alt:'Side view of a holographic alien costume with pointed headpiece and wings',position:'50% 18%'},heroTilePhoto:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',photo:{src:'https://i.etsystatic.com/54033853/r/il/9bced1/6800388536/il_fullxfull.6800388536_t05m.jpg',alt:'Holographic alien headpiece and wings, side view',hover:'https://i.etsystatic.com/54033853/r/il/45a9f4/6273487555/il_fullxfull.6273487555_gn00.jpg',position:'50% 20%',hoverPosition:'50% 20%'}},shownProductIds:['641ba42d-8ad9-4178-b0c6-d41c14fc8f66','2b8d122f-5830-4bc6-8e11-7e3ae594c9b2']},
-      {heading:'Dance and go-go costumes',tileTitle:'Dance & Go-Go\nCostumes',subtitle:'DANCE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'6ddd240e-01ae-4ac8-800e-3a14dbac64a0',shownProductIds:['e46d7064-6d80-42db-b321-beb8bbdccc69','e7238b1d-565c-4c4d-a7ae-a4402de80720']},
-      {heading:'Robot, sci-fi and armor looks',tileTitle:'Robot & Sci-Fi\nArmor Looks',subtitle:'THEMED SHOWS',selections:[{persona:['Robot']}],strictSelection:true,portraitId:'13300fb8-c39d-476f-9485-75747c4e6599',shownProductIds:['e39f9164-4001-4f63-9407-a1ddd3d962dd','6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f']},
-      {heading:'Drag and character costumes',tileTitle:'Drag & Character\nCostumes',subtitle:'DRAG & SHOWS',selections:[{performance:['Drag Queen']}],strictSelection:true,portraitId:'81224290-77db-4738-923b-65a16d1c691a',lowerPhoto:{productId:'81224290-77db-4738-923b-65a16d1c691a',src:'https://i.etsystatic.com/54033853/r/il/a3880b/6621763355/il_fullxfull.6621763355_rqip.jpg',alt:'Pink holographic drag bodysuit',position:'50% 20%'},heroTilePhoto:{productId:'81224290-77db-4738-923b-65a16d1c691a',photo:{src:'https://i.etsystatic.com/54033853/r/il/a3880b/6621763355/il_fullxfull.6621763355_rqip.jpg',alt:'Pink holographic drag bodysuit',hover:'https://i.etsystatic.com/54033853/r/il/7639f4/6573654754/il_fullxfull.6573654754_b6xc.jpg',position:'50% 20%',hoverPosition:'50% 20%'}},shownProductIds:['f473fb62-0440-473c-a7fb-a52dccafebc6','f3d4bdd8-9ba0-400b-9cfc-e4a8097707fc']},
+      {heading:'Showgirl and headpiece sets',lowerPortraitOffsetX:-14,tileTitle:'Showgirl &\nHeadpiece Sets',subtitle:'CABARET & STAGE',selections:[{piece:['Headpiece']}],strictSelection:true,portraitId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',lowerPhoto:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',src:'https://i.etsystatic.com/54033853/r/il/9bced1/6800388536/il_fullxfull.6800388536_t05m.jpg',alt:'Side view of a holographic alien costume with pointed headpiece and wings',position:'50% 18%'},heroTilePhoto:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',photo:{src:'https://i.etsystatic.com/54033853/r/il/9bced1/6800388536/il_fullxfull.6800388536_t05m.jpg',alt:'Holographic alien headpiece and wings, side view',hover:'https://i.etsystatic.com/54033853/r/il/45a9f4/6273487555/il_fullxfull.6273487555_gn00.jpg',position:'50% 20%',hoverPosition:'50% 20%'}},shownProductIds:['641ba42d-8ad9-4178-b0c6-d41c14fc8f66','2b8d122f-5830-4bc6-8e11-7e3ae594c9b2']},
+      {heading:'Dance and go-go costumes',lowerPortraitOffsetX:-17,tileTitle:'Dance & Go-Go\nCostumes',subtitle:'DANCE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'6ddd240e-01ae-4ac8-800e-3a14dbac64a0',shownProductIds:['e46d7064-6d80-42db-b321-beb8bbdccc69','e7238b1d-565c-4c4d-a7ae-a4402de80720']},
+      {heading:'Robot, sci-fi and armor looks',lowerPortraitOffsetX:-8,tileTitle:'Robot & Sci-Fi\nArmor Looks',subtitle:'THEMED SHOWS',selections:[{persona:['Robot']}],strictSelection:true,portraitId:'13300fb8-c39d-476f-9485-75747c4e6599',shownProductIds:['e39f9164-4001-4f63-9407-a1ddd3d962dd','6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f']},
+      {
+        heading:'Drag and character costumes',
+        displayHeading:'Drag Show Costumes',
+        displayBody:'Choose a pink holographic bodysuit, a red costume with a sculpted spine-tail, or a gold top and matching skirt for your next drag show.',
+        tileTitle:'Drag Show\nCostumes',subtitle:'DRAG & SHOWS',
+        selections:[{performance:['Drag Queen']}],strictSelection:true,
+        portraitId:'81224290-77db-4738-923b-65a16d1c691a',
+        lowerPortraitOffsetX:-7,
+        lowerPhoto:{productId:'81224290-77db-4738-923b-65a16d1c691a',src:'https://i.etsystatic.com/54033853/r/il/a3880b/6621763355/il_fullxfull.6621763355_rqip.jpg',alt:'Pink holographic drag bodysuit',position:'50% 20%'},
+        heroTilePhoto:{productId:'81224290-77db-4738-923b-65a16d1c691a',photo:{src:'https://i.etsystatic.com/54033853/r/il/a3880b/6621763355/il_fullxfull.6621763355_rqip.jpg',alt:'Pink holographic drag bodysuit',hover:'https://i.etsystatic.com/54033853/r/il/7639f4/6573654754/il_fullxfull.6573654754_b6xc.jpg',position:'50% 20%',hoverPosition:'50% 20%'}},
+        shownProductIds:['f473fb62-0440-473c-a7fb-a52dccafebc6',STAGE_DRAG_GOLD_SET_ID],
+      },
     ],
     chips:[
       {label:'Showgirl',selection:{performance:['Showgirl']}},
@@ -88,7 +100,7 @@ function photo(product:StorefrontProduct|undefined):Photo|null{
   const hover=product.hover_image_url||product.secondary_image_url||'';
   return {src:product.primary_image_url,alt:product.primary_image_alt||product.card_title||product.h1||'',...(hover&&hover!==product.primary_image_url?{hover}: {})};
 }
-export type EditorialLook={entry:CollectionEditTile;tileTitle:string;subtitle:string;href:string|null;filterLabels:string[];filterKey:string;matchCount:number;photo:Photo|null;heroPhoto:Photo|null;shown:StorefrontProduct[]};
+export type EditorialLook={entry:CollectionEditTile;tileTitle:string;subtitle:string;href:string|null;filterLabels:string[];filterKey:string;matchCount:number;photo:Photo|null;lowerPortraitOffsetX?:number;heroPhoto:Photo|null;shown:StorefrontProduct[]};
 export type EditorialHeroTile={key:string;label:string;title:string;subtitle:string;href:string;filter:string;photo:Photo};
 export type EditorialCanonModel={looks:EditorialLook[];heroTiles:EditorialHeroTile[];heroPhoto:Photo;chips:{label:string;href:string}[]};
 
@@ -114,7 +126,7 @@ export function buildCollectionEditorialCanon(slug:string,entries:CollectionEdit
     const art=conf?.lowerPhoto&&ids.has(conf.lowerPhoto.productId)?{src:conf.lowerPhoto.src,alt:conf.lowerPhoto.alt,position:conf.lowerPhoto.position}:defaultArt;
     // Explicit upper-only gallery pairs are allowed only for products in the same preset; lower artwork stays independent.
     const heroArt=conf?.heroTilePhoto&&ids.has(conf.heroTilePhoto.productId)?conf.heroTilePhoto.photo:photo(conf?.heroPortraitId&&ids.has(conf.heroPortraitId)?byId.get(conf.heroPortraitId):undefined)||defaultArt;
-    return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,heroPhoto:heroArt,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
+    return {entry:{...entry,heading:conf?.displayHeading||entry.heading,body:conf?.displayBody||entry.body},tileTitle:conf?.tileTitle||entry.heading,subtitle:conf?.subtitle||'',href:selected?.href||null,filterLabels:selected?editorialPresetLabels(selected.filters):[],filterKey:selected?selected.href.split('?')[1]?.split('#')[0]||'':'anchor',matchCount:source.length,photo:art,lowerPortraitOffsetX:conf?.lowerPortraitOffsetX,heroPhoto:heroArt,shown:unique.filter(p=>Boolean(p.primary_image_url)).slice(0,2)};
   });
   const featured=config.looks.slice(0,4).map(conf=>looks.find(l=>l.entry.heading===(conf.displayHeading||conf.heading)));
   if(featured.some(l=>!l?.heroPhoto))return null;

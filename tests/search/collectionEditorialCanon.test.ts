@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {collectionUsesEditorialCanon,buildCollectionEditorialCanon} from '../../lib/collectionEditorialCanon.ts';
 import {collectionEditAnchor,type CollectionEditTile} from '../../lib/collectionEditTiles.ts';
 import {CYBERPUNK_HIDDEN_LOOKS,cyberpunkLookFacets} from '../../lib/cyberpunkLooks.ts';
+import {isStagePerformanceProduct, stagePerformanceFacets, STAGE_DRAG_GOLD_SET_ID} from '../../lib/stagePerformanceLook.ts';
 import type {StorefrontProduct} from '../../lib/types.ts';
 import {parseShopNavigation,filterShopProducts,defaultShopFilters} from '../../lib/shopCatalogNavigation.ts';
 
@@ -127,8 +128,23 @@ test('Stage owner pins exact requested products and independent portraits',()=>{
  const p=(id:string,facets:Partial<NonNullable<StorefrontProduct['facets']>>={})=>({canonical_product_id:id,primary_image_url:'https://example.com/'+id+'/1.jpg',secondary_image_url:'https://example.com/'+id+'/2.jpg',photo_color_filter_values:[],color_filter_values:[],facets:{subtypes:[],personas:[],audience:[],performance:[],dance:[],...facets}} as unknown as StorefrontProduct);
  const silver='d0625355-308f-4edd-9c28-e358491c12a3',alien='12a0faf1-9c3c-44e2-bbf1-1583ac309a46',dragon='641ba42d-8ad9-4178-b0c6-d41c14fc8f66',head='2b8d122f-5830-4bc6-8e11-7e3ae594c9b2',robot='e39f9164-4001-4f63-9407-a1ddd3d962dd',goldRobot='6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f',red='f473fb62-0440-473c-a7fb-a52dccafebc6',silverDrag='f3d4bdd8-9ba0-400b-9cfc-e4a8097707fc';
  const bunny='6ddd240e-01ae-4ac8-800e-3a14dbac64a0',pink='81224290-77db-4738-923b-65a16d1c691a';
- const products=[p(bunny,{dance:['Go-Go Dancer']}),p(pink,{performance:['Drag Queen']}),p(silver),p(alien,{subtypes:['Headpiece']}),p(dragon,{subtypes:['Headpiece']}),p(head,{subtypes:['Headpiece']}),p('d1',{dance:['Go-Go Dancer']}),p('d2',{dance:['Go-Go Dancer']}),p(robot,{personas:['Robot']}),p(goldRobot,{personas:['Robot']}),p(red,{performance:['Drag Queen']}),p(silverDrag,{performance:['Drag Queen']})];
+ const gold=p(STAGE_DRAG_GOLD_SET_ID,{performance:['Stage & Fashion']});
+ const products=[gold,p(bunny,{dance:['Go-Go Dancer']}),p(pink,{performance:['Drag Queen']}),p(silver),p(alien,{subtypes:['Headpiece']}),p(dragon,{subtypes:['Headpiece']}),p(head,{subtypes:['Headpiece']}),p('d1',{dance:['Go-Go Dancer']}),p('d2',{dance:['Go-Go Dancer']}),p(robot,{personas:['Robot']}),p(goldRobot,{personas:['Robot']}),p(red,{performance:['Drag Queen']}),p(silverDrag,{performance:['Drag Queen']})];
  const headings=['Showgirl and headpiece sets','Dance and go-go costumes','Robot, sci-fi and armor looks','Drag and character costumes'];const picks=[[head,dragon],['d1','d2'],[robot,goldRobot],[red,silverDrag]];
  const entries=headings.map((heading,i)=>({id:'edit-stage-owner-'+i,heading,body:'approved copy',picks:picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
- const m=buildCollectionEditorialCanon('performance-costumes',entries,products,'/collections/performance-costumes',new Map());assert.ok(m);assert.equal(m.heroPhoto.src,'https://example.com/'+silver+'/1.jpg');assert.match(m.heroTiles[0].photo.src,/6800388536/);assert.match(m.looks[0].photo?.src||'',/6800388536/);assert.deepEqual(m.looks[0].shown.map(p=>p.canonical_product_id),[dragon,head]);assert.deepEqual(m.looks[2].shown.map(p=>p.canonical_product_id),[robot,goldRobot]);assert.deepEqual(m.looks[3].shown.map(p=>p.canonical_product_id),[red,silverDrag]);assert.equal(m.heroTiles[1].photo.src,'https://example.com/'+bunny+'/1.jpg');assert.equal(m.looks[1].photo?.src,'https://example.com/'+bunny+'/1.jpg');assert.match(m.heroTiles[3].photo.src,/6621763355/);assert.match(m.heroTiles[3].photo.hover||'',/6573654754/);assert.match(m.looks[3].photo?.src||'',/6621763355/);
+ const m=buildCollectionEditorialCanon('performance-costumes',entries,products.map(stagePerformanceFacets),'/collections/performance-costumes',new Map());assert.ok(m);assert.equal(m.heroPhoto.src,'https://example.com/'+silver+'/1.jpg');assert.match(m.heroTiles[0].photo.src,/6800388536/);assert.match(m.looks[0].photo?.src||'',/6800388536/);assert.deepEqual(m.looks[0].shown.map(p=>p.canonical_product_id),[dragon,head]);assert.deepEqual(m.looks[2].shown.map(p=>p.canonical_product_id),[robot,goldRobot]);assert.deepEqual(m.looks[3].shown.map(p=>p.canonical_product_id),[red,STAGE_DRAG_GOLD_SET_ID]);assert.equal(m.heroTiles[1].photo.src,'https://example.com/'+bunny+'/1.jpg');assert.equal(m.looks[1].photo?.src,'https://example.com/'+bunny+'/1.jpg');assert.match(m.heroTiles[3].photo.src,/6621763355/);assert.match(m.heroTiles[3].photo.hover||'',/6573654754/);assert.match(m.looks[3].photo?.src||'',/6621763355/);
+ assert.equal(m.heroTiles[3].label,'Drag Show Costumes');
+ assert.equal(m.heroTiles[3].title.replace(/\s+/g,' '),'Drag Show Costumes');
+ assert.equal(m.looks[3].entry.heading,'Drag Show Costumes');
+ assert.deepEqual(m.looks.map(look=>look.lowerPortraitOffsetX),[-14,-17,-8,-7]);
+ const dragCards=filterShopProducts(products.map(stagePerformanceFacets),{...defaultShopFilters(),performance:['Drag Queen']});
+ assert.deepEqual(dragCards.map(card=>card.canonical_product_id),[STAGE_DRAG_GOLD_SET_ID,pink,red,silverDrag]);
+ assert.deepEqual(gold.facets!.performance,['Stage & Fashion']);
+ assert.equal(stagePerformanceFacets(dragCards[0]),dragCards[0]);
+});
+
+test('Stage removes only the two requested festival sets and keeps the remaining order',()=>{
+ const ids=['a9fa4b69-4f79-4669-bd60-783a05d12296','481ca9fa-1100-439d-b52b-80caadba52a9',
+   '5e034423-6c04-459b-b7d7-0d10ad564c4e','afdb0aea-7a68-45e8-bbdb-5b7b03ec71ea','f3d4bdd8-9ba0-400b-9cfc-e4a8097707fc'];
+ assert.deepEqual(ids.filter(isStagePerformanceProduct),[ids[0],ids[2],ids[4]]);
 });
