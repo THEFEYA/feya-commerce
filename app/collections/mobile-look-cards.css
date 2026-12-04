@@ -40,5 +40,9 @@
 }
 
 @media (max-width: 359px) {
-  article[data-look-card] { --look-summary-height: 13.25rem; }
+  section.container-feya:has(> div > [data-look-card]) { padding-inline: .75rem; }
+  article[data-look-card] {
+    --look-summary-height: 13.25rem;
+    grid-template-columns: minmax(0, .45fr) minmax(0, 1fr);
+  }
 }
