@@ -166,7 +166,9 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const params=await searchParams;
   const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:'/collections/'+slug});
   if(!navigation)notFound();
-  const release=await readCachedSearchLandingRelease(slug, '/collections/'+slug===CARNIVAL_PATH);
+  const release='/collections/'+slug===CARNIVAL_PATH
+    ? await readCachedSearchLandingRelease(slug,true)
+    : await readCachedSearchLandingRelease(slug);
   if(!release)notFound();
 
   const {candidate,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;

@@ -56,7 +56,7 @@
     "components/CollectionEditorialCanon.module.css": "9e36d2f2759fb0b63c40a6b2d22dfc6f62738287",
     "components/CollectionEditorialHero.tsx": "985aafa2889a948ff49d95bee078951f0b2add17",
     "components/CollectionEditorialLooks.tsx": "cf61120e863dad61e7bf3a6d49e4f398ced8f5f6",
-    "app/collections/[slug]/page.tsx": "282579e3382ef91926e822c926b15e2100eae739",
+    "app/collections/[slug]/page.tsx": "2a637da0914c44f921b5955104f16132012cbe34",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"
   }
 }

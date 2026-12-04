@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {ArrowUpRight,ClipboardCheck,LayoutGrid,PackageSearch,ShieldCheck} from 'lucide-react';
 import {Header} from '@/components/Header';
-import {ARCHIVED_COLLECTIONS} from '@/config/collectionArchive';
 import {Footer} from '@/components/Footer';
 import {ARCHIVED_COLLECTIONS} from '@/config/collectionArchive';
 

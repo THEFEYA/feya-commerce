@@ -14,7 +14,7 @@ test('Phase 8 gives Events & Performance and Style dedicated product-led hubs',a
   }
   assert.match(events,/EVENTS_PERFORMANCE_HUB_TILES/);
   assert.match(style,/readStyleTileAvailability/);
-  assert.deepEqual(EVENTS_PERFORMANCE_HUB_TILES.filter(tile=>tile.role!=='owner').map(tile=>[tile.href,tile.role]),[['/collections/go-go-dancer-outfits','support']]);
+  assert.deepEqual(EVENTS_PERFORMANCE_HUB_TILES.filter(tile=>tile.role!=='owner').map(tile=>[tile.href,tile.role]),[['/collections/go-go-dancer-outfits','support'],['/collections/cosplay-costumes','support']]);
   assert.deepEqual(STYLE_HUB_TILES.filter(tile=>tile.role!=='filter').map(tile=>[tile.href,tile.role]),[['/collections/cyberpunk-outfits','owner']]);
 });
 
