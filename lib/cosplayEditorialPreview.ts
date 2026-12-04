@@ -20,7 +20,7 @@ export const COSPLAY_FAQ=[
 ] as const;
 
 type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];artId:string;lowerArtId?:string;lowerPosition?:string;lowerPortraitOffsetX?:number;heroPosition?:string};
-export const COSPLAY_OWNER_PORTRAIT='/editorial/cosplay-looks/gold-horned-armor-hero.webp';
+export const COSPLAY_OWNER_PORTRAIT='/editorial/cosplay-looks/gold-horned-corset-coral.webp';
 const LOOKS:LookSpec[]=[
  {heading:'Dark fantasy costumes',tileTitle:'Dark\nFantasy',subtitle:'GOTHIC HALLOWEEN',body:'Black gothic bodysuits, horned headpieces and witch-inspired silhouettes for dark fantasy performances and Halloween looks.',selection:{color:['Black'],style:['Fantasy','Goth']},artId:'2a39f8ec-b5c3-403c-8f1a-7e10bb0ab829',lowerPosition:'75% 15%',heroPosition:'50% 0%',ids:['340b160f-93e3-4389-866f-df79cc14dea8','5124ce7f-daf1-45f7-bbe2-0f97f17ecaea']},
  {heading:'Golden Fantasy Couture',lowerPortraitOffsetX:-6,tileTitle:'Golden\nGlamour',subtitle:'FANTASY COUTURE',body:'Sculptural gold corsets, dramatic headpieces and glamorous fantasy outfits for stage acts and editorial shoots.',selection:{color:['Gold'],style:['Glam','Fantasy']},artId:'641ba42d-8ad9-4178-b0c6-d41c14fc8f66',ids:['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','a767a1c1-65e7-4c0a-bd18-7a92f8ea4986']},
@@ -77,8 +77,7 @@ export function buildCosplayEditorialPreview(allProducts:StorefrontProduct[]):Ed
   const href=catalogPageHref(1,filters,COSPLAY_PREVIEW_PATH)+'#catalog';
   looks.push({entry,tileTitle:spec.tileTitle,subtitle:spec.subtitle,href,filterLabels:['Cosplay',...editorialPresetLabels(filters)],filterKey:href.split('?')[1]?.split('#')[0]||'',matchCount:matches.length,photo:art,lowerPortraitOffsetX:spec.lowerPortraitOffsetX,heroPhoto:hero,shown});
  }
- // The supplied owner original, proportionally encoded as WebP; no generated replacement.
- const heroPhoto={src:COSPLAY_OWNER_PORTRAIT,alt:'Model wearing a tall gold horned headpiece and a sculpted gold armor corset'};
+ const heroPhoto={src:COSPLAY_OWNER_PORTRAIT,alt:'Model touching her gold horned headpiece, wearing a sculpted gold corset against a coral backdrop'};
  const heroTiles=looks.flatMap(l=>l.heroPhoto&&l.href?[{key:l.entry.id,label:l.entry.heading,title:l.tileTitle,subtitle:l.subtitle,href:l.href,filter:l.filterKey,photo:l.heroPhoto}]:[]);
  const chips=([{label:'Horns',selection:{piece:['Horns']}},{label:'Masks',selection:{piece:['Mask']}},{label:'Spines & Tails',selection:{piece:['Tail','Spine']}},{label:'Bodysuits',selection:{piece:['Bodysuit']}}] as {label:string;selection:Partial<ShopFilters>}[]).flatMap(({label,selection})=>{
   const filters={...defaultShopFilters(),...selection};const matches=filterShopProducts(products,filters);

@@ -1,16 +1,30 @@
-/* Keep the horn tips inside the portrait slot and frame the costume at the hips. */
+/* Blend the coral studio backdrop into the hero around the raised arm. */
 .scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+  --portrait-vignette:radial-gradient(ellipse 50% 92% at 50% 46%,#000 46%,rgba(0,0,0,.92) 58%,rgba(0,0,0,.5) 77%,rgba(0,0,0,.12) 91%,transparent 100%);
+  top:0;
   overflow:hidden;
-  -webkit-mask-image:none!important;
-  mask-image:none!important;
+  -webkit-mask-image:var(--portrait-vignette);
+  mask-image:var(--portrait-vignette);
 }
 .scope :global(img[data-testid="editorial-hero-photo"]) {
-  top:4px!important;
-  height:118%!important;
-  object-fit:contain!important;
-  object-position:54% top!important;
-  -webkit-mask-image:none!important;
-  mask-image:none!important;
+  --portrait-foot:linear-gradient(to bottom,#000 84%,rgba(0,0,0,.90) 92%,rgba(0,0,0,.4) 98%,transparent);
+  object-fit:cover!important;
+  object-position:50% top!important;
+  filter:none;
+  -webkit-mask-image:var(--portrait-foot);
+  mask-image:var(--portrait-foot);
+}
+@media(min-width:900px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){height:100%}
+}
+@media(max-width:899px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){
+    left:auto;right:0;width:min(65%,335px);
+  }
+}
+@media(max-width:480px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){right:-4%}
+  .scope :global(img[data-testid="editorial-hero-photo"]){object-position:38% top!important}
 }
 /* The arc is a diffuse light behind the figure, not a bright metallic line.
  * Leave the bottom edge glow and every other collection's SVG unchanged. */
