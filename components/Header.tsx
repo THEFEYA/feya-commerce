@@ -73,7 +73,7 @@ function MegaLeaf({
   );
 }
 
-export function Header() {
+export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) {
   const pathname = usePathname();
   // Scoped owner review: use the existing approved brand asset, not a redrawn mark.
   // Owner 2026-12-02 13:04: the approved gold logo and compact header are the default on every collection page.
@@ -264,8 +264,8 @@ export function Header() {
       </div>:null}
 
       <div className="container-feya flex items-center justify-between py-3 lg:py-3.5">
-        <Link href="/" data-testid="logo-link" className="flex items-center gap-2.5 group">
-          {compactShoulder?<Image src="/thefeya-approved-logo-transparent.webp" alt="TheFEYA" width={144} height={48} className="h-8 w-auto object-contain sm:h-9" unoptimized priority/>:<>
+        <Link href="/" aria-label="TheFEYA home" data-testid="logo-link" className="flex items-center gap-2.5 group">
+          {(coutureLogo || compactShoulder)?<Image src="/thefeya-approved-logo-transparent.webp" alt="TheFEYA" width={144} height={48} className="h-8 w-auto object-contain sm:h-9" unoptimized priority/>:<>
             <FeyaButterfly width={30} className="hidden sm:block opacity-90 transition-transform duration-500 group-hover:scale-[1.05]" />
             <FeyaMark variant="chrome" width={78} className="transition-transform duration-500 group-hover:scale-[1.03]" />
           </>}
@@ -532,14 +532,14 @@ export function Header() {
         aria-modal="true"
         aria-label="Site navigation"
         aria-hidden={!mobileOpen}
-        className={`${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100vh-64px)] overflow-y-auto border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
+        className={`${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
       >
-        <div className="container-feya py-4">
+        <div className="container-feya pt-1 pb-[max(.75rem,env(safe-area-inset-bottom))]">
           {primaryNavigation.map((item) => {
             const hasPanel = 'panel' in item && Boolean(item.panel);
             if (!hasPanel) {
               return (
-                <Link key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="block border-b border-white/10 py-4 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
+                <Link key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
                   {item.label}
                 </Link>
               );
@@ -556,28 +556,28 @@ export function Header() {
                   aria-expanded={expanded}
                   aria-controls={mobilePanelId}
                   onClick={() => setOpenMobileSection(expanded ? null : item.code)}
-                  className="flex min-h-11 w-full items-center justify-between py-4 text-left text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]"
+                  className="flex min-h-11 w-full items-center justify-between py-2 text-left text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]"
                 >
                   {item.label}
                   <ChevronDown size={14} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
                 </button>
 
-                <div id={mobilePanelId} className={expanded ? 'pb-5' : 'hidden'}>
+                <div id={mobilePanelId} className={expanded ? 'pb-1' : 'hidden'}>
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="mb-4 flex min-h-11 items-center justify-between border-t border-white/[0.06] py-3 text-[10px] uppercase tracking-[0.20em] text-[var(--gold-warm)]"
+                    className="flex min-h-11 items-center justify-between border-t border-white/[0.06] py-2 text-[10px] uppercase tracking-[0.20em] text-[var(--gold-warm)]"
                   >
                     {item.code === 'shop' ? 'Shop all' : `View all ${item.label}`}
                     <ArrowUpRight size={11}/>
                   </Link>
                   {mobileGroups.map((group) => (
-                    <div key={group.code} className="border-t border-white/[0.06] py-4 first:border-t-0 first:pt-0">
+                    <div key={group.code} className="border-t border-white/[0.06] py-1">
                       {group.href ? (
                         <Link
                           href={group.href}
                           onClick={() => setMobileOpen(false)}
-                          className="text-[10px] uppercase tracking-[0.26em] text-[var(--gold-warm)]"
+                          className="inline-flex min-h-10 items-center text-[10px] uppercase tracking-[0.18em] text-[var(--gold-warm)]"
                         >
                           {group.label}
                         </Link>

@@ -585,7 +585,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.goto(publicBase+'/shop');
       await page.getByTestId('shop-page').waitFor();
       await page.getByRole('button',{name:/^Filters/}).click();
-      const mobilePanel=page.locator('aside').last();
+      const mobilePanel=page.getByRole('dialog',{name:'Catalog filters'});
       await mobilePanel.getByPlaceholder('Search TheFEYA…').waitFor();
       // Let the initial streaming/hydration and any pre-existing RSC request
       // settle BEFORE measuring the shopper's in-page filter interaction.
@@ -1080,7 +1080,9 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         }else assert.doesNotMatch(html,/Fixture Privacy Controller/);
         if(enabled){
           await page.evaluate(()=>localStorage.removeItem('feya_analytics_consent_v1'));
-          await page.goto(base+'/privacy');await page.locator('aside[aria-label="Analytics privacy choice"]').getByRole('button',{name:'Allow analytics',exact:true}).waitFor();
+          await page.goto(base+'/privacy');
+          await page.getByRole('button',{name:'Allow analytics',exact:true}).waitFor();
+          assert.equal(await page.getByLabel('Analytics privacy choice').count(),0);
           assert.equal(await page.locator('script[src*="googletagmanager.com/gtag/js"]').count(),0);
           assert.equal(await page.evaluate(()=>sessionStorage.getItem('feya_measurement_session_v1')),null);
           assert.equal(await page.evaluate(()=>sessionStorage.getItem('feya_measurement_landing_page_v1')),null);

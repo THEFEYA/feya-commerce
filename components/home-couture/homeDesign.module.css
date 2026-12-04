@@ -12,11 +12,11 @@
   width: 150px;
   min-width: 150px;
   min-height: 46px;
-  background: url('/thefeya-approved-logo-transparent.webp') left center/contain no-repeat;
 }
 
-.shell :global([data-testid="logo-link"]>* ) {
-  opacity: 0;
+.shell :global([data-testid="logo-link"] > img) {
+  width: 100%;
+  height: auto;
 }
 
 .scope {
@@ -719,14 +719,15 @@
 @media (max-width:700px) {
   .stage {
     --home-collection-drop: 0px;
-    --collection-menu-gap: 10px;
-    padding-top: 99px;
+    --collection-menu-gap: 18px;
+    padding-top: 70px;
     background: radial-gradient(ellipse 120% 60% at 60% 46%,#3d3029,#231c1b 44%,#100d10 82%);
   }
 
   .shell :global([data-testid="logo-link"]) {
     width: 97px;
     min-width: 97px;
+    min-height: 0;
   }
 
   .atmosphere {
@@ -737,20 +738,18 @@
 
   .hero {
     position: relative;
-    height: clamp(610px,163vw,700px);
-    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-inline: clamp(16px,5vw,26px);
   }
 
   .heroCopy {
-    height: auto;
-    justify-content: flex-start;
-    width: 100%;
-    padding: 22px 22px 0;
+    display: contents;
   }
 
   .brandKicker {
-    margin: 0 0 9px;
-    font-size: 10px;
+    display: none;
   }
 
   .heroCopy h1 {
@@ -773,30 +772,35 @@
     font-size: 12.5px;
     line-height: 1.45;
     max-width: 330px;
-    margin: 0 0 15px;
+    margin: 0 0 6px;
   }
 
   .heroActions {
+    order: 2;
+    justify-content: center;
     gap: 8px;
-    margin-left: 0;
+    margin: 6px 0 0;
+    position: relative;
+    z-index: 3;
   }
 
   .goldButton,
   .outlineButton {
     font-size: 9.5px;
-    min-height: 40px;
+    min-height: 44px;
     letter-spacing: .09em;
-    padding: 9px 14px;
+    padding: 9px clamp(8px,2.4vw,16px);
     gap: 6px;
   }
 
   .heroPortrait {
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(88vw,460px);
-    top: auto;
-    bottom: 0;
-    height: min(100vw,455px);
+    position: relative;
+    inset: auto;
+    order: 1;
+    align-self: center;
+    transform: none;
+    width: min(81vw,345px);
+    height: clamp(214px,68vw,300px);
     mask-image: linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%);
   }
@@ -907,3 +911,53 @@
 .arcTile[data-collection="cosplay-costumes"] .arcMedia {
   background: radial-gradient(ellipse 75% 92% at 79% 14%,#b0926ba0 0%,#94704766 39%,transparent 77%),radial-gradient(ellipse 82% 88% at 14% 42%,#896c9b80 0%,#59435c62 45%,transparent 80%),linear-gradient(140deg,#2c2434 0%,#60433b 52%,#241c25 100%);
 }
+
+/* Everything a finger can reach, including raised heads and arrow controls,
+   belongs to the same native horizontal scroll area. */
+.mobileArc {
+  margin-inline: -12px;
+  --tile-w: min(53vw,280px);
+  --tile-h: min(54vw,285px);
+}
+.nativePort {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y pinch-zoom;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+.nativePort::-webkit-scrollbar { display: none; }
+.nativeRunway {
+  position: relative;
+  height: 100%;
+  width: calc(var(--rail-width) + var(--slot-count) * var(--slot-step));
+}
+.nativeRunway .arcTile {
+  left: calc(var(--rail-width) / 2 + var(--slot) * var(--slot-step));
+  transform: translateY(-12px) scale(.93);
+}
+.nativeRunway .arcTile[data-front=true] { transform: scale(1.09); }
+.nativeRunway .arcTile::before {
+  content: '';
+  position: absolute;
+  inset: -22% -8% 0;
+}
+.nativeControls {
+  position: sticky;
+  left: 0;
+  width: var(--rail-width);
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+.nativeControls button {
+  pointer-events: auto;
+  width: 44px;
+  height: 44px;
+}
+.nativeControls .arcPrev { left: 6px; }
+.nativeControls .arcNext { right: 6px; }

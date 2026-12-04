@@ -3,8 +3,6 @@ import {Suspense} from 'react';
 import {connection} from 'next/server';
 import { getSiteUrl } from '@/lib/siteConfig';
 import { MeasurementRuntime } from '@/components/MeasurementRuntime';
-import { AnalyticsConsentBanner } from '@/components/AnalyticsConsentBanner';
-import { getStorefrontAnalyticsState } from '@/lib/publicPrivacyController';
 import './globals.css';
 
 
@@ -28,7 +26,6 @@ async function SearchReleaseRuntimeMarker(){
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const analyticsConsentReady=getStorefrontAnalyticsState().enabled;
 
   return (
     <html lang="en">
@@ -40,7 +37,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <Suspense fallback={null}><SearchReleaseRuntimeMarker /></Suspense>
         <Suspense fallback={null}><MeasurementRuntime /></Suspense>
-        <AnalyticsConsentBanner enabled={analyticsConsentReady} />
         {children}
       </body>
     </html>

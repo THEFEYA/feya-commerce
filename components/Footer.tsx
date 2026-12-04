@@ -64,13 +64,13 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-10">
-          {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title}>
-              <div className="eyebrow text-[10.5px] mb-4">{column.title}</div>
-              <div className="space-y-3">
+        <div className="lg:col-span-8 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 sm:gap-10">
+          {FOOTER_COLUMNS.map((column, index) => (
+            <div key={column.title} className={index === 2 ? "col-span-2 min-w-0 sm:col-span-1" : "min-w-0"}>
+              <div className="eyebrow mb-2 text-[10.5px] leading-snug sm:mb-4">{column.title}</div>
+              <div className={index === 2 ? "grid grid-cols-2 gap-x-4 sm:block sm:space-y-3" : "sm:space-y-3"}>
                 {column.links.filter(([,href])=>!isArchivedCollectionPath(href)).map(([label, href]) => (
-                  <Link key={label} href={href} className="block text-[15px] text-[var(--bone-dim)] hover:text-white transition-colors">
+                  <Link key={label} href={href} className="flex min-h-11 items-center py-1 text-[14px] leading-snug sm:block sm:min-h-0 sm:py-0 sm:text-[15px] text-[var(--bone-dim)] hover:text-white transition-colors">
                     {label}
                   </Link>
                 ))}

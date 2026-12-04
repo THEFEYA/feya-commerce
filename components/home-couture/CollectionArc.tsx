@@ -1,8 +1,9 @@
 'use client';
 import {useCallback,useEffect,useRef,useState,type CSSProperties,type KeyboardEvent,type PointerEvent} from 'react';
-import Image from 'next/image';
+import {ArcArtwork,ArcFloor} from './ArcArtwork';
+import {MobileCollectionRail} from './MobileCollectionRail';
 import Link from 'next/link';
-import {ArrowLeft,ArrowRight,ArrowUpRight,Pause,Play} from 'lucide-react';
+import {ArrowLeft,ArrowRight,Pause,Play} from 'lucide-react';
 import type {CollectionTile} from './collections';
 import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,projectDepthAppearance} from './arcGeometry';
 import s from './homeDesign.module.css';
@@ -97,10 +98,10 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   animateTo(targetRef.current+step,manual);
  },[count,animateTo]);
  useEffect(()=>{
-  if(!playing||over||reduced||dragging||count<2)return;
+  if(range===1||!playing||over||reduced||dragging||count<2)return;
   const timer=window.setInterval(()=>{if(!document.hidden&&!gesture.current&&frame.current===null)go(1,false);},AUTOPLAY_MS);
   return()=>window.clearInterval(timer);
- },[playing,over,reduced,dragging,count,go]);
+ },[range,playing,over,reduced,dragging,count,go]);
 
  function key(event:KeyboardEvent<HTMLDivElement>){
   if(event.key==='ArrowRight'){event.preventDefault();setPlaying(false);go(1);}
@@ -150,6 +151,8 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
  }
  if(!count)return null;
  const nearest=indexOfPhase(phase,count);
+ if(ready && range===1)return <MobileCollectionRail items={items} initialIndex={nearest}
+  reduced={reduced} playing={playing} setPlaying={setPlaying}/>;
 
  return <div ref={root} className={s.arc} data-testid="home-collection-arc" role="region" aria-roledescription="carousel" aria-label="Shop by collection"
   data-ready={ready?'true':'false'} data-dragging={dragging?'true':'false'} data-moving={moving?'true':'false'}
@@ -158,12 +161,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   onFocus={event=>{if(!root.current?.contains(event.relatedTarget as Node|null)&&event.target.matches(':focus-visible'))setPlaying(false);}}
   onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node|null))setHovered(null);}}
   onKeyDown={key}>
-  <svg className={s.arcFloor} viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-   <defs><linearGradient id="couture-ellipse-light" x1="0" x2="1"><stop stopColor="#ab8051" stopOpacity=".12"/><stop offset=".18" stopColor="#d2a56d" stopOpacity=".65"/><stop offset=".5" stopColor="#ffe7b7" stopOpacity=".96"/><stop offset=".82" stopColor="#d2a56d" stopOpacity=".65"/><stop offset="1" stopColor="#ab8051" stopOpacity=".12"/></linearGradient><filter id="couture-ellipse-inner-shadow" x="-10%" y="-70%" width="120%" height="240%"><feGaussianBlur stdDeviation="9"/></filter><filter id="couture-ellipse-ambient-shadow" filterUnits="userSpaceOnUse" x="-220" y="-330" width="1440" height="600"><feGaussianBlur stdDeviation="38 36"/></filter></defs>
-   <path className={s.arcAmbientShadow} d="M0 5 A577.3503 180 0 0 0 1000 5" transform="translate(0 -133)" fill="none" stroke="#08060a" strokeOpacity=".48" strokeWidth="155" strokeLinecap="round" filter="url(#couture-ellipse-ambient-shadow)"/>
-   <path className={s.arcFloorShadow} d="M0 5 A577.3503 180 0 0 0 1000 5" transform="translate(0 -14)" fill="none" stroke="#080607" strokeOpacity=".64" strokeWidth="28" filter="url(#couture-ellipse-inner-shadow)"/>
-   <path className={s.arcFloorLight} d="M0 5 A577.3503 180 0 0 0 1000 5" fill="none" stroke="url(#couture-ellipse-light)" strokeWidth="1.25" vectorEffect="non-scaling-stroke"/>
-  </svg>
+  <ArcFloor/>
   {!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
   <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{setPlaying(false);go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
   <div className={s.arcTrack} onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)}
@@ -201,16 +199,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
      aria-hidden={visible?undefined:true} tabIndex={visible?undefined:-1} aria-label={item.label}
      onPointerEnter={event=>{if(event.pointerType==='mouse'&&visible&&!gesture.current?.dragging)setHovered(i);}}
      onPointerLeave={()=>setHovered(v=>v===i?null:v)} onFocus={()=>{if(visible)setHovered(i);}} onBlur={()=>setHovered(v=>v===i?null:v)} draggable={false}>
-     <span className={s.arcShadow} aria-hidden="true"/>
-     <span className={s.arcReflection} aria-hidden="true"/>
-     <span className={s.arcArt}>
-     <span className={s.arcFrame}>
-      <span className={s.arcMedia}/>
-     </span>
-     <span className={s.arcCutout} aria-hidden="true"><Image src={item.cutout} alt="" fill sizes="(max-width: 700px) 65vw, 24vw" unoptimized draggable={false}/></span>
-     <span className={s.arcShade} aria-hidden="true"/>
-     <span className={s.arcLabel}><span>{item.lines.map((line,k)=><span key={k}>{line}</span>)}</span><ArrowUpRight size={16} strokeWidth={1.4} aria-hidden="true"/></span>
-     </span>
+     <ArcArtwork item={item}/>
     </Link>;
    })}
   </div>

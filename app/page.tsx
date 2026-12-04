@@ -75,7 +75,7 @@ function HomeBodyFallback() {
 function HomeShell({ couture = false, children }: { couture?: boolean; children: ReactNode }) {
   return (
     <main className={`visual-commerce-shell relative min-h-screen overflow-hidden ${couture ? coutureShellClass : ''}`}>
-      <Suspense fallback={null}><Header /></Suspense>
+      <Suspense fallback={null}><Header coutureLogo={couture} /></Suspense>
       {children}
       <Footer />
     </main>
