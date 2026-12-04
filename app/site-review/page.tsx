@@ -35,10 +35,9 @@ const approved=[
   ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
   ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дизайн согласован'],
+  ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Согласованы обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
 ] as const;
-const visualReview=[
-  ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','На просмотре обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
-] as const;
+const visualReview=[] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]
   .filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))
