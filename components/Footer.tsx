@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {SocialProfileLinks} from '@/components/SocialProfileLinks';
 import { Mail } from 'lucide-react';
 import { FeyaMark } from '@/components/FeyaMark';
@@ -69,7 +70,7 @@ export function Footer() {
             <div key={column.title}>
               <div className="eyebrow text-[10.5px] mb-4">{column.title}</div>
               <div className="space-y-3">
-                {column.links.map(([label, href]) => (
+                {column.links.filter(([,href])=>!isArchivedCollectionPath(href)).map(([label, href]) => (
                   <Link key={label} href={href} className="block text-[15px] text-[var(--bone-dim)] hover:text-white transition-colors">
                     {label}
                   </Link>

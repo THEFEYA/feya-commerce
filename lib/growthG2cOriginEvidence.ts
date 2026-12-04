@@ -9,6 +9,7 @@
  * before attaching a human/GMEL QA decision to a Growth Case.
  */
 import { createHash } from 'node:crypto';
+import {ARCHIVED_COLLECTIONS} from '../config/collectionArchive.ts';
 
 type Row = Record<string,unknown>;
 const ORIGIN = 'https://thefeya.com';
@@ -171,8 +172,9 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
   // index (225), no product noindex dependencies.
   // v14 (ACTIVE since 2026-11-29, PR #270): v13 + /collections/mens-chest-harnesses (226).
   // v15 (ACTIVE since 2026-11-30, PRs #282/#283): v14 + mens-rave-outfits, edc-outfits, carnival-costumes (229).
-  // Any other shape is invalid.
+  // v23: v15 + Showgirl, Cyberpunk, Rave Tops (232). Any other shape is invalid.
   const WINTER_COLLECTIONS_V15=['/collections/mens-rave-outfits','/collections/edc-outfits','/collections/carnival-costumes'];
+  const COLLECTIONS_V23=['/collections/cyberpunk-outfits','/collections/rave-tops','/collections/showgirl-costumes'];
   const shopIndexPaths=indexPaths.filter(p=>p.startsWith('/shop/'));
   const contractShapeOk=
     (manifest?.contract==='phase12_wave_a_v12_active_production_crawl_v1' &&
@@ -185,7 +187,12 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
       shopIndexPaths.length===207 && indexPaths.includes('/collections/mens-chest-harnesses')) ||
     (manifest?.contract==='search_release_v15_active_production_crawl_v1' &&
       release?.version===15 && indexPaths.length===229 && productPaths.length===0 &&
-      shopIndexPaths.length===207 && WINTER_COLLECTIONS_V15.every(path=>indexPaths.includes(path)));
+      shopIndexPaths.length===207 && WINTER_COLLECTIONS_V15.every(path=>indexPaths.includes(path))) ||
+    (manifest?.contract==='search_release_v23_active_production_crawl_v1' &&
+      release?.version===23 && indexPaths.length===232 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23].every(path=>indexPaths.includes(path)) &&
+      release.id==='0a65fe61-a026-5720-b021-44e40140d699' &&
+      release.hash==='534be553ada408d8785e95daea00c97525903ad957835f7d5833206b63d1f99e');
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
@@ -207,6 +214,8 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
 
   const sourceOk=!!crawl && manifestOk &&
     crawl.contract==='phase12_production_origin_crawl_evidence_v3' &&
+    (crawl.crawlScope===undefined || crawl.crawlScope==='FULL_RELEASE') &&
+    (release?.version!==23 || crawl.crawlScope==='FULL_RELEASE') &&
     crawl.origin===ORIGIN && crawl.releaseMode==='ACTIVE' &&
     !!observedRelease &&
     ['id','code','version','status','hash','gitSha','targetOrigin','activeReleaseCount']
@@ -222,14 +231,31 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
     timestamps.every(t=>t!==null && t>=started-5*60*1000 && t<=finished+20*60*1000);
   if(!timesOk) reasons.push('OBSERVATION_CLOCKS_NOT_COMPARABLE');
 
-  const indexOk=sourceOk &&
-    allMatches(crawl?.indexCandidates,indexPaths,(r,p)=>
+  // Older full observations predate reversible storefront withdrawals. They must
+  // still cover the entire pinned manifest. New receipts must prove every
+  // governed archive redirect and every remaining canonical URL separately.
+  const hasArchiveReceipts=crawl!=null&&'archivedRedirects' in crawl;
+  const archivedPaths=hasArchiveReceipts
+    ?ARCHIVED_COLLECTIONS.map(collection=>collection.path).filter(path=>indexPaths.includes(path))
+    :[];
+  const activePaths=indexPaths.filter(path=>!archivedPaths.includes(path));
+  counts.indexIntent.expected=activePaths.length;
+  const archiveOk=!hasArchiveReceipts||(
+    Array.isArray(crawl?.archivedRedirects)&&
+    allMatches(crawl.archivedRedirects,archivedPaths,r=>
+      r.archived===true && r.pass===true && r.status===307 && r.destination===canonical('/collections'))&&
+    row(crawl?.summary)?.archivedRedirectsPassed===archivedPaths.length
+  );
+  if(!archiveOk) reasons.push('ARCHIVED_COLLECTION_REDIRECT_UNVERIFIED');
+
+  const indexOk=sourceOk && archiveOk &&
+    allMatches(crawl?.indexCandidates,activePaths,(r,p)=>
       r.pass===true && r.status===200 && r.noindex===false &&
       r.canonical===canonical(p) && r.expectedCanonical===canonical(p)) &&
-    row(crawl?.summary)?.indexCandidatesChecked===indexPaths.length &&
-    row(crawl?.summary)?.indexCandidatesPassed===indexPaths.length;
+    row(crawl?.summary)?.indexCandidatesChecked===activePaths.length &&
+    row(crawl?.summary)?.indexCandidatesPassed===activePaths.length;
   if(!indexOk) reasons.push('INDEX_INTENT_HTTP_COVERAGE_MISMATCH');
-  else counts.indexIntent.verified=indexPaths.length;
+  else counts.indexIntent.verified=activePaths.length;
 
   const noindex=row(crawl?.productNoindex);
   const sample=array(noindex?.samplePaths).filter(validPath);
@@ -265,7 +291,7 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
 
   const redirects=array(crawl?.retiredRedirects),utilities=array(crawl?.utilityNoindex),
     filters=array(crawl?.filterNoindex);
-  const siteSupportOk=sourceOk &&
+  const siteSupportOk=sourceOk && archiveOk &&
     redirects.length===2 && redirects.every(x=>row(x)?.pass===true && row(x)?.status===308) &&
     utilities.length===3 && utilities.every(x=>row(x)?.pass===true && row(x)?.noindex===true) &&
     filters.length===1 && filters.every(x=>row(x)?.pass===true && row(x)?.noindex===true) &&
@@ -275,8 +301,8 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
     row(crawl?.robots)?.disallowAdmin===true &&
     row(crawl?.robots)?.disallowInternal===true &&
     row(crawl?.sitemap)?.pass===true &&
-    row(crawl?.sitemap)?.urlCount===indexPaths.length &&
-    exactSet(array(row(crawl?.sitemap)?.locs) as string[],indexPaths.map(p=>canonical(p)!)) &&
+    row(crawl?.sitemap)?.urlCount===activePaths.length &&
+    exactSet(array(row(crawl?.sitemap)?.locs) as string[],activePaths.map(p=>canonical(p)!)) &&
     row(crawl?.summary)?.passed===true &&
     row(crawl?.summary)?.errorCount===0 &&
     array(crawl?.errors).length===0 &&

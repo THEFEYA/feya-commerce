@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
+import type {PortraitStyle} from '@/config/collectionEditorialArt';
 import styles from './CollectionTemplateHero.module.css';
 
 /**
@@ -17,13 +18,14 @@ export type EditorialHeroTile={
   key:string;href:string;filter:string;label:string;sub:string;
   imageUrl:string;imageAlt:string;objectPosition:string;
   hoverImageUrl?:string|null;
+  hoverCrop?:{objectPosition:string;zoom?:number};
   zoom?:number;
   // Wide tiles: two photos split by a diagonal seam instead of one stretched shot.
   split?:EditorialImage[]|null;
 };
 export type EditorialImage={imageUrl:string;objectPosition:string;zoom?:number;alt?:string};
 export type EditorialChip={label:string;href:string|null};
-export type EditorialPortrait={imageUrl:string;imageAlt:string;objectPosition?:string;zoom?:number;cutout?:boolean};
+export type EditorialPortrait=PortraitStyle & {imageUrl:string;imageAlt:string;objectPosition?:string;zoom?:number};
 
 // Crop-in from the focal point (art direction), separate from the hover scale.
 function zoomStyle(zoom:number|undefined,position:string){
@@ -37,8 +39,9 @@ const SLANT_WIDE='M .065 .005 H .978 Q .998 .005 .998 .09 V .91 Q .998 .995 .978
 
 type Slot={cls:string;path:'left'|'right'|'wide'};
 // 4 tiles: the approved 2x2. 3 tiles: two on top, one wide below.
-// 2 tiles: two wide rows. Extra looks appear in "Shop by look" below the catalog.
-function slots(count:number):Slot[]{
+// 2 tiles: two wide rows by default, or one row when the collection requests it.
+function slots(count:number,compactPair:boolean):Slot[]{
+  if(compactPair)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'}];
   if(count>=4)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'s2',path:'left'},{cls:'s3',path:'right'}];
   if(count===3)return [{cls:'s0',path:'left'},{cls:'s1',path:'right'},{cls:'wideBottom',path:'wide'}];
   return [{cls:'wideTop',path:'wide'},{cls:'wideBottom',path:'wide'}];
@@ -53,9 +56,13 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact'|'festivalPortrait';showCatalogLink?:boolean}){
   const shown=tiles.slice(0,4);
-  const layout=slots(shown.length);
+  const paired=Boolean(pairLayout)&&shown.length===2;
+  const layout=slots(shown.length,paired);
+  const portraitPanelSizes=paired&&pairLayout==='centered'
+    ? '(max-width: 899px) 50vw, (max-width: 1920px) 28vw, 538px'
+    : undefined;
   const split=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
   const lead=split?.[1]||intro;
   // A long first sentence is shown in three lines; the disclosure then carries
@@ -64,7 +71,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
   const rest=longLead?intro:split?.[2]||'';
   const fit=titleFit(title);
   return <section className={styles.wrap} aria-label={`${title} editorial`} data-testid="collection-template-hero">
-    <div className={styles.hero} data-long-lead={longLead?'true':undefined}>
+    <div className={styles.hero} data-long-lead={longLead?'true':undefined} data-pair-layout={paired?pairLayout:undefined}>
       <svg className={styles.clipDefs} aria-hidden="true"><defs>
         <clipPath id="feya-ed-slant-left" clipPathUnits="objectBoundingBox"><path d={SLANT_LEFT}/></clipPath>
         <clipPath id="feya-ed-slant-right" clipPathUnits="objectBoundingBox"><path d={SLANT_RIGHT}/></clipPath>
@@ -84,12 +91,15 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
         <div className={styles.eyebrow}>{eyebrow}</div>
         <h1 style={{['--fit' as string]:fit}}>{title}</h1>
         <p className={styles.intro}>{lead}</p>
-        <a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>
+        {showCatalogLink&&<a className={styles.cta} href="#catalog" onClick={e=>{const catalog=document.getElementById('catalog');if(!catalog)return;e.preventDefault();catalog.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});window.history.replaceState(window.history.state,'',location.pathname+location.search+'#catalog')}}>Explore the collection <ArrowUpRight size={15} aria-hidden="true"/></a>}
         {chips.length?<nav className={styles.chips} aria-label="Collection themes">{chips.map(c=>c.href?<Link key={c.label} href={c.href} prefetch={false}>{c.label}</Link>:<span key={c.label}>{c.label}</span>)}</nav>:null}
       </div>
-      <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
+      <nav className={`${styles.tiles} ${styles['count'+Math.min(shown.length,4)]||''}${paired?' '+styles.compactPair:''}`} aria-label="Shop by look" data-testid="collection-edit-tiles">
         {shown.map((tile,index)=>{
           const slot=layout[index]||layout[layout.length-1];
+          const standardSizes=slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw';
+          const imageSizes=portraitPanelSizes??(tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':standardSizes);
+          const hoverSizes=portraitPanelSizes??(tile.hoverCrop?.zoom&&tile.hoverCrop.zoom>=1.5?'(max-width: 899px) 60vw, 32vw':standardSizes);
           return <Link className={`${styles.tile} ${styles[slot.cls]}`} data-slant={slot.path} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
               <div className={styles.pictures}>
@@ -100,9 +110,9 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
                   <svg className={styles.seam} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="55" y1="0" x2="45" y2="100" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke"/></svg>
                 </div>:<div className={styles.photo}>
                   <div className={styles.zoomBox} style={zoomStyle(tile.zoom,tile.objectPosition)}>
-                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={tile.zoom&&tile.zoom>1?'(max-width: 899px) 60vw, 30vw':slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={imageSizes} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
                   </div>
-                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={slot.path==='wide'?'(max-width: 899px) 50vw, 26vw':'(max-width: 899px) 30vw, 18vw'} style={{objectFit:'cover',objectPosition:tile.objectPosition}} loading="lazy"/>:null}
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={hoverSizes} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.zoom?tile.hoverCrop.objectPosition:undefined}} loading="lazy"/>:null}
                 </div>}
               </div>
               <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>
@@ -111,9 +121,9 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
           </Link>;
         })}
       </nav>
-      {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} aria-hidden="true">
+      {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} data-backlight={portrait.backlight} aria-hidden="true">
         <div className={styles.zoomBox} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
-          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
+          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
         </div>
       </div>:null}
     </div>

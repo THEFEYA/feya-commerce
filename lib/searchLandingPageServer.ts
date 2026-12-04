@@ -1,4 +1,8 @@
 import 'server-only';
+import {isArchivedCollectionPath} from '../config/collectionArchive.ts';
+import {CARNIVAL_PATH, carnivalPreviewProductIds} from './carnivalLook.ts';
+import {isMensRaveProduct} from './mensRaveLook.ts';
+import {isStagePerformanceProduct, stagePerformanceFacets} from './stagePerformanceLook.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -17,6 +21,8 @@ import {STOREFRONT_CACHE_TAGS, storefrontCacheTagForCollection} from '@/lib/stor
 
 // Owner-scoped collections read their cards from the approved storefront catalog (same source as /shop).
 const APPROVED_CATALOG_CANDIDATE_CODES = new Set<string>(['MENS_CHEST_HARNESSES','MENS_RAVE_OUTFITS','EDC_OUTFITS','CARNIVAL_COSTUMES','SHOWGIRL_COSTUMES','CYBERPUNK_OUTFITS','RAVE_TOPS']);
+// The owner removed Black and Gold Rave Outfit with Skirt (1859735365) from EDC.
+const EDC_EXCLUDED_PRODUCT_ID = 'fba170e8-582d-45fa-b954-f9136e733950';
 
 export type SearchLandingContentModule = {
   heading: string;
@@ -68,7 +74,7 @@ export type SearchLandingRelease = {
   relatedLinks: SearchLandingRelatedLink[];
   membershipCount: number;
   holdReason: string | null;
-  source: 'immutable_page_version' | 'hold_noindex';
+  source: 'immutable_page_version' | 'carnival_owner_preview' | 'hold_noindex';
 };
 
 
@@ -264,10 +270,10 @@ async function readApprovedRelatedLinks(
     }
   }
 
-  return content.related_links;
+  return content.related_links.filter(link=>!isArchivedCollectionPath(link.href));
 }
 
-async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandingRelease | null> {
+async function readSearchLandingReleaseInner(slug: string, withCarnivalPreview = false): Promise<SearchLandingRelease | null> {
   const candidate = getSearchLandingCandidate(slug);
   if (!candidate) return null;
 
@@ -387,6 +393,15 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     throw new Error('SEARCH_LANDING_MEMBERSHIP_COUNT_MISMATCH');
   }
 
+  // Validate the governed snapshot first. The owner review uses the same already-read
+  // approved catalog and its orderable cards, without changing the release or reading it again.
+  const carnivalPreview = withCarnivalPreview && urlPath === CARNIVAL_PATH
+    && (process.env.VERCEL_ENV === 'preview' || process.env.NODE_ENV === 'development');
+  const displayIds = carnivalPreview ? carnivalPreviewProductIds(ids)
+    : candidate.code === 'MENS_RAVE_OUTFITS' ? ids.filter(isMensRaveProduct)
+    : candidate.code === 'EDC_OUTFITS' ? ids.filter(id => id !== EDC_EXCLUDED_PRODUCT_ID)
+    : candidate.code === 'PERFORMANCE_COSTUMES' ? ids.filter(isStagePerformanceProduct)
+    : ids;
   let products: StorefrontProduct[] = [];
   if (ids.length) {
     let typedRows: StorefrontProduct[];
@@ -416,7 +431,7 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     const missing = ids.filter((id) => !byId.has(id));
     if (missing.length) throw new Error(`SEARCH_LANDING_STOREFRONT_PARITY_FAILED:${missing.length}`);
 
-    products = ids
+    products = displayIds
       .map((id) => byId.get(id))
       .filter((row): row is StorefrontProduct => Boolean(row))
       .sort((a,b) => String(a.card_title || '').localeCompare(String(b.card_title || ''),'en'))
@@ -448,9 +463,9 @@ async function readSearchLandingReleaseInner(slug: string): Promise<SearchLandin
     products,
     breadcrumbs,
     relatedLinks,
-    membershipCount:ids.length,
+    membershipCount:carnivalPreview ? products.length : displayIds.length,
     holdReason:null,
-    source:'immutable_page_version',
+    source:carnivalPreview ? 'carnival_owner_preview' : 'immutable_page_version',
   };
 }
 
@@ -469,7 +484,7 @@ async function readCachedSearchLandingMetadataInner(slug:string):Promise<SearchL
   return readSearchLandingMetadataInner(candidate.slug);
 }
 
-async function readCachedSearchLandingReleaseInner(slug:string):Promise<SearchLandingRelease|null>{
+async function readCachedSearchLandingReleaseInner(slug:string, withCarnivalPreview = false):Promise<SearchLandingRelease|null>{
   'use cache';
   const candidate=getSearchLandingCandidate(slug);
   if(!candidate)return null;
@@ -482,12 +497,13 @@ async function readCachedSearchLandingReleaseInner(slug:string):Promise<SearchLa
     storefrontCacheTagForCollection(candidate.slug),
   );
 
-  const release=await readSearchLandingReleaseInner(candidate.slug);
+  const release=await readSearchLandingReleaseInner(candidate.slug,withCarnivalPreview);
   if(!release||!release.products.length)return release;
 
+  const products=await attachStorefrontFacets(release.products);
   return{
     ...release,
-    products:await attachStorefrontFacets(release.products),
+    products:candidate.code==='PERFORMANCE_COSTUMES'?products.map(stagePerformanceFacets):products,
   };
 }
 

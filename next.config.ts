@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import {ARCHIVED_COLLECTIONS} from './config/collectionArchive.ts';
 
 // Owner-approved V13 navigation: Production on this project or the two exact
 // protected V13 preview branches. No env flags are enabled for payments.
@@ -9,8 +10,14 @@ const v13Navigation=process.env.VERCEL==='1'
       &&['work/v13-public-presentation-release-20261012','work/v13-public-hubs-release-20261012','work/paired-set-buyer-checkout-20261026','work/approved-color-ux-recovery-20261106','work/social-links-product-actions-20261106', 'work/collections-directory-route-boundary-20261106'].includes(process.env.VERCEL_GIT_COMMIT_REF||'')
       &&process.env.FEYA_OWNER_PREVIEW_DISABLED!=='true'));
 
+const collectionReview = process.env.VERCEL_ENV === 'preview'
+  && process.env.VERCEL_GIT_COMMIT_REF === 'preview/cosplay-editorial-20261203';
+
 const nextConfig: NextConfig = {
-  env:{NEXT_PUBLIC_FEYA_V13_PUBLIC_DESIGN:v13Navigation?'1':'0'},
+  env:{
+    NEXT_PUBLIC_FEYA_V13_PUBLIC_DESIGN:v13Navigation?'1':'0',
+    NEXT_PUBLIC_FEYA_COLLECTION_REVIEW:collectionReview?'1':'0',
+  },
   cacheComponents: true,
   // Next uses this matcher both for blocking <head> metadata and for Vercel's
   // prerender bypass. Match the whole User-Agent so a mobile or desktop crawler
@@ -21,11 +28,13 @@ const nextConfig: NextConfig = {
   // Other public routes, Footer and Contact do not participate in this rewrite.
   async rewrites() {
     return {beforeFiles:[
+      ...(collectionReview ? [{source:'/',destination:'/home-design-preview'}] : []),
       {source:'/shipping',destination:'/shipping-public-v13'},
     ],afterFiles:[],fallback:[]};
   },
   async redirects() {
     return [
+      ...ARCHIVED_COLLECTIONS.map(({path})=>({source:path,destination:'/collections',permanent:false})),
       { source: '/collections/burning-man-looks', destination: '/collections/burning-man-outfits', permanent: true },
       { source: '/collections/stage-outfits', destination: '/collections/performance-costumes', permanent: true },
     ];

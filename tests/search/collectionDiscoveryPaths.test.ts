@@ -38,18 +38,39 @@ test('approved collection paths are consistent across header, Home and both hub 
  }
 });
 
-test('directory covers all seventeen existing SEO owners and exactly one visual discovery route',()=>{
+test('directory covers the sixteen active SEO owners and exactly one visual discovery route',()=>{
  const tiles=COLLECTION_DIRECTORY_GROUPS.flatMap(g=>g.tiles);
- assert.equal(tiles.length,18);
- assert.equal(new Set(tiles.map(t=>t.href)).size,18);
- assert.deepEqual(tiles.filter(t=>t.role==='owner').map(t=>t.href).sort(),SEARCH_OWNER_ROUTES.map(r=>r.currentPath).sort());
+ assert.equal(tiles.length,17);
+ assert.equal(new Set(tiles.map(t=>t.href)).size,17);
+ assert.deepEqual(tiles.filter(t=>t.role==='owner').map(t=>t.href).sort(),SEARCH_OWNER_ROUTES.map(r=>r.currentPath).filter(path=>path!=='/collections/costume-belts').sort());
  assert.deepEqual(tiles.filter(t=>t.role==='support').map(t=>t.href),[P.goGo]);
  assert.ok(tiles.every(t=>t.imageUrl.startsWith('https://')&&Boolean(t.pieceCount)));
  const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
  assert.match(go,/robots:\{index:false,follow:false\}/);
  assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
+});
+
+test('all eighteen current collection designs have owner approval',()=>{
  const review=readFileSync('app/site-review/page.tsx','utf8');
- for(const t of tiles) assert.ok(review.includes("'"+t.href+"'"),t.href);
- assert.match(review,/8 коллекций — дополнительная визуальная доработка/);
+ const sections = review.split('const visualReview=');
+ assert.equal(sections.length, 2);
+ const collectionPaths = (section: string) => Array.from(
+   section.split('] as const;')[0].matchAll(/'(\/collections\/[^']+)'/g), match => match[1]
+ );
+ const approved = collectionPaths(sections[0]);
+ const pending = collectionPaths(sections[1]);
+ assert.equal(approved.length, 18);
+ for (const slug of ['cyberpunk-outfits','rave-outfits','burning-man-outfits','festival-skirts','costume-headpieces','costume-masks','carnival-costumes','edc-outfits']) {
+   assert.ok(approved.includes('/collections/' + slug), slug);
+ }
+ assert.ok(approved.includes('/collections/mens-rave-outfits'));
+ assert.ok(approved.includes('/collections/go-go-dancer-outfits'));
+ assert.ok(approved.includes(P.cosplay));
+ assert.ok(approved.includes('/collections/bodysuits'));
+ assert.deepEqual(pending, []);
+ const directoryPaths = COLLECTION_DIRECTORY_GROUPS.flatMap(group => group.tiles.map(tile => tile.href));
+ assert.deepEqual([...approved].sort(), [...new Set([...directoryPaths, P.cosplay])].sort());
+ assert.ok(review.includes('{approved.length} согласованных коллекций'));
+ assert.ok(review.includes('Коллекции на визуальную доработку ({visualReview.length})'));
  assert.match(review,/VERCEL_ENV!=='preview'/);
 });

@@ -65,7 +65,7 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
         }):tiles.map((tile,index)=><Link className={`${styles.tile} ${styles[ART[index]?.id||'full']}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false}><div className={styles.tileSurface}><Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="30vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}}/><div className={styles.tileText}><span>{tile.label}</span><ArrowUpRight size={17} aria-hidden="true"/></div></div></Link>)}
       </nav>
       <div className={styles.figure} aria-hidden="true">
-        <Image src={ASSETS+'hero-static-approved.webp'} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized/>
+        <Image src={ASSETS+'hero-gold-smile-v1.webp'} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized/>
       </div>
     </div>
     {rest?<details className={styles.more} data-testid="shoulder-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}

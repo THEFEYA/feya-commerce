@@ -1,4 +1,5 @@
 import type {ShopFilters} from '../lib/shopCatalogNavigation';
+import {ANIMAL_MASK_LOOK,WARRIOR_MASK_LOOK} from '../lib/costumeMasksLook.ts';
 
 /**
  * Owner review 2026-12-02 (template preview): each "Shop by look" preset must
@@ -15,7 +16,7 @@ import type {ShopFilters} from '../lib/shopCatalogNavigation';
  *   the page falls back to the derived filter (collectionEditFilters).
  * - Look ids are the governed anchors of the approved module headings.
  */
-export type LookPresetSpec=Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'effect'|'event'|'performance'|'dance'>>;
+export type LookPresetSpec=Partial<Pick<ShopFilters,'piece'|'color'|'style'|'persona'|'audience'|'effect'|'event'|'performance'|'dance'|'look'>>;
 
 export const COLLECTION_SCOPE_LABEL:Record<string,string>={
   'rave-tops':'Top',
@@ -65,20 +66,24 @@ export const COLLECTION_LOOK_PRESETS:Record<string,Record<string,LookPresetSpec>
   },
   'costume-headpieces':{
     'edit-showgirl-and-goddess-headdresses':{performance:['Showgirl']},
+    'edit-fantasy-and-sci-fi-characters':{style:['Sci-Fi','Fantasy']},
+    'edit-bunny-and-cat-looks':{piece:['Mask']},
   },
   'costume-masks':{
-    'edit-gold-cat-and-bunny-masks':{color:['Gold']},
+    'edit-gold-cat-and-bunny-masks':{look:ANIMAL_MASK_LOOK},
+    'edit-warrior-masks-for-desert-festivals':{look:WARRIOR_MASK_LOOK},
   },
   'edc-outfits':{
-    'edit-bodysuits-and-harness-layers':{piece:['Bodysuit','Harness','Full Body Harness']},
+    'edit-holographic-sets-that-catch-the-lights':{color:['Holographic']},
+    'edit-gold-and-silver-sets-for-a-glam-look':{color:['Gold','Silver']},
   },
   'festival-outfits':{
     'edit-gold-and-silver-festival-sets':{color:['Gold','Silver'],piece:['Full Look']},
     'edit-matching-looks-and-accessories':{audience:['Couples']},
   },
   'mens-rave-outfits':{
-    'edit-armor-sets-for-edc-and-big-rave-nights':{piece:['Full Look']},
-    'edit-cyberpunk-and-sci-fi-armor':{style:['Sci-Fi','Cyberpunk']},
+    'edit-desert-warrior-looks-for-dusty-festivals':{persona:['Warrior']},
+    'edit-harnesses-to-layer-or-to-start-small':{piece:['Harness']},
   },
   'performance-costumes':{
     'edit-robot-sci-fi-and-armor-looks':{style:['Sci-Fi','Cyberpunk']},

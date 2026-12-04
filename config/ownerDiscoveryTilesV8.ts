@@ -1,4 +1,4 @@
-import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
+import { COLLECTION_DISCOVERY_PATHS, collectionReviewEnabled, cosplayDestination } from './collectionDiscoveryPaths.ts';
 import {
  EVENTS_PERFORMANCE_MEGA_PREVIEWS,
  STYLE_MEGA_PREVIEWS,
@@ -18,7 +18,7 @@ const EVENT_CHOICES=[
   ['Carnival & Mardi Gras','carnival',COLLECTION_DISCOVERY_PATHS.carnival,'Carnival & Mardi Gras','owner'],
   ['Halloween','halloween','/shop?event=Halloween','Halloween','filter'],
   ['Pride','pride','/shop?event=Pride','Pride','filter'],
-  ['Cosplay','cosplay','/shop?event=Cosplay','Cosplay','filter'],
+  ['Cosplay','cosplay',cosplayDestination,'Cosplay',collectionReviewEnabled?'support':'filter'],
   ['Performance','performance','/collections/performance-costumes','Performance','owner'],
   ['Fashion','fashion','/shop?performance=Stage%20%26%20Fashion','Stage & Fashion','filter'],
   ['Showgirl','showgirl',COLLECTION_DISCOVERY_PATHS.showgirl,'Showgirl','owner'],

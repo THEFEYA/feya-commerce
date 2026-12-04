@@ -15,12 +15,24 @@ import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
 import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
+import {CollectionRelatedLinks} from '@/components/CollectionRelatedLinks';
+import editorialStyles from '@/components/CollectionEditorialCanon.module.css';
 import {buildCollectionEditorialCanon,collectionUsesEditorialCanon} from '@/lib/collectionEditorialCanon';
 import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionTemplateHero';
 import {CollectionTemplateLooks,CollectionTemplateFaq,type EditorialLookPreset,type EditorialLookArt} from '@/components/CollectionTemplateLooks';
 import {COLLECTION_LOOK_PRESETS,COLLECTION_SCOPE_LABEL} from '@/config/collectionLookPresets';
 import {COLLECTION_EDITORIAL_ART,type ArtImage} from '@/config/collectionEditorialArt';
+import {FESTIVAL_SKIRTS_OWNER_ART,FESTIVAL_SKIRTS_OWNER_PRESETS,FESTIVAL_SKIRTS_OWNER_PORTRAIT,festivalSkirtsOwnerEntry} from '@/lib/festivalSkirtsEditorial';
+import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
+import {CARNIVAL_PATH} from '@/lib/carnivalLook';
+import {COSTUME_MASKS_PATH,costumeMaskStyles} from '@/lib/costumeMasksLook';
+import {CYBERPUNK_HIDDEN_LOOKS,cyberpunkLookFacets} from '@/lib/cyberpunkLooks';
+import {MENS_RAVE_FAQ,MENS_RAVE_PATH} from '@/lib/mensRaveLook';
+import {CARNIVAL_ART,CARNIVAL_PRESETS,CARNIVAL_FAQ} from '@/lib/carnivalEditorial';
+import {isSavedLookForPath,savedLookLabel} from '@/lib/collectionSavedLooks';
+import {BURNING_MAN_OWNER_ART,BURNING_MAN_OWNER_PRESETS,BURNING_MAN_OWNER_PORTRAIT,burningManOwnerProducts,burningManOwnerEntry} from '@/lib/burningManEditorial';
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
+import burningManArtStyles from './burningManOwnerArt.module.css';
 import {ShoulderArmorLooks,ShoulderArmorFaq,hasShoulderLookLayout,shoulderLookPreset} from '@/components/ShoulderArmorLooks';
 import {defaultShopFilters} from '@/lib/shopCatalogNavigation';
 import {shoulderCollectionProducts,clarifyShoulderFaq} from '@/lib/shoulderCollectionScope';
@@ -40,6 +52,15 @@ import {
 
 type CollectionSearchParams=Record<string,string|string[]|undefined>;
 type PageProps={params:Promise<{slug:string}>;searchParams:Promise<CollectionSearchParams>};
+const editorialFraming: Record<string, string> = {
+  'festival-outfits': editorialStyles.festivalFraming,
+  'cyberpunk-outfits': editorialStyles.cyberpunkFraming,
+  bodysuits: editorialStyles.bodysuitsFraming,
+};
+
+function isCarnivalReview(path:string) {
+  return path===CARNIVAL_PATH && (process.env.VERCEL_ENV==='preview' || process.env.NODE_ENV==='development');
+}
 
 function jsonLd(value:unknown){
   return {__html:JSON.stringify(value).replace(/</g,'\\u003c')};
@@ -55,7 +76,7 @@ export async function generateMetadata({params,searchParams}:PageProps):Promise<
   if(!candidate)return {title:'Collection not found',robots:{index:false,follow:true}};
 
   const path=`/collections/${candidate.slug}`;
-  const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
+  const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:path});
   const canonicalPath=navigation?catalogPageHref(navigation.page,navigation.filters,path):path;
   const [metadata,robots]=await Promise.all([
     readSearchLandingMetadata(slug),
@@ -67,7 +88,9 @@ export async function generateMetadata({params,searchParams}:PageProps):Promise<
 
   return {
     title:brandAwareTitle(content?.seo_title || candidate.title),
-    description:content?.meta_description || candidate.description,
+    description:isCarnivalReview(path)
+      ? 'Explore made-to-order carnival costumes with crown headpieces, gold sets, moving fringe and colorful holographic looks for Mardi Gras and stage.'
+      : content?.meta_description || candidate.description,
     alternates:{canonical:canonicalPath},
     robots:navigation?robots:{index:false,follow:true},
   };
@@ -80,7 +103,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
-  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className="visual-commerce-shell relative min-h-screen overflow-x-clip">
+  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${editorialFraming[slug]?' '+editorialFraming[slug]:''}`}>
     <Suspense fallback={null}><Header/></Suspense>
     <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
       <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
@@ -147,21 +170,33 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Request URL state resolves inside Suspense. The governed page version and
   // full collection membership keep the existing shared persistent cache.
   const params=await searchParams;
-  const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
+  const navigation=parseShopNavigation(params,{ignoreUnknownParams:process.env.VERCEL_ENV==='production',collectionPath:'/collections/'+slug});
   if(!navigation)notFound();
-  const release=await readCachedSearchLandingRelease(slug);
+  const carnivalReview=isCarnivalReview('/collections/'+slug);
+  if(slug==='carnival-costumes' && navigation.filters.look && !carnivalReview)notFound();
+  const release=carnivalReview ? await readCachedSearchLandingRelease(slug,true) : await readCachedSearchLandingRelease(slug);
   if(!release)notFound();
 
-  const {candidate,content,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const {candidate,products:releaseProducts,breadcrumbs,relatedLinks,membershipCount,holdReason,version,contentHash}=release;
+  const carnivalOwner=release.source==='carnival_owner_preview';
+  const mensRave='/collections/'+slug===MENS_RAVE_PATH;
+  const faq=carnivalOwner?CARNIVAL_FAQ:mensRave?MENS_RAVE_FAQ:undefined;
+  const content=faq&&release.content?{...release.content,faq}:release.content;
   const compactShoulder=candidate.slug==='shoulder-armor';
   const compactEditorial=compactShoulder||collectionUsesEditorialCanon(candidate.slug);
   // Immutable release membership is the outer bound; a Shoulder facet is an
   // additional invariant, not a removable customer filter (Piece uses OR).
-  const products=compactShoulder?shoulderCollectionProducts(releaseProducts):releaseProducts;
+  const burningManOwner=candidate.slug==='burning-man-outfits';
+  const festivalSkirtsOwner='/collections/'+candidate.slug===FESTIVAL_SKIRTS_PATH;
+  const path=`/collections/${candidate.slug}`;
+  const costumeMasks=path===COSTUME_MASKS_PATH;
+  const edcOutfits=candidate.code==='EDC_OUTFITS';
+  const cyberpunkOutfits=candidate.slug==='cyberpunk-outfits';
+  const members=compactShoulder?shoulderCollectionProducts(releaseProducts):burningManOwner?burningManOwnerProducts(releaseProducts):releaseProducts;
+  const products=costumeMasks?members.map(costumeMaskStyles):cyberpunkOutfits?members.map(cyberpunkLookFacets):members;
   const facetedProducts=products;
   const isHold=candidate.searchStatus==='hold_noindex';
   if(isHold)notFound();
-  const path=`/collections/${candidate.slug}`;
   const filteredProducts=filterShopProducts(products,navigation.filters);
   if(navigation.page>Math.max(1,Math.ceil(filteredProducts.length/SHOP_PAGE_SIZE)))notFound();
   const canonicalPath=catalogPageHref(navigation.page,navigation.filters,path);
@@ -176,10 +211,11 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const visualFaqPreview=isApprovedV13Presentation(process.env);
   // Owner-approved layout D (2026-12-01): edits as photo tiles beside the title,
   // their copy and picks below the catalog, so products stay in the first screen.
-  const art=COLLECTION_EDITORIAL_ART[candidate.slug];
+  const art=carnivalOwner?CARNIVAL_ART:burningManOwner?BURNING_MAN_OWNER_ART:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_ART:COLLECTION_EDITORIAL_ART[candidate.slug];
   const raveOutfits=candidate.slug==='rave-outfits';
   const raveWinterId='edit-outfits-for-new-years-eve-and-indoor-winter-raves';
-  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).filter(entry=>!art?.hiddenLooks?.includes(entry.id)).map(entry=>{
+  const hiddenLooks=cyberpunkOutfits?CYBERPUNK_HIDDEN_LOOKS:art?.hiddenLooks;
+  const editEntries=(content?buildCollectionEditTiles(content.modules,products):[]).map(entry=>burningManOwner?burningManOwnerEntry(entry,products):festivalSkirtsOwner?festivalSkirtsOwnerEntry(entry,products):entry).filter(entry=>!hiddenLooks?.includes(entry.id)).map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return {...entry,body:entry.body+' Shop the currently selected outfits below.'};
     const look=art?.looks?.[entry.id];
     return look?.displayHeading||look?.displayBody?{...entry,heading:look.displayHeading||entry.heading,body:look.displayBody||entry.body}:entry;
@@ -230,16 +266,19 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   // Owner review 2026-12-02: curated presets apply what the look promises
   // (AND across groups, the collection scope shown as a permanent first check);
   // a curated preset with fewer than two pieces falls back to the derived filter.
-  const scopeLabel=COLLECTION_SCOPE_LABEL[candidate.slug];
-  const curatedPresets=COLLECTION_LOOK_PRESETS[candidate.slug]||{};
+  const scopeLabel=burningManOwner?'Burning Man':COLLECTION_SCOPE_LABEL[candidate.slug];
+  const curatedPresets=carnivalOwner?CARNIVAL_PRESETS:burningManOwner?BURNING_MAN_OWNER_PRESETS:festivalSkirtsOwner?FESTIVAL_SKIRTS_OWNER_PRESETS:COLLECTION_LOOK_PRESETS[candidate.slug]||{};
   const templatePresets=new Map<string,EditorialLookPreset|null>(editEntries.map(entry=>{
     if(raveOutfits&&entry.id===raveWinterId)return [entry.id,null];
     const spec=curatedPresets[entry.id];
     if(spec){
       const filters=defaultShopFilters();
-      for(const [key,values] of Object.entries(spec))(filters as unknown as Record<string,string[]>)[key]=[...(values as string[])];
-      if(filterShopProducts(products,filters).length>=2){
-        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance];
+      for(const [key,values] of Object.entries(spec)){
+        if(key==='look'&&typeof values==='string'&&isSavedLookForPath(values,path))filters.look=values;
+        else if(Array.isArray(values))(filters as unknown as Record<string,string[]>)[key]=[...values];
+      }
+      if(carnivalOwner || costumeMasks || edcOutfits || mensRave || filterShopProducts(products,filters).length>=2){
+        const applied=[...filters.piece,...filters.color,...filters.style,...filters.persona,...filters.audience,...filters.effect,...filters.event,...filters.performance,...filters.dance,...(filters.look?[savedLookLabel(filters.look)]:[])];
         return [entry.id,{href:`${catalogPageHref(1,filters,path)}#catalog`,filters,labels:[...new Set([...(scopeLabel?[scopeLabel]:[]),...applied])]}];
       }
     }
@@ -249,9 +288,12 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const productById=new Map(products.map(product=>[product.canonical_product_id,product]));
   const artImage=(image:ArtImage|undefined)=>{
     if(!image)return null;
+    const crop={objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX};
+    if(image.src!==undefined)return {imageUrl:image.src,alt:image.alt,...crop};
     const product=productById.get(image.productId);
-    const url=image.which==='secondary'?product?.secondary_image_url||product?.primary_image_url:product?.primary_image_url;
-    return url?{imageUrl:url,objectPosition:image.position||'50% 20%',zoom:image.zoom,shiftX:image.shiftX,alt:product?.primary_image_alt||''}:null;
+    if(!product)return null;
+    const url=image.galleryUrl||(image.which==='secondary'?product.secondary_image_url||product.primary_image_url:product.primary_image_url);
+    return url?{imageUrl:url,alt:product.primary_image_alt||'',...crop}:null;
   };
   const templateArt=new Map<string,EditorialLookArt>(editEntries.flatMap(entry=>{const look=art?.looks?.[entry.id];const image=artImage(look?.lowerImage||look?.image);return image?[[entry.id,image] as const]:[];}));
   const templateTiles:EditorialHeroTile[]=template?heroTiles.map(tile=>{
@@ -262,26 +304,50 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
     const base=override?.imageUrl||tile.imageUrl;
     const hoverOverride=entry?artImage(art?.looks?.[entry.id]?.hover):null;
     const hover=hoverOverride?.imageUrl||entry?.picks.find(pick=>pick.imageUrl&&pick.imageUrl!==base&&pick.imageUrl!==tile.imageUrl)?.imageUrl||null;
+    // Keep the gallery hover independently framed when the cover has its own art.
+    const hoverCrop=art?.looks?.[tile.key]?.image?.src
+      ? {objectPosition:art.looks[tile.key].hover?.position??tile.objectPosition,zoom:hoverOverride?.zoom}
+      : (costumeMasks||candidate.slug==='costume-headpieces')&&(override||hoverOverride)
+      ? {objectPosition:hoverOverride?.objectPosition??tile.objectPosition,zoom:hoverOverride?.zoom}
+      : carnivalOwner&&hoverOverride?.zoom?hoverOverride:undefined;
     const shownLabels=preset?preset.labels.filter(label=>label!==scopeLabel):[];
-    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?`${(shownLabels.length?shownLabels:preset.labels).join(' · ')} · ${count} pieces`:`${entry.picks.length} curated picks`;
+    const pieceCount=`${count} pieces`;
+    const presetSub=(carnivalOwner||costumeMasks)&&preset?.filters.look
+      ? pieceCount
+      : [...(shownLabels.length?shownLabels:preset?.labels||[]),pieceCount].join(' · ');
+    const sub=raveOutfits&&tile.key===raveWinterId?'Current picks':!entry?'Collection':preset?presetSub:`${entry.picks.length} curated picks`;
     const configured=(art?.looks?.[tile.key]?.split||[]).map(artImage).filter((image):image is NonNullable<typeof image>=>Boolean(image));
     const pickImages=(entry?.picks||[]).filter(pick=>pick.imageUrl).map(pick=>({imageUrl:pick.imageUrl!,objectPosition:'50% 18%'}));
-    const split=configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
+    // Both wide Masks tiles keep their original changing photographs.
+    const split=costumeMasks?null:configured.length>=2?configured:pickImages.length>=2?pickImages.slice(0,2):null;
     // Preserve the previously owner-approved Rave Outfits pair reversal only on that route.
     const swap=raveOutfits&&Boolean(hover);
     const imageAlt=swap?entry?.picks.find(pick=>pick.imageUrl===hover)?.imageAlt||tile.imageAlt:override?.alt||tile.imageAlt;
-    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,split};
+    return {...tile,href:preset?.href||tile.href,filter:preset?(preset.labels.join(';')):tile.filter,imageUrl:swap&&hover?hover:base,imageAlt,objectPosition:override?.objectPosition||tile.objectPosition,zoom:override?.zoom,sub,hoverImageUrl:swap?base:hover,hoverCrop,split};
   }):[];
   const templatePortrait=(()=>{
     if(!template)return null;
+    if(festivalSkirtsOwner)return {imageUrl:FESTIVAL_SKIRTS_OWNER_PORTRAIT,imageAlt:'Gold fringe festival skirt from the back',objectPosition:'67% 72%'};
+    // Owner-approved Carnival hero from #315, independent of all other collections.
+    if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
+    // New owner-supplied original retains the opaque thighs and cape structure.
+    // The existing Home carousel silhouette is deliberately unchanged.
+    if(burningManOwner)return {imageUrl:BURNING_MAN_OWNER_PORTRAIT,imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
     const configured=artImage(art?.portrait);
-    if(configured)return {imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom};
+    if(configured)return {
+      imageUrl:configured.imageUrl,imageAlt:configured.alt,objectPosition:configured.objectPosition,zoom:configured.zoom,
+      cutout:art?.portrait?.cutout,backlight:art?.portrait?.backlight,
+    };
     const used=new Set(templateTiles.flatMap(tile=>[tile.imageUrl,tile.hoverImageUrl]));
     // Skip the first catalog row so the portrait does not repeat the first cards.
     const pick=products.slice(4).find(product=>product.primary_image_url&&!used.has(product.primary_image_url))||products.find(product=>product.primary_image_url&&!used.has(product.primary_image_url));
     return pick?.primary_image_url?{imageUrl:pick.primary_image_url,imageAlt:pick.primary_image_alt||'',objectPosition:'50% 18%'}:null;
   })();
-  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
+  const templateChips:EditorialChip[]=template?(content?.chips||[]).filter(label=>(!burningManOwner||!['skirt','skirts'].includes(label.trim().toLowerCase()))&&!art?.hiddenChips?.includes(label.toLowerCase())&&(!raveOutfits||!['metallic','mirror'].includes(label.trim().toLowerCase()))).map(label=>{
+    if(costumeMasks&&(label==='Gold'||label==='Silver')){
+      // Shop starts with photographed colors, even for a single matching item.
+      return {label,href:catalogPageHref(1,{...defaultShopFilters(),color:[label]},path)+'#catalog'};
+    }
     const filter=collectionEditFilterCandidates(label,[],products,content?.h1||candidate.title)[0];
     return {label,href:filter?catalogPageHref(1,filter.filters,path)+'#catalog':null};
   }):[];
@@ -335,7 +401,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       </nav>
     </section>
 
-    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow="TheFEYA collection" title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorial.heroTiles} chips={editorial.chips} heroPhoto={editorial.heroPhoto}/>:template?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={templateTiles} chips={templateChips} portrait={templatePortrait}/>:<section className="container-feya pb-4 lg:pb-6">
+    {shoulderHeroPreview?<ShoulderArmorHeroPreview eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={heroTiles} chips={previewChips}/>:editorial?<CollectionEditorialHero eyebrow="TheFEYA collection" title={content?.h1||candidate.title} intro={content?.intro||candidate.description} tiles={editorial.heroTiles} chips={editorial.chips} heroPhoto={editorial.heroPhoto}/>:template?<CollectionTemplateHero eyebrow={publicEyebrow(candidate.eyebrow)} title={content?.h1||candidate.title} intro={art?.intro||content?.intro||candidate.description} tiles={templateTiles} chips={templateChips} portrait={templatePortrait} pairLayout={costumeMasks?'centered':edcOutfits?'compact':mensRave?'festivalPortrait':undefined} showCatalogLink={!edcOutfits}/>:<section className="container-feya pb-4 lg:pb-6">
       <div className={hasEditTiles?'feya-collection-panel grid gap-4 rounded-[22px] border border-[rgba(216,181,109,.14)] bg-[linear-gradient(135deg,rgba(212,178,106,.09),rgba(17,17,23,.96)_40%,rgba(12,12,17,.98))] p-3.5 sm:gap-5 sm:p-5 lg:p-6 xl:grid-cols-2 xl:gap-8':'max-w-4xl'}>
         <div className="flex min-w-0 flex-col">
           <div className="eyebrow-gold mb-3 lg:mb-4">{publicEyebrow(candidate.eyebrow)}</div>
@@ -380,7 +446,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
-          ? (template?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
+          ? (template?<div className={catalogStyles.catalog}><ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation} carnivalPreview={carnivalOwner}/></div>:<ShopClient key={canonicalPath} products={facetedProducts} embedded catalogPath={path} navigation={strictNavigation} initialNavigation={initialNavigation}/>)
           : <div className="rounded-xl border border-[rgba(216,214,211,.14)] p-6 text-[var(--bone-dim)]">No current release products are present in this immutable membership snapshot.</div>}
       </section>
 
@@ -391,19 +457,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={(compactEditorial||quietLayout)?{paddingBottom:20}:undefined}>
-        <div className="rounded-xl border border-[rgba(216,214,211,.12)] bg-[rgba(255,255,255,.015)] px-4 py-3.5 sm:px-6 sm:py-4 lg:flex lg:items-center lg:gap-8">
-          <div className="eyebrow-gold shrink-0">Explore related collections</div>
-          <nav aria-label="Related collections" data-testid="collection-related-links" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0.5 lg:mt-0">
-            {relatedLinks.map((link)=>(
-              <Link key={link.href} href={link.href} className="group inline-flex min-h-[32px] items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[var(--bone-dim)] transition-colors hover:text-[var(--gold-warm)]">
-                <span aria-hidden="true" className="h-[5px] w-[5px] shrink-0 rounded-full bg-[var(--gold)] opacity-70 transition-opacity group-hover:opacity-100"/>
-                {link.anchor}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </section>
+      <CollectionRelatedLinks compact={compactEditorial||quietLayout} links={relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces')}/>
 
       {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionEditorialFaq faq={content.faq}/>:template?<CollectionTemplateFaq faq={content.faq}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'
@@ -425,5 +479,5 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
 
     <Footer/>
   </>;
-  return compactEditorial?pageBody:<main className={`visual-commerce-shell relative min-h-screen ${template?'overflow-x-clip':''}`}><Header/>{pageBody}</main>;
+  return compactEditorial?pageBody:<main className={`visual-commerce-shell relative min-h-screen ${template?'overflow-x-clip':''}${burningManOwner?' '+burningManArtStyles.scope:''}`}><Header/>{pageBody}</main>;
 }

@@ -1,3 +1,5 @@
+import {collectionReviewEnabled} from './collectionDiscoveryPaths.ts';
+
 export type MegaPreview = {
   label: string;
   axis: 'Style' | 'Persona';
@@ -451,7 +453,13 @@ export const EVENTS_PERFORMANCE_MEGA_PREVIEWS: Record<string, MegaPreview> = {
     productSlug: 'gold-cyberpunk-costume-festival-armor-outfit-futuristic-burning-man-wear-4460639798',
     imageUrl: 'https://i.etsystatic.com/54033853/r/il/c3fa19/7777842881/il_fullxfull.7777842881_jqk2.jpg',
   },
-  'Cosplay': { ...STYLE_MEGA_PREVIEWS['Fantasy'], label: 'Cosplay' },
+  'Cosplay': collectionReviewEnabled ? {
+    label: 'Cosplay',
+    axis: 'Style',
+    productId: 'a767a1c1-65e7-4c0a-bd18-7a92f8ea4986',
+    productSlug: 'golden-horns-costume-set-metallic-bodysuit-with-horns-and-leg-covers-for-cosplay-parties-shows-carnivals-performances-1780729637',
+    imageUrl: 'https://i.etsystatic.com/54033853/r/il/03b585/6255675971/il_fullxfull.6255675971_4lum.jpg',
+  } : { ...STYLE_MEGA_PREVIEWS['Fantasy'], label: 'Cosplay' },
   'Performance': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Performance' },
   'Stage & Fashion': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Stage & Fashion' },
   'Showgirl': { ...STYLE_MEGA_PREVIEWS['Glam'], label: 'Showgirl' },

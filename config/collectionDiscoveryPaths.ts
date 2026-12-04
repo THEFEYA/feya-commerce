@@ -11,4 +11,9 @@ export const COLLECTION_DISCOVERY_PATHS = {
   edc:'/collections/edc-outfits',
   carnival:'/collections/carnival-costumes',
   festivalSkirts:'/collections/festival-skirts',
+  cosplay:'/collections/cosplay-costumes',
 } as const;
+
+// The Cosplay landing is available in the shared review while the live shop uses the existing event filter.
+export const collectionReviewEnabled = process.env.NEXT_PUBLIC_FEYA_COLLECTION_REVIEW === '1';
+export const cosplayDestination = collectionReviewEnabled ? COLLECTION_DISCOVERY_PATHS.cosplay : '/shop?event=Cosplay';

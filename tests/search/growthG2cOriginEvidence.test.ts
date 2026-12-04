@@ -389,3 +389,52 @@ test('CI script must never call external credentials, LLM or insert a Growth Cas
   assert.match(script,/if\(isMainPush&&projection\.verdict!=='PRODUCTION_HTTP_OBSERVED'\)/);
   assert.doesNotMatch(script,/SUPABASE_SERVICE_ROLE_KEY|OPENAI_API_KEY|\.insert\(|\.rpc\(|fetch\(/);
 });
+
+test('v23 requires full 232-path observation and rejects sampled PR evidence',()=>{
+  const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v23-production-crawl.json','utf8'));
+  const shopPdps=manifest.indexCandidates.filter((p:string)=>p.startsWith('/shop/'));
+  const f=fixture();
+  f.manifest=manifest;
+  const crawl=f.crawl as any;
+  crawl.release=manifest.release;
+  crawl.crawlScope='FULL_RELEASE';
+  crawl.indexCandidates=manifest.indexCandidates.map((path:string)=>({path,status:200,noindex:false,canonical:indexUrl(path),expectedCanonical:indexUrl(path),pass:true}));
+  crawl.summary={...crawl.summary,indexCandidatesChecked:232,indexCandidatesPassed:232,productNoindexManifestExpected:0,productNoindexChecked:0,productNoindexPassed:0};
+  crawl.productNoindex={manifestExpected:0,httpSampleExpected:0,samplePaths:[],checked:0,passed:0,failed:[],observations:[]};
+  crawl.sitemap={pass:true,urlCount:232,locs:manifest.indexCandidates.map(indexUrl)};
+  (f.pdp as any).samples=shopPdps.slice(0,5).map((path:string)=>({path,pass:true,status:200,errors:[]}));
+  const exact=projectG2cOriginEvidence(f);
+  assert.equal(exact.verdict,'PRODUCTION_HTTP_OBSERVED',exact.reasonCodes.join(','));
+  assert.equal(exact.coverage.indexIntent.verified,232);
+
+  const afterArchive=clone(f);
+  const updated=afterArchive.crawl as typeof crawl;
+  const belt='/collections/costume-belts';
+  updated.archivedRedirects=[{path:belt,archived:true,status:307,destination:indexUrl('/collections'),pass:true}];
+  updated.indexCandidates=updated.indexCandidates.filter((hit:{path:string})=>hit.path!==belt);
+  updated.sitemap={pass:true,urlCount:231,locs:updated.indexCandidates.map((hit:{path:string})=>indexUrl(hit.path))};
+  Object.assign(updated.summary,{indexCandidatesChecked:231,indexCandidatesPassed:231,archivedRedirectsPassed:1});
+  const withdrawn=projectG2cOriginEvidence(afterArchive);
+  assert.equal(withdrawn.verdict,'PRODUCTION_HTTP_OBSERVED',withdrawn.reasonCodes.join(','));
+  assert.deepEqual(withdrawn.coverage.indexIntent,{expected:231,verified:231});
+  for(const change of [{status:308},{destination:indexUrl('/shop')},{path:'/collections/bodysuits'}]){
+    const wrong=clone(afterArchive);
+    Object.assign((wrong.crawl as typeof crawl).archivedRedirects[0],change);
+    assert.notEqual(projectG2cOriginEvidence(wrong).verdict,'PRODUCTION_HTTP_OBSERVED');
+  }
+  const orphaned=clone(afterArchive);
+  delete (orphaned.crawl as typeof crawl).archivedRedirects;
+  assert.notEqual(projectG2cOriginEvidence(orphaned).verdict,'PRODUCTION_HTTP_OBSERVED');
+  const staleSitemap=clone(afterArchive);
+  (staleSitemap.crawl as typeof crawl).sitemap=crawl.sitemap;
+  assert.notEqual(projectG2cOriginEvidence(staleSitemap).verdict,'PRODUCTION_HTTP_OBSERVED');
+  crawl.crawlScope='PR_BASELINE_SAMPLE';
+  assert.notEqual(projectG2cOriginEvidence(f).verdict,'PRODUCTION_HTTP_OBSERVED');
+  crawl.crawlScope='FULL_RELEASE';
+  crawl.indexCandidates=crawl.indexCandidates.slice(0,37);
+  crawl.summary.indexCandidatesChecked=37;
+  crawl.summary.indexCandidatesPassed=37;
+  assert.notEqual(projectG2cOriginEvidence(f).verdict,'PRODUCTION_HTTP_OBSERVED');
+  f.context={...f.context,event:'pull_request',ref:'refs/pull/1/merge'};
+  assert.equal(projectG2cOriginEvidence(f).verdict,'PR_SNAPSHOT_ONLY');
+});

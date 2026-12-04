@@ -1,4 +1,5 @@
-import { COLLECTION_DISCOVERY_PATHS } from './collectionDiscoveryPaths.ts';
+import { COLLECTION_DISCOVERY_PATHS, collectionReviewEnabled, cosplayDestination } from './collectionDiscoveryPaths.ts';
+import {isArchivedCollectionPath} from './collectionArchive.ts';
 
 export type StorefrontNavigationRole = 'owner' | 'support' | 'filter' | 'group' | 'hold';
 
@@ -30,7 +31,7 @@ const filter = (code:string,label:string,href:string,children?:StorefrontNavigat
 });
 
 const owner = (code:string,label:string,href:string,children?:StorefrontNavigationItem[]):StorefrontNavigationItem => ({
-  code,label,href,role:'owner',enabled:true,children,
+  code,label,href,role:'owner',enabled:!isArchivedCollectionPath(href),children,
 });
 
 export const PRIMARY_NAVIGATION = [
@@ -182,7 +183,7 @@ export const STOREFRONT_NAVIGATION_PANELS: Record<string, StorefrontNavigationPa
           owner('carnival','Carnival & Mardi Gras','/collections/carnival-costumes'),
           filter('halloween','Halloween','/shop?event=Halloween'),
           filter('pride','Pride','/shop?event=Pride'),
-          filter('cosplay','Cosplay','/shop?event=Cosplay'),
+          {code:'cosplay',label:'Cosplay',href:cosplayDestination,role:collectionReviewEnabled?'support':'filter',enabled:true},
         ],
       },
       {

@@ -16,7 +16,7 @@ const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955
 
 // Static editorial portrait, independent of the four interactive look links.
 // All catalog navigation and product data are supplied by the existing collection route.
-export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'}}){
+export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto,replacePhotoOnHover=false}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'};replacePhotoOnHover?:boolean}){
   // Preserve the complete governed copy; long introductory clauses are disclosed.
   const neon=heroPhoto.theme==='neon-blue';
   const stageTitle=title==='Stage & Performance Costumes';
@@ -53,9 +53,12 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
           const right=index===1||index===3;
           return <Link className={`${styles.tile} ${styles[id]}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
-              <div className={`${styles.pictures} ${photoStyles.tilePhoto}`}>
+              <div className={`${styles.pictures} ${photoStyles.tilePhoto}${neon&&tile.key==='edit-silver-and-chrome-cyber-armor'?' '+photoStyles.silverArmorPair:''}`}>
                 <Image className={styles.baseImage} src={tile.photo.src} alt={tile.photo.alt||tile.label} fill sizes="(max-width: 899px) 32vw, 19vw" style={tile.photo.position?{'--editorial-tile-position':tile.photo.position} as CSSProperties:undefined}/>
-                {tile.photo.hover?<Image className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy" style={tile.photo.hoverPosition?{'--editorial-tile-position':tile.photo.hoverPosition} as CSSProperties:undefined}/>:null}
+                {tile.photo.hover?<Image key={tile.photo.hover} className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy"
+                  onLoad={replacePhotoOnHover ? ({currentTarget: image}) => image.toggleAttribute('data-hover-ready', image.naturalWidth > 0) : undefined}
+                  onError={replacePhotoOnHover ? ({currentTarget: image}) => image.removeAttribute('data-hover-ready') : undefined}
+                  style={tile.photo.hoverPosition?{'--editorial-tile-position':tile.photo.hoverPosition} as CSSProperties:undefined}/>:null}
               </div>
               <div className={styles.tileText}><span>{tile.title}</span><small>{tile.subtitle}</small><ArrowUpRight size={17} aria-hidden="true"/></div>
             </div>

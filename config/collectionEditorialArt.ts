@@ -4,16 +4,108 @@
  * photos are referenced; `zoom` crops in from `position` (e.g. waist-up to show
  * a top). Replace an entry with editorial art later without touching code.
  */
-export type ArtImage={productId:string;which?:'primary'|'secondary';position?:string;zoom?:number;shiftX?:number};
+import {MASK_PRODUCTS} from '../lib/costumeMasksLook.ts';
+
+type ArtSource =
+  | {productId:string;which?:'primary'|'secondary';galleryUrl?:string;src?:never;alt?:never}
+  | {src:`/editorial/${string}`;alt:string;productId?:never;which?:never;galleryUrl?:never};
+export type ArtImage=ArtSource & {position?:string;zoom?:number;shiftX?:number};
+export type PortraitStyle={cutout?:boolean;backlight?:'blue-violet'};
 export type CollectionArt={
-  portrait?:ArtImage;
+  intro?:string;
+  portrait?:ArtImage & PortraitStyle;
   hiddenLooks?:string[];
   hiddenChips?:string[];
   heroOrder?:string[];
-  looks?:Record<string,{image?:ArtImage;lowerImage?:ArtImage;hover?:ArtImage;split?:ArtImage[];displayHeading?:string;displayBody?:string;includePortraitCard?:boolean;cardReplacements?:Record<string,string>}>;
+  looks?:Record<string,{image?:ArtImage;lowerImage?:ArtImage;lowerPortraitOffsetX?:number;hover?:ArtImage;split?:ArtImage[];displayHeading?:string;displayBody?:string;includePortraitCard?:boolean;featuredProductIds?:readonly string[];cardReplacements?:Record<string,string>}>;
 };
 
 export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
+  'mens-rave-outfits':{
+    intro:'Wear a black chest harness to a club night or take sculpted warrior shoulders to an open-air rave. Layer a harness over mesh or pair gold festival armor with your own trousers.',
+    portrait:{src:'/editorial/mens-rave/festival-dancer.webp',alt:'Festival dancer in a black chest harness and amber glasses, arms outstretched beside an outdoor stage',position:'44% 43%'},
+    hiddenLooks:['edit-armor-sets-for-edc-and-big-rave-nights','edit-cyberpunk-and-sci-fi-armor'],
+    looks:{
+      'edit-desert-warrior-looks-for-dusty-festivals':{
+        displayHeading:'Desert Warrior Festival Looks',
+        displayBody:'Gold shoulders and bracers catch the afternoon light at an open-air rave. Pair them with loose trousers, or choose a segmented armor skirt for a fuller warrior silhouette.',
+      },
+      'edit-harnesses-to-layer-or-to-start-small':{
+        displayHeading:'Men’s Rave Harnesses',
+        displayBody:'A black chest harness lets a mesh tank show through the straps. Wear it on bare skin for a club night or choose a matching choker and leg garters for a Pride festival.',
+      },
+    },
+  },
+  'edc-outfits':{
+    // Keep the existing central photograph when changing the first catalog row.
+    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+    hiddenLooks:['edit-bodysuits-and-harness-layers','edit-matching-outfits-for-couples-and-guys'],
+    looks:{
+      'edit-holographic-sets-that-catch-the-lights':{lowerPortraitOffsetX:-11},
+      'edit-gold-and-silver-sets-for-a-glam-look':{lowerPortraitOffsetX:-15},
+    },
+  },
+  'costume-masks':{
+    intro:'Sculpted animal masks and angular warrior facepieces are made for festival stages and masquerade balls. Many are styled with a matching corset, skirt or armor. Each listing shows which pieces you can order.',
+    portrait:{productId:MASK_PRODUCTS.bunnyPortrait,position:'50% 18%'},
+    hiddenLooks:['edit-mirror-bunny-masks','edit-futuristic-masks-for-carnival-and-parties'],
+    looks:{
+      'edit-gold-cat-and-bunny-masks':{
+        displayHeading:'Animal Masquerade Masks',
+        displayBody:'Tall mirrored rabbit ears and a sculpted gold cat mask frame the face. Wear them with a fitted corset or matching top for a masquerade ball or festival set.',
+        image:{productId:MASK_PRODUCTS.goldCat,position:'50% clamp(7px, 0.75vw, 12px)'},
+        hover:{productId:MASK_PRODUCTS.goldBunny,position:'50% clamp(7px, 0.75vw, 12px)'},
+        lowerImage:{productId:MASK_PRODUCTS.goldCat,position:'76% 14%',zoom:1.13},
+        lowerPortraitOffsetX:-11,
+        featuredProductIds:[MASK_PRODUCTS.brokenMirrorBunny,MASK_PRODUCTS.goldBunny],
+      },
+      'edit-warrior-masks-for-desert-festivals':{
+        displayHeading:'Cyberpunk Warrior Masks',
+        displayBody:'Angular face armor, a black hood and red-lens goggles give these looks their sci-fi character. Find a mask to wear with layered shoulders or a matching skirt and top.',
+        image:{productId:MASK_PRODUCTS.whiteWarrior,position:'50% 12%'},
+        hover:{productId:MASK_PRODUCTS.blackWarrior,position:'50% 12%'},
+        lowerImage:{productId:MASK_PRODUCTS.whiteWarrior,position:'87% 12%',zoom:1.25},
+        lowerPortraitOffsetX:-17,
+        featuredProductIds:[MASK_PRODUCTS.blackWarrior,MASK_PRODUCTS.goldGoggles],
+      },
+    },
+  },
+  'costume-headpieces':{
+    intro:'Our costume headpieces include horns, showgirl headdresses, fantasy crowns and carnival masks. Most are designed with a matching bodysuit, top or skirt, and each product page shows whether the headpiece can be ordered on its own. Each piece is made to order.',
+    portrait:{productId:'50c370fb-3f41-4e49-8e3b-cbc5e1dd478b',position:'50% 12%'}, // Bodysuit Halloween Costume for Women
+    hiddenChips:['glam','mirror'],
+    looks:{
+      'edit-horned-headpieces':{
+        image:{productId:'a74a2415-92a4-488c-b4d2-7bdeb601a0c4',which:'secondary',position:'50% 11%'},
+        hover:{
+          productId:'83ea907b-a523-47cf-834f-5a1b16b80339',
+          // Fifth photo of Black Leather Horns Headpiece Cosplay Set with Spine.
+          galleryUrl:'https://i.etsystatic.com/54033853/r/il/3b8d26/6650798145/il_fullxfull.6650798145_gkpw.jpg',
+          position:'-8% 0%',zoom:1.75,
+        },
+        lowerImage:{productId:'a3aa7148-889a-42de-9d2d-2e0fca631ed4',position:'82% 8%',zoom:1.09},
+        lowerPortraitOffsetX:-9,
+      },
+      'edit-fantasy-and-sci-fi-characters':{
+        displayHeading:'Fantasy Crowns & Sci-Fi Headpieces',
+        displayBody:'Pointed crowns frame a dark fantasy look. Holographic headpieces sweep back from the temples like wings for a sci-fi stage or cosplay outfit.',
+        image:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'50% 13%'},
+        lowerImage:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'65% 28%',zoom:1.08},
+        lowerPortraitOffsetX:-9,
+      },
+      'edit-bunny-and-cat-looks':{
+        displayHeading:'Carnival & Masquerade Masks',
+        displayBody:'Gold cat masks, mirrored bunny ears and sculpted silver masks frame the face for a parade or masquerade ball. Explore them with matching bodysuits, tops and skirts.',
+        hover:{productId:'c7b07eb1-d003-471b-a3f9-40b1c98edc19',position:'55% 0%',zoom:1.24},
+        lowerImage:{productId:'72d8461a-1f64-40eb-b3f7-959a19a0c8fa',position:'79% 26%',zoom:1.08},
+        lowerPortraitOffsetX:-9,
+        featuredProductIds:[
+          'c9ec5047-d7ca-4a97-9247-8d3fb56a3953', // Gold Bunny Costume
+          'c7b07eb1-d003-471b-a3f9-40b1c98edc19', // Gold Cat Costume for Women
+        ],
+      },
+    },
+  },
   'mens-chest-harnesses':{
     // Waist-up, harness clearly on the body (owner: no full-length jeans shot).
     portrait:{productId:'88d4332c-95bc-4859-a31e-33d6ee89fb4d',position:'50% 10%',zoom:1.08},
@@ -36,8 +128,11 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     },
   },
   'rave-outfits':{
-    // Exact previously owner-approved native gallery portrait from #308.
-    portrait:{productId:'f972aed2-6061-4973-8b20-8e1d2c362d77',position:'50% 18%'},
+    portrait:{
+      src:'/editorial/rave-looks/silver-braid-hero-v1.webp',
+      alt:'Rave outfit with sculpted silver shoulders, mirrored sunglasses and a long black braid',
+      position:'50% 100%',cutout:true,backlight:'blue-violet',
+    },
   },
   'rave-tops':{
     hiddenChips:['bra tops','top only'],

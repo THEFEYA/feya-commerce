@@ -41,7 +41,7 @@ test('collection layout D: tiles beside the title, edit copy below the catalog, 
   const guideAfter=page.search(/[{:]hasEditTiles&&editEntries\.length\?<section/);
   const shoulderLooks=page.indexOf('<ShoulderArmorLooks ');
   const guideBefore=page.indexOf('{!hasEditTiles&&editEntries.length?<section');
-  const related=page.indexOf('data-testid="collection-related-links"');
+  const related=page.indexOf('<CollectionRelatedLinks ');
   assert.ok(tiles>0&&tiles<snapshot,'edit tiles render in the hero, before the catalog');
   assert.doesNotMatch(page,/filterLayout/);
   assert.doesNotMatch(page,/ORDER_FACTS|How ordering works/);

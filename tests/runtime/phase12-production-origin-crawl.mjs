@@ -1,31 +1,30 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve4, resolve6, resolveCname } from 'node:dns/promises';
+import {isArchivedCollectionPath} from '../../config/collectionArchive.ts';
+import {buildProductionOriginCrawlPlan} from './production-origin-crawl-plan.mjs';
 
-const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v15-production-crawl.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v23-production-crawl.json',import.meta.url),'utf8'));
 const releaseActive=manifest.release.status==='ACTIVE'&&Number(manifest.release.activeReleaseCount)===1;
 const origin=new URL(manifest.release.targetOrigin).origin;
 // Next.js 16.3.8 only switches to blocking metadata for its htmlLimitedBots
 // matcher. Google-InspectionTool is the Search Console crawler and is explicitly
 // covered by that matcher; bare "Googlebot" is not in the current default regex.
 const seoCrawlerUserAgent='Mozilla/5.0 (compatible; Google-InspectionTool/1.0)';
-const productNoindexSampleCount=Math.min(24,manifest.productNoindexPaths.length);
-const productNoindexSamplePaths=Array.from(
-  new Set(Array.from({length:productNoindexSampleCount},(_,index)=>{
-    if(productNoindexSampleCount<=1)return manifest.productNoindexPaths[0];
-    const position=Math.round(index*(manifest.productNoindexPaths.length-1)/(productNoindexSampleCount-1));
-    return manifest.productNoindexPaths[position];
-  }))
-).filter(Boolean);
+const plan=buildProductionOriginCrawlPlan(manifest,process.env.GITHUB_EVENT_NAME);
+const productNoindexSamplePaths=plan.productNoindexSamplePaths;
 const result={
   contract:'phase12_production_origin_crawl_evidence_v3',
   releaseMode:releaseActive?'ACTIVE':'PRE_ACTIVATION',
   startedAt:new Date().toISOString(),
   release:manifest.release,
   origin,
+  crawlScope:plan.scope,
+  indexCoverage:{manifestExpected:manifest.indexCandidates.length,httpSampleExpected:plan.indexCandidates.length,samplePaths:plan.indexCandidates,untested:manifest.indexCandidates.length-plan.indexCandidates.length},
   dns:{},
   originChecks:[],
   indexCandidates:[],
   retiredRedirects:[],
+  archivedRedirects:[],
   productNoindex:{
     manifestExpected:manifest.productNoindexPaths.length,
     httpSampleExpected:productNoindexSamplePaths.length,
@@ -86,7 +85,7 @@ function hasNoindex(signals,headers){
 }
 async function fetchHead(path,{redirect='manual',timeoutMs=20000,maxBytes=1572864}={}){
   let lastError;
-  for(let attempt=1;attempt<=3;attempt++){
+  for(let attempt=1;attempt<=plan.maxAttempts;attempt++){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),timeoutMs);
     try{
@@ -126,14 +125,14 @@ async function fetchHead(path,{redirect='manual',timeoutMs=20000,maxBytes=157286
     }catch(error){
       clearTimeout(timer);
       lastError=error;
-      if(attempt<3)await new Promise(r=>setTimeout(r,500*attempt));
+      if(attempt<plan.maxAttempts)await new Promise(r=>setTimeout(r,500*attempt));
     }
   }
   throw lastError;
 }
 async function fetchText(path,{redirect='manual',timeoutMs=20000}={}){
   let lastError;
-  for(let attempt=1;attempt<=3;attempt++){
+  for(let attempt=1;attempt<=plan.maxAttempts;attempt++){
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),timeoutMs);
     try{
@@ -151,7 +150,7 @@ async function fetchText(path,{redirect='manual',timeoutMs=20000}={}){
     }catch(error){
       clearTimeout(timer);
       lastError=error;
-      if(attempt<3)await new Promise(r=>setTimeout(r,500*attempt));
+      if(attempt<plan.maxAttempts)await new Promise(r=>setTimeout(r,500*attempt));
     }
   }
   throw lastError;
@@ -179,6 +178,14 @@ async function checkNoindexPath(path,{canonical=true,allow404=false}={}){
 
 async function checkIndexPath(path){
   const response=await fetchHead(path);
+  // PRs crawl the currently deployed main. Until the withdrawal ships it must
+  // still pass the original index/canonical and sitemap contracts together.
+  if(isArchivedCollectionPath(path)&&(response.status!==200||process.env.GITHUB_EVENT_NAME!=='pull_request')){
+    const location=response.headers.get('location');
+    const destination=location?normalizeUrl(new URL(location,origin).toString()):null;
+    const pass=response.status===307&&destination===normalizeUrl('/collections');
+    return{path,status:response.status,archived:true,destination,pass};
+  }
   const signals=headSignals(response.html);
   const expected=normalizeUrl(path);
   const entry={
@@ -268,11 +275,16 @@ if(!canonicalOriginReady){
   result.deepCrawlSkipReason='K02 canonical production origin is not serving the Phase 12 storefront; K14 remains blocked.';
 }else{
 const indexCandidateEntries=await mapLimit(
-  manifest.indexCandidates,
-  6,
+  plan.indexCandidates,
+  plan.indexConcurrency,
   async path=>releaseActive?checkIndexPath(path):checkNoindexPath(path)
 );
 for(const entry of indexCandidateEntries){
+  if(entry.archived){
+    result.archivedRedirects.push(entry);
+    if(!entry.pass)fail('Archived collection must redirect temporarily to the collections directory',entry);
+    continue;
+  }
   result.indexCandidates.push(entry);
   if(!entry.pass)fail(
     entry.error
@@ -303,7 +315,7 @@ for(const item of manifest.retiredRedirects){
  // so the v13 manifest lists no product noindex dependencies. For a manifest that does
  // (e.g. historical v12), HTTP verifies a deterministic cross-catalog sample through the
  // one shared PDP route instead of re-rendering the same contract hundreds of times.
-const productEntries=await mapLimit(productNoindexSamplePaths,8,async path=>checkNoindexPath(path));
+const productEntries=await mapLimit(productNoindexSamplePaths,plan.productNoindexConcurrency,async path=>checkNoindexPath(path));
 for(const entry of productEntries){
   result.productNoindex.checked++;
   result.productNoindex.observations.push({
@@ -371,7 +383,8 @@ try{
   const response=await fetchText('/sitemap.xml');
   const urlCount=(response.text.match(/<url(?:\s|>)/gi)||[]).length;
   const locs=[...response.text.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(match=>normalizeUrl(match[1]));
-  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).sort();
+  const withdrawn=new Set(result.archivedRedirects.filter(entry=>entry.pass).map(entry=>normalizeUrl(entry.path)));
+  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).filter(url=>!withdrawn.has(url)).sort();
   const actualLocs=[...locs].sort();
   const exactActiveCorpus=actualLocs.length===expectedLocs.length
     && actualLocs.every((value,index)=>value===expectedLocs[index]);
@@ -383,7 +396,7 @@ try{
     body:response.text.slice(0,4000),
     pass:response.status===200
       && (releaseActive
-        ?urlCount===manifest.indexCandidates.length&&exactActiveCorpus
+        ?urlCount===expectedLocs.length&&exactActiveCorpus
         :urlCount===0)
   };
   result.sitemap=entry;
@@ -398,6 +411,11 @@ result.summary={
   passed:result.errors.length===0,
   releaseMode:releaseActive?'ACTIVE':'PRE_ACTIVATION',
   errorCount:result.errors.length,
+  crawlScope:plan.scope,
+  indexCandidatesManifestExpected:manifest.indexCandidates.length,
+  indexCandidatesHttpSampleExpected:plan.indexCandidates.length,
+  indexCandidatesUntested:manifest.indexCandidates.length-result.indexCandidates.length-result.archivedRedirects.length,
+  archivedRedirectsPassed:result.archivedRedirects.filter(entry=>entry.pass).length,
   indexCandidatesChecked:result.indexCandidates.length,
   indexCandidatesPassed:result.indexCandidates.filter(x=>x.pass).length,
   productNoindexManifestExpected:result.productNoindex.manifestExpected,

@@ -6,6 +6,8 @@ import {notFound} from 'next/navigation';
 import {ArrowUpRight,ClipboardCheck,LayoutGrid,PackageSearch,ShieldCheck} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
+import {SEARCH_OWNER_ROUTES} from '@/config/searchOwnerRoutes';
+import {ARCHIVED_COLLECTIONS} from '@/config/collectionArchive';
 
 /** Preview deployment review directory, never a live duplicate catalog or
  * public marketing route. The existing Search Release remains authoritative. */
@@ -15,34 +17,31 @@ export const metadata:Metadata={
   robots:{index:false,follow:false,nocache:true,noarchive:true},
 };
 
-// Owner 2026-12-03: preserve ten individually accepted visuals; eight
-// existing template collections remain queued for further visual refinement.
-const commercial=[
+const approved=[
   ['Shoulder Armor','/collections/shoulder-armor','Дизайн согласован'],
-  ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Дизайн согласован'],
+  ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Согласованы четыре подборки и обновлённый баннер'],
   ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
-  ['Costume Bodysuits','/collections/bodysuits','Дизайн согласован'],
-  ['Stage & Performance','/collections/performance-costumes','Дизайн согласован'],
-  ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Дизайн согласован; визуальная коллекция, SEO HOLD'],
-  ['Rave Outfits','/collections/rave-outfits','Дизайн согласован'],
+  ['Stage & Performance','/collections/performance-costumes','Страница полностью одобрена 4 декабря 2026 года'],
+  ['Rave Outfits','/collections/rave-outfits','Согласовано с обновлённым баннером в сине-фиолетовом свете'],
   ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
   ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
+  ['Burning Man Outfits','/collections/burning-man-outfits','Дизайн согласован'],
+  ['Festival Skirts','/collections/festival-skirts','Страница полностью одобрена 4 декабря 2026 года'],
+  ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
+  ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
+  ['Carnival Costumes','/collections/carnival-costumes','Дизайн согласован'],
+  ['EDC Outfits','/collections/edc-outfits','Дизайн согласован'],
+  ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дизайн согласован'],
+  ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Согласованы обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
+  ['Cosplay Costumes','/collections/cosplay-costumes','Страница полностью одобрена 4 декабря 2026 года'],
+  ['Costume Bodysuits','/collections/bodysuits','Страница полностью одобрена 4 декабря 2026 года'],
 ] as const;
-const visualReview=[
-  ['Burning Man Outfits','/collections/burning-man-outfits','Дополнительная визуальная доработка'],
-  ['Festival Skirts','/collections/festival-skirts','Дополнительная визуальная доработка'],
-  ['Costume Headpieces','/collections/costume-headpieces','Дополнительная визуальная доработка'],
-  ['Costume Masks','/collections/costume-masks','Дополнительная визуальная доработка'],
-  ['Costume Belts','/collections/costume-belts','Дополнительная визуальная доработка'],
-  ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дополнительная визуальная доработка'],
-  ['EDC Outfits','/collections/edc-outfits','Дополнительная визуальная доработка'],
-  ['Carnival Costumes','/collections/carnival-costumes','Дополнительная визуальная доработка'],
-] as const;
-// These seventeen URLs already exist on the live domain; this does not assert
-// that the approved preview visuals have shipped. Go-Go is deliberately not
-// listed as a previously published production landing.
-const liveCollections=[...commercial.filter(item=>item[1]!=='/collections/go-go-dancer-outfits'),...visualReview].map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
+const visualReview=[] as const;
+// Only the existing published collection routes have a live comparison.
+const liveCollections=[...approved,...visualReview]
+  .filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))
+  .map(([name,href])=>[name,href,'Действующая версия сайта'] as const);
 const hubReview=[
   ['Events & Performance','/events-performance','Будущий редизайн тематического раздела'],
   ['Style','/style','Будущий редизайн обзора стилей'],
@@ -101,16 +100,25 @@ export default function OwnerSiteReviewPage(){
       <div className="mt-12">
         <div className="mb-5 flex items-center gap-3">
           <LayoutGrid size={22} className="text-[#d4b26a]" aria-hidden="true"/>
-          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">10 согласованных коллекций</h2>
+          <div><h2 className="text-[25px] font-medium text-[#f7f3ec]">{approved.length} согласованных коллекций</h2>
             <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущая сборка Preview; сохраняем утверждённый дизайн.</p></div>
         </div>
-        <Links data={commercial}/>
+        <p className="mb-5 text-sm"><Link href="/home-design-preview#home-collection-heading" className="text-[#e8ca87] underline underline-offset-4">Утверждённая карусель на главной</Link></p>
+        <Links data={approved}/>
       </div>
 
-      <div className="mt-14">
-        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">8 коллекций — дополнительная визуальная доработка</h2>
+      {visualReview.length>0&&<div className="mt-14">
+        <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">Коллекции на визуальную доработку ({visualReview.length})</h2>
         <Links data={visualReview}/>
-      </div>
+      </div>}
+
+      {ARCHIVED_COLLECTIONS.length>0&&<div className="mt-14">
+        <h2 className="mb-4 text-[25px] font-medium text-[#f7f3ec]">Архив коллекций ({ARCHIVED_COLLECTIONS.length})</h2>
+        {ARCHIVED_COLLECTIONS.map(collection=><div key={collection.path} className="max-w-3xl">
+          <h3 className="text-[16px] text-[#f7f3ec]">{collection.title}</h3>
+          <p className="mt-1 text-[13px] leading-6 text-[var(--bone-dim)]">{collection.reason} {collection.reopenWhen}</p>
+        </div>)}
+      </div>}
 
       <div className="mt-14">
         <h2 className="mb-5 text-[25px] font-medium text-[#f7f3ec]">3 обзорных раздела — будущий редизайн</h2>
@@ -118,7 +126,7 @@ export default function OwnerSiteReviewPage(){
       </div>
 
       <div className="mt-14">
-        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production — 17 ранее опубликованных адресов</h2>
+        <h2 className="mb-2 text-[25px] font-medium text-[#f7f3ec]">Сравнить с Production ({liveCollections.length})</h2>
         <p className="mb-5 text-[13px] leading-6 text-[var(--bone-dim)]">Открывается текущий thefeya.com, а не утверждённая Preview-версия.</p>
         <Links data={liveCollections} live/>
       </div>

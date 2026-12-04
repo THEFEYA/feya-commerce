@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {ChevronDown} from 'lucide-react';
 
 /** Component-first buyer guidance grounded in approved sellable Product DNA,
@@ -37,7 +38,7 @@ export function OwnerShopSeoText(){
           <div>
             <h3 className="mb-2 text-[17px] font-medium text-[#f7f3ec]">Skirts, bodysuits and waist details</h3>
             <p>
-              Build from <Link href="/shop?piece=Skirt" className={anchor}>costume skirts</Link> and other separates, or choose a <Link href="/collections/bodysuits" className={anchor}>costume bodysuit</Link> as a single-piece starting point. Our <Link href="/collections/festival-skirts" className={anchor}>festival skirts</Link> offer another route to a layered look; <Link href="/collections/costume-belts" className={anchor}>costume belts</Link> can provide a finishing detail. A photograph may show a full styled outfit, so always check what the selected option actually includes.
+              Build from <Link href="/shop?piece=Skirt" className={anchor}>costume skirts</Link> and other separates, or choose a <Link href="/collections/bodysuits" className={anchor}>costume bodysuit</Link> as a single-piece starting point. Our <Link href="/collections/festival-skirts" className={anchor}>festival skirts</Link> offer another route to a layered look; {isArchivedCollectionPath('/collections/costume-belts')?'costume belts':<Link href="/collections/costume-belts" className={anchor}>costume belts</Link>} can provide a finishing detail. A photograph may show a full styled outfit, so always check what the selected option actually includes.
             </p>
           </div>
           <div>
