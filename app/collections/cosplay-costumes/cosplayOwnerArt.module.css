@@ -50,3 +50,15 @@
 .scope :global([data-testid="editorial-faq"] > div:first-child) {
   margin-bottom:clamp(14px,1.25vw,18px);
 }
+@media (max-width:649px) {
+  .scope :global(nav[data-testid="collection-related-links"]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:2px 12px;
+  }
+  .scope :global(nav[data-testid="collection-related-links"] > a) {
+    min-height:36px;
+    letter-spacing:.075em;
+    line-height:1.35;
+  }
+}
