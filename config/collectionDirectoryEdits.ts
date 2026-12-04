@@ -19,7 +19,7 @@ type DirectoryArt = Omit<DirectoryCollection, 'slug' | 'href' | 'label'>;
 const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   "festival-outfits": {
     description: "Gold fringe, holographic sets and desert armor, with matching looks for two.",
-    hero: "https://i.etsystatic.com/54033853/r/il/f45b8c/8067515012/il_fullxfull.8067515012_rimi.jpg",
+    hero: "/editorial/collections-directory/festival-sun-crown.webp",
     alt: "A gold fringe top and skirt from the Desert Goddess festival costume.",
     position: "50% 20%",
     productIds: [
@@ -105,7 +105,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   },
   "performance-costumes": {
     description: "Showgirl headpieces, dance sets, sci-fi armor and sculptural drag costumes.",
-    hero: "https://i.etsystatic.com/54033853/r/il/91be0d/6570762992/il_fullxfull.6570762992_qrjs.jpg",
+    hero: "/editorial/collections-directory/silver-stage-set.webp",
     alt: "Silver stage costume with a mask, sculpted top and skirt.",
     position: "50% 20%",
     productIds: [
@@ -142,7 +142,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   },
   "go-go-dancer-outfits": {
     description: "Dance bodysuits, skirt sets and futuristic looks for women and men.",
-    hero: "https://i.etsystatic.com/54033853/r/il/fb7e7b/7355470341/il_fullxfull.7355470341_6y5c.jpg",
+    hero: "/editorial/collections-directory/silver-go-go-set.webp",
     alt: "Dancer in silver pointed shoulders, a sculpted silver top and a ring-linked belt.",
     position: "50% 12%",
     productIds: [
@@ -160,7 +160,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   },
   "carnival-costumes": {
     description: "Feathered crowns, fringed skirts and colorful holographic parade looks.",
-    hero: "/editorial/home-couture/carnival-hero-cutout-v1.webp",
+    hero: "/editorial/collections-directory/gold-carnival-set.webp",
     alt: "Gold carnival costume with reflective strips and a matching handheld mask.",
     position: "50% 100%",
     productIds: [
@@ -302,7 +302,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   },
   "costume-masks": {
     description: "Sculpted animal masks and cyberpunk face pieces for masquerades and performance.",
-    hero: "https://i.etsystatic.com/54033853/r/il/703097/6773599400/il_fullxfull.6773599400_g1mx.jpg",
+    hero: "/editorial/collections-directory/mirror-bunny.webp",
     alt: "Sculpted mirrored rabbit mask and matching costume.",
     position: "50% 18%",
     productIds: [
@@ -318,7 +318,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
   },
   "costume-headpieces": {
     description: "Tall horns, showgirl headdresses and pointed crowns for fantasy and sci-fi looks.",
-    hero: "https://i.etsystatic.com/54033853/r/il/9ad190/6297355058/il_fullxfull.6297355058_pnz8.jpg",
+    hero: "/editorial/collections-directory/black-crown.webp",
     alt: "A pointed black crown worn with a dark fantasy costume.",
     position: "50% 12%",
     productIds: [

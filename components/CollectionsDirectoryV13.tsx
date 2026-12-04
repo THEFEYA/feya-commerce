@@ -68,7 +68,8 @@ function CollectionPanel({collection, wide, first}: {
     <div className={styles.story}>
       <Link href={href} prefetch={false} aria-hidden="true" tabIndex={-1} className={styles.portrait}>
         <Image src={hero} alt={alt} fill loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined}
-          sizes="(max-width: 599px) 41vw, (max-width: 1159px) 24vw, 17vw" style={{objectPosition:position}}/>
+          sizes="(max-width: 599px) max(270px, 52vw), (max-width: 1159px) max(360px, 32vw), max(390px, 23vw)"
+          style={{objectPosition:position}}/>
       </Link>
       <div className={styles.copy}>
         <h3 id={`edit-${slug}`}><Link href={href} prefetch={false}>{label}</Link></h3>
@@ -90,28 +91,86 @@ function CollectionPanel({collection, wide, first}: {
 
 function DirectoryGroups() {
   return DIRECTORY_SECTIONS.map((section, index) => <section key={section.id} id={section.id} className={styles.section} aria-labelledby={`section-${section.id}`}>
-    <h2 id={`section-${section.id}`} className={styles.sectionTitle}>{section.label}</h2>
-    <div className={styles.grid}>{section.collections.map((collection, i) =>
-      <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={index === 0 && i === 0}/>
-    )}</div>
+    <div className="container-feya">
+      <h2 id={`section-${section.id}`} className={styles.sectionTitle}>{section.label}</h2>
+      <div className={styles.grid}>{section.collections.map((collection, i) =>
+        <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={index === 0 && i === 0}/>
+      )}</div>
+    </div>
   </section>);
+}
+
+const ribbonPortraits = [
+  {src: '/editorial/collections-directory/festival-sun-crown.webp', position: '50% 4%'},
+  {src: '/editorial/collections-directory/mirror-bunny.webp', position: '50% 8%'},
+  {src: '/editorial/collections-directory/black-crown.webp', position: '50% 5%'},
+];
+
+function CollectionIntro() {
+  return <>
+    <header className={styles.intro}>
+      <div className={styles.ribbon} aria-hidden="true">
+        {ribbonPortraits.map(portrait => <span className={styles.ribbonPhoto} key={portrait.src}>
+          <Image src={portrait.src} alt="" fill loading="eager"
+            sizes="(max-width: 599px) 36vw, max(240px, 24vw)" style={{objectPosition:portrait.position}}/>
+        </span>)}
+      </div>
+      <div className={`container-feya ${styles.introInner}`}>
+        <div className={styles.introText}>
+          <h1>All Collections</h1>
+          <p>Choose a look for your event, or start with a single piece.</p>
+        </div>
+      </div>
+    </header>
+    <div className="container-feya">
+      <div className={styles.directoryNav}>
+        <nav className={styles.index} aria-label="Collection families">
+          {DIRECTORY_SECTIONS.map(section => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}
+        </nav>
+        <Link href="/shop" prefetch={false} className={styles.shopAll}>Shop all pieces <ArrowRight size={15} aria-hidden="true"/></Link>
+      </div>
+    </div>
+  </>;
+}
+
+const questionColumns = [
+  [
+    {question: 'Which collection fits my event?', answer: <>Start with <a href="#festivals">Festivals &amp; Rave</a> for a dance weekend, <a href="#stage">Stage &amp; Carnival</a> for a show or parade, or <a href="#fantasy">Fantasy &amp; Sci-Fi</a> for cosplay. Looking for a single finishing touch? Head to <a href="#pieces">Costume Pieces</a>.</>},
+    {question: 'Which pieces work for dancing?', answer: <>Start with <Link href="/collections/go-go-dancer-outfits" prefetch={false}>Go-Go Dancer Outfits</Link>. If your choreography includes overhead arm movements, look closely at the shoulders. For turns and floorwork, compare skirt lengths and any trailing details.</>},
+    {question: 'Where can we find matching outfits?', answer: <>Open Festival Outfits and choose <Link href="/collections/festival-outfits?audience=Couples#catalog" prefetch={false}>Matching Festival Looks</Link>. You’ll find coordinated looks for two, including gold and silver pieces with different silhouettes.</>},
+    {question: 'Can I see every piece in one color?', answer: <>Choose a color to narrow the collection you’re browsing. To find, for example, a silver skirt, top and headpiece across the whole store, open <Link href="/shop?color=Silver" prefetch={false}>Shop all with Silver selected</Link>.</>},
+  ],
+  [
+    {question: 'What’s included in the look?', answer: <>Check the pieces listed for the option you select. A mask or headpiece worn in the photo may be sold separately.</>},
+    {question: 'How do I choose my size?', answer: <>Start with the size options on the piece you like. Our <Link href="/size-guide" prefetch={false}>size guide</Link> shows where to measure. If you’re between sizes, send the <Link href="/contact" prefetch={false}>studio</Link> your measurements and the product link so we can help with that design.</>},
+    {question: 'What is the armor made of?', answer: <>Depending on the design, we use mirror acrylic or metallic vegan leather. The product description tells you which materials give your chosen piece its shape and finish.</>},
+    {question: 'Can my outfit arrive before my show?', answer: <>Making a piece typically takes 3–5 business days, plus <Link href="/shipping" prefetch={false}>shipping</Link>. Send us the product link, your destination and your show date <Link href="/contact" prefetch={false}>before ordering</Link> so we can check the timing for you.</>},
+  ],
+];
+
+function CollectionQuestions() {
+  return <section id="questions" aria-labelledby="collections-questions-title" className={styles.questions}>
+    <div className="container-feya">
+      <h2 id="collections-questions-title">Questions about the collections</h2>
+      <div className={styles.questionGrid}>
+        {questionColumns.map(column => <div key={column[0].question} className={styles.questionColumn}>
+          {column.map(({question, answer}, index) => <details className={styles.question} key={question} open={index === 0}>
+            <summary>{question}<span aria-hidden="true" className={styles.indicator}/></summary>
+            <p>{answer}</p>
+          </details>)}
+        </div>)}
+      </div>
+    </div>
+  </section>;
 }
 
 export function CollectionsDirectoryV13() {
   return <main className={`visual-commerce-shell relative min-h-screen ${styles.directory}`}>
     <Suspense fallback={null}><Header/></Suspense>
-    <div className={`container-feya ${styles.content}`}>
-      <header className={styles.intro}>
-        <div>
-          <h1>All Collections</h1>
-          <p>Explore curated TheFEYA looks for festivals, the stage and beyond. Browse a whole collection or go straight to a piece.</p>
-        </div>
-        <Link href="/shop" prefetch={false} className={styles.shopAll}>Shop all pieces <ArrowRight size={15} aria-hidden="true"/></Link>
-      </header>
-      <nav className={styles.index} aria-label="Collection families">
-        {DIRECTORY_SECTIONS.map(section => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}
-      </nav>
+    <div className={styles.content}>
+      <CollectionIntro/>
       <DirectoryGroups/>
+      <CollectionQuestions/>
     </div>
     <Footer/>
   </main>;
