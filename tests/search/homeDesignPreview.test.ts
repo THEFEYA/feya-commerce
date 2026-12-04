@@ -131,14 +131,18 @@ test('depth appearance is symmetric, continuous and strongest in the center',()=
  }
 });
 
-test('approved V7 orbit is lowered as one layout unit without rescaling its geometry',()=>{
+test('collection heading and carousel move together while the hero keeps its framing and the family strip sits closer',()=>{
  const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
- assert.match(css,/^\.stage\{--home-collection-drop:clamp\(24px,2\.5vw,40px\);/m);
- assert.match(css,/^\.atmosphere\{[^}]*height:calc\(100% - var\(--home-collection-drop\)\)/m);
+ assert.match(css,/^\.stage\{--home-collection-drop:clamp\(24px,2\.5vw,40px\);--collection-menu-gap:clamp\(18px,2\.25vw,32px\);/m);
+ assert.match(css,/^\.collectionSection\{[^}]*padding:var\(--collection-menu-gap\) clamp\(26px,4vw,76px\) 10px/m);
+ assert.match(css,/^\.atmosphere\{[^}]*height:calc\(100% - var\(--home-collection-drop\) - var\(--collection-menu-gap\)\)/m);
+ assert.match(css,/^\.heroPortrait\{[^}]*bottom:var\(--collection-menu-gap\)/m);
  assert.match(css,/^\.arc\{[^}]*margin-top:var\(--home-collection-drop\);height:clamp\(285px,22vw,400px\)/m);
- assert.match(css,/^ \.stage\{--home-collection-drop:0px;/m);
+ assert.match(css,/^ \.stage\{--home-collection-drop:0px;--collection-menu-gap:10px;/m);
+ assert.match(css,/^ \.collectionSection\{padding:var\(--collection-menu-gap\) 12px 6px\}/m);
  assert.match(css,/^ \.arc\{height:clamp\(300px,89vw,390px\);margin-top:10px;/m);
- assert.match(css,/^\.familyStripSection\{[^}]*padding-top:18px!important/m);
+ assert.match(css,/^\.familyStripSection\{[^}]*padding-top:0!important/m);
+ assert.match(css,/^ \.familyStripSection\{padding-top:10px!important\}/m);
 });
 
 test('Cyberpunk uses independent approved alpha artwork on its own two-tone studio background',()=>{
