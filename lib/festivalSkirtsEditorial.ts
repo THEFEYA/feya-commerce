@@ -34,8 +34,18 @@ export const FESTIVAL_SKIRTS_OWNER_PRESETS:Record<string,Partial<ShopFilters>>={
 export const FESTIVAL_SKIRTS_OWNER_ART:CollectionArt={
  hiddenChips:['mirror','glam'],
  looks:{
-  [SILVER]:{displayHeading:'Silver & Metallic Skirts',displayBody:'Silver skirts and matching sets with glossy chrome finishes for festival, rave and stage looks.',image:{productId:IDS.silverArt,position:'50% 68%'},hover:{productId:IDS.silverHover,position:'50% 68%'}},
-  [ARMOR]:{displayHeading:SCULPTURAL_SKIRTS_LABEL,displayBody:'Architectural silhouettes, sculpted shapes, segmented panels and armor-inspired skirts for striking festival and stage looks.',image:{productId:IDS.amazon,position:'50% 64%'},hover:{productId:IDS.amazon,which:'secondary',position:'50% 64%'},lowerImage:{productId:IDS.amazon,position:'50% 32%'}},
+  [SILVER]:{
+    displayHeading:'Silver & Metallic Skirts',displayBody:'Silver skirts and matching sets with glossy chrome finishes for festival, rave and stage looks.',
+    image:{productId:IDS.silverArt,position:'50% 68%'},hover:{productId:IDS.silverHover,position:'50% 68%'},
+    lowerPortraitOffsetX:-6,
+  },
+  'edit-fringe-skirts-that-move':{lowerPortraitOffsetX:-8},
+  'edit-holographic-and-white-skirts':{lowerPortraitOffsetX:-9},
+  [ARMOR]:{
+    displayHeading:SCULPTURAL_SKIRTS_LABEL,displayBody:'Architectural silhouettes, sculpted shapes, segmented panels and armor-inspired skirts for striking festival and stage looks.',
+    image:{productId:IDS.amazon,position:'50% 64%'},hover:{productId:IDS.amazon,which:'secondary',position:'50% 64%'},
+    lowerImage:{productId:IDS.amazon,position:'50% 32%'},lowerPortraitOffsetX:-7,
+  },
  }
 };
 const PICKS:Record<string,readonly string[]>={

@@ -22,14 +22,16 @@ test('Owner curated sculptural skirt selection is route-local, exact, removable,
  assert.throws(()=>catalogPageHref(1,f,'/collections/burning-man-outfits'));
  const both=parseShopNavigation({color:'Silver',page:'2',look:SCULPTURAL_SKIRTS_LOOK},{collectionPath:FESTIVAL_SKIRTS_PATH});assert.ok(both);assert.equal(catalogPageHref(2,both.filters,FESTIVAL_SKIRTS_PATH),FESTIVAL_SKIRTS_PATH+'?color=Silver&page=2&look='+SCULPTURAL_SKIRTS_LOOK);
 });
-test('Festival Skirts keeps both unrelated panels unchanged and exact owner photos and mini cards',()=>{
+test('Festival Skirts shifts only the four lower portraits and keeps the selected photos and cards',()=>{
  assert.match(FESTIVAL_SKIRTS_OWNER_PORTRAIT,/6696170658/);
  assert.deepEqual(FESTIVAL_SKIRTS_OWNER_ART.hiddenChips,['mirror','glam']);
  assert.deepEqual(FESTIVAL_SKIRTS_OWNER_PRESETS['edit-metallic-skirt-and-top-sets'],{color:['Silver']});
  assert.deepEqual(FESTIVAL_SKIRTS_OWNER_PRESETS['edit-holographic-and-white-skirts'],{color:['White','Holographic']});
- assert.equal(FESTIVAL_SKIRTS_OWNER_ART.looks!['edit-fringe-skirts-that-move'],undefined);
- assert.equal(FESTIVAL_SKIRTS_OWNER_ART.looks!['edit-holographic-and-white-skirts'],undefined);
  const art=FESTIVAL_SKIRTS_OWNER_ART.looks!;
+ assert.deepEqual(art['edit-fringe-skirts-that-move'],{lowerPortraitOffsetX:-8});
+ assert.deepEqual(art['edit-holographic-and-white-skirts'],{lowerPortraitOffsetX:-9});
+ assert.equal(art['edit-metallic-skirt-and-top-sets'].lowerPortraitOffsetX,-6);
+ assert.equal(art['edit-armor-skirts'].lowerPortraitOffsetX,-7);
  assert.equal(art['edit-metallic-skirt-and-top-sets'].image?.productId,'657bd6d8-fbe1-4441-abad-f574e3380897');
  assert.equal(art['edit-metallic-skirt-and-top-sets'].hover?.productId,'e247cf0a-cea9-4570-ab68-c8a5505a7845');
  assert.equal(art['edit-armor-skirts'].displayHeading,SCULPTURAL_SKIRTS_LABEL);
