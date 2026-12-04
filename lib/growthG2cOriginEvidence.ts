@@ -9,6 +9,7 @@
  * before attaching a human/GMEL QA decision to a Growth Case.
  */
 import { createHash } from 'node:crypto';
+import {ARCHIVED_COLLECTIONS} from '../config/collectionArchive.ts';
 
 type Row = Record<string,unknown>;
 const ORIGIN = 'https://thefeya.com';
@@ -230,14 +231,31 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
     timestamps.every(t=>t!==null && t>=started-5*60*1000 && t<=finished+20*60*1000);
   if(!timesOk) reasons.push('OBSERVATION_CLOCKS_NOT_COMPARABLE');
 
-  const indexOk=sourceOk &&
-    allMatches(crawl?.indexCandidates,indexPaths,(r,p)=>
+  // Older full observations predate reversible storefront withdrawals. They must
+  // still cover the entire pinned manifest. New receipts must prove every
+  // governed archive redirect and every remaining canonical URL separately.
+  const hasArchiveReceipts=crawl!=null&&'archivedRedirects' in crawl;
+  const archivedPaths=hasArchiveReceipts
+    ?ARCHIVED_COLLECTIONS.map(collection=>collection.path).filter(path=>indexPaths.includes(path))
+    :[];
+  const activePaths=indexPaths.filter(path=>!archivedPaths.includes(path));
+  counts.indexIntent.expected=activePaths.length;
+  const archiveOk=!hasArchiveReceipts||(
+    Array.isArray(crawl?.archivedRedirects)&&
+    allMatches(crawl.archivedRedirects,archivedPaths,r=>
+      r.archived===true && r.pass===true && r.status===307 && r.destination===canonical('/collections'))&&
+    row(crawl?.summary)?.archivedRedirectsPassed===archivedPaths.length
+  );
+  if(!archiveOk) reasons.push('ARCHIVED_COLLECTION_REDIRECT_UNVERIFIED');
+
+  const indexOk=sourceOk && archiveOk &&
+    allMatches(crawl?.indexCandidates,activePaths,(r,p)=>
       r.pass===true && r.status===200 && r.noindex===false &&
       r.canonical===canonical(p) && r.expectedCanonical===canonical(p)) &&
-    row(crawl?.summary)?.indexCandidatesChecked===indexPaths.length &&
-    row(crawl?.summary)?.indexCandidatesPassed===indexPaths.length;
+    row(crawl?.summary)?.indexCandidatesChecked===activePaths.length &&
+    row(crawl?.summary)?.indexCandidatesPassed===activePaths.length;
   if(!indexOk) reasons.push('INDEX_INTENT_HTTP_COVERAGE_MISMATCH');
-  else counts.indexIntent.verified=indexPaths.length;
+  else counts.indexIntent.verified=activePaths.length;
 
   const noindex=row(crawl?.productNoindex);
   const sample=array(noindex?.samplePaths).filter(validPath);
@@ -273,7 +291,7 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
 
   const redirects=array(crawl?.retiredRedirects),utilities=array(crawl?.utilityNoindex),
     filters=array(crawl?.filterNoindex);
-  const siteSupportOk=sourceOk &&
+  const siteSupportOk=sourceOk && archiveOk &&
     redirects.length===2 && redirects.every(x=>row(x)?.pass===true && row(x)?.status===308) &&
     utilities.length===3 && utilities.every(x=>row(x)?.pass===true && row(x)?.noindex===true) &&
     filters.length===1 && filters.every(x=>row(x)?.pass===true && row(x)?.noindex===true) &&
@@ -283,8 +301,8 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
     row(crawl?.robots)?.disallowAdmin===true &&
     row(crawl?.robots)?.disallowInternal===true &&
     row(crawl?.sitemap)?.pass===true &&
-    row(crawl?.sitemap)?.urlCount===indexPaths.length &&
-    exactSet(array(row(crawl?.sitemap)?.locs) as string[],indexPaths.map(p=>canonical(p)!)) &&
+    row(crawl?.sitemap)?.urlCount===activePaths.length &&
+    exactSet(array(row(crawl?.sitemap)?.locs) as string[],activePaths.map(p=>canonical(p)!)) &&
     row(crawl?.summary)?.passed===true &&
     row(crawl?.summary)?.errorCount===0 &&
     array(crawl?.errors).length===0 &&
