@@ -94,6 +94,7 @@ test('festival and bodysuit editorial presets preserve existing collection bound
     const path='/collections/'+c.slug;
     const entries=c.headings.map((heading,i)=>({id:'edit-'+i,heading,body:'approved copy',picks:c.picks[i].map(productId=>({productId,label:productId,slug:productId,imageUrl:null,imageAlt:productId})),imageUrl:null,imageAlt:heading,objectPosition:'50% 25%'} as CollectionEditTile));
     const model=buildCollectionEditorialCanon(c.slug,entries,c.products,path,new Map());assert.ok(model);assert.equal(model.heroTiles.length,4);assert.deepEqual(model.looks.map(l=>l.filterLabels),c.labels);
+    if(c.slug==='bodysuits') assert.deepEqual(model.looks.map(l=>l.lowerPortraitOffsetX),[-12,-7,-8,-6]);
     for(const [i,l] of model.looks.entries()){assert.ok(l.href);assert.equal(model.heroTiles[i].href,l.href);const url=new URL(l.href,'https://thefeya.invalid');assert.equal(url.pathname,path);assert.equal(url.hash,'#catalog');const nav=parseShopNavigation(Object.fromEntries(url.searchParams));assert.ok(nav);const matches=filterShopProducts(c.products,nav.filters);assert.equal(matches.length,2);assert.equal(l.shown.length,2);assert.ok(l.shown.every(product=>matches.includes(product)));}
   }
 });

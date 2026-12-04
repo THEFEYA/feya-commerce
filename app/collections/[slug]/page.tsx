@@ -15,6 +15,7 @@ import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
 import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/CollectionEditorialLooks';
+import {CollectionRelatedLinks} from '@/components/CollectionRelatedLinks';
 import editorialStyles from '@/components/CollectionEditorialCanon.module.css';
 import {buildCollectionEditorialCanon,collectionUsesEditorialCanon} from '@/lib/collectionEditorialCanon';
 import {CollectionTemplateHero,type EditorialHeroTile,type EditorialChip} from '@/components/CollectionTemplateHero';
@@ -51,6 +52,11 @@ import {
 
 type CollectionSearchParams=Record<string,string|string[]|undefined>;
 type PageProps={params:Promise<{slug:string}>;searchParams:Promise<CollectionSearchParams>};
+const editorialFraming: Record<string, string> = {
+  'festival-outfits': editorialStyles.festivalFraming,
+  'cyberpunk-outfits': editorialStyles.cyberpunkFraming,
+  bodysuits: editorialStyles.bodysuitsFraming,
+};
 
 function isCarnivalReview(path:string) {
   return path===CARNIVAL_PATH && (process.env.VERCEL_ENV==='preview' || process.env.NODE_ENV==='development');
@@ -97,7 +103,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
-  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${slug==='festival-outfits'?' '+editorialStyles.festivalFraming:slug==='cyberpunk-outfits'?' '+editorialStyles.cyberpunkFraming:''}`}>
+  if(slug==='shoulder-armor'||collectionUsesEditorialCanon(slug))return <main className={`visual-commerce-shell relative min-h-screen overflow-x-clip${editorialFraming[slug]?' '+editorialFraming[slug]:''}`}>
     <Suspense fallback={null}><Header/></Suspense>
     <Suspense fallback={<section className="container-feya pt-32 pb-16 lg:pt-40" aria-busy="true"><div className="min-h-[45vh]"/></section>}>
       <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
@@ -451,19 +457,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <section className="container-feya pb-3 sm:pb-8 lg:pb-10" style={(compactEditorial||quietLayout)?{paddingBottom:20}:undefined}>
-        <div className="rounded-xl border border-[rgba(216,214,211,.12)] bg-[rgba(255,255,255,.015)] px-4 py-3.5 sm:px-6 sm:py-4 lg:flex lg:items-center lg:gap-8">
-          <div className="eyebrow-gold shrink-0">Explore related collections</div>
-          <nav aria-label="Related collections" data-testid="collection-related-links" className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-0.5 lg:mt-0">
-            {relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces').map((link)=>(
-              <Link key={link.href} href={link.href} className="group inline-flex min-h-[32px] items-center gap-2 text-[11px] uppercase tracking-[0.16em] text-[var(--bone-dim)] transition-colors hover:text-[var(--gold-warm)]">
-                <span aria-hidden="true" className="h-[5px] w-[5px] shrink-0 rounded-full bg-[var(--gold)] opacity-70 transition-opacity group-hover:opacity-100"/>
-                {link.anchor}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </section>
+      <CollectionRelatedLinks compact={compactEditorial||quietLayout} links={relatedLinks.filter(link=>!burningManOwner||link.href!=='/collections/costume-headpieces')}/>
 
       {content.faq.length?(compactShoulder?<ShoulderArmorFaq faq={clarifyShoulderFaq(content.faq)}/>:editorial?<CollectionEditorialFaq faq={content.faq}/>:template?<CollectionTemplateFaq faq={content.faq}/>:<section className={visualFaqPreview
         ? 'container-feya pb-4 lg:pb-6'

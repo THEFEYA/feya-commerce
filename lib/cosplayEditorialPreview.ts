@@ -5,6 +5,12 @@ import {editorialPresetLabels,type EditorialCanonModel,type EditorialLook} from 
 
 export const COSPLAY_PREVIEW_PATH='/collections/cosplay-costumes';
 export const COSPLAY_TITLE='Cosplay Costumes';
+export const COSPLAY_RELATED_LINKS = [
+ {anchor:'Halloween Costumes',href:'/shop?event=Halloween'},
+ {anchor:'Carnival Costumes',href:'/collections/carnival-costumes'},
+ {anchor:'Burning Man Outfits',href:'/collections/burning-man-outfits'},
+ {anchor:'Cyberpunk Outfits',href:'/collections/cyberpunk-outfits'},
+] as const;
 export const COSPLAY_INTRO='Create a character of your own with TheFEYA’s original cosplay costumes. Discover dark fantasy, glamorous gold designs, futuristic silhouettes and creature-inspired looks. Start with an existing design, then explore available sizes, colours and matching pieces. We can discuss individual adjustments to the design, rather than recreating another character or making an entirely new costume from a supplied sketch. The selected configuration determines the included items.';
 export const COSPLAY_FAQ=[
  {q:'Do you make replicas of existing characters?',a:'Our collection features original TheFEYA designs. Choose from our existing costumes and accessories to build your own character look.'},
@@ -13,13 +19,13 @@ export const COSPLAY_FAQ=[
  {q:'Can I order for a particular event?',a:'Contact us with your event date, destination, chosen design and measurements before ordering so that we can discuss production and delivery options.'},
 ] as const;
 
-type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];artId:string;lowerArtId?:string;lowerPosition?:string;heroPosition?:string};
+type LookSpec={heading:string;tileTitle:string;subtitle:string;body:string;selection:Partial<ShopFilters>;ids:string[];artId:string;lowerArtId?:string;lowerPosition?:string;lowerPortraitOffsetX?:number;heroPosition?:string};
 export const COSPLAY_OWNER_PORTRAIT='/editorial/home-couture/cosplay-owner-cutout-v1.webp';
 const LOOKS:LookSpec[]=[
  {heading:'Dark fantasy costumes',tileTitle:'Dark\nFantasy',subtitle:'GOTHIC HALLOWEEN',body:'Black gothic bodysuits, horned headpieces and witch-inspired silhouettes for dark fantasy performances and Halloween looks.',selection:{color:['Black'],style:['Fantasy','Goth']},artId:'2a39f8ec-b5c3-403c-8f1a-7e10bb0ab829',lowerPosition:'75% 15%',heroPosition:'50% 0%',ids:['340b160f-93e3-4389-866f-df79cc14dea8','5124ce7f-daf1-45f7-bbe2-0f97f17ecaea']},
- {heading:'Golden Fantasy Couture',tileTitle:'Golden\nGlamour',subtitle:'FANTASY COUTURE',body:'Sculptural gold corsets, dramatic headpieces and glamorous fantasy outfits for stage acts and editorial shoots.',selection:{color:['Gold'],style:['Glam','Fantasy']},artId:'641ba42d-8ad9-4178-b0c6-d41c14fc8f66',ids:['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','a767a1c1-65e7-4c0a-bd18-7a92f8ea4986']},
- {heading:'Silver Futuristic Cosplay',tileTitle:'Futuristic\nCosplay',subtitle:'SILVER & SCULPTURAL',body:'Silver sci-fi costumes, sculptural robot armor and futuristic silhouettes for stage shows and original cosplay looks.',selection:{color:['Silver'],style:['Futuristic']},artId:'13300fb8-c39d-476f-9485-75747c4e6599',ids:['3a006050-ab78-4b4d-9964-ed8c9f32e923','7bb70eab-b2f5-4079-96e7-d116484d1466']},
- {heading:'Creature-Inspired Cosplay',tileTitle:'Creature-Inspired\nCosplay',subtitle:'MASKS, WINGS & TAILS',body:'Animal-inspired masks, dramatic wings and sculptural tails for character-led performances and fantasy photoshoots.',selection:{piece:['Mask','Wings','Tail']},artId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',lowerArtId:'cb31d61b-027c-4c47-b7ba-bf16283ada9c',ids:['9d6047ad-406d-4279-a10b-2918e111d587','98600aa8-307b-4165-a8ae-38e347c114bd']},
+ {heading:'Golden Fantasy Couture',lowerPortraitOffsetX:-6,tileTitle:'Golden\nGlamour',subtitle:'FANTASY COUTURE',body:'Sculptural gold corsets, dramatic headpieces and glamorous fantasy outfits for stage acts and editorial shoots.',selection:{color:['Gold'],style:['Glam','Fantasy']},artId:'641ba42d-8ad9-4178-b0c6-d41c14fc8f66',ids:['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','a767a1c1-65e7-4c0a-bd18-7a92f8ea4986']},
+ {heading:'Silver Futuristic Cosplay',lowerPortraitOffsetX:-13,tileTitle:'Futuristic\nCosplay',subtitle:'SILVER & SCULPTURAL',body:'Silver sci-fi costumes, sculptural robot armor and futuristic silhouettes for stage shows and original cosplay looks.',selection:{color:['Silver'],style:['Futuristic']},artId:'13300fb8-c39d-476f-9485-75747c4e6599',ids:['3a006050-ab78-4b4d-9964-ed8c9f32e923','7bb70eab-b2f5-4079-96e7-d116484d1466']},
+ {heading:'Creature-Inspired Cosplay',lowerPortraitOffsetX:-16,tileTitle:'Creature-Inspired\nCosplay',subtitle:'MASKS, WINGS & TAILS',body:'Animal-inspired masks, dramatic wings and sculptural tails for character-led performances and fantasy photoshoots.',selection:{piece:['Mask','Wings','Tail']},artId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',lowerArtId:'cb31d61b-027c-4c47-b7ba-bf16283ada9c',ids:['9d6047ad-406d-4279-a10b-2918e111d587','98600aa8-307b-4165-a8ae-38e347c114bd']},
 ];
 // Reviewed near-duplicate gallery/configuration families: editorial diversity only.
 // The real saved filters still return every existing canonical card without altering Product DNA.
@@ -69,7 +75,7 @@ export function buildCosplayEditorialPreview(allProducts:StorefrontProduct[]):Ed
   const hero=spec.heroPosition?{...heroArt,position:spec.heroPosition,hoverPosition:spec.heroPosition}:heroArt;
   const entry:CollectionEditTile={id:collectionEditAnchor(spec.heading),heading:spec.heading,body:spec.body,imageUrl:art.src,imageAlt:art.alt,objectPosition:collectionEditObjectPosition(spec.heading),picks:shown.map(p=>({productId:p.canonical_product_id,label:p.card_title||p.h1||spec.heading,slug:p.product_slug||p.canonical_product_id,imageUrl:p.primary_image_url||null,imageAlt:p.primary_image_alt||p.card_title||spec.heading}))};
   const href=catalogPageHref(1,filters,COSPLAY_PREVIEW_PATH)+'#catalog';
-  looks.push({entry,tileTitle:spec.tileTitle,subtitle:spec.subtitle,href,filterLabels:['Cosplay',...editorialPresetLabels(filters)],filterKey:href.split('?')[1]?.split('#')[0]||'',matchCount:matches.length,photo:art,heroPhoto:hero,shown});
+  looks.push({entry,tileTitle:spec.tileTitle,subtitle:spec.subtitle,href,filterLabels:['Cosplay',...editorialPresetLabels(filters)],filterKey:href.split('?')[1]?.split('#')[0]||'',matchCount:matches.length,photo:art,lowerPortraitOffsetX:spec.lowerPortraitOffsetX,heroPhoto:hero,shown});
  }
  // The supplied owner original, proportionally encoded as WebP; no generated replacement.
  const heroPhoto={src:COSPLAY_OWNER_PORTRAIT,alt:'Gold horned headpiece, sculptural gold costume and claw gauntlet'};

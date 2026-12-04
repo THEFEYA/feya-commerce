@@ -76,10 +76,10 @@ const CANON:Record<string,CanonConfig>={
   'bodysuits':{
     heroProductId:'65e36680-71ca-44ba-9873-f7c962928642',
     looks:[
-      {heading:'Metallic and armor bodysuits',tileTitle:'Metallic & Armor\nBodysuits',subtitle:'SCULPTURAL LOOKS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f'},
-      {heading:'Holographic bodysuits',tileTitle:'Holographic\nBodysuits',subtitle:'IRIDESCENT LOOKS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'a97ca78f-ed0d-4f17-a18d-8d54efd2679a'},
-      {heading:'Fantasy bodysuits with horns, wings and tails',tileTitle:'Fantasy\nBodysuits',subtitle:'HORNS, WINGS & TAILS',selections:[{style:['Fantasy']}],strictSelection:true,portraitId:'27786636-7021-4809-8e81-7f566a3436ae'},
-      {heading:'Bodysuits for dance and go-go',tileTitle:'Dance & Go-Go\nBodysuits',subtitle:'STAGE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'09f51ad4-6b90-4311-aa5a-54f91cf4b7bf'},
+      {heading:'Metallic and armor bodysuits',lowerPortraitOffsetX:-12,tileTitle:'Metallic & Armor\nBodysuits',subtitle:'SCULPTURAL LOOKS',selections:[{persona:['Warrior']}],strictSelection:true,portraitId:'6739b15c-f2f3-4a26-9e2a-3a0b5a3e2d2f'},
+      {heading:'Holographic bodysuits',lowerPortraitOffsetX:-7,tileTitle:'Holographic\nBodysuits',subtitle:'IRIDESCENT LOOKS',selections:[{color:['Holographic'],colorMode:'available'}],strictSelection:true,portraitId:'a97ca78f-ed0d-4f17-a18d-8d54efd2679a'},
+      {heading:'Fantasy bodysuits with horns, wings and tails',lowerPortraitOffsetX:-8,tileTitle:'Fantasy\nBodysuits',subtitle:'HORNS, WINGS & TAILS',selections:[{style:['Fantasy']}],strictSelection:true,portraitId:'27786636-7021-4809-8e81-7f566a3436ae'},
+      {heading:'Bodysuits for dance and go-go',lowerPortraitOffsetX:-6,tileTitle:'Dance & Go-Go\nBodysuits',subtitle:'STAGE & PERFORMANCE',selections:[{dance:['Go-Go Dancer']}],strictSelection:true,portraitId:'09f51ad4-6b90-4311-aa5a-54f91cf4b7bf'},
     ],
     chips:[
       {label:'Glam',selection:{style:['Glam']}},

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import type {StorefrontProduct} from '../../lib/types.ts';
-import {buildCosplayEditorialPreview,cosplayPreviewProducts,COSPLAY_PREVIEW_PATH} from '../../lib/cosplayEditorialPreview.ts';
+import {buildCosplayEditorialPreview,cosplayPreviewProducts,COSPLAY_PREVIEW_PATH,COSPLAY_RELATED_LINKS} from '../../lib/cosplayEditorialPreview.ts';
 import {defaultShopFilters,filterShopProducts,parseShopNavigation,catalogPageHref} from '../../lib/shopCatalogNavigation.ts';
 
 const p=(id:string,color:string,styles:string[],subtypes:string[],cosplay=true,halloween=false)=>({canonical_product_id:id,card_title:id,primary_image_url:'https://example.com/'+id+'.jpg',secondary_image_url:'https://example.com/'+id+'-2.jpg',photo_color_filter_values:[color],facets:{events:cosplay?['Cosplay',...(halloween?['Halloween']:[])]:[],styles,subtypes}} as unknown as StorefrontProduct);
@@ -21,6 +21,7 @@ test('Cosplay is the existing event scope; four real query presets use AND acros
  const base=cosplayPreviewProducts(products);assert.equal(base.length,19);
  const model=buildCosplayEditorialPreview(products);assert.ok(model);assert.equal(model.heroTiles.length,4);assert.equal(model.looks.length,4);
  assert.deepEqual(model.looks.map(l=>l.matchCount),[4,5,4,4]); // Gold + Glam OR Fantasy includes the explicit Glam-only fixture.
+ assert.deepEqual(model.looks.map(l=>l.lowerPortraitOffsetX),[undefined,-6,-13,-16]);
  assert.deepEqual(model.heroTiles.map(t=>t.title),['Dark\nFantasy','Golden\nGlamour','Futuristic\nCosplay','Creature-Inspired\nCosplay']);
  assert.ok(model.looks[0].filterLabels.includes('Fantasy'));
  assert.ok(model.looks[0].filterLabels.includes('Goth'));
@@ -72,7 +73,10 @@ test('Cosplay-only owner banner and tile refinements retain original photos and 
  const page=readFileSync(new URL('../../app/collections/cosplay-costumes/page.tsx',import.meta.url),'utf8');
  const css=readFileSync(new URL('../../app/collections/cosplay-costumes/cosplayOwnerArt.module.css',import.meta.url),'utf8');
  assert.ok(page.includes('artStyles.scope'));
- assert.doesNotMatch(page,/aria-label="Related collections"/);
+ assert.ok(page.includes('replacePhotoOnHover'));
+ assert.deepEqual(COSPLAY_RELATED_LINKS.map(link=>link.href),['/shop?event=Halloween','/collections/carnival-costumes','/collections/burning-man-outfits','/collections/cyberpunk-outfits']);
+ const related=page.indexOf('<CollectionRelatedLinks links={COSPLAY_RELATED_LINKS} compact/>');
+ assert.ok(related>page.indexOf('<CollectionEditorialLooks ')&&related<page.indexOf('<CollectionEditorialFaq '));
  assert.ok(page.includes('<CollectionEditorialLooks looks={model.looks}/>'));
  assert.ok(page.includes('<CollectionEditorialFaq faq={COSPLAY_FAQ}/>'));
  assert.match(css,/transform:scale\(1\.11\);transform-origin:center bottom/);

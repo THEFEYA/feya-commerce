@@ -19,7 +19,8 @@
 
 /* The tile photos occupy the right 66%. Keep the overlay opaque across
  * their left edge, then ease it out over both gallery states. */
-.festivalFraming .tilePhoto::after {
+.festivalFraming .tilePhoto::after,
+.bodysuitsFraming .tilePhoto::after {
   background: linear-gradient(90deg,
     #100e10 34%, rgba(16, 14, 16, .97) 39%, rgba(16, 14, 16, .85) 45%,
     rgba(16, 14, 16, .62) 52%, rgba(16, 14, 16, .35) 60%,

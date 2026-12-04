@@ -18,6 +18,19 @@
 .scope :global(nav[data-testid="collection-edit-tiles"] a > div > div:has(> img))::after{
   background:linear-gradient(90deg,#100e10 0%,#100e10 18%,rgba(16,14,16,.91) 29%,rgba(16,14,16,.57) 43%,rgba(16,14,16,.20) 57%,rgba(16,14,16,.04) 70%,transparent 80%);
 }
+/* The feather and different crops expose the base photo unless both layers
+ * crossfade. Keep the base visible until the alternate has decoded. */
+.scope :global(nav[data-testid="collection-edit-tiles"] img + img:not([data-hover-ready])) {
+  opacity:0;
+}
+.scope :global(nav[data-testid="collection-edit-tiles"] a:focus-visible img:has(+ img[data-hover-ready])) {
+  opacity:0;
+}
+@media (hover:hover) and (pointer:fine) {
+  .scope :global(nav[data-testid="collection-edit-tiles"] a:hover img:has(+ img[data-hover-ready])) {
+    opacity:0;
+  }
+}
 /* Dark Fantasy: both gallery states use their intrinsic aspect ratio.
  * With top alignment, a 1.42x height shows the head through roughly the knees;
  * the cape extends naturally left into the feathered transition. */
@@ -33,3 +46,7 @@
 .scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:40%}
 .scope :global(article#edit-dark-fantasy-costumes > div:first-child img){object-position:75% 15%!important}
 @media(max-width:649px){.scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:54%}}
+
+.scope :global([data-testid="editorial-faq"] > div:first-child) {
+  margin-bottom:clamp(14px,1.25vw,18px);
+}

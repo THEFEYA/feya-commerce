@@ -21,14 +21,12 @@ const approved=[
   ['Shoulder Armor','/collections/shoulder-armor','Дизайн согласован'],
   ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Согласованы четыре подборки и обновлённый баннер'],
   ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
-  ['Costume Bodysuits','/collections/bodysuits','Дизайн согласован'],
   ['Stage & Performance','/collections/performance-costumes','Страница полностью одобрена 4 декабря 2026 года'],
   ['Rave Outfits','/collections/rave-outfits','Согласовано с обновлённым баннером в сине-фиолетовом свете'],
   ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
   ['Men’s Chest Harnesses','/collections/mens-chest-harnesses','Дизайн согласован'],
   ['Burning Man Outfits','/collections/burning-man-outfits','Дизайн согласован'],
-  ['Cosplay Costumes','/collections/cosplay-costumes','Дизайн согласован'],
   ['Festival Skirts','/collections/festival-skirts','Дизайн согласован'],
   ['Costume Headpieces','/collections/costume-headpieces','Дизайн согласован'],
   ['Costume Masks','/collections/costume-masks','Дизайн согласован'],
@@ -37,7 +35,10 @@ const approved=[
   ['Men’s Rave Outfits','/collections/mens-rave-outfits','Дизайн согласован'],
   ['Go-Go Dancer Outfits','/collections/go-go-dancer-outfits','Согласованы обновлённые обложки под каталогом. Визуальная коллекция, SEO HOLD'],
 ] as const;
-const visualReview=[] as const;
+const visualReview=[
+  ['Cosplay Costumes','/collections/cosplay-costumes','На просмотре смена фотографий в баннере, обложки и тематические ссылки'],
+  ['Costume Bodysuits','/collections/bodysuits','На просмотре тени в баннере и кадрирование четырёх обложек'],
+] as const;
 // Only the existing published collection routes have a live comparison.
 const liveCollections=[...approved,...visualReview]
   .filter(([,href])=>SEARCH_OWNER_ROUTES.some(route=>route.currentPath===href))
