@@ -19,6 +19,10 @@ import { releaseRobotsForPath } from '@/lib/searchReleaseIndexationServer';
 import type { StorefrontProduct } from '@/lib/types';
 import { productTitle } from '@/lib/storefront';
 import { readCachedHomePresentationProducts } from '@/lib/homePresentationServer';
+import { CoutureTop, CoutureTrust, coutureShellClass, coutureContentClass } from '@/components/home-couture/CoutureHome';
+import { HomeEditorial } from '@/components/home-editorial/HomeEditorial';
+import { buildHomeEditorialCatalog } from '@/lib/homeEditorialCatalog';
+
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -27,27 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: '/' },
     robots: await releaseRobotsForPath('/'),
   };
-}
-
-async function getPresentationProducts() {
-  const ids = homePresentationProductIds();
-  const hybridVisualPreview = isHybridVisualPreviewDeployment(process.env);
-  const review = hybridVisualPreview ? { status: 'disabled' as const, release: null } : await readClosedReviewPresentation();
-  if (review.status === 'blocked') notFound();
-
-  if (review.status === 'review') {
-    const products = review.release.entries
-      .map((entry) => entry.product)
-      .filter((product) => ids.includes(product.canonical_product_id));
-    return new Map(products.map((product) => [product.canonical_product_id, product]));
-  }
-
-  try {
-    const products = await readCachedHomePresentationProducts();
-    return new Map(products.map((product) => [product.canonical_product_id, product]));
-  } catch {
-    return new Map<string, StorefrontProduct>();
-  }
 }
 
 function TileMedia({
@@ -82,24 +65,54 @@ function TileMedia({
 }
 
 export default function HomePage() {
-  return (
-    <main className="visual-commerce-shell relative min-h-screen overflow-hidden">
-      <Suspense fallback={null}><Header /></Suspense>
-      <Suspense fallback={<HomeBodyFallback />}>
-        <HomeBody />
-      </Suspense>
-      <Footer />
-    </main>
-  );
+  return <Suspense fallback={<HomeBodyFallback />}><HomeBody /></Suspense>;
 }
 
 function HomeBodyFallback() {
   return <div className="min-h-screen" aria-busy="true" />;
 }
 
+function HomeShell({ couture = false, children }: { couture?: boolean; children: ReactNode }) {
+  return (
+    <main className={`visual-commerce-shell relative min-h-screen overflow-hidden ${couture ? coutureShellClass : ''}`}>
+      <Suspense fallback={null}><Header /></Suspense>
+      {children}
+      <Footer />
+    </main>
+  );
+}
+
 async function HomeBody() {
   await connection();
-  const byId = await getPresentationProducts();
+  const hybridVisualPreview = isHybridVisualPreviewDeployment(process.env);
+  const review = hybridVisualPreview ? { status: 'disabled' as const } : await readClosedReviewPresentation();
+  if (review.status === 'blocked') notFound();
+  // The signed, immutable review release has its own approved presentation and product set.
+  if (review.status === 'review') {
+    const ids = new Set(homePresentationProductIds());
+    const byId = new Map<string, StorefrontProduct>();
+    for (const { product } of review.release.entries) {
+      if (ids.has(product.canonical_product_id)) byId.set(product.canonical_product_id, product);
+    }
+    return <HomeShell><ClosedReviewHome byId={byId} /></HomeShell>;
+  }
+  return (
+    <HomeShell couture>
+      <div className={coutureContentClass}>
+        <CoutureTop />
+        <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}><PublicHomeEditorial /></Suspense>
+        <CoutureTrust />
+      </div>
+    </HomeShell>
+  );
+}
+
+async function PublicHomeEditorial() {
+  const products = await readCachedHomePresentationProducts().catch(() => []);
+  return <HomeEditorial catalog={buildHomeEditorialCatalog(products)} />;
+}
+
+function ClosedReviewHome({ byId }: { byId: Map<string, StorefrontProduct> }) {
   const getProduct = (id: string) => byId.get(id);
 
   const hero = getProduct(HOME_PRESENTATION.heroProductId);

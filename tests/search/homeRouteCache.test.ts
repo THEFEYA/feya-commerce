@@ -22,7 +22,7 @@ test('homepage uses the approved card corpus behind governed persistent cache ta
   assert.match(server,/STOREFRONT_CACHE_TAGS\.catalog/);
   assert.doesNotMatch(server,/readApprovedStorefrontCardProductsV1/);
   assert.match(readFileSync('lib/storefrontCatalogCacheServer.ts','utf8'),/readApprovedStorefrontCardProductsV1/);
-  assert.match(server,/homePresentationProductIds/);
+  assert.match(server,/homeEditorialProductIds/);
 });
 
 test('homepage keeps request-time review authorization outside the shared public cache',()=>{

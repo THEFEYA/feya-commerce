@@ -1,7 +1,7 @@
 import 'server-only';
 
 import {cacheLife,cacheTag} from 'next/cache';
-import {homePresentationProductIds} from '@/config/homePresentation';
+import {homeEditorialProductIds} from '@/lib/homeEditorialCatalog';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {
   STOREFRONT_CACHE_TAGS,
@@ -10,13 +10,13 @@ import {
 import type {StorefrontProduct} from '@/lib/types';
 
 /**
- * Exact approved-corpus data for the frozen homepage presentation.
+ * Only the curated live products used by the public homepage.
  * The request/auth review layer remains outside this shared cache.
  */
 export async function readCachedHomePresentationProducts():Promise<StorefrontProduct[]>{
   'use cache';
 
-  const ids=homePresentationProductIds();
+  const ids=homeEditorialProductIds();
   cacheLife('max');
   cacheTag(
     STOREFRONT_CACHE_TAGS.site,
@@ -30,8 +30,7 @@ export async function readCachedHomePresentationProducts():Promise<StorefrontPro
   const products=await readCachedApprovedStorefrontCatalogV1();
   const byId=new Map(products.map((product)=>[product.canonical_product_id,product]));
 
-  // Preserve the owner-authored homepage ID order and never substitute a raw,
-  // unapproved candidate row. Existing Home fallback logic handles absent IDs.
+  // Missing or unpublished products are omitted. The editorial selections include alternates.
   return ids
     .map((id)=>byId.get(id))
     .filter((product):product is StorefrontProduct=>Boolean(product));
