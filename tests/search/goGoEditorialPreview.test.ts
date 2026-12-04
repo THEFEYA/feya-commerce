@@ -20,6 +20,7 @@ test('owner corrections keep hero tile, large portrait and product card sources 
  const all=[p(oldBody,{subtypes:['Bodysuit']}),p(newBody,{subtypes:['Bodysuit']}),p(redBody,{subtypes:['Bodysuit'],styles:['Futuristic']}),p(silver,{subtypes:['Skirt']}),p(oldSkirt,{subtypes:['Skirt']}),p(goldHarness,{subtypes:['Skirt']}),p(cosmic,{styles:['Futuristic']}),p(redShow,{styles:['Futuristic']}),p(otherFuturistic,{subtypes:['Skirt'],styles:['Futuristic']}),...Array.from({length:3},(_,i)=>p('m'+i,{audience:['Men']}))];
  const model=buildGoGoEditorialPreview(all);assert.ok(model);
  const [body,skirt,future]=model.looks;
+ assert.deepEqual(model.looks.map(look=>look.lowerPortraitOffsetX),[undefined,-15,-17,-12]);
  assert.equal(GO_GO_HERO_PRODUCT,otherFuturistic);
  assert.equal(model.heroPhoto.src,'https://example.com/'+otherFuturistic+'.jpg');
  assert.equal(model.heroTiles[0].photo.src,'https://example.com/'+redBody+'.jpg');

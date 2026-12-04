@@ -50,7 +50,7 @@ test('directory covers the sixteen active SEO owners and exactly one visual disc
  assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
 });
 
-test('owner review records the approved Rave banner and the Cyberpunk revisions awaiting review',()=>{
+test('owner review records the approved Rave and Cyberpunk designs and the updated Go-Go portraits',()=>{
  const review=readFileSync('app/site-review/page.tsx','utf8');
  const sections = review.split('const visualReview=');
  assert.equal(sections.length, 2);
@@ -60,10 +60,10 @@ test('owner review records the approved Rave banner and the Cyberpunk revisions 
  const approved = collectionPaths(sections[0]);
  const pending = collectionPaths(sections[1]);
  assert.equal(approved.length, 16);
- for (const slug of ['rave-outfits','burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks','carnival-costumes','edc-outfits']) {
+ for (const slug of ['cyberpunk-outfits','rave-outfits','burning-man-outfits','cosplay-costumes','festival-skirts','costume-headpieces','costume-masks','carnival-costumes','edc-outfits']) {
    assert.ok(approved.includes('/collections/' + slug), slug);
  }
- assert.deepEqual(pending, ['/collections/cyberpunk-outfits','/collections/mens-rave-outfits']);
+ assert.deepEqual(pending, ['/collections/go-go-dancer-outfits','/collections/mens-rave-outfits']);
  const directoryPaths = COLLECTION_DIRECTORY_GROUPS.flatMap(group => group.tiles.map(tile => tile.href));
  assert.deepEqual([...approved, ...pending].sort(), [...directoryPaths, '/collections/cosplay-costumes'].sort());
  assert.ok(review.includes('{approved.length} согласованных коллекций'));

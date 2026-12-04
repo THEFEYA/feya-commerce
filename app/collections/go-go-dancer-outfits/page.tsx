@@ -38,7 +38,6 @@ async function ResolvedGoGoPreview({searchParams}:Props){
   <CollectionEditorialHero eyebrow="STAGE & PERFORMANCE" title={GO_GO_TITLE} intro={GO_GO_INTRO} tiles={model.heroTiles} chips={model.chips} heroPhoto={model.heroPhoto}/>
   <section id="catalog" className="container-feya scroll-mt-24 pb-2"><h2 className="sr-only">Go-Go Dancer costumes</h2><div className={catalogStyles.catalog}><ShopClient key={href} products={products} embedded catalogPath={GO_GO_PREVIEW_PATH} navigation={navigation.page>1?navigation:undefined} initialNavigation={navigation.page===1?navigation:undefined}/></div></section>
   <CollectionEditorialLooks looks={model.looks}/>
-  <div className="container-feya pb-6"><nav className="flex flex-wrap gap-3 text-xs" aria-label="Related collections"><Link href="/collections/performance-costumes">Stage &amp; Performance Costumes</Link><Link href="/collections/bodysuits">Costume Bodysuits</Link><Link href="/collections/rave-tops">Rave Tops</Link></nav></div>
   <CollectionEditorialFaq faq={GO_GO_FAQ}/>
  </>;
 }
