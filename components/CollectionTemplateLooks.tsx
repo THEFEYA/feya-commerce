@@ -62,9 +62,9 @@ export function CollectionTemplateLooks({entries,products,presets,art,lookConfig
           const chosen=(replacement?byId.get(replacement):undefined)||product;
           return [chosen.canonical_product_id,chosen] as const;
         })).values()];
-        return <article id={tile.id} key={tile.id} className={`${styles.panel} ${wide?styles.wide:''}`} data-look-match-count={preset?matches.length:undefined} data-look-preset={preset?.href}>
-          {lookArt||tile.imageUrl?<div className={styles.portrait} style={portraitStyle}><div className={styles.zoomBox} style={lookArt&&(lookArt.shiftX||(lookArt.zoom&&lookArt.zoom!==1))?{transform:`translateX(${lookArt.shiftX||0}%) scale(${lookArt.zoom||1})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={lookArt?.alt||tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
-          <div className={styles.copy}>
+        return <article data-look-card id={tile.id} key={tile.id} className={`${styles.panel} ${wide?styles.wide:''}`} data-look-match-count={preset?matches.length:undefined} data-look-preset={preset?.href}>
+          {lookArt||tile.imageUrl?<div data-look-portrait className={styles.portrait} style={portraitStyle}><div className={styles.zoomBox} style={lookArt&&(lookArt.shiftX||(lookArt.zoom&&lookArt.zoom!==1))?{transform:`translateX(${lookArt.shiftX||0}%) scale(${lookArt.zoom||1})`,transformOrigin:lookArt.objectPosition}:undefined}><Image src={lookArt?.imageUrl||tile.imageUrl!} alt={lookArt?.alt||tile.imageAlt} fill sizes={lookArt?.zoom&&lookArt.zoom>1?'(min-width: 1280px) 40vw, (min-width: 650px) 70vw, 100vw':wide?'(min-width: 1280px) 22vw, (min-width: 650px) 40vw, 58vw':'(min-width: 1280px) 18vw, (min-width: 650px) 40vw, 58vw'} loading="lazy" style={{objectPosition:lookArt?.objectPosition||tile.objectPosition}}/></div></div>:null}
+          <div data-look-copy className={styles.copy}>
             <h3 className={styles.title}>{preset?<Link href={preset.href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>
             {preset?<>

@@ -52,9 +52,9 @@ export const BURNING_MAN_OWNER_PRESETS:Record<string,LookPresetSpec>={
 export const BURNING_MAN_OWNER_ART:CollectionArt={
  heroOrder:[WOMEN,GLAM,COUPLES,MEN],
  looks:{
-  [WOMEN]:{displayHeading:'Female Warrior Armor',displayBody:'Sculptural gold and silver armor, harnesses and statement pieces for powerful desert warrior looks.',image:{productId:IDS.womenArt,position:'68% 18%'},hover:{productId:IDS.womenHover,which:'secondary',position:'68% 18%'},lowerImage:{productId:IDS.womenArt,position:'72% 32%',zoom:1.24,shiftX:-10}},
-  [GLAM]:{displayHeading:'Futuristic & Glam Costumes',displayBody:'Mirror finishes, sculpted bodysuits and glamorous festival sets that catch the desert light.',image:{productId:IDS.glamArt,position:'50% 68%'},hover:{productId:IDS.glamHover,position:'50% 68%'},lowerImage:{productId:IDS.glamLowerArt,position:'50% 24%'}},
-  [MEN]:{displayHeading:'Men’s Desert Armor Outfits',displayBody:'Gold and silver warrior armor, sculpted shoulders and layered pieces for striking desert festival looks.',image:{productId:IDS.menArt,position:'50% 24%'},hover:{productId:IDS.menArt,which:'secondary',position:'50% 24%'},lowerImage:{productId:IDS.menArt,position:'50% 18%'}},
+  [WOMEN]:{displayHeading:'Female Warrior Armor',displayBody:'Build your outfit around a harness, an armored bodysuit or a set of arm and leg guards.',image:{productId:IDS.womenArt,position:'68% 18%'},hover:{productId:IDS.womenHover,which:'secondary',position:'68% 18%'},lowerImage:{productId:IDS.womenArt,position:'72% 32%',zoom:1.24,shiftX:-10}},
+  [GLAM]:{displayHeading:'Futuristic & Glam Costumes',displayBody:'Glossy bodysuits and metallic skirt sets offer two ways to catch the desert light.',image:{productId:IDS.glamArt,position:'50% 68%'},hover:{productId:IDS.glamHover,position:'50% 68%'},lowerImage:{productId:IDS.glamLowerArt,position:'50% 24%'}},
+  [MEN]:{displayHeading:'Men’s Desert Armor Outfits',displayBody:'Layer sculpted shoulders over your own clothes or choose a set with bracers.',image:{productId:IDS.menArt,position:'50% 24%'},hover:{productId:IDS.menArt,which:'secondary',position:'50% 24%'},lowerImage:{productId:IDS.menArt,position:'50% 18%'}},
   [COUPLES]:{image:{productId:IDS.pairGoldSilver,position:'50% 30%'},hover:{productId:IDS.pairGoldBlack,position:'50% 30%'},lowerImage:{productId:IDS.pairGoldSilver,which:'secondary',position:'68% 15%',shiftX:-8},includePortraitCard:true},
  },
 };
