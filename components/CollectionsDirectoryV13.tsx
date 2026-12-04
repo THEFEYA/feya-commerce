@@ -3,7 +3,7 @@ import Link from 'next/link';
 import {notFound} from 'next/navigation';
 import {connection} from 'next/server';
 import {cache, Suspense, type CSSProperties} from 'react';
-import {ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-react';
+import {ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {SalePrice} from '@/components/SalePrice';
@@ -127,7 +127,7 @@ function CollectionIntro() {
         <nav className={styles.index} aria-label="Collection families">
           {DIRECTORY_SECTIONS.map(section => (
             <a key={section.id} href={`#${section.id}`}>
-              {section.label}<ChevronDown size={14} strokeWidth={1.6} aria-hidden="true"/>
+              {section.label}<ArrowDownRight size={14} strokeWidth={1.6} aria-hidden="true"/>
             </a>
           ))}
         </nav>
