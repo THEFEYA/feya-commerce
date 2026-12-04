@@ -1,13 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createHash} from 'node:crypto';
 import {COLLECTION_DIRECTORY_GROUPS} from '../../config/discoveryHubs.ts';
 
 const source=readFileSync('app/collections-review/page.tsx','utf8');
-const gitBlobSha=(input:Buffer)=>createHash('sha1')
- .update(Buffer.from(`blob ${input.length}\0`)).update(input).digest('hex');
-
 test('owner collections review is a completely separate noindex exact-branch preview',()=>{
   assert.match(source,/robots:\{index:false,follow:false,noarchive:true/);
   assert.match(source,/process\.env\.VERCEL==='1'/);
@@ -51,9 +47,11 @@ test('revised cards match approved homepage dimensional tokens but move details 
   assert.ok(source.indexOf('<p className="mt-2 text-[13px] leading-6') >
     source.indexOf('</div>\n              <div className="mt-4'));
 });
-test('the active /collections owner page and real Search v12 index URLs remain untouched',()=>{
-  const live=readFileSync('app/collections/page.tsx');
-  assert.equal(gitBlobSha(live),'56ef6b8ebf4cab67168a59456f878e372b4bb5cf');
+test('the redesigned public directory still owns the original Search v12 URL',()=>{
+  const live=readFileSync('app/collections/page.tsx','utf8');
+  assert.ok(live.includes("canonical:'/collections'"));
+  assert.ok(live.includes("releaseRobotsForPath('/collections')"));
+  assert.match(live,/CollectionsDirectoryV13/);
   assert.doesNotMatch(source,/fetch\(|\.insert\(|\.update\(|\.upsert\(/);
   assert.match(source,/https:\/\/thefeya\.com\/collections/);
 });

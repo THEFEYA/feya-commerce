@@ -31,6 +31,11 @@ test('Phase 12 foundational v2 pins exact current Wave A source blobs',()=>{
       assert.equal(home.split(viewportFallback).length,2,'Exactly one full-viewport placeholder');
       const original=gitBlobSha(Buffer.from(home.replace(viewportFallback,previousFallback)));
       assert.ok(migration.includes(`('/','home','app/page.tsx','${original}'`),'Original released Home source binding');
+    }else if(path==='/collections'){
+      // The October search release and the current collection directory have independent source pins.
+      assert.ok(migration.includes("('/collections','subhub','app/collections/page.tsx','56ef6b8ebf4cab67168a59456f878e372b4bb5cf'"));
+      const currentFreeze=JSON.parse(readFileSync('config/product-os-ui-freeze.json','utf8'));
+      assert.equal(sha,currentFreeze.files[file],'Current collection directory route binding');
     }else if(path==='/returns'){
       // This 2026-10-01 immutable migration must retain its ORIGINAL historical
       // source blob. Current EU-rights policy gets a separate immutable paid

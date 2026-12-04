@@ -49,15 +49,10 @@ test('social profiles are the verified brand destinations, and policy actions ha
   for(const route of ['/shipping','/returns','/terms'])assert.ok(pdp.includes('href="'+route+'"'));
 });
 
-test('Collections uses the same approved tile strip and ten unchanged governed destinations',()=>{
-  const component=readFileSync('components/CollectionsDirectoryV13.tsx','utf8');
-  assert.match(component,/OwnerDiscoveryTileStrip tiles=\{group\.tiles\}/);
-  assert.doesNotMatch(component,/xl:grid-cols-5|visual-tile-label-band|tile\.pieceCount/);
+test('the curated directory belongs only to its index route and nested pages keep their own content',()=>{
+  const page=readFileSync('app/collections/page.tsx','utf8');
   const layout=readFileSync('app/collections/layout.tsx','utf8');
-  assert.match(layout,/isApprovedV13Presentation/);
-  assert.match(layout,/CollectionsDirectoryV13/);
-  assert.match(layout,/CollectionsDirectoryBoundary directory=/);
-  const boundary=readFileSync('components/CollectionsDirectoryBoundary.tsx','utf8');
-  assert.match(boundary,/useSelectedLayoutSegment/);
-  assert.match(boundary,/segment===null\?directory:children/);
+  assert.match(page,/return <CollectionsDirectoryV13/);
+  assert.match(layout,/return children/);
+  assert.doesNotMatch(layout,/CollectionsDirectoryV13|readDiscoveryHubCatalog/);
 });

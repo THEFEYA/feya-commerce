@@ -90,7 +90,9 @@ const ADDITIONAL_EVENT_TILES:DiscoveryHubTile[]=[
   },
 ];
 
-export const EVENTS_PERFORMANCE_HUB_TILES:DiscoveryHubTile[]=[...BASE_EVENT_TILES,...ADDITIONAL_EVENT_TILES];
+const eventCollections = [...BASE_EVENT_TILES, ...ADDITIONAL_EVENT_TILES];
+export const EVENTS_PERFORMANCE_HUB_TILES = eventCollections.filter(tile =>
+  tile.href !== COLLECTION_DISCOVERY_PATHS.festivalSkirts && tile.href !== COLLECTION_DISCOVERY_PATHS.mensRave);
 
 export const STYLE_HUB_TILES:DiscoveryHubTile[]=[
   ['Glam','Glam'],
@@ -163,7 +165,7 @@ const directoryGroups:readonly DirectoryGroup[]=[
     code:'events_performance',
     label:'Events & performance',
     description:'Browse the strongest event and performance collections without digging through a registry.',
-    tiles:EVENTS_PERFORMANCE_HUB_TILES,
+    tiles:eventCollections,
   },
   {
     code:'style',label:'Shop by style',description:'Explore a curated collection built around a distinct visual direction.',

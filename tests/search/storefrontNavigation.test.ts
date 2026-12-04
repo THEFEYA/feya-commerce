@@ -19,6 +19,7 @@ test('global navigation merges events and performance while keeping Shop and Sty
     shopRoot?.items.map(({label,href,role})=>({label,href,role})),
     [
       {label:'Shop All',href:'/shop',role:'support'},
+      {label:'All Collections',href:'/collections',role:'support'},
       {label:'Full Looks',href:'/shop?piece=Full%20Look',role:'filter'},
       {label:'Sale',href:undefined,role:'hold'},
       {label:'New Arrivals',href:undefined,role:'hold'},
@@ -112,9 +113,9 @@ test('combined Events & Performance panel keeps events and one unified Performan
 
   assert.equal(festival?.href,'/collections/festival-outfits');
   assert.equal(rave?.href,'/collections/rave-outfits');
-  assert.deepEqual(rave?.children?.map(child=>child.href),['/collections/mens-rave-outfits']);
+  assert.equal(rave?.children,undefined);
   assert.equal(festival?.items.find((item) => item.code === 'burning_man')?.href,'/collections/burning-man-outfits');
-  assert.equal(festival?.items.find((item) => item.code === 'festival_skirts')?.href,'/collections/festival-skirts');
+  assert.equal(festival?.items.some((item) => item.code === 'festival_skirts'),false);
   assert.equal(festival?.items.find((item) => item.code === 'edc')?.href,'/collections/edc-outfits');
 
   const other = panel.groups.find((group) => group.code === 'other_events');
@@ -159,7 +160,7 @@ test('search-owner collection routes remain separate from shopper filter URLs', 
 });
 
 
-test('all approved owner and visual-discovery collections are reachable from global navigation',()=>{
+test('global navigation links to collections and product families while curated intersections stay in the directory',()=>{
   const hrefs=new Set(
     Object.values(STOREFRONT_NAVIGATION_PANELS)
       .flatMap((panel)=>panel.groups)
@@ -168,7 +169,10 @@ test('all approved owner and visual-discovery collections are reachable from glo
         ...group.items.flatMap(item=>[item,...(item.children||[])]).filter(item=>item.enabled&&item.href).map(item=>item.href!),
       ]),
   );
-  assert.equal(hrefs.has('/collections/costume-belts'),false);
+  assert.ok(hrefs.has('/collections'));
+  for(const slug of ['costume-belts','festival-skirts','rave-tops','mens-chest-harnesses','mens-rave-outfits']) {
+    assert.equal(hrefs.has('/collections/'+slug),false,slug);
+  }
   for(const href of [
     '/collections/shoulder-armor',
     '/collections/bodysuits',
@@ -178,14 +182,10 @@ test('all approved owner and visual-discovery collections are reachable from glo
     '/collections/rave-outfits',
     '/collections/burning-man-outfits',
     '/collections/performance-costumes',
-    '/collections/festival-skirts',
     '/collections/edc-outfits',
     '/collections/carnival-costumes',
-    '/collections/mens-chest-harnesses',
-    '/collections/mens-rave-outfits',
     '/collections/showgirl-costumes',
     '/collections/cyberpunk-outfits',
-    '/collections/rave-tops',
     '/collections/go-go-dancer-outfits',
     '/collections/cosplay-costumes',
   ]) assert.equal(hrefs.has(href),true,href);

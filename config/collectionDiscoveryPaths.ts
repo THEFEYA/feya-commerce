@@ -15,8 +15,8 @@ export const COLLECTION_DISCOVERY_PATHS = {
   cosplay:'/collections/cosplay-costumes',
 } as const;
 
-export const PIECE_COLLECTION_LINKS = {
-  Skirt: {label: 'Festival Skirts', href: COLLECTION_DISCOVERY_PATHS.festivalSkirts},
-  Harness: {label: 'Men’s Chest Harnesses', href: COLLECTION_DISCOVERY_PATHS.mensChestHarnesses},
-  'Tops & Bras': {label: 'Rave Tops', href: COLLECTION_DISCOVERY_PATHS.raveTops},
-} as const;
+export const RELATED_COLLECTION_FEATURES: Readonly<Record<string, readonly string[] | undefined>> = {
+  '/collections/festival-outfits': [COLLECTION_DISCOVERY_PATHS.festivalSkirts],
+  '/collections/rave-outfits': [COLLECTION_DISCOVERY_PATHS.raveTops, COLLECTION_DISCOVERY_PATHS.mensRave],
+  [COLLECTION_DISCOVERY_PATHS.mensRave]: [COLLECTION_DISCOVERY_PATHS.mensChestHarnesses],
+};

@@ -688,7 +688,11 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         '/collections/shoulder-armor','/collections/bodysuits','/collections/costume-masks',
         '/collections/costume-headpieces','/collections/festival-outfits',
         '/collections/rave-outfits','/collections/burning-man-outfits','/collections/performance-costumes',
-        '/collections/festival-skirts',
+        '/collections',
+      ];
+      const directoryEdits=[
+        '/collections/festival-skirts','/collections/rave-tops',
+        '/collections/mens-chest-harnesses','/collections/mens-rave-outfits',
       ];
       for(const route of ['/events-performance','/style','/collections']){
         assert.equal((await request(route)).status(),200,route);
@@ -728,6 +732,17 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.ok(hrefs.desktop.includes(href),href);
         assert.ok(hrefs.mobile.includes(href),href);
       }
+      for(const href of directoryEdits){
+        assert.ok(!hrefs.desktop.includes(href),href);
+        assert.ok(!hrefs.mobile.includes(href),href);
+      }
+
+      await page.goto(base+'/collections');
+      const directory=page.locator('article[data-directory-collection]');
+      assert.equal(await directory.count(),18);
+      const directoryPaths=await directory.locator('h3 a').evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href')));
+      for(const href of directoryEdits) assert.ok(directoryPaths.includes(href),href);
+      assert.ok(!directoryPaths.includes('/collections/costume-belts'));
 
       await page.goto(base+'/style');
       await page.getByTestId('shop-page').waitFor();

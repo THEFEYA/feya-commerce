@@ -5,6 +5,7 @@ export type MegaPreview = {
   productId: string;
   productSlug: string;
   imageUrl: string;
+  collectionHref?: string;
 };
 
 export const STYLE_MEGA_PREVIEWS: Record<string, MegaPreview> = {
@@ -161,6 +162,11 @@ export const DEFAULT_STYLE_MEGA_PREVIEW = 'Futuristic';
 
 
 export const SHOP_MEGA_PREVIEWS: Record<string, MegaPreview> = {
+  'All Collections': {
+    ...STYLE_MEGA_PREVIEWS['Cleopatra'],
+    label: 'All Collections',
+    collectionHref: '/collections',
+  },
   'Rave Tops': {
     label: 'Rave Tops',
     axis: 'Style',

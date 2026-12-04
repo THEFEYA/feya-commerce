@@ -5,11 +5,11 @@
     "app/page.tsx": "296126e2683a52bb7ed3952d73eab690e980222b",
     "app/shop/page.tsx": "97e07f3a16b8408ad1756b0a2b94f388127c40a8",
     "app/shop/[slug]/page.tsx": "c87f6d8b7aec7c3bbbfde7cfa3be59bdf6db8c94",
-    "components/Header.tsx": "d890ffc5e126beabd2add85a19090d6773770860",
-    "components/Footer.tsx": "64fe66b2f26171779201a6e59187f58e54256257",
+    "components/Header.tsx": "9389d6603ce97370e90793441a99f23100676e50",
+    "components/Footer.tsx": "4d66ea4c6c0620df95f5b390becdeed3793d1225",
     "components/ProductCard.tsx": "f39d8c5f15df7ae958876072738ec32f138262de",
     "components/ProductDetailClient.tsx": "d7634685f16d8f6ba6c24d552d1dd689c4009196",
-    "components/ShopClient.tsx": "035c3ea3315fd1376d9020469328ca6575d17aea",
+    "components/ShopClient.tsx": "26c73ff600b0481c54c9fb7e8972534e48c3f982",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
     "app/admin/products/page.tsx": "116d6739cc88c923cb905aaeca5610a3b1b6e38a",
     "app/admin/products/[slug]/page.tsx": "381f6fb39937b9ac967dff7a4d0ac8bb2e68bb2d",
@@ -46,7 +46,7 @@
     "components/DiscoveryHubPage.tsx": "2825ca0f51feb361ede7d35951f82ee7318ae0a6",
     "app/events-performance/page.tsx": "320f63d32458a8f605f89f1d5a38c6d37f7947cb",
     "app/style/page.tsx": "b7e5b0313f8b757088b99c040da38938656eb443",
-    "app/collections/page.tsx": "56ef6b8ebf4cab67168a59456f878e372b4bb5cf",
+    "app/collections/page.tsx": "01ad67202841aa0968f366123cd2d73264c21648",
     "components/ShoulderArmorLooks.tsx": "68a8675f12d30c15f765c43560fa50405b5b1374",
     "components/ShoulderArmorLooks.module.css": "fc043df72dd8be90f8ab552b9a5622773a2fb680",
     "lib/shoulderCollectionScope.ts": "de3ac6d0712ab650e3667a182beab13f6cef3150",
@@ -56,7 +56,7 @@
     "components/CollectionEditorialCanon.module.css": "9e36d2f2759fb0b63c40a6b2d22dfc6f62738287",
     "components/CollectionEditorialHero.tsx": "985aafa2889a948ff49d95bee078951f0b2add17",
     "components/CollectionEditorialLooks.tsx": "cf61120e863dad61e7bf3a6d49e4f398ced8f5f6",
-    "app/collections/[slug]/page.tsx": "2a637da0914c44f921b5955104f16132012cbe34",
+    "app/collections/[slug]/page.tsx": "20812b735625019b7886017dedfd5d7c462d4630",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd"
   }
 }

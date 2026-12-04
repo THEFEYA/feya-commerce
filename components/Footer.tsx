@@ -9,6 +9,7 @@ const FOOTER_COLUMNS = [
     title: 'Shop',
     links: [
       ['Shop all', '/shop'],
+      ['All Collections', '/collections'],
       ['Bodysuits', '/collections/bodysuits'],
       ['Shoulders', '/collections/shoulder-armor'],
       ['Masks', '/collections/costume-masks'],
@@ -23,7 +24,6 @@ const FOOTER_COLUMNS = [
       ['Rave', '/collections/rave-outfits'],
       ['Burning Man', '/collections/burning-man-outfits'],
       ['Stage & Fashion', '/collections/performance-costumes'],
-      ['Festival skirts', '/collections/festival-skirts'],
     ],
   },
   {
@@ -35,7 +35,6 @@ const FOOTER_COLUMNS = [
       ['Returns & exchanges', '/returns'],
       ['About TheFEYA', '/about'],
       ['Contact', '/contact'],
-      ['Collections', '/collections'],
       ['Saved pieces', '/account'],
     ],
   },
