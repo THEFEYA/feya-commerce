@@ -63,7 +63,7 @@ test('preview is noindex and seeded on direct page-one filter URLs, not a releas
  const silverArt=p2('13300fb8-c39d-476f-9485-75747c4e6599','Silver',['Futuristic'],[]);const silverArms=p2('3a006050-ab78-4b4d-9964-ed8c9f32e923','Silver',['Futuristic'],[]);const silverWoman=p2('7bb70eab-b2f5-4079-96e7-d116484d1466','Silver',['Futuristic'],[]);
  const alien=p2('12a0faf1-9c3c-44e2-bbf1-1583ac309a46','Red',[],['Wings']);const redArt=p2('cb31d61b-027c-4c47-b7ba-bf16283ada9c','Red',[],['Spine'],'Halloween Costume With Red Bodysuit','red-1804455423');const demon=p2('9d6047ad-406d-4279-a10b-2918e111d587','Red',[],['Bodysuit'],'Red Demon Halloween Costume with Tail','red-1779245327');const plague=p2('98600aa8-307b-4165-a8ae-38e347c114bd','Red',[],['Mask']);
  const all=[...products,blackArt,witch,queen,goldArt,bunny,goldWitch,silverArt,silverArms,silverWoman,alien,redArt,demon,plague];const m=buildCosplayEditorialPreview(all);assert.ok(m);
- assert.equal(m.heroPhoto.src,'/editorial/home-couture/cosplay-owner-cutout-v1.webp');assert.equal(m.heroTiles[0].photo.src,blackArt.primary_image_url);assert.equal(m.looks[0].photo?.src,blackArt.primary_image_url);assert.equal(m.looks[1].photo?.src,goldArt.primary_image_url);assert.equal(m.looks[2].photo?.src,silverArt.primary_image_url);assert.equal(m.heroTiles[3].photo.src,alien.primary_image_url);assert.equal(m.looks[3].photo?.src,redArt.primary_image_url);
+ assert.equal(m.heroPhoto.src,'/editorial/cosplay-looks/gold-horned-armor-hero.webp');assert.equal(m.heroTiles[0].photo.src,blackArt.primary_image_url);assert.equal(m.looks[0].photo?.src,blackArt.primary_image_url);assert.equal(m.looks[1].photo?.src,goldArt.primary_image_url);assert.equal(m.looks[2].photo?.src,silverArt.primary_image_url);assert.equal(m.heroTiles[3].photo.src,alien.primary_image_url);assert.equal(m.looks[3].photo?.src,redArt.primary_image_url);
  assert.deepEqual(m.looks.map(l=>l.shown.map(p=>p.canonical_product_id)),[['340b160f-93e3-4389-866f-df79cc14dea8','5124ce7f-daf1-45f7-bbe2-0f97f17ecaea'],['c9ec5047-d7ca-4a97-9247-8d3fb56a3953','a767a1c1-65e7-4c0a-bd18-7a92f8ea4986'],['3a006050-ab78-4b4d-9964-ed8c9f32e923','7bb70eab-b2f5-4079-96e7-d116484d1466'],['9d6047ad-406d-4279-a10b-2918e111d587','98600aa8-307b-4165-a8ae-38e347c114bd']]);
  for(const look of m.looks){assert.ok(look.entry.body.split(/\s+/).length<=20);assert.doesNotMatch(look.entry.body,/choose|check|configuration|imagine|create/i);const u=new URL(look.href!,'https://thefeya.invalid');const n=parseShopNavigation(Object.fromEntries(u.searchParams))!;const matches=filterShopProducts(cosplayPreviewProducts(all),n.filters);assert.ok(look.shown.every(p=>matches.some(x=>x.canonical_product_id===p.canonical_product_id)));}
  assert.ok(!demon.facets!.subtypes.includes('Tail'),'do not mutate original catalog object');
@@ -79,7 +79,7 @@ test('Cosplay-only owner banner and tile refinements retain original photos and 
  assert.ok(related>page.indexOf('<CollectionEditorialLooks ')&&related<page.indexOf('<CollectionEditorialFaq '));
  assert.ok(page.includes('<CollectionEditorialLooks looks={model.looks}/>'));
  assert.ok(page.includes('<CollectionEditorialFaq faq={COSPLAY_FAQ}/>'));
- assert.match(css,/transform:scale\(1\.11\);transform-origin:center bottom/);
+ assert.match(css,/object-fit:contain!important;\s*object-position:54% top!important/);
  assert.match(css,/feya-arc-stroke[\s\S]*?opacity:\.26/);
  assert.match(css,/feya-arc-glow[\s\S]*?opacity:\.25/);
  assert.match(css,/a:first-child img\)[\s\S]*?height:142%!important/);

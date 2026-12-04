@@ -1,10 +1,17 @@
-/* Owner's supplied transparent original and two expressly requested crop corrections.
- * This module is attached only to the Cosplay preview route. */
-.scope :global(section[aria-label="Cosplay Costumes editorial"] div:has(> img[data-testid="editorial-hero-photo"])){mask-image:none!important;-webkit-mask-image:none!important}
-.scope :global(img[data-testid="editorial-hero-photo"]){object-fit:contain!important;object-position:center bottom!important;mask-image:none!important;-webkit-mask-image:none!important}
-/* Scale the supplied cutout about its bottom edge. The existing hero clips the
- * tips at the upper banner boundary; no asset pixels or other layout are edited. */
-.scope :global(img[data-testid="editorial-hero-photo"]){transform:scale(1.11);transform-origin:center bottom}
+/* Keep the horn tips inside the portrait slot and frame the costume at the hips. */
+.scope :global(div:has(> img[data-testid="editorial-hero-photo"])) {
+  overflow:hidden;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
+.scope :global(img[data-testid="editorial-hero-photo"]) {
+  top:4px!important;
+  height:118%!important;
+  object-fit:contain!important;
+  object-position:54% top!important;
+  -webkit-mask-image:none!important;
+  mask-image:none!important;
+}
 /* The arc is a diffuse light behind the figure, not a bright metallic line.
  * Leave the bottom edge glow and every other collection's SVG unchanged. */
 .scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[stroke="url(#feya-arc-stroke)"]){opacity:.26;stroke-width:1.6px;filter:blur(.65px)}
@@ -40,7 +47,6 @@
   object-fit:contain!important;object-position:right top!important;transform-origin:75% 15%;
 }
 @media(max-width:899px){
-  .scope :global(img[data-testid="editorial-hero-photo"]){transform:scale(1.075)}
   .scope :global(nav[data-testid="collection-edit-tiles"] a:first-child img){height:138%!important}
 }
 .scope :global(article#edit-dark-fantasy-costumes > div:first-child){left:-3%;width:40%}
