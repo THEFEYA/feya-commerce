@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { prepareReviewPresentation } from '../../lib/searchReviewPresentation.ts';
 import { PUBLIC_V13_BRANCH, PUBLIC_V13_PROJECT } from '../../lib/approvedV13Presentation.ts';
+import {verifyMobileCollectionArc} from './mobile-collection-arc.mjs';
 
 export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password}) {
   assert.ok(['localhost','127.0.0.1'].includes(db.connectionParameters.host));
@@ -620,6 +621,10 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       report.limitations.push('Phase 7 mobile filtering is verified as a zero-network lab interaction only; field INP requires post-launch RUM.');
     });
 
+    await check('Mobile collection arc responds to touch, scroll and intentional taps',async()=>{
+      report.mobileCollectionArc=await verifyMobileCollectionArc(browser,'http://127.0.0.1:3000/');
+      console.log('Mobile collection arc',report.mobileCollectionArc);
+    });
     await check('Hydrated and JavaScript-disabled pagination, filters, related links, hover and gallery work',async()=>{
       await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/shop');
       await page.getByRole('link',{name:'Show 20 more',exact:true}).click();await page.waitForURL('**/shop?page=2');

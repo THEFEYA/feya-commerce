@@ -102,8 +102,8 @@ function DirectoryGroups() {
 
 const ribbonPortraits = [
   {src: '/editorial/collections-directory/festival-sun-crown.webp', position: '50% 4%'},
-  {src: '/editorial/collections-directory/mirror-bunny.webp', position: '50% 8%'},
-  {src: '/editorial/collections-directory/black-crown.webp', position: '50% 5%'},
+  {src: '/editorial/collections-directory/gold-braid-stage.webp', position: '50% 0%'},
+  {src: '/editorial/collections-directory/pink-braids-rave.webp', position: '50% 0%'},
 ];
 
 function CollectionIntro() {

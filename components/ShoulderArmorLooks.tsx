@@ -60,9 +60,9 @@ export function ShoulderArmorLooks({entries,products,catalogPath}:{entries:Colle
         const preferred=[...curated.slice(1),...curated.slice(0,1)];
         const shown=(f?preferred.filter(p=>ids.has(p.canonical_product_id)):preferred).slice(0,2);
         const href=f&&matches.length>shown.length?catalogPageHref(1,f,catalogPath)+'#catalog':null;
-        return <article id={tile.id} key={tile.id} className={`${styles.panel} ${styles[look.key]}`} data-look-match-count={f?matches.length:undefined} data-look-preset={href||undefined}>
-          <div className={styles.portrait}><Image src={`/editorial/shoulder-looks/${look.key}-portrait.webp`} alt={look.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy" unoptimized/></div>
-          <div className={styles.copy}>
+        return <article data-look-card id={tile.id} key={tile.id} className={`${styles.panel} ${styles[look.key]}`} data-look-match-count={f?matches.length:undefined} data-look-preset={href||undefined}>
+          <div data-look-portrait className={styles.portrait}><Image src={`/editorial/shoulder-looks/${look.key}-portrait.webp`} alt={look.alt} fill sizes="(min-width: 1280px) 25vw, (min-width: 650px) 40vw, 48vw" loading="lazy" unoptimized/></div>
+          <div data-look-copy className={styles.copy}>
             <h3 className={styles.title}>{href?<Link href={href} prefetch={false}>{tile.heading}<ArrowUpRight size={17} aria-hidden="true"/></Link>:tile.heading}</h3>
             <p className={styles.body}>{tile.body}</p>
             {href&&f?<>

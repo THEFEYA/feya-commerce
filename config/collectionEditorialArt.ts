@@ -28,11 +28,11 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     looks:{
       'edit-desert-warrior-looks-for-dusty-festivals':{
         displayHeading:'Desert Warrior Festival Looks',
-        displayBody:'Gold shoulders and bracers catch the afternoon light at an open-air rave. Pair them with loose trousers, or choose a segmented armor skirt for a fuller warrior silhouette.',
+        displayBody:'Build a desert silhouette around layered pauldrons, arm bracers or an armored skirt.',
       },
       'edit-harnesses-to-layer-or-to-start-small':{
         displayHeading:'Men’s Rave Harnesses',
-        displayBody:'A black chest harness lets a mesh tank show through the straps. Wear it on bare skin for a club night or choose a matching choker and leg garters for a Pride festival.',
+        displayBody:'Studs and rings frame bare skin or let a mesh layer show through the straps.',
       },
     },
   },
@@ -52,7 +52,7 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     looks:{
       'edit-gold-cat-and-bunny-masks':{
         displayHeading:'Animal Masquerade Masks',
-        displayBody:'Tall mirrored rabbit ears and a sculpted gold cat mask frame the face. Wear them with a fitted corset or matching top for a masquerade ball or festival set.',
+        displayBody:'Choose a sculpted cat face or tall, faceted rabbit ears for a masquerade.',
         image:{productId:MASK_PRODUCTS.goldCat,position:'50% clamp(7px, 0.75vw, 12px)'},
         hover:{productId:MASK_PRODUCTS.goldBunny,position:'50% clamp(7px, 0.75vw, 12px)'},
         lowerImage:{productId:MASK_PRODUCTS.goldCat,position:'76% 14%',zoom:1.13},
@@ -61,7 +61,7 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
       },
       'edit-warrior-masks-for-desert-festivals':{
         displayHeading:'Cyberpunk Warrior Masks',
-        displayBody:'Angular face armor, a black hood and red-lens goggles give these looks their sci-fi character. Find a mask to wear with layered shoulders or a matching skirt and top.',
+        displayBody:'Hooded face armor and tinted goggles offer two ways to build a desert character.',
         image:{productId:MASK_PRODUCTS.whiteWarrior,position:'50% 12%'},
         hover:{productId:MASK_PRODUCTS.blackWarrior,position:'50% 12%'},
         lowerImage:{productId:MASK_PRODUCTS.whiteWarrior,position:'87% 12%',zoom:1.25},
@@ -88,14 +88,14 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
       },
       'edit-fantasy-and-sci-fi-characters':{
         displayHeading:'Fantasy Crowns & Sci-Fi Headpieces',
-        displayBody:'Pointed crowns frame a dark fantasy look. Holographic headpieces sweep back from the temples like wings for a sci-fi stage or cosplay outfit.',
+        displayBody:'Frame an alien or dark fantasy character with winged shapes, sculpted horns or crowns.',
         image:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'50% 13%'},
         lowerImage:{productId:'12a0faf1-9c3c-44e2-bbf1-1583ac309a46',position:'65% 28%',zoom:1.08},
         lowerPortraitOffsetX:-9,
       },
       'edit-bunny-and-cat-looks':{
         displayHeading:'Carnival & Masquerade Masks',
-        displayBody:'Gold cat masks, mirrored bunny ears and sculpted silver masks frame the face for a parade or masquerade ball. Explore them with matching bodysuits, tops and skirts.',
+        displayBody:'Style a parade look around mirrored rabbit ears, angular facepieces or a gold cat mask.',
         hover:{productId:'c7b07eb1-d003-471b-a3f9-40b1c98edc19',position:'55% 0%',zoom:1.24},
         lowerImage:{productId:'72d8461a-1f64-40eb-b3f7-959a19a0c8fa',position:'79% 26%',zoom:1.08},
         lowerPortraitOffsetX:-9,
@@ -122,7 +122,7 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
   'showgirl-costumes':{
     looks:{
       'edit-showgirl-sets-with-a-headpiece':{image:{productId:'7bc4e89c-155d-45b8-982f-46253b7ed18d',position:'50% 22%'},hover:{productId:'7bc4e89c-155d-45b8-982f-46253b7ed18d',which:'secondary',position:'50% 22%'}},
-      'edit-gold-looks-with-fringe-and-shine':{image:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},hover:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'primary',position:'50% 22%'},lowerImage:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},cardReplacements:{'ffbf1db6-6fae-4606-afbe-013415d6421d':'9e47719d-1afd-4298-808e-bacae86bbc38'},displayHeading:'Gold Showgirl Costume Sets',displayBody:'Gold costume sets bring a warm metallic glow to stage and cabaret looks. Explore coordinated full outfits with sculpted tops, belts, skirts or other matching pieces, depending on the design.'},
+      'edit-gold-looks-with-fringe-and-shine':{image:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},hover:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'primary',position:'50% 22%'},lowerImage:{productId:'ffbf1db6-6fae-4606-afbe-013415d6421d',which:'secondary',position:'50% 22%'},cardReplacements:{'ffbf1db6-6fae-4606-afbe-013415d6421d':'9e47719d-1afd-4298-808e-bacae86bbc38'},displayHeading:'Gold Showgirl Costume Sets',displayBody:'Match sculpted tops with swinging fringe or flared skirts for a coordinated stage look.'},
       'edit-burlesque-and-cabaret-looks':{cardReplacements:{'7bc4e89c-155d-45b8-982f-46253b7ed18d':'a6239781-34bb-42a1-85ae-91a733f7df65'}},
       'edit-holographic-sets-with-feathers-and-petals':{displayHeading:'Holographic Showgirl Costume Sets',lowerImage:{productId:'4033e707-98e2-45ad-9fd6-b7d615673fa3',position:'50% 18%'},cardReplacements:{'4033e707-98e2-45ad-9fd6-b7d615673fa3':'6a4c1f02-8f02-4aca-b70d-8d9ac66b9b40'}},
     },
@@ -142,7 +142,7 @@ export const COLLECTION_EDITORIAL_ART:Record<string,CollectionArt>={
     portrait:{productId:'c40e0895-a55a-4825-9592-cf6c23a14fe7',position:'50% 16%',zoom:1.45},
     looks:{
       'edit-gold-tops-with-matching-skirts':{cardReplacements:{'a9fa4b69-4f79-4669-bd60-783a05d12296':'df2227dc-3d74-4b19-848f-f9210e46dccd'}},
-      'edit-silver-and-mirror-metallic-tops':{image:{productId:'657bd6d8-fbe1-4441-abad-f574e3380897',position:'50% 6%',zoom:1.7},displayHeading:'Silver & Mirror Metallic Outfits with Tops',displayBody:'Explore coordinated outfits and costume sets featuring silver or mirror-finish tops. These are styled looks with tops, skirts or other matching pieces, rather than a selection of standalone tops only. Choose the full set or a separately available top on the product page.',split:[{productId:'f36acd08-1591-4e15-8ad2-96bc22ec4b77',position:'50% 48%'},{productId:'e247cf0a-cea9-4570-ab68-c8a5505a7845',position:'50% 50%'}]},
+      'edit-silver-and-mirror-metallic-tops':{image:{productId:'657bd6d8-fbe1-4441-abad-f574e3380897',position:'50% 6%',zoom:1.7},displayHeading:'Silver & Mirror Metallic Outfits with Tops',displayBody:'Compare bra, corset and armor silhouettes styled with skirts, chokers or garters.',split:[{productId:'f36acd08-1591-4e15-8ad2-96bc22ec4b77',position:'50% 48%'},{productId:'e247cf0a-cea9-4570-ab68-c8a5505a7845',position:'50% 50%'}]},
     },
   },
 };

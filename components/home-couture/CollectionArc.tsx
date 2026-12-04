@@ -43,25 +43,28 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   setMoving(false);
   if(manual)setAnnounce(`${items[index]?.label}, ${index+1} of ${count}`);
  },[count,items,updatePhase]);
- const animateTo=useCallback((target:number,manual=true)=>{
+ const animateTo=useCallback((target:number,manual=true,touch=false)=>{
   stopFrame();
   targetRef.current=target;
   setHovered(null);
   const from=phaseRef.current;
   if(reducedRef.current||document.hidden||Math.abs(target-from)<.001){settle(target,manual);return;}
   setMoving(true);
-  const duration=Math.min(1050,Math.max(460,740*Math.sqrt(Math.abs(target-from))));
+  const distance=Math.abs(target-from);
+  const quick=manual&&(touch||range===1);
+  const duration=quick?140+80*Math.min(1,distance):Math.min(1050,Math.max(460,740*Math.sqrt(distance)));
   let started:number|null=null;
   const tick=(now:number)=>{
    if(started===null)started=now;
    const t=Math.min(1,(now-started)/duration);
    if(t>=1){frame.current=null;settle(target,manual);return;}
    // Evaluate the curve itself, not a straight interpolation of screen positions.
-   updatePhase(from+(target-from)*easeArc(t));
+   const eased=quick?1-(1-t)**3:easeArc(t);
+   updatePhase(from+(target-from)*eased);
    frame.current=window.requestAnimationFrame(tick);
   };
   frame.current=window.requestAnimationFrame(tick);
- },[stopFrame,settle,updatePhase]);
+ },[range,stopFrame,settle,updatePhase]);
 
  useEffect(()=>{
   const media=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -114,14 +117,19 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   if(!g||g.id!==event.pointerId)return;
   const dx=event.clientX-g.x,dy=event.clientY-g.y;
   if(!g.dragging){
-   if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)){gesture.current=null;return;}
-   if(Math.abs(dx)<9||Math.abs(dx)<Math.abs(dy))return;
+   if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
+   if(Math.abs(dy)>Math.abs(dx)){gesture.current=null;return;}
    stopFrame();g.phase=phaseRef.current;g.dragging=true;
    event.currentTarget.setPointerCapture(event.pointerId);
    suppressClick.current=true;
    setHovered(null);setMoving(false);setDragging(true);setPlaying(false);
   }
-  updatePhase(g.phase-Math.max(-1.15,Math.min(1.15,dx/Math.max(1,g.step))));
+  // Sample the latest finger position once per paint, even on 120 Hz touchscreens.
+  phaseRef.current=g.phase-dx/Math.max(1,g.step);
+  if(frame.current===null)frame.current=window.requestAnimationFrame(()=>{
+   frame.current=null;
+   setPhase(phaseRef.current);
+  });
  }
  function finish(event:PointerEvent<HTMLDivElement>,cancel=false){
   const g=gesture.current;
@@ -129,9 +137,14 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   gesture.current=null;
   if(g.dragging){
    const dx=event.clientX-g.x;
-   const step=!cancel&&Math.abs(dx)>Math.min(65,g.step*.25)?(dx<0?1:-1):0;
+   const origin=Math.round(g.phase);
+   let target=origin;
+   if(!cancel&&Math.abs(dx)>=Math.min(32,g.step*.18)){
+    target=Math.round(g.phase-dx/Math.max(1,g.step));
+    if(target===origin)target=origin-Math.sign(dx);
+   }
    setDragging(false);
-   animateTo(Math.round(g.phase)+step,true);
+   animateTo(target,true,event.pointerType==='touch'||event.pointerType==='pen');
    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
   }
  }
@@ -153,9 +166,14 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   </svg>
   {!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
   <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{setPlaying(false);go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
-  <div className={s.arcTrack} onPointerDown={down} onPointerMove={move} onPointerUp={finish} onPointerCancel={event=>finish(event,true)} onLostPointerCapture={event=>finish(event,true)}
+  <div className={s.arcTrack} onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)}
+   onLostPointerCapture={event=>{
+    // Transferring implicit touch capture from the link fires a bubbling loss on that link.
+    // Only loss of the track's own capture ends our drag.
+    if(event.target===event.currentTarget)finish(event,true);
+   }}
    onPointerLeave={event=>{if(!gesture.current?.dragging&&gesture.current?.id===event.pointerId)gesture.current=null;}}
-   onClickCapture={event=>{if(suppressClick.current){suppressClick.current=false;event.preventDefault();event.stopPropagation();}}}>
+   onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){suppressClick.current=false;event.preventDefault();event.stopPropagation();}}}>
    {items.map((item,i)=>{
     const d=offsetOf(i,phase,count);
     const projected=projectOffset(d,range);
@@ -179,7 +197,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
      opacity:projected.opacity,
     } as CSSProperties;
     return <Link key={item.id} href={item.href} prefetch={false} className={s.arcTile} style={style}
-     data-collection={item.id} data-offset={offsetOf(i,nearest,count)} data-front={front?'true':'false'} data-hovered={isHovered?'true':'false'} data-cutout="true"
+     data-collection={item.id} data-offset={offsetOf(i,nearest,count)} data-front={front?'true':'false'} data-hovered={isHovered?'true':'false'} data-offscreen={projected.opacity===0||undefined} data-cutout="true"
      aria-hidden={visible?undefined:true} tabIndex={visible?undefined:-1} aria-label={item.label}
      onPointerEnter={event=>{if(event.pointerType==='mouse'&&visible&&!gesture.current?.dragging)setHovered(i);}}
      onPointerLeave={()=>setHovered(v=>v===i?null:v)} onFocus={()=>{if(visible)setHovered(i);}} onBlur={()=>setHovered(v=>v===i?null:v)} draggable={false}>

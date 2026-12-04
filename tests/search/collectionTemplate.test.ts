@@ -153,7 +153,8 @@ test('release preserves previously approved Rave Outfits visual-only corrections
  assert.match(page,/hoverImageUrl:swap\?base:hover/);
  assert.match(page,/raveOutfits&&tile\.key===raveWinterId\?'Current picks'/);
  assert.match(page,/raveOutfits&&entry\.id===raveWinterId\)return \[entry\.id,null\]/);
- assert.match(page,/Shop the currently selected outfits below\./);
+ const summaries=readFileSync('config/collectionLookSummaries.ts','utf8');
+ assert.match(summaries,/'edit-outfits-for-new-years-eve-and-indoor-winter-raves':/);
  assert.match(page,/\['metallic','mirror'\]\.includes/);
 });
 test('Go-Go owner-approved public presentation does not claim indexation or a new search owner',()=>{
