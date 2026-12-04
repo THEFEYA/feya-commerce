@@ -16,8 +16,10 @@ test('embedded ShopClient preserves membership scope and only filters the suppli
   const source = readFileSync('components/ShopClient.tsx','utf8');
   assert.match(source,/embedded = false/);
   assert.match(source,/filterShopProducts\(products, deferredFilters\)/);
-  // Clearing an EDC color or a saved look must update that collection's URL.
-  assert.match(source,/catalogPath === FESTIVAL_SKIRTS_PATH \|\| catalogPath === CARNIVAL_PATH\s*\|\| catalogPath === COSTUME_MASKS_PATH \|\| catalogPath === '\/collections\/edc-outfits'/);
+  assert.ok(source.includes("embedded && catalogPath.startsWith('/collections/')"));
+  assert.ok(source.includes('useSearchParams().toString()'));
+  assert.ok(source.includes('window.history.replaceState(syncCollectionUrl ? null : window.history.state'));
+  assert.ok(source.includes('onNavigate={restoreCollectionFilters}'));
   assert.ok(source.includes("if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;"));
   assert.ok(source.includes('syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters)'));
   assert.doesNotMatch(source,/fetch\(|supabase/i);

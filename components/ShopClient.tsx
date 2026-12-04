@@ -1,17 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import {useSearchParams} from 'next/navigation';
 import { PIECE_COLLECTION_LINKS } from '@/config/collectionDiscoveryPaths';
 import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
-import { useDeferredValue, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { ProductCard } from '@/components/ProductCard';
 import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
-import {FESTIVAL_SKIRTS_PATH} from '@/lib/festivalSkirtsLook';
-import {CARNIVAL_PATH} from '@/lib/carnivalLook';
-import {MENS_RAVE_PATH} from '@/lib/mensRaveLook';
-import {COSTUME_MASKS_PATH} from '@/lib/costumeMasksLook';
 import {savedLookLabel,type CollectionSavedLook} from '@/lib/collectionSavedLooks';
 import {
   AUDIENCES,
@@ -30,6 +27,7 @@ import {
   defaultShopFilters,
   catalogPageHref,
   filterShopProducts,
+  parseShopNavigation,
   isShopTrackingParam,
   shopPageHref,
   type ShopFilters,
@@ -433,6 +431,23 @@ function CatalogFilterPanel({
   );
 }
 
+function CollectionFilterLocation({catalogPath, onNavigate}: {
+  catalogPath: string;
+  onNavigate: (filters: ShopFilters) => void;
+}) {
+  const query = useSearchParams().toString();
+  const previous = useRef(query);
+  useEffect(() => {
+    if (previous.current === query) return;
+    previous.current = query;
+    const params = new URLSearchParams(query);
+    if (window.location.pathname !== catalogPath || new URLSearchParams(window.location.search).toString() !== query) return;
+    const navigation = parseShopNavigation(Object.fromEntries(params), {collectionPath:catalogPath, ignoreUnknownParams:true});
+    if (navigation?.page === 1) onNavigate(navigation.filters);
+  }, [catalogPath, query, onNavigate]);
+  return null;
+}
+
 export function ShopClient({
   products,
   error,
@@ -471,8 +486,7 @@ export function ShopClient({
   const [effect, setEffect] = useState<string[]>(initial.effect);
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
-  const syncCollectionUrl = catalogPath === FESTIVAL_SKIRTS_PATH || catalogPath === CARNIVAL_PATH
-    || catalogPath === COSTUME_MASKS_PATH || catalogPath === '/collections/edc-outfits' || catalogPath === MENS_RAVE_PATH;
+  const syncCollectionUrl = embedded && catalogPath.startsWith('/collections/');
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -544,7 +558,8 @@ export function ShopClient({
     const hash=syncCollectionUrl?window.location.hash:'';
     const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'')+hash;
     const currentHref=window.location.pathname+window.location.search+hash;
-    if (nextHref!==currentHref) window.history.replaceState(window.history.state,'',nextHref);
+    // Next observes native URL changes when they are made as shopper navigation.
+    if (nextHref!==currentHref) window.history.replaceState(syncCollectionUrl ? null : window.history.state,'',nextHref);
   }, [navigation, embedded, filters, catalogPath, syncCollectionUrl]);
 
   const deferredFilters = useDeferredValue(filters);
@@ -591,24 +606,28 @@ export function ShopClient({
 
   const canLoadMore = visibleCount < filtered.length;
 
-  const clear = () => {
-    setPiece([]);
-    setPart([]);
-    setPriceMin(0);
-    setPriceMax(1000);
-    setColor([]);
-    setColorMode('photo');
-    setEvent([]);
-    setPerformance([]);
-    setDance([]);
-    setStyle([]);
-    setPersona([]);
-    setAudience([]);
-    setMaterial([]);
-    setEffect([]);
-    setSearch('');
-    setSort(SORTS[0]);
-    setLook(undefined);
+  const applyFilters = (next: ShopFilters) => {
+    setPiece(next.piece);
+    setPart(next.part);
+    setPriceMin(next.priceMin);
+    setPriceMax(next.priceMax);
+    setColor(next.color);
+    setColorMode(next.colorMode);
+    setEvent(next.event);
+    setPerformance(next.performance);
+    setDance(next.dance);
+    setStyle(next.style);
+    setPersona(next.persona);
+    setAudience(next.audience);
+    setMaterial(next.material);
+    setEffect(next.effect);
+    setSearch(next.search);
+    setSort(next.sort);
+    setLook(next.look);
+  };
+  const clear = () => applyFilters(defaultShopFilters());
+  const restoreCollectionFilters = (next: ShopFilters) => {
+    if (catalogPageHref(1, next, catalogPath) !== catalogPageHref(1, filters, catalogPath)) applyFilters(next);
   };
 
   const activeCount =
@@ -669,6 +688,9 @@ export function ShopClient({
 
   return (
     <div data-testid="shop-page" className={`visual-commerce-shell relative ${embedded ? 'visual-commerce-embedded pt-0' : 'pt-24 lg:pt-28'}`}>
+      {syncCollectionUrl && !navigation && (
+        <Suspense fallback={null}><CollectionFilterLocation catalogPath={catalogPath} onNavigate={restoreCollectionFilters}/></Suspense>
+      )}
       {!embedded && activeChips.length ? <section data-testid="shop-filtered-hero" className="container-feya border-b border-white/[0.08] py-5 lg:py-7">
         <div className="mb-2 text-[10px] uppercase tracking-[0.18em] text-[#aaa2a0]">TheFEYA catalog · filtered</div>
         <h1 className="visual-display text-[clamp(34px,4vw,56px)] font-medium leading-[.95] tracking-[-.04em] text-[#f7f3ec]">
