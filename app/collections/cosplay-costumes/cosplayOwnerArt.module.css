@@ -26,6 +26,12 @@
   .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){right:-4%}
   .scope :global(img[data-testid="editorial-hero-photo"]){object-position:38% top!important}
 }
+@media(max-width:374px){
+  .scope :global(div:has(> img[data-testid="editorial-hero-photo"])){
+    --portrait-vignette:linear-gradient(90deg,transparent 11%,rgba(0,0,0,.12) 25%,#000 51%,#000 76%,rgba(0,0,0,.54) 89%,transparent);
+  }
+  .scope :global(img[data-testid="editorial-hero-photo"]){object-position:32% top!important}
+}
 /* The arc is a diffuse light behind the figure, not a bright metallic line.
  * Leave the bottom edge glow and every other collection's SVG unchanged. */
 .scope :global(section[aria-label="Cosplay Costumes editorial"] svg path[stroke="url(#feya-arc-stroke)"]){opacity:.26;stroke-width:1.6px;filter:blur(.65px)}
