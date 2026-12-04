@@ -7,9 +7,9 @@
 .scope{position:relative;color:var(--ivory);background:linear-gradient(180deg,#141013,var(--graphite) 46%,#100e11)}
 
 /* ---------- stage: hero + collection arc share one lit backdrop ---------- */
-.stage{--home-collection-drop:clamp(24px,2.5vw,40px);position:relative;isolation:isolate;overflow:hidden;padding-top:104px;background:radial-gradient(ellipse 56% 74% at 63% 31%,#44352c 0%,#251e1a 42%,#100e10 82%)}
+.stage{--home-collection-drop:clamp(24px,2.5vw,40px);--collection-menu-gap:clamp(18px,2.25vw,32px);position:relative;isolation:isolate;overflow:hidden;padding-top:104px;background:radial-gradient(ellipse 56% 74% at 63% 31%,#44352c 0%,#251e1a 42%,#100e10 82%)}
 .stage::after{position:absolute;inset:auto 0 0;height:90px;content:'';background:linear-gradient(transparent,var(--graphite));z-index:0;pointer-events:none}
-.atmosphere{position:absolute;inset:0;width:100%;height:calc(100% - var(--home-collection-drop));pointer-events:none;z-index:0}
+.atmosphere{position:absolute;inset:0;width:100%;height:calc(100% - var(--home-collection-drop) - var(--collection-menu-gap));pointer-events:none;z-index:0}
 .hero{position:static;height:clamp(318px,24.6vw,440px);max-width:1760px;margin:0 auto}
 .heroCopy{position:relative;z-index:3;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;height:100%;width:47%;padding:0 10px 10px clamp(40px,6.4vw,118px)}
 .brandKicker{font-family:Manrope,system-ui,sans-serif;font-size:clamp(11px,.95vw,15px);letter-spacing:.46em;font-weight:500;color:var(--gold);margin:0 0 clamp(10px,1.1vw,18px)}
@@ -25,7 +25,7 @@
 .outlineButton{color:#f7f1e8;background:#100e1040;border-color:#b39470}
 .outlineButton:hover{background:#d5b0781c;border-color:#e6c48f}
 .goldButton:focus-visible,.outlineButton:focus-visible,.arcArrow:focus-visible,.arcTile:focus-visible,.stripTile:focus-visible{outline:2px solid #f3d39b;outline-offset:4px}
-.heroPortrait{position:absolute;z-index:1;pointer-events:none;left:42.3%;top:clamp(82px,5.9vw,108px);bottom:0;width:min(40.3vw,750px);overflow:hidden;mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%)}
+.heroPortrait{position:absolute;z-index:1;pointer-events:none;left:42.3%;top:clamp(82px,5.9vw,108px);bottom:var(--collection-menu-gap);width:min(40.3vw,750px);overflow:hidden;mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 73%,#000e 82%,transparent 100%)}
 .heroPortrait::before{position:absolute;content:'';inset:0;pointer-events:none;background:radial-gradient(ellipse 52% 62% at 45% 45%,#e0ad6a19 0%,#a4704520 38%,transparent 78%)}
 .heroSubject{position:relative;display:block;width:100%;height:auto;max-width:none;object-fit:contain;filter:drop-shadow(-6px 6px 14px #c68e4a18) drop-shadow(0 13px 21px #100a0866)}
 .benefits{position:absolute;z-index:3;right:clamp(30px,5.2vw,100px);top:clamp(130px,10.6vw,196px);width:clamp(150px,13.4vw,236px)}
@@ -34,7 +34,7 @@
 .benefits svg{width:100%;height:auto;max-height:32px;stroke-width:1;color:#efe6da}
 
 /* ---------- collection arc ---------- */
-.collectionSection{position:relative;max-width:1760px;margin:0 auto;padding:0 clamp(26px,4vw,76px) 10px}
+.collectionSection{position:relative;max-width:1760px;margin:0 auto;padding:var(--collection-menu-gap) clamp(26px,4vw,76px) 10px}
 .collectionHeading{position:relative;display:flex;align-items:center;gap:18px;padding:0 clamp(8px,1.1vw,22px);z-index:2}
 .collectionHeading h2,.kicker{font-family:Manrope,system-ui,sans-serif;font-size:clamp(10px,.8vw,12.5px);letter-spacing:.26em;text-transform:uppercase;font-weight:600;color:var(--gold);margin:0;white-space:nowrap}
 .sectionLine{display:block;flex:1;min-width:18px;height:1px;background:linear-gradient(90deg,#d9af6870,#bfa17e40 65%,#bfa17e08)}
@@ -87,7 +87,7 @@
 .arcRotation:focus-visible{outline:2px solid #f3d39b;outline-offset:3px}
 
 /* ---------- product families strip ---------- */
-.familyStripSection{position:relative;z-index:2;padding-top:18px!important;padding-bottom:6px!important}
+.familyStripSection{position:relative;z-index:2;padding-top:0!important;padding-bottom:6px!important}
 /* round arrow buttons of the TheFEYA Edit product rail (ProductRail) */
 .arrow{position:absolute;z-index:8;width:40px;height:40px;display:grid;place-items:center;border:1px solid #b99b6d;border-radius:50%;color:#e8c48a;background:#100e12d9;box-shadow:0 5px 16px #0005;transition:background .22s,border-color .22s}
 .arrow:hover{background:#6b513346;border-color:#f0d2a0}
@@ -163,7 +163,7 @@
  .eventCard{min-height:205px}.eventCopy{padding-right:14px}
 }
 @media(max-width:700px){
- .stage{--home-collection-drop:0px;padding-top:99px;background:radial-gradient(ellipse 120% 60% at 60% 46%,#3d3029,#231c1b 44%,#100d10 82%)}
+ .stage{--home-collection-drop:0px;--collection-menu-gap:10px;padding-top:99px;background:radial-gradient(ellipse 120% 60% at 60% 46%,#3d3029,#231c1b 44%,#100d10 82%)}
  .shell :global([data-testid="logo-link"]){width:97px;min-width:97px}
  .atmosphere{width:170%;left:-38%;opacity:.85}
  .hero{position:relative;height:clamp(610px,163vw,700px);overflow:hidden}
@@ -177,7 +177,7 @@
  .goldButton,.outlineButton{font-size:9.5px;min-height:40px;letter-spacing:.09em;padding:9px 14px;gap:6px}
  .heroPortrait{left:50%;transform:translateX(-50%);width:min(88vw,460px);top:auto;bottom:0;height:min(100vw,455px);mask-image:linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 80%,transparent 100%)}
  .benefits{display:none}
- .collectionSection{padding:0 12px 6px}
+ .collectionSection{padding:var(--collection-menu-gap) 12px 6px}
  .collectionHeading{gap:8px;padding:0 6px;z-index:2}
  .collectionHeading h2{font-size:9.5px;letter-spacing:.14em}
  .sectionLink{font-size:9px;gap:4px;letter-spacing:.06em}
@@ -190,7 +190,7 @@
  .arcArrow{width:36px;height:36px}
  .arrow{width:32px;height:32px}
  .arcPrev{left:-4px}.arcNext{right:-4px}
- .familyStripSection{padding-top:20px!important}
+ .familyStripSection{padding-top:10px!important}
  .familyStrip{grid-auto-columns:42%;gap:12px;padding:6px 8px 14px}
  .selectedHead,.sectionHead{gap:11px;margin-bottom:12px}
  .selectedHead h2,.sectionHead h2{font-size:33px}
