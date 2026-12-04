@@ -29,10 +29,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "9d1d101d-e1d1-48fd-ac41-65c07dd5ce05",
     ],
     looks: [
-      {label: "Gold & Silver Skirt Sets", href: "/collections/festival-outfits?piece=Skirt&color=Gold%2CSilver#catalog"},
-      {label: "Holographic Festival Looks", href: "/collections/festival-outfits?color=Holographic&color_mode=available#catalog"},
-      {label: "Desert Festival Warrior Armor", href: "/collections/festival-outfits?persona=Warrior#catalog"},
-      {label: "Matching Festival Looks", href: "/collections/festival-outfits?audience=Couples#catalog"},
+      {label: "Gold and silver skirt sets", href: "/collections/festival-outfits?piece=Skirt&color=Gold%2CSilver#catalog"},
+      {label: "Holographic festival looks", href: "/collections/festival-outfits?color=Holographic&color_mode=available#catalog"},
+      {label: "Desert festival warrior armor", href: "/collections/festival-outfits?persona=Warrior#catalog"},
+      {label: "Matching festival looks", href: "/collections/festival-outfits?audience=Couples#catalog"},
     ],
   },
   "rave-outfits": {
@@ -65,8 +65,8 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "8635ab3f-cf01-42fb-a4da-508c7fd0db65",
     ],
     looks: [
-      {label: "Desert Warrior Festival Looks", href: "/collections/mens-rave-outfits?persona=Warrior#catalog"},
-      {label: "Men’s Rave Harnesses", href: "/collections/mens-rave-outfits?piece=Harness#catalog"},
+      {label: "Desert warrior festival looks", href: "/collections/mens-rave-outfits?persona=Warrior#catalog"},
+      {label: "Men’s rave harnesses", href: "/collections/mens-rave-outfits?piece=Harness#catalog"},
     ],
   },
   "burning-man-outfits": {
@@ -81,10 +81,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "b6e0171f-4d42-4d71-88b1-ee0d4e0e109e",
     ],
     looks: [
-      {label: "Female Warrior Armor", href: "/collections/burning-man-outfits?persona=Warrior&audience=Women#catalog"},
-      {label: "Futuristic & Glam Costumes", href: "/collections/burning-man-outfits?style=Glam%2CFuturistic#catalog"},
+      {label: "Female warrior armor", href: "/collections/burning-man-outfits?persona=Warrior&audience=Women#catalog"},
+      {label: "Futuristic and glam costumes", href: "/collections/burning-man-outfits?style=Glam%2CFuturistic#catalog"},
       {label: "Couple costumes", href: "/collections/burning-man-outfits?audience=Couples#catalog"},
-      {label: "Men’s Desert Armor Outfits", href: "/collections/burning-man-outfits?persona=Warrior&audience=Men#catalog"},
+      {label: "Men’s desert armor outfits", href: "/collections/burning-man-outfits?persona=Warrior&audience=Men#catalog"},
     ],
   },
   "edc-outfits": {
@@ -115,10 +115,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "e46d7064-6d80-42db-b321-beb8bbdccc69",
     ],
     looks: [
-      {label: "Showgirl & Headpiece Sets", href: "/collections/performance-costumes?piece=Headpiece#catalog"},
-      {label: "Dance & Go-Go Costumes", href: "/collections/performance-costumes?dance=Go-Go+Dancer#catalog"},
-      {label: "Robot & Sci-Fi Armor Looks", href: "/collections/performance-costumes?persona=Robot#catalog"},
-      {label: "Drag Show Costumes", href: "/collections/performance-costumes?performance=Drag+Queen#catalog"},
+      {label: "Showgirl and headpiece sets", href: "/collections/performance-costumes?piece=Headpiece#catalog"},
+      {label: "Dance and go-go costumes", href: "/collections/performance-costumes?dance=Go-Go+Dancer#catalog"},
+      {label: "Robot and sci-fi armor looks", href: "/collections/performance-costumes?persona=Robot#catalog"},
+      {label: "Drag show costumes", href: "/collections/performance-costumes?performance=Drag+Queen#catalog"},
     ],
   },
   "showgirl-costumes": {
@@ -134,9 +134,9 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     ],
     looks: [
       {label: "Showgirl sets with a headpiece", href: "/collections/showgirl-costumes?piece=Headpiece#catalog"},
-      {label: "Gold Showgirl Costume Sets", href: "/collections/showgirl-costumes?piece=Full+Look&color=Gold#catalog"},
+      {label: "Gold showgirl costume sets", href: "/collections/showgirl-costumes?piece=Full+Look&color=Gold#catalog"},
       {label: "Silver and chrome showgirl sets", href: "/collections/showgirl-costumes?piece=Full+Look&color=Silver#catalog"},
-      {label: "Holographic Showgirl Costume Sets", href: "/collections/showgirl-costumes?color=Holographic#catalog"},
+      {label: "Holographic showgirl costume sets", href: "/collections/showgirl-costumes?color=Holographic#catalog"},
       {label: "Burlesque and cabaret looks", href: "/collections/showgirl-costumes?style=Burlesque#catalog"},
     ],
   },
@@ -152,10 +152,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "e7238b1d-565c-4c4d-a7ae-a4402de80720",
     ],
     looks: [
-      {label: "Dance Bodysuits", href: "/collections/go-go-dancer-outfits?piece=Bodysuit#catalog"},
-      {label: "Skirt & Stage Looks", href: "/collections/go-go-dancer-outfits?piece=Skirt#catalog"},
-      {label: "Futuristic Dance Looks", href: "/collections/go-go-dancer-outfits?style=Futuristic#catalog"},
-      {label: "Men’s Go-Go Costumes", href: "/collections/go-go-dancer-outfits?audience=Men#catalog"},
+      {label: "Dance bodysuits", href: "/collections/go-go-dancer-outfits?piece=Bodysuit#catalog"},
+      {label: "Skirt and stage looks", href: "/collections/go-go-dancer-outfits?piece=Skirt#catalog"},
+      {label: "Futuristic dance looks", href: "/collections/go-go-dancer-outfits?style=Futuristic#catalog"},
+      {label: "Men’s go-go costumes", href: "/collections/go-go-dancer-outfits?audience=Men#catalog"},
     ],
   },
   "carnival-costumes": {
@@ -171,9 +171,9 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     ],
     looks: [
       {label: "Feather and crown headpieces", href: "/collections/carnival-costumes?piece=Headpiece%2CCrown#catalog"},
-      {label: "Gold Carnival Costumes", href: "/collections/carnival-costumes?look=gold-carnival-costumes#catalog"},
-      {label: "Fringe & Feather Costumes", href: "/collections/carnival-costumes?look=fringe-and-feather-costumes#catalog"},
-      {label: "Mardi Gras Colors & Holographic Costumes", href: "/collections/carnival-costumes?look=mardi-gras-colors#catalog"},
+      {label: "Gold carnival costumes", href: "/collections/carnival-costumes?look=gold-carnival-costumes#catalog"},
+      {label: "Fringe and feather costumes", href: "/collections/carnival-costumes?look=fringe-and-feather-costumes#catalog"},
+      {label: "Mardi Gras colors and holographic costumes", href: "/collections/carnival-costumes?look=mardi-gras-colors#catalog"},
     ],
   },
   "cosplay-costumes": {
@@ -188,10 +188,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "7bb70eab-b2f5-4079-96e7-d116484d1466",
     ],
     looks: [
-      {label: "Dark Fantasy", href: "/collections/cosplay-costumes?color=Black&style=Fantasy%2CGoth#catalog"},
-      {label: "Golden Glamour", href: "/collections/cosplay-costumes?color=Gold&style=Glam%2CFantasy#catalog"},
-      {label: "Futuristic Cosplay", href: "/collections/cosplay-costumes?color=Silver&style=Futuristic#catalog"},
-      {label: "Creature-Inspired Cosplay", href: "/collections/cosplay-costumes?piece=Mask%2CWings%2CTail#catalog"},
+      {label: "Dark fantasy", href: "/collections/cosplay-costumes?color=Black&style=Fantasy%2CGoth#catalog"},
+      {label: "Golden glamour", href: "/collections/cosplay-costumes?color=Gold&style=Glam%2CFantasy#catalog"},
+      {label: "Futuristic cosplay", href: "/collections/cosplay-costumes?color=Silver&style=Futuristic#catalog"},
+      {label: "Creature-inspired cosplay", href: "/collections/cosplay-costumes?piece=Mask%2CWings%2CTail#catalog"},
     ],
   },
   "cyberpunk-outfits": {
@@ -206,10 +206,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "a83b1b51-79be-4cae-a943-661060a34080",
     ],
     looks: [
-      {label: "Women’s Silver & Chrome Cyber Armor", href: "/collections/cyberpunk-outfits?color=Silver&style=Cyberpunk&audience=Women#catalog"},
-      {label: "Robot & Cyborg Costumes", href: "/collections/cyberpunk-outfits?persona=Robot#catalog"},
-      {label: "Holographic Cyber Looks", href: "/collections/cyberpunk-outfits?color=Holographic&color_mode=available#catalog"},
-      {label: "Post-Apocalyptic Glam Outfits", href: "/collections/cyberpunk-outfits?style=Post-Apocalyptic#catalog"},
+      {label: "Women’s silver and chrome cyber armor", href: "/collections/cyberpunk-outfits?color=Silver&style=Cyberpunk&audience=Women#catalog"},
+      {label: "Robot and cyborg costumes", href: "/collections/cyberpunk-outfits?persona=Robot#catalog"},
+      {label: "Holographic cyber looks", href: "/collections/cyberpunk-outfits?color=Holographic&color_mode=available#catalog"},
+      {label: "Post-apocalyptic glam outfits", href: "/collections/cyberpunk-outfits?style=Post-Apocalyptic#catalog"},
     ],
   },
   "shoulder-armor": {
@@ -224,10 +224,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "453ffb2e-2ed9-4e8d-b74c-e891604f9644",
     ],
     looks: [
-      {label: "Silver and Futuristic Pauldrons", href: "/collections/shoulder-armor?piece=Shoulder&color=Silver&style=Futuristic#catalog"},
-      {label: "Shoulder Armor for Men", href: "/collections/shoulder-armor?piece=Shoulder&audience=Men#catalog"},
-      {label: "Gold Warrior Shoulders", href: "/collections/shoulder-armor?piece=Shoulder&color=Gold&persona=Warrior#catalog"},
-      {label: "Shoulders as Part of a Full Outfit", href: "/collections/shoulder-armor?piece=Full+Look#catalog"},
+      {label: "Silver and futuristic pauldrons", href: "/collections/shoulder-armor?piece=Shoulder&color=Silver&style=Futuristic#catalog"},
+      {label: "Shoulder armor for men", href: "/collections/shoulder-armor?piece=Shoulder&audience=Men#catalog"},
+      {label: "Gold warrior shoulders", href: "/collections/shoulder-armor?piece=Shoulder&color=Gold&persona=Warrior#catalog"},
+      {label: "Shoulders as part of a full outfit", href: "/collections/shoulder-armor?piece=Full+Look#catalog"},
     ],
   },
   "festival-skirts": {
@@ -242,10 +242,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "7c220537-de7c-4157-99c3-ba1f9144d113",
     ],
     looks: [
-      {label: "Silver & Metallic Skirts", href: "/collections/festival-skirts?color=Silver#catalog"},
+      {label: "Silver and metallic skirts", href: "/collections/festival-skirts?color=Silver#catalog"},
       {label: "Fringe skirts that move", href: "/collections/festival-skirts#edit-fringe-skirts-that-move"},
       {label: "Holographic and white skirts", href: "/collections/festival-skirts?color=White%2CHolographic#catalog"},
-      {label: "Sculptural & Armor Skirts", href: "/collections/festival-skirts?look=sculptural-armor-skirts#catalog"},
+      {label: "Sculptural and armor skirts", href: "/collections/festival-skirts?look=sculptural-armor-skirts#catalog"},
     ],
   },
   "rave-tops": {
@@ -262,7 +262,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     looks: [
       {label: "Gold tops with matching skirts", href: "/collections/rave-tops?piece=Skirt&color=Gold#catalog"},
       {label: "Holographic tops for laser light", href: "/collections/rave-tops?color=Holographic#catalog"},
-      {label: "Silver & Mirror Metallic Outfits with Tops", href: "/collections/rave-tops?color=Silver#catalog"},
+      {label: "Silver and mirror metallic outfits with tops", href: "/collections/rave-tops?color=Silver#catalog"},
     ],
   },
   "bodysuits": {
@@ -277,10 +277,10 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "09f51ad4-6b90-4311-aa5a-54f91cf4b7bf",
     ],
     looks: [
-      {label: "Metallic & Armor Bodysuits", href: "/collections/bodysuits?persona=Warrior#catalog"},
-      {label: "Holographic Bodysuits", href: "/collections/bodysuits?color=Holographic&color_mode=available#catalog"},
-      {label: "Fantasy Bodysuits", href: "/collections/bodysuits?style=Fantasy#catalog"},
-      {label: "Dance & Go-Go Bodysuits", href: "/collections/bodysuits?dance=Go-Go+Dancer#catalog"},
+      {label: "Metallic and armor bodysuits", href: "/collections/bodysuits?persona=Warrior#catalog"},
+      {label: "Holographic bodysuits", href: "/collections/bodysuits?color=Holographic&color_mode=available#catalog"},
+      {label: "Fantasy bodysuits", href: "/collections/bodysuits?style=Fantasy#catalog"},
+      {label: "Dance and go-go bodysuits", href: "/collections/bodysuits?dance=Go-Go+Dancer#catalog"},
     ],
   },
   "mens-chest-harnesses": {
@@ -312,8 +312,8 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       "ff0996b6-f369-4313-baf5-2d465d9c06f2",
     ],
     looks: [
-      {label: "Animal Masquerade Masks", href: "/collections/costume-masks?look=animal-masquerade-masks#catalog"},
-      {label: "Cyberpunk Warrior Masks", href: "/collections/costume-masks?look=cyberpunk-warrior-masks#catalog"},
+      {label: "Animal masquerade masks", href: "/collections/costume-masks?look=animal-masquerade-masks#catalog"},
+      {label: "Cyberpunk warrior masks", href: "/collections/costume-masks?look=cyberpunk-warrior-masks#catalog"},
     ],
   },
   "costume-headpieces": {
@@ -330,8 +330,8 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     looks: [
       {label: "Horned headpieces", href: "/collections/costume-headpieces?piece=Horns#catalog"},
       {label: "Showgirl and goddess headdresses", href: "/collections/costume-headpieces?performance=Showgirl#catalog"},
-      {label: "Fantasy Crowns & Sci-Fi Headpieces", href: "/collections/costume-headpieces?style=Sci-Fi%2CFantasy#catalog"},
-      {label: "Carnival & Masquerade Masks", href: "/collections/costume-headpieces?piece=Mask#catalog"},
+      {label: "Fantasy crowns and sci-fi headpieces", href: "/collections/costume-headpieces?style=Sci-Fi%2CFantasy#catalog"},
+      {label: "Carnival and masquerade masks", href: "/collections/costume-headpieces?piece=Mask#catalog"},
     ],
   },
 };

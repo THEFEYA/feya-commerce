@@ -125,9 +125,15 @@ function CollectionIntro() {
     <div className="container-feya">
       <div className={styles.directoryNav}>
         <nav className={styles.index} aria-label="Collection families">
-          {DIRECTORY_SECTIONS.map(section => <a key={section.id} href={`#${section.id}`}>{section.label}</a>)}
+          {DIRECTORY_SECTIONS.map(section => (
+            <a key={section.id} href={`#${section.id}`}>
+              {section.label}<ChevronDown size={14} strokeWidth={1.6} aria-hidden="true"/>
+            </a>
+          ))}
         </nav>
-        <Link href="/shop" prefetch={false} className={styles.shopAll}>Shop all pieces <ArrowRight size={15} aria-hidden="true"/></Link>
+        <Link href="/shop" prefetch={false} className={styles.shopAll} aria-label="Shop all pieces">
+          <span>Shop all<span className={styles.shopAllSuffix}> pieces</span></span><ArrowRight size={15} aria-hidden="true"/>
+        </Link>
       </div>
     </div>
   </>;
