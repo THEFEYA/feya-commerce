@@ -22,7 +22,7 @@ const approved=[
   ['Cyberpunk Outfits','/collections/cyberpunk-outfits','Согласованы четыре подборки и обновлённый баннер'],
   ['Festival Outfits','/collections/festival-outfits','Дизайн согласован'],
   ['Costume Bodysuits','/collections/bodysuits','Дизайн согласован'],
-  ['Stage & Performance','/collections/performance-costumes','Дизайн согласован'],
+  ['Stage & Performance','/collections/performance-costumes','Страница полностью одобрена 4 декабря 2026 года'],
   ['Rave Outfits','/collections/rave-outfits','Согласовано с обновлённым баннером в сине-фиолетовом свете'],
   ['Rave Tops','/collections/rave-tops','Дизайн согласован'],
   ['Showgirl Costumes','/collections/showgirl-costumes','Дизайн согласован'],
