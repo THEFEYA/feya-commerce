@@ -1,4 +1,4 @@
-name: Compare early discovery of the released Shoulder Armor portrait
+name: Compare first-screen competition on the released Shoulder Armor collection
 on:
   push:
     branches:
@@ -33,10 +33,10 @@ jobs:
       - name: Measure exact public release with isolated browser visits
         env:
           EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
-        run: node tests/performance/approval-20261205/after-shoulder-trial.mjs shoulder ${{ matrix.width }}
+        run: node tests/performance/approval-20261205/after-shoulder-contention.mjs shoulder ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shoulder-discovery-${{ matrix.width }}
+          name: shoulder-contention-${{ matrix.width }}
           path: runtime-results/secondary-shoulder/evidence.json
           if-no-files-found: warn
