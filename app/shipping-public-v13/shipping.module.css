@@ -27,10 +27,13 @@
 .page p, .page address { color: var(--soft); margin: 0; }
 .page a:not(.pill) { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
 .page :is(a,button,input,select,summary):focus-visible { outline: 2px solid #ebcd91; outline-offset: 3px; }
-.hero { position: relative; isolation: isolate; overflow: hidden; background: #14110f; border-bottom: 1px solid var(--rule); }
+.hero {
+  position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid var(--rule);
+  background: radial-gradient(ellipse at 68% 54%, #28211b, #1b1713 31%, #14110f 60%);
+}
 .heroImage {
-  position: absolute; z-index: -1; top: 0; right: 0; height: 100%; aspect-ratio: 1600 / 593;
-  mask-image: linear-gradient(to right, transparent, #000 32%);
+  position: absolute; z-index: -1; top: 0; right: 0; height: 100%; aspect-ratio: 3 / 1;
+  mask-image: linear-gradient(to right, transparent, rgb(0 0 0 / 25%) 7%, rgb(0 0 0 / 84%) 17%, #000 26%);
 }
 .heroImage img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .heroCopy { min-height: clamp(218px, 17.25vw, 283px); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 9px; padding-block: 20px; }
@@ -94,6 +97,7 @@
 @media (max-width: 1023px) {
   .page { padding-top: 61px; }
   .wrap { width: 92.5%; }
+  .heroCopy { min-height: min(218px, 22vw); padding-block: 12px; }
   .grid { grid-template-columns: minmax(0, 1.07fr) minmax(0, 1fr); gap: 18px; }
   .planner { padding-right: 18px; }
   .fields { grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr); gap: 7px; }

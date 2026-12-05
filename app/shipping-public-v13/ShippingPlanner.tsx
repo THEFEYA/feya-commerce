@@ -80,7 +80,7 @@ export function ShippingPlanner({makingOptions, costsCopy, payment}: {
         }}>Check dates if I order today</a>
       </div></div>
       <div className={styles.heroImage}>
-        <EditorialPicture src="/editorial/shipping/gold-rabbit-packing.webp" width={1600} height={593}
+        <EditorialPicture src="/editorial/shipping/gold-rabbit-packing-closeup.webp" width={1800} height={600}
           mobileMaxWidth={700} mobileSizes="(max-width: 470px) 100vw, 470px" preload
           alt="A maker tucks tissue around a gold rabbit mask in an open kraft box."/>
       </div>
