@@ -1,0 +1,43 @@
+name: Measure the current public release and buyer entry points
+on:
+  push:
+    branches:
+      - qa/storefront-mobile-release-proof-20261205
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - {width: 360, device: mobile}
+          - {width: 390, device: mobile}
+          - {width: 1440, device: desktop}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            package-lock.json
+            tests/performance/approval-20261205
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked browser tools
+        run: npm ci --no-fund --no-audit --silent
+      - name: Measure exact public release with isolated browser visits
+        env:
+          EXPECTED_RELEASE: 3ad847f2939df936d0d1f3ab306a635a3503bae2
+        run: node tests/performance/approval-20261205/release-measure.mjs ${{ matrix.device }} core ${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-proof-${{ matrix.width }}
+          path: runtime-results/performance-${{ matrix.width }}/evidence.json
+          if-no-files-found: warn
