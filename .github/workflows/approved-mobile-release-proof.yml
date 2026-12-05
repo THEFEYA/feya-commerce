@@ -1,4 +1,4 @@
-name: Verify all 18 approved mobile collections after the public image release
+name: Measure three collection portraits and two unchanged controls on the live domain
 on:
   push:
     branches:
@@ -11,10 +11,12 @@ jobs:
     timeout-minutes: 42
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 3
       matrix:
-        group: [collections-a, collections-b]
-        device: [mobile]
+        include:
+          - {width: 360, device: mobile}
+          - {width: 390, device: mobile}
+          - {width: 1440, device: desktop}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,10 +34,10 @@ jobs:
       - name: Measure exact public release with isolated browser visits
         env:
           EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
-        run: node tests/performance/approval-20261205/public-collections.mjs ${{ matrix.device }} ${{ matrix.group }}
+        run: node tests/performance/approval-20261205/three-release-measure.mjs ${{ matrix.device }} core ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: current-speed-${{ matrix.device }}-${{ matrix.group }}
-          path: runtime-results/performance-${{ matrix.device }}-${{ matrix.group }}/evidence.json
+          name: three-release-${{ matrix.width }}
+          path: runtime-results/performance-${{ matrix.width }}/evidence.json
           if-no-files-found: warn
