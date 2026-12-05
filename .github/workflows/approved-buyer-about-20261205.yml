@@ -1,0 +1,90 @@
+name: Buyer interactions, visible Shop photos and the approved About design
+on:
+  push:
+    branches:
+      - qa/approved-buyer-and-about-20261205
+permissions:
+  contents: read
+jobs:
+  buyers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-fund --no-audit --silent
+      - name: Record actual product pixels, filter interactions and safe cart quote
+        run: node tests/performance/approval-20261205/buyer.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-buyer
+          path: runtime-results/approved-buyer/
+  about:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ABOUT_HEAD: 3790a526d82bb558641ec86f13be80ef7c66309a
+      PREVIEW: https://feya-commerce-908nfzuy2-alexs-projects-5419f9ec.vercel.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: tests/performance/approval-20261205
+          path: audit
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          ref: ${{ env.ABOUT_HEAD }}
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Prepare exact source and browser
+        working-directory: site
+        run: |
+          cp ../audit/tests/performance/approval-20261205/about-*.mjs .
+          npm ci --no-fund --no-audit --silent
+      - name: Check anonymous hosted access and public Google field coverage
+        working-directory: site
+        run: |
+          node --input-type=module <<'JS'
+          import {mkdir,writeFile} from 'node:fs/promises';
+          await mkdir('runtime-results/about-codec',{recursive:true});
+          const preview=await fetch(process.env.PREVIEW+'/about',{redirect:'manual',signal:AbortSignal.timeout(20000)}).catch(()=>null);
+          const html=preview?.status===200?await preview.text():'';
+          const hosted=preview?.status===200&&html.includes('about-three-models-approved-v1');
+          await writeFile('runtime-results/about-codec/preview.json',JSON.stringify({status:preview?.status,hosted,expected:process.env.ABOUT_HEAD}));
+          if(hosted)await writeFile('about-hosted-ok','yes');
+          try{const google=await fetch('https://www.googleapis.com/pagespeedonline/v5/runPagespeed?url=https%3A%2F%2Fthefeya.com%2F&strategy=mobile&category=performance',{signal:AbortSignal.timeout(75000)});
+          const data=await google.json();await writeFile('runtime-results/about-codec/field.json',JSON.stringify({status:google.status,error:data.error?.status??null,originExperience:data.originLoadingExperience??null,pageExperience:data.loadingExperience??null}));}catch(e){await writeFile('runtime-results/about-codec/field.json',JSON.stringify({error:e.name}));}
+          JS
+      - name: Build exact About source for the lossless image comparison
+        working-directory: site
+        env:
+          VERCEL: '1'
+          VERCEL_ENV: preview
+          VERCEL_PROJECT_ID: prj_ePIymo4sUG33wrRjHBxWrSlaxPID
+          VERCEL_GIT_COMMIT_REF: preview/about-editorial-20261205
+          NEXT_TELEMETRY_DISABLED: '1'
+        run: npm run build
+      - name: Compare original and identical-pixel alternative
+        working-directory: site
+        run: |
+          node_modules/.bin/next start -H 127.0.0.1 -p 3380 >/tmp/feya-about-next.log 2>&1 &
+          node about-proxy.mjs >/tmp/feya-about-proxy.log 2>&1 &
+          for attempt in {1..45}; do if curl -fsS http://127.0.0.1:3381/about >/dev/null; then break; fi; sleep 2; done
+          export TEST_ORIGIN=http://127.0.0.1:3381
+          export ABOUT_ORIGINS=http://127.0.0.1:3381,http://127.0.0.1:3382
+          if test -f about-hosted-ok; then export ABOUT_ORIGINS="$ABOUT_ORIGINS,$PREVIEW"; fi
+          node about-measure.mjs mobile about
+          node about-measure.mjs desktop about
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-about
+          path: site/runtime-results/
