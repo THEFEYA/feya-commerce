@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import {CollectionPortrait} from './CollectionPortrait';
+import {CollectionPortrait,templatePortraitSizes} from './CollectionPortrait';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import type {PortraitStyle} from '@/config/collectionEditorialArt';
 import styles from './CollectionTemplateHero.module.css';
@@ -125,7 +125,7 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
       {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} data-backlight={portrait.backlight} aria-hidden="true">
         <div className={styles.zoomBox} data-mobile-frame={portraitKind==='raveTops'?'':undefined} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
           {portraitKind?<CollectionPortrait kind={portraitKind} className={styles.portrait} style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>:
-            <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>}
+            <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={templatePortraitSizes(portrait.zoom,pairLayout)} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>}
         </div>
       </div>:null}
     </div>
