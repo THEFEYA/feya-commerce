@@ -2,6 +2,7 @@
 
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Check} from 'lucide-react';
+import {EditorialPicture} from '@/components/EditorialPicture';
 import {calculateCommerceDeliveryEstimate, type DeliveryDateWindow} from '@/lib/commerceDeliveryEstimate';
 import {CHECKOUT_PRICING_V1 as rates, isRemoteDestination, type DeliveryMethod} from '@/lib/payments/pricing';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '@/lib/payments/checkoutPolicyEvidence';
@@ -70,7 +71,6 @@ export function ShippingPlanner({makingOptions, costsCopy, payment}: {
 
   return <>
     <section className={styles.hero} aria-labelledby="shipping-title">
-      <div className={styles.heroImage} aria-hidden="true"/>
       <div className={styles.wrap}><div className={styles.heroCopy}>
         <h1 id="shipping-title">Shipping <em>&amp; Payment</em></h1>
         <p>Most pieces take 3–5 business days to make.</p>
@@ -79,6 +79,11 @@ export function ShippingPlanner({makingOptions, costsCopy, payment}: {
           setToday(kyivToday()); setCustomDate(null); heading.current?.focus({preventScroll: true});
         }}>Check dates if I order today</a>
       </div></div>
+      <div className={styles.heroImage}>
+        <EditorialPicture src="/editorial/shipping/gold-rabbit-packing-closeup.webp" width={1800} height={600}
+          mobileMaxWidth={700} mobileSizes="(max-width: 470px) 100vw, 470px" preload
+          alt="A maker tucks tissue around a gold rabbit mask in an open kraft box."/>
+      </div>
     </section>
     <div className={styles.wrap}>
       <div className={styles.grid}>
