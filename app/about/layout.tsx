@@ -1,7 +1,15 @@
-export const instant = false;
 import type {ReactNode} from 'react';
-import {isApprovedV13Presentation} from '@/lib/approvedV13Presentation';
-import {OwnerAboutReview} from '@/components/OwnerEditorialReviewPages';
-export default function Layout({children}:{children:ReactNode}){
- return isApprovedV13Presentation(process.env)?<OwnerAboutReview/>:children;
+import {isApprovedV13Presentation, PUBLIC_V13_PROJECT} from '@/lib/approvedV13Presentation';
+import AboutStudio from './AboutStudio';
+
+export const instant = false;
+
+export default function AboutLayout({children}: {children: ReactNode}) {
+  const env = process.env;
+  const studioPreview = env.VERCEL === '1' && env.VERCEL_ENV === 'preview'
+    && env.VERCEL_PROJECT_ID === PUBLIC_V13_PROJECT
+    && env.VERCEL_GIT_COMMIT_REF === 'release/about-studio-owner-20261205'
+    && env.FEYA_OWNER_PREVIEW_DISABLED !== 'true';
+
+  return isApprovedV13Presentation(process.env) || studioPreview ? <AboutStudio/> : children;
 }
