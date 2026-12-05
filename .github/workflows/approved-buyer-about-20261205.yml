@@ -1,4 +1,4 @@
-name: Mobile first-screen images before off-screen and hover media
+name: Mobile source sizes with fixed artwork and first-screen scheduling
 on:
   push:
     branches:
@@ -13,7 +13,7 @@ jobs:
       max-parallel: 2
       fail-fast: false
       matrix:
-        group: [primary, editorial]
+        group: [home, shoulder]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,9 +28,9 @@ jobs:
           node-version: 24
       - run: npm ci --no-fund --no-audit --silent
       - name: Alternate controls and candidate scheduling on the same runner
-        run: node tests/performance/approval-20261205/secondary.mjs ${{ matrix.group }}
+        run: node tests/performance/approval-20261205/responsive.mjs ${{ matrix.group }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: approved-secondary-${{ matrix.group }}
-          path: runtime-results/secondary-${{ matrix.group }}/evidence.json
+          name: approved-responsive-${{ matrix.group }}
+          path: runtime-results/responsive-${{ matrix.group }}/evidence.json
