@@ -17,7 +17,6 @@
 .page {
   --studio-paper: #f7f3ec;
   --studio-soft: #c8c2b5;
-  --studio-quiet: #aaa59b;
   --studio-gold: #e6c886;
   --studio-rule: rgb(212 178 106 / 29%);
   --studio-serif: Georgia, 'Times New Roman', 'Liberation Serif', serif;
@@ -104,8 +103,7 @@
 .acrylic p { margin-top: 4px; font-size: 13px; }
 
 .story { display: grid; grid-template-columns: minmax(140px, .48fr) repeat(2, minmax(0, 1fr)); align-items: center; gap: clamp(16px, 2.7vw, 40px); }
-.storyTitle { display: grid; justify-items: start; gap: 8px; }
-.storyTitle img { width: clamp(54px, 4.8vw, 72px); height: auto; mix-blend-mode: screen; clip-path: inset(1%); }
+.storyTitle { align-self: start; }
 .story p { align-self: start; margin-block: auto; max-width: 58ch; font-size: clamp(16px, 1.2vw, 18px); line-height: 1.55; }
 .audience { min-width: 0; }
 .collectionStage {
@@ -126,9 +124,6 @@
 .notes details[open] summary::after { content: '−'; }
 .notes details p { padding-bottom: 12px; }
 .notes .inlineLink { margin: -4px 0 12px; }
-.studioCredit { align-self: end; max-width: 44ch; color: var(--studio-quiet); font-size: 11px; text-align: right; }
-.studioCredit summary { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.studioCredit p { margin-top: 4px; }
 
 .guide {
   max-width: 94vw; width: 760px; max-height: 94dvh; margin: auto;
@@ -166,8 +161,7 @@
   .shootStory h2 { font-size: 32px; }
   .shootIntro { font-size: 13px; }
   .story { grid-template-columns: 1fr 1fr; gap: 12px 22px; }
-  .storyTitle { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; }
-  .storyTitle img { width: 47px; }
+  .storyTitle { grid-column: 1 / -1; }
   .story p { margin: 0; }
   .faq { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .faqTitle { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -203,7 +197,6 @@
   .story p { font-size: 16px; }
   .collectionStage { padding-top: 0; }
   .notes { grid-template-columns: 1fr; gap: 0; }
-  .studioCredit { align-self: start; text-align: left; }
   .sections > section[id] { scroll-margin-top: 65px; }
 }
 
