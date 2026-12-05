@@ -1,0 +1,36 @@
+name: Mobile hero priority with identical approved images
+on:
+  push:
+    branches:
+      - qa/approved-hero-order-20261205
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      max-parallel: 2
+      fail-fast: false
+      matrix:
+        group: [primary, editorial, product]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            package-lock.json
+            tests/performance/approval-20261205
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-fund --no-audit --silent
+      - name: Alternate controls and candidate scheduling on the same runner
+        run: node tests/performance/approval-20261205/priority.mjs ${{ matrix.group }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: approved-hero-${{ matrix.group }}
+          path: runtime-results/priority-${{ matrix.group }}/evidence.json
