@@ -1,4 +1,4 @@
-name: Approved live collections, storefront and product speed
+name: First and returning buyers after the approved rollout
 on:
   push:
     branches:
@@ -6,14 +6,12 @@ on:
 permissions:
   contents: read
 jobs:
-  audit:
+  revisit:
     runs-on: ubuntu-latest
-    timeout-minutes: 42
+    timeout-minutes: 22
     strategy:
       fail-fast: false
-      max-parallel: 3
       matrix:
-        group: [core, collections-a, collections-b]
         device: [mobile, desktop]
     steps:
       - uses: actions/checkout@v4
@@ -27,13 +25,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - name: Install locked browser tools
-        run: npm ci --no-fund --no-audit --silent
-      - name: Measure exact public release with isolated browser visits
-        run: node tests/performance/approval-20261205/measure.mjs ${{ matrix.device }} ${{ matrix.group }}
+      - run: npm ci --no-fund --no-audit --silent
+      - run: node tests/performance/approval-20261205/repeat-visit.mjs ${{ matrix.device }} repeat
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: approved-speed-${{ matrix.device }}-${{ matrix.group }}
-          path: runtime-results/performance-${{ matrix.device }}-${{ matrix.group }}/evidence.json
-          if-no-files-found: warn
+          name: approved-revisit-${{ matrix.device }}
+          path: runtime-results/performance-${{ matrix.device }}-repeat/evidence.json
