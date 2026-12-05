@@ -2,13 +2,18 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import {EditorialPicture} from './EditorialPicture';
+import {EditorialPicture,EditorialPicturePreload} from './EditorialPicture';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import styles from './ShoulderArmorHeroPreview.module.css';
 
 type Tile={key:string;href:string;filter:string;label:string;imageUrl:string;imageAlt:string;objectPosition:string};
 type Chip={label:string;href:string};
 const ASSETS='/editorial/shoulder-hero-preview/';
+const portrait={src:ASSETS+'hero-gold-smile-v1.webp',mobileMaxWidth:899,mobileSizes:'(max-width: 480px) 62vw, 57vw'};
+
+export function ShoulderArmorPortraitPreload(){
+  return <EditorialPicturePreload {...portrait}/>;
+}
 const ART=[
   {id:'silver',match:/silver/i,title:'Silver and\nFuturistic Pauldrons',sub:'SCI-FI ARMOR'},
   {id:'men',match:/\bmen\b/i,title:'Shoulder Armor\nfor Men',sub:'STAGE & PERFORMANCE'},
@@ -66,7 +71,7 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
         }):tiles.map((tile,index)=><Link className={`${styles.tile} ${styles[ART[index]?.id||'full']}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false}><div className={styles.tileSurface}><Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="30vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}}/><div className={styles.tileText}><span>{tile.label}</span><ArrowUpRight size={17} aria-hidden="true"/></div></div></Link>)}
       </nav>
       <div className={styles.figure} aria-hidden="true">
-        <EditorialPicture src={ASSETS+'hero-gold-smile-v1.webp'} className={styles.portrait} alt="" fill mobileMaxWidth={899} mobileSizes="(max-width: 480px) 62vw, 57vw" preload/>
+        <EditorialPicture {...portrait} className={styles.portrait} alt="" fill fetchPriority="high"/>
       </div>
     </div>
     {rest?<details className={styles.more} data-testid="shoulder-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}
