@@ -12,6 +12,7 @@ type PaidOrder = {
 
 const editions = new Map([
   ['thefeya-sale-policy-20261123-v5', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261123-v5/', import.meta.url)],
+  ['thefeya-sale-policy-20261205-v6', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261205-v6/', import.meta.url)],
 ]);
 
 function acceptedPolicies(snapshot: OrderSnapshotV1) {
