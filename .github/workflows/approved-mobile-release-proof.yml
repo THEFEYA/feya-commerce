@@ -1,4 +1,4 @@
-name: Verify the final storefront, all mobile collections and About navigation
+name: Recheck the settled live storefront sequentially, including About access
 on:
   push:
     branches:
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 42
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 1
       matrix:
         include:
           - {width: 360, device: mobile, scope: core, artifact: three-release-360}
@@ -44,10 +44,12 @@ jobs:
           path: runtime-results/performance-${{ matrix.width }}/evidence.json
           if-no-files-found: warn
   about-navigation:
+    needs: audit
     runs-on: ubuntu-latest
     timeout-minutes: 22
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         profile: [desktop, mobile]
     steps:
