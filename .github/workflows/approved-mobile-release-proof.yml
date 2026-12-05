@@ -33,7 +33,7 @@ jobs:
         run: npm ci --no-fund --no-audit --silent
       - name: Measure exact public release with isolated browser visits
         env:
-          EXPECTED_RELEASE: 3ad847f2939df936d0d1f3ab306a635a3503bae2
+          EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
         run: node tests/performance/approval-20261205/release-measure.mjs ${{ matrix.device }} core ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
