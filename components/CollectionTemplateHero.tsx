@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import {CollectionPortrait} from './CollectionPortrait';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import type {PortraitStyle} from '@/config/collectionEditorialArt';
 import styles from './CollectionTemplateHero.module.css';
@@ -56,7 +57,7 @@ function titleFit(title:string){
   return Math.max(.7,Math.min(1,9/best));
 }
 
-export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;pairLayout?:'centered'|'compact'|'festivalPortrait';showCatalogLink?:boolean}){
+export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait,portraitKind,pairLayout,showCatalogLink=true}:{eyebrow:string;title:string;intro:string;tiles:EditorialHeroTile[];chips:EditorialChip[];portrait:EditorialPortrait|null;portraitKind?:'carnival'|'raveTops';pairLayout?:'centered'|'compact'|'festivalPortrait';showCatalogLink?:boolean}){
   const shown=tiles.slice(0,4);
   const paired=Boolean(pairLayout)&&shown.length===2;
   const layout=slots(shown.length,paired);
@@ -105,14 +106,14 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
               <div className={styles.pictures}>
                 {slot.path==='wide'&&tile.split&&tile.split.length>=2?<div className={`${styles.photo} ${styles.splitPhoto}`}>
                   {tile.split.slice(0,2).map((image,paneIndex)=><div key={image.imageUrl} className={`${styles.pane} ${paneIndex?styles.paneRight:styles.paneLeft}`}>
-                    <div className={styles.zoomBox} style={zoomStyle(image.zoom,image.objectPosition)}><Image className={styles.baseImage} src={image.imageUrl} alt={paneIndex?'':tile.imageAlt} fill sizes="(max-width: 899px) 40vw, 18vw" style={{objectFit:'cover',objectPosition:image.objectPosition}} priority={index<2}/></div>
+                    <div className={styles.zoomBox} style={zoomStyle(image.zoom,image.objectPosition)}><Image className={styles.baseImage} src={image.imageUrl} alt={paneIndex?'':tile.imageAlt} fill sizes="(max-width: 899px) 40vw, 18vw" style={{objectFit:'cover',objectPosition:image.objectPosition}} priority={index<2&&!portraitKind}/></div>
                   </div>)}
                   <svg className={styles.seam} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="55" y1="0" x2="45" y2="100" stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke"/></svg>
                 </div>:<div className={styles.photo}>
                   <div className={styles.zoomBox} style={zoomStyle(tile.zoom,tile.objectPosition)}>
-                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={imageSizes} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2}/>
+                    <Image className={styles.baseImage} src={tile.imageUrl} alt={tile.imageAlt} fill sizes={imageSizes} style={{objectFit:'cover',objectPosition:tile.objectPosition}} priority={index<2&&!portraitKind}/>
                   </div>
-                  {tile.hoverImageUrl?<Image className={styles.hoverImage} src={tile.hoverImageUrl} alt="" fill sizes={hoverSizes} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.zoom?tile.hoverCrop.objectPosition:undefined}} loading="lazy"/>:null}
+                  {tile.hoverImageUrl?<Image className={styles.hoverImage} data-portrait-alternate={portraitKind?'':undefined} src={tile.hoverImageUrl} alt="" fill sizes={hoverSizes} style={{objectFit:'cover',objectPosition:tile.hoverCrop?.objectPosition??tile.objectPosition,scale:tile.hoverCrop?.zoom,transformOrigin:tile.hoverCrop?.zoom?tile.hoverCrop.objectPosition:undefined}} loading="lazy"/>:null}
                 </div>}
               </div>
               <div className={styles.tileText}><span>{tile.label}</span>{tile.sub?<small>{tile.sub}</small>:null}<ArrowUpRight size={17} aria-hidden="true"/></div>
@@ -122,8 +123,9 @@ export function CollectionTemplateHero({eyebrow,title,intro,tiles,chips,portrait
         })}
       </nav>
       {portrait?<div className={`${styles.figure} ${portrait.cutout?styles.cutout:styles.photoFigure}`} data-backlight={portrait.backlight} aria-hidden="true">
-        <div className={styles.zoomBox} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
-          <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>
+        <div className={styles.zoomBox} data-mobile-frame={portraitKind==='raveTops'?'':undefined} style={zoomStyle(portrait.zoom,portrait.objectPosition||'50% 18%')}>
+          {portraitKind?<CollectionPortrait kind={portraitKind} className={styles.portrait} style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>:
+            <Image src={portrait.imageUrl} className={styles.portrait} alt="" fill sizes={pairLayout==='festivalPortrait'?'(max-width: 899px) 71vw, 41vw':portrait.zoom&&portrait.zoom>1?'(max-width: 899px) 90vw, 40vw':'(max-width: 899px) 58vw, 27vw'} priority style={{objectPosition:portrait.objectPosition||'50% 18%'}}/>}
         </div>
       </div>:null}
     </div>

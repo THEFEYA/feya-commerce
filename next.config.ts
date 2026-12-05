@@ -1,5 +1,20 @@
 import type { NextConfig } from 'next';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import {ARCHIVED_COLLECTIONS} from './config/collectionArchive.ts';
+import {collectionPortraitSources as portraitSources} from './config/collectionPortraitSources.ts';
+
+// A replacement master selects its native Next image until matching mobile files exist.
+const publicDirectory = join(process.cwd(), 'public');
+const carnivalMaster = join(publicDirectory, portraitSources.carnival);
+const carnivalRevision = existsSync(carnivalMaster)
+  ? createHash('sha256').update(readFileSync(carnivalMaster)).digest('hex').slice(0, 12)
+  : '';
+const carnivalMobileBase = '/editorial/mobile-portraits/carnival-' + carnivalRevision;
+const carnivalMobileReady = carnivalRevision && [480, 731].every(width =>
+  existsSync(join(publicDirectory, carnivalMobileBase + '-' + width + '.avif'))
+);
 
 // Owner-approved V13 navigation: Production on this project or the two exact
 // protected V13 preview branches. No env flags are enabled for payments.
@@ -11,7 +26,10 @@ const v13Navigation=process.env.VERCEL==='1'
       &&process.env.FEYA_OWNER_PREVIEW_DISABLED!=='true'));
 
 const nextConfig: NextConfig = {
-  env:{NEXT_PUBLIC_FEYA_V13_PUBLIC_DESIGN:v13Navigation?'1':'0'},
+  env:{
+    NEXT_PUBLIC_FEYA_V13_PUBLIC_DESIGN:v13Navigation?'1':'0',
+    NEXT_PUBLIC_FEYA_CARNIVAL_MOBILE_BASE:carnivalMobileReady?carnivalMobileBase:'',
+  },
   cacheComponents: true,
   // Next uses this matcher both for blocking <head> metadata and for Vercel's
   // prerender bypass. Match the whole User-Agent so a mobile or desktop crawler

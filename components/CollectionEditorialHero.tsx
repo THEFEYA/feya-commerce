@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import {CollectionPortrait} from './CollectionPortrait';
+import {collectionPortraitSources} from '@/config/collectionPortraitSources';
 import type {CSSProperties} from 'react';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import styles from './ShoulderArmorHeroPreview.module.css';
@@ -19,6 +21,7 @@ const SLANT_RIGHT='M .13 .005 H .955 Q .997 .005 .997 .09 V .91 Q .997 .995 .955
 export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPhoto,replacePhotoOnHover=false}:{eyebrow:string;title:string;intro:string;tiles:Tile[];chips:Chip[];heroPhoto:{src:string;alt:string;theme?:'neon-blue'};replacePhotoOnHover?:boolean}){
   // Preserve the complete governed copy; long introductory clauses are disclosed.
   const neon=heroPhoto.theme==='neon-blue';
+  const cyberpunkPortrait=neon&&heroPhoto.src===collectionPortraitSources.cyberpunk;
   const stageTitle=title==='Stage & Performance Costumes';
   const colon=intro.indexOf(': ');
   const sentence=intro.match(/^(.+?[.!?])(?:\s+|$)([\s\S]*)$/);
@@ -55,7 +58,7 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
             <div className={styles.tileSurface}>
               <div className={`${styles.pictures} ${photoStyles.tilePhoto}${neon&&tile.key==='edit-silver-and-chrome-cyber-armor'?' '+photoStyles.silverArmorPair:''}`}>
                 <Image className={styles.baseImage} src={tile.photo.src} alt={tile.photo.alt||tile.label} fill sizes="(max-width: 899px) 32vw, 19vw" style={tile.photo.position?{'--editorial-tile-position':tile.photo.position} as CSSProperties:undefined}/>
-                {tile.photo.hover?<Image key={tile.photo.hover} className={styles.hoverImage} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy"
+                {tile.photo.hover?<Image key={tile.photo.hover} className={styles.hoverImage} data-portrait-alternate={cyberpunkPortrait?'':undefined} src={tile.photo.hover} alt="" fill sizes="(max-width: 899px) 32vw, 19vw" loading="lazy"
                   onLoad={replacePhotoOnHover ? ({currentTarget: image}) => image.toggleAttribute('data-hover-ready', image.naturalWidth > 0) : undefined}
                   onError={replacePhotoOnHover ? ({currentTarget: image}) => image.removeAttribute('data-hover-ready') : undefined}
                   style={tile.photo.hoverPosition?{'--editorial-tile-position':tile.photo.hoverPosition} as CSSProperties:undefined}/>:null}
@@ -67,7 +70,8 @@ export function CollectionEditorialHero({eyebrow,title,intro,tiles,chips,heroPho
         })}
       </nav>
       <div className={`${styles.figure} ${photoStyles.heroPhoto}`} aria-hidden="true">
-        <Image src={heroPhoto.src} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized={neon} data-testid="editorial-hero-photo"/>
+        {cyberpunkPortrait?<CollectionPortrait kind="cyberpunk" className={styles.portrait} testId="editorial-hero-photo"/>:
+          <Image src={heroPhoto.src} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized={neon} data-testid="editorial-hero-photo"/>}
       </div>
     </div>
     {rest?<details className={styles.more} data-testid="editorial-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}

@@ -1,3 +1,4 @@
+import {collectionPortraitSources} from '../config/collectionPortraitSources.ts';
 import type { StorefrontProduct } from './types.ts';
 import type { CollectionEditTile } from './collectionEditTiles.ts';
 import { catalogPageHref, defaultShopFilters, filterShopProducts, type ShopFilters } from './shopCatalogNavigation.ts';
@@ -12,7 +13,7 @@ type CanonConfig = { heroProductId:string; heroPhoto?:Photo; looks:LookConfig[];
 const CANON:Record<string,CanonConfig>={
   'cyberpunk-outfits':{
     heroProductId:'3c08ea9c-76a9-4079-bc08-58fa8a831019',
-    heroPhoto:{src:'/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp',alt:'Cyberpunk fashion editorial with blue armor and teal braids',theme:'neon-blue'},
+    heroPhoto:{src:collectionPortraitSources.cyberpunk,alt:'Cyberpunk fashion editorial with blue armor and teal braids',theme:'neon-blue'},
     looks:[
       {heading:'Silver and chrome cyber armor',displayHeading:'Women’s silver and chrome cyber armor',tileTitle:'Women’s Silver &\nChrome Cyber Armor',subtitle:'METALLIC LOOKS',selections:[{color:['Silver'],style:['Cyberpunk'],audience:['Women']}],strictSelection:true,portraitId:'2973f3ae-6097-49c0-ab91-21a9697560cc'},
       {heading:'Robot and cyborg costumes',tileTitle:'Robot & Cyborg\nCostumes',subtitle:'ANDROID LOOKS',selections:[{persona:['Robot']}],portraitId:'e39f9164-4001-4f63-9407-a1ddd3d962dd'},
