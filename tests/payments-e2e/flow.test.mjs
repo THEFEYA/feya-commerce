@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {createFakePayPal} from './fakePayPal.mjs';
 import {PRODUCTS} from './stubs/storefront-presentation.mjs';
 import {revalidated} from './stubs/next-cache.mjs';
+import {detailReads,detailFailures,calls} from './stubs/supabase.mjs';
 import {productA, productB, lineA, validCheckoutBody, PRODUCT_B_ID, CONFIG_B} from '../payments/fixtures.ts';
 
 process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://stub.supabase.local';
@@ -254,4 +255,40 @@ test('13. owner console data hides nothing it should show and leaks no secrets',
   const audit = await paymentsStore.auditRecent(50);
   assert.ok(audit.some(a => a.action === 'payments_activated'));
   assert.ok(!JSON.stringify(audit).includes('LIVESECRET'));
+});
+
+test('14. Checkout price reads are request-local, fresh and fail closed; no recommendations or payment writes', async () => {
+  const slug='mirror-festival-set', original=PRODUCTS.get(slug);
+  const request={lines:[lineA(),lineA({id:lineA().id+'-second',quantity:2})],method:'standard',country:'DE',gift_card:false,gift_box:false};
+  const before=detailReads.length, rpcBefore=calls.length, providerBefore=paypal.state.requests.length;
+  try {
+    const first=await checkout.quoteCheckout(request);
+    assert.deepEqual(detailReads.slice(before),[slug]);
+    assert.deepEqual(first.lines.map(l=>l.unit_minor),[18900,18900]);
+    const changed=structuredClone(original);
+    changed.configurations[0].display_price_amount=207;
+    PRODUCTS.set(slug,changed);
+    const second=await checkout.quoteCheckout(request);
+    assert.deepEqual(detailReads.slice(before),[slug,slug]);
+    assert.deepEqual(second.lines.map(l=>l.unit_minor),[20700,20700]);
+    assert.ok(second.lines.every(l=>l.price_changed));
+    assert.equal(second.amounts.merchandise_minor-first.amounts.merchandise_minor,5400);
+    const without=structuredClone(changed);
+    without.configurations=without.configurations.slice(1);
+    PRODUCTS.set(slug,without);
+    await assert.rejects(checkout.quoteCheckout(request),/checkout_option_unavailable/);
+    PRODUCTS.delete(slug);
+    await assert.rejects(checkout.quoteCheckout(request),/checkout_product_mismatch/);
+    PRODUCTS.set(slug,original);
+    detailFailures.set(slug,'57014');
+    const failure=await checkout.quoteCheckout(request).catch(error=>error);
+    assert.deepEqual(checkout.checkoutFailure(failure),{code:'checkout_unavailable',status:503});
+    detailFailures.delete(slug);
+    const recovered=await checkout.quoteCheckout(request);
+    assert.deepEqual(recovered.lines,first.lines);
+    assert.deepEqual(recovered.amounts,first.amounts);
+    assert.deepEqual(detailReads.slice(before),Array(6).fill(slug));
+    assert.ok(calls.slice(rpcBefore).every(name=>name==='feya_pay_public_state_v1'));
+    assert.equal(paypal.state.requests.length,providerBefore);
+  } finally { PRODUCTS.set(slug,original); detailFailures.delete(slug); }
 });

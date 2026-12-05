@@ -23,6 +23,7 @@ import {metricRowsToCsv} from '../../lib/searchMetricCsv.ts';
 import {startGoogleProviderFixture,seedGoogleBatch} from './google-provider-fixture.mjs';
 import {googleBatch} from '../search/googleAdsFixture.ts';
 import {verifyClosedReviewRuntime} from './closed-review-runtime.mjs';
+import {verifyCheckoutApprovedDetailFreshness} from './checkout-approved-detail-freshness.mjs';
 import {verifyApprovedContentRuntime} from './approved-content-runtime.mjs';
 import {verifyVariantDraftRuntime} from './variant-draft-runtime.mjs';
 import {verifyOwnerActionStepUpRuntime} from './owner-action-step-up-runtime.mjs';
@@ -448,6 +449,7 @@ try {
  });
  await verifyApprovedContentRuntime({db,browser,ownerPage,env,out,check,report,adminEmail,password});
  await verifyClosedReviewRuntime({db,browser,ownerPage,env,out,check,report,otherEmail,password});
+ await verifyCheckoutApprovedDetailFreshness({db,env,check,report});
  report.next_write_path_verified=true;
  report.status='pass';await writeFile(join(out,'next.log'),appLog);
 } catch(e){report.status='fail';report.error=String(e.message).slice(0,1000);console.error(report.error);process.exitCode=1;}
