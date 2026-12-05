@@ -13,7 +13,7 @@ import {Footer} from '@/components/Footer';
 import {OwnerCollectionFaqAccordion} from '@/components/OwnerCollectionFaqAccordion';
 import {CollectionIntroText} from '@/components/CollectionIntroText';
 import {ShoulderArmorHeroPreview} from '@/components/ShoulderArmorHeroPreview';
-import {MobileTemplatePortraitPreload,CollectionPortraitPreload,isApprovedRaveTopsFrame} from '@/components/CollectionPortrait';
+import {CollectionPortraitPreload,isApprovedRaveTopsFrame} from '@/components/CollectionPortrait';
 import {CollectionPortraitQueue} from '@/components/CollectionPortraitQueue';
 import {collectionPortraitSources} from '@/config/collectionPortraitSources';
 import {CollectionEditorialHero} from '@/components/CollectionEditorialHero';
@@ -106,9 +106,7 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
   if(!candidate||candidate.searchStatus==='hold_noindex')notFound();
 
   const staticPortrait=slug==='cyberpunk-outfits'?'cyberpunk':ownerCarnivalPortrait(candidate)?.imageUrl===collectionPortraitSources.carnival?'carnival':undefined;
-  const ravePortrait=slug==='rave-outfits'?COLLECTION_EDITORIAL_ART[slug]?.portrait:undefined;
-  const resources=staticPortrait?<><CollectionPortraitQueue/><CollectionPortraitPreload kind={staticPortrait}/></>
-    :ravePortrait?.src?<MobileTemplatePortraitPreload src={ravePortrait.src} zoom={ravePortrait.zoom}/>:null;
+  const resources=staticPortrait?<><CollectionPortraitQueue/><CollectionPortraitPreload kind={staticPortrait}/></>:null;
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
   // boundary. Filter navigation must not replace the site header with a fallback.
