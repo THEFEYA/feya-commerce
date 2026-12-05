@@ -1,4 +1,4 @@
-name: Compare first-screen competition on the released Shoulder Armor collection
+name: Verify all 18 approved mobile collections after the public image release
 on:
   push:
     branches:
@@ -13,9 +13,8 @@ jobs:
       fail-fast: false
       max-parallel: 2
       matrix:
-        include:
-          - {width: 360, device: mobile}
-          - {width: 390, device: mobile}
+        group: [collections-a, collections-b]
+        device: [mobile]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,10 +32,10 @@ jobs:
       - name: Measure exact public release with isolated browser visits
         env:
           EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
-        run: node tests/performance/approval-20261205/after-shoulder-contention.mjs shoulder ${{ matrix.width }}
+        run: node tests/performance/approval-20261205/public-collections.mjs ${{ matrix.device }} ${{ matrix.group }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: shoulder-contention-${{ matrix.width }}
-          path: runtime-results/secondary-shoulder/evidence.json
+          name: current-speed-${{ matrix.device }}-${{ matrix.group }}
+          path: runtime-results/performance-${{ matrix.device }}-${{ matrix.group }}/evidence.json
           if-no-files-found: warn
