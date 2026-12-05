@@ -1,4 +1,4 @@
-name: Measure collection transfer and navigation to the published About
+name: Verify the final storefront, all mobile collections and About navigation
 on:
   push:
     branches:
@@ -7,6 +7,43 @@ permissions:
   contents: read
 jobs:
   audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 42
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        include:
+          - {width: 360, device: mobile, scope: core, artifact: three-release-360}
+          - {width: 390, device: mobile, scope: core, artifact: three-release-390}
+          - {width: 1440, device: desktop, scope: core, artifact: three-release-1440}
+          - {width: 390, device: mobile, scope: collections-a, artifact: three-other-a}
+          - {width: 390, device: mobile, scope: collections-b, artifact: three-other-b}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            package-lock.json
+            tests/performance/approval-20261205
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked browser tools
+        run: npm ci --no-fund --no-audit --silent
+      - name: Measure exact public release with isolated browser visits
+        env:
+          EXPECTED_RELEASE: c89a997a4fe4e2d56f15269d00bd883501f01ede
+        run: node tests/performance/approval-20261205/three-published-measure.mjs ${{ matrix.device }} ${{ matrix.scope }} ${{ matrix.width }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.artifact }}
+          path: runtime-results/performance-${{ matrix.width }}/evidence.json
+          if-no-files-found: warn
+  about-navigation:
     runs-on: ubuntu-latest
     timeout-minutes: 22
     strategy:
@@ -28,8 +65,8 @@ jobs:
       - run: npm ci --no-fund --no-audit --silent
       - name: Measure exact storefront release
         env:
-          EXPECTED_RELEASE: 73dc1de3ea986b46c2ca9746e16089d57693dd83
-          EXPECTED_MODE: baseline
+          EXPECTED_RELEASE: c89a997a4fe4e2d56f15269d00bd883501f01ede
+          EXPECTED_MODE: intent
         run: node tests/performance/approval-20261205/intent-native.mjs ${{ matrix.profile }}
       - uses: actions/upload-artifact@v4
         if: always()
