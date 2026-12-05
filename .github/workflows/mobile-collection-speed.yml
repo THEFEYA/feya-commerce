@@ -1,0 +1,35 @@
+name: Measure three published mobile collections sequentially
+on:
+  push:
+    branches:
+      - qa/catalog-collections-mobile-20261205
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            package.json
+            package-lock.json
+            tests/performance/mobile-collections.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install locked browser tools
+        run: npm ci --no-fund --no-audit --silent
+      - name: Measure five first visits per route, one at a time
+        env:
+          EXPECTED_RELEASE: 044f9c7bbb5676d8fc846a53343522ede8045cc0
+        run: node tests/performance/mobile-collections.mjs mobile core 390
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-collection-evidence
+          path: runtime-results/performance-390/evidence.json
+          if-no-files-found: warn
