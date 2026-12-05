@@ -1,4 +1,4 @@
-name: Measure three collection portraits and two unchanged controls on the live domain
+name: Compare first-screen image scheduling in the three slowest collections
 on:
   push:
     branches:
@@ -13,10 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 3
       matrix:
-        include:
-          - {width: 360, device: mobile}
-          - {width: 390, device: mobile}
-          - {width: 1440, device: desktop}
+        route: [cyberpunk-outfits, carnival-costumes, rave-tops]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,10 +31,10 @@ jobs:
       - name: Measure exact public release with isolated browser visits
         env:
           EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
-        run: node tests/performance/approval-20261205/three-release-measure.mjs ${{ matrix.device }} core ${{ matrix.width }}
+        run: node tests/performance/approval-20261205/three-queue-trial.mjs ${{ matrix.route }} 390
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: three-release-${{ matrix.width }}
-          path: runtime-results/performance-${{ matrix.width }}/evidence.json
+          name: three-queue-${{ matrix.route }}
+          path: runtime-results/secondary-${{ matrix.route }}/evidence.json
           if-no-files-found: warn
