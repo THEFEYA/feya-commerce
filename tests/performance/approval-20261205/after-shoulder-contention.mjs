@@ -67,9 +67,13 @@ async function observe(path,width,mode,round,reference) {
         heading:document.querySelector('h1')?.textContent?.trim(),heroLoaded:!!(hero?.complete&&hero?.naturalWidth),visibleDeferred:deferredViews.filter(d=>d.inInitialViewport).length,
         loadedDeferred:new Set(deferredViews.filter(d=>d.loaded).map(d=>d.url)).size,all};
     },{ref:reference,deferred:select});
+    // Below-the-fold requests may still be in flight after the LCP snapshot.
+    const started=select.filter(url=>[...network.values()].some(r=>r.url===url));
+    const deadline=Date.now()+15000;
+    while(started.some(url=>!finished.has(url))&&Date.now()<deadline)await p.waitForTimeout(100);
     const row={path,width,mode,round,entry:data.entry,rt:data.rt,lcp:data.entry?.at,ttfb:data.ttfb,cls:data.cls,heading:data.heading,heroLoaded:data.heroLoaded,
       visibleEnd:data.visibleEnd,offscreenCandidates:data.candidates.length,deferUrls:mode==='discover'?data.candidates:undefined,publicImagesDigest:createHash('sha256').update(JSON.stringify(data.all)).digest('hex'),visibleDeferred:data.visibleDeferred,
-      loadedDeferred:data.loadedDeferred,held,releaseReason,failedHeld:select.filter(url=>[...network.values()].some(e=>e.url===url)&&!finished.has(url)),
+      loadedDeferred:data.loadedDeferred,held,releaseReason,failedHeld:started.filter(url=>!finished.has(url)),
       heroRequests:[...network.values()].filter(r=>r.url===(reference?.url??data.entry?.url)).length,errors};
     if(mode!=='discover'){assert.ok(row.lcp>0);assert.ok(row.heroLoaded);assert.deepEqual(row.errors,[]);}
     return row;
