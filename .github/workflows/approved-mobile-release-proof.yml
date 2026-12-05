@@ -1,4 +1,4 @@
-name: Compare first-screen image scheduling in the three slowest collections
+name: Verify the three published portraits and all 18 mobile collections
 on:
   push:
     branches:
@@ -11,9 +11,14 @@ jobs:
     timeout-minutes: 42
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        route: [cyberpunk-outfits, carnival-costumes, rave-tops]
+        include:
+          - {width: 360, device: mobile, scope: core, artifact: three-release-360}
+          - {width: 390, device: mobile, scope: core, artifact: three-release-390}
+          - {width: 1440, device: desktop, scope: core, artifact: three-release-1440}
+          - {width: 390, device: mobile, scope: collections-a, artifact: three-other-a}
+          - {width: 390, device: mobile, scope: collections-b, artifact: three-other-b}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,11 +35,11 @@ jobs:
         run: npm ci --no-fund --no-audit --silent
       - name: Measure exact public release with isolated browser visits
         env:
-          EXPECTED_RELEASE: c13a1edd46bfaa4357b8444cddd395fcd45de8a5
-        run: node tests/performance/approval-20261205/three-queue-trial.mjs ${{ matrix.route }} 390
+          EXPECTED_RELEASE: 73dc1de3ea986b46c2ca9746e16089d57693dd83
+        run: node tests/performance/approval-20261205/three-published-measure.mjs ${{ matrix.device }} ${{ matrix.scope }} ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: three-queue-${{ matrix.route }}
-          path: runtime-results/secondary-${{ matrix.route }}/evidence.json
+          name: ${{ matrix.artifact }}
+          path: runtime-results/performance-${{ matrix.width }}/evidence.json
           if-no-files-found: warn
