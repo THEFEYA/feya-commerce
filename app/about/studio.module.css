@@ -17,7 +17,6 @@
 .page {
   --studio-paper: #f7f3ec;
   --studio-soft: #c8c2b5;
-  --studio-quiet: #aaa59b;
   --studio-gold: #e6c886;
   --studio-rule: rgb(212 178 106 / 29%);
   --studio-serif: Georgia, 'Times New Roman', 'Liberation Serif', serif;
@@ -125,9 +124,6 @@
 .notes details[open] summary::after { content: '−'; }
 .notes details p { padding-bottom: 12px; }
 .notes .inlineLink { margin: -4px 0 12px; }
-.studioCredit { align-self: end; max-width: 44ch; color: var(--studio-quiet); font-size: 11px; text-align: right; }
-.studioCredit summary { cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-.studioCredit p { margin-top: 4px; }
 
 .guide {
   max-width: 94vw; width: 760px; max-height: 94dvh; margin: auto;
@@ -201,7 +197,6 @@
   .story p { font-size: 16px; }
   .collectionStage { padding-top: 0; }
   .notes { grid-template-columns: 1fr; gap: 0; }
-  .studioCredit { align-self: start; text-align: left; }
   .sections > section[id] { scroll-margin-top: 65px; }
 }
 

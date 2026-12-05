@@ -137,10 +137,6 @@ export default function AboutStudio() {
             </details>)}
           </div>
         </section>
-        <details className={styles.studioCredit}>
-          <summary>Image credits</summary>
-          <p>The studio scenes and team portrait are illustrations. The names on the portrait illustrate the three atelier roles.</p>
-        </details>
       </div>
     </main>
     <Footer/>
