@@ -822,6 +822,16 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       report.phase12_owner_redirects_pass=true;
     });
 
+    await check('Bodysuits filtered to Rave renders the exact fixture membership intersection',async()=>{
+      // The fixture has empty raw event axes. This match is contributed by the pinned Rave membership.
+      const expected=release.entries.find(entry=>entry.identity.canonical_product_id==='a97ca78f-ed0d-4f17-a18d-8d54efd2679a');
+      assert.ok(expected);
+      await page.goto(base+'/collections/bodysuits?event=Rave',{waitUntil:'domcontentloaded'});
+      const cards=page.locator('#catalog a[data-testid^="product-card-"]');
+      await cards.first().waitFor();
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),['/shop/'+expected.product.product_slug]);
+    });
+
     await check('Measurement context exposes stable IDs but remains fail-closed in preview without consent activation',async()=>{
       await page.goto(base+path);
       const response=await page.request.get(base+'/api/measurement/context?path='+encodeURIComponent(path));

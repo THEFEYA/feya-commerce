@@ -33,19 +33,9 @@ function chunks<T>(values: T[], size: number) {
   return result;
 }
 
-type MembershipSnapshotRow = {
-  membership_snapshot_id: string;
-  seo_page_id: string;
-};
-
-type PageRow = {
-  seo_page_id: string;
-  url_path: string;
-};
-
 type MembershipRow = {
   canonical_product_id: string;
-  membership_snapshot_id: string;
+  snapshot: { page: { url_path: string } };
 };
 
 type FacetSnapshotMeta = {
@@ -63,54 +53,27 @@ type FacetSnapshotItem = StorefrontFacetSnapshotRow & {
 };
 
 async function readImmutableMembershipCodes(service: any, ids: string[]) {
-  const { data: snapshots, error: snapshotError } = await service
-    .from('feya_search_membership_snapshots_v1')
-    .select('membership_snapshot_id,seo_page_id')
-    .eq('source_revision', MEMBERSHIP_SNAPSHOT_SOURCE);
-
-  if (snapshotError || !snapshots?.length) return new Map<string, Set<string>>();
-
-  const snapshotRows = snapshots as MembershipSnapshotRow[];
-  const pageIds = [...new Set(snapshotRows.map((row) => row.seo_page_id).filter(Boolean))];
-
-  const { data: pages, error: pageError } = await service
-    .from('feya_commerce_seo_pages_v1')
-    .select('seo_page_id,url_path')
-    .in('seo_page_id', pageIds);
-
-  if (pageError || !pages?.length) return new Map<string, Set<string>>();
-
-  const pageRows = pages as PageRow[];
-  const codeBySnapshot = new Map<string, string>();
-
-  for (const snapshot of snapshotRows) {
-    const page = pageRows.find((row) => row.seo_page_id === snapshot.seo_page_id);
-    const code = page ? CANDIDATE_BY_PATH.get(page.url_path) : null;
-    if (code) codeBySnapshot.set(snapshot.membership_snapshot_id, code);
-  }
-
-  const snapshotIds = [...codeBySnapshot.keys()];
-  if (!snapshotIds.length) return new Map<string, Set<string>>();
-
   const membershipByProduct = new Map<string, Set<string>>();
+  const allowedPaths = [...CANDIDATE_BY_PATH.keys()];
 
   for (const idChunk of chunks(ids, FACET_CHUNK_SIZE)) {
-    const { data: memberships, error: membershipError } = await service
+    const { data, error } = await service
       .from('feya_search_membership_items_v1')
-      .select('canonical_product_id,membership_snapshot_id')
+      .select('canonical_product_id,snapshot:feya_search_membership_snapshots_v1!inner(page:feya_commerce_seo_pages_v1!inner(url_path))')
       .in('canonical_product_id', idChunk)
-      .in('membership_snapshot_id', snapshotIds)
       .eq('eligibility_status', 'eligible')
-      .eq('orderability_status', 'confirmed');
+      .eq('orderability_status', 'confirmed')
+      .eq('snapshot.source_revision', MEMBERSHIP_SNAPSHOT_SOURCE)
+      .in('snapshot.page.url_path', allowedPaths);
 
-    if (membershipError || !memberships?.length) continue;
+    if (error || !data?.length) continue;
 
-    for (const row of memberships as MembershipRow[]) {
-      const code = codeBySnapshot.get(row.membership_snapshot_id);
+    for (const row of data as MembershipRow[]) {
+      const code = CANDIDATE_BY_PATH.get(row.snapshot.page.url_path);
       if (!code) continue;
-      const current = membershipByProduct.get(row.canonical_product_id) || new Set<string>();
-      current.add(code);
-      membershipByProduct.set(row.canonical_product_id, current);
+      const codes = membershipByProduct.get(row.canonical_product_id) || new Set<string>();
+      codes.add(code);
+      membershipByProduct.set(row.canonical_product_id, codes);
     }
   }
 
