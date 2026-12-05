@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {ArrowUpRight} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
+import {EditorialPicture} from '@/components/EditorialPicture';
 import {CollectionArc} from '@/components/home-couture/CollectionArc';
 import {HOME_COLLECTIONS, HOME_COLLECTION_START} from '@/components/home-couture/collections';
 import {MaterialGuide} from './MaterialGuide';
@@ -11,21 +12,18 @@ import styles from './studio.module.css';
 const art = '/editorial/about/';
 const chart = art + 'feya-size-guide-approved-v1.png';
 const makers = [
-  {name: 'Nadezhda', role: 'Costume designer', x: 282, y: 382, elbow: 226, label: 166},
-  {name: 'Evgeny', role: 'Pattern cutter', x: 500, y: 372, elbow: 500, label: 500},
-  {name: 'Svetlana', role: 'Junior atelier assistant', x: 748, y: 379, elbow: 809, label: 834},
+  {name: 'Nadezhda', role: 'Costume designer', x: 275, y: 331, bend: 201, label: 142},
+  {name: 'Evgeny', role: 'Pattern cutter', x: 512, y: 326, bend: 510, label: 500},
+  {name: 'Svetlana', role: 'Junior atelier assistant', x: 746, y: 330, bend: 803, label: 858},
 ];
 const leathers = [
   {name: 'Mirror gold', image: 'mirror-gold.webp', alt: 'Gold mirror face curling back to reveal the grained gold underside.'},
   {name: 'Mirror silver', image: 'mirror-silver.webp', alt: 'Silver mirror face and the soft, grained silver underside at the cut edge.'},
 ];
 const questions = [
-  {question: 'What comes with the look in a photo?', answer: 'Some looks are offered as a full set and others as individual pieces. The product description and the option you select list what comes with your order.'},
-  {question: 'How do I choose my size?', answer: 'Measure your bust, waist and hips with a soft tape and compare them with our size chart. If you fall between sizes, send us your measurements and the design you’re considering. We can check its fit and which straps adjust.', href: chart, link: 'Open the size chart'},
-  {question: 'Can you make a costume in time for my show?', answer: 'Send us the design, your event date and the delivery destination before you order. We’ll check the time needed in the atelier and the shipping options for that date.', href: '/shipping', link: 'Production & shipping times'},
-  {question: 'Can I see a finished piece or arrange a fitting?', answer: 'Send us the design and colour you have in mind. We can share available photos of the finished piece or check which sizes will be in the showroom for a fitting.', href: '/contact', link: 'Contact the atelier'},
-  {question: 'Which mirror finish will move with me?', answer: 'For a piece that bends with the body, look for mirror vegan leather. Our bonded layers hold a curve while staying flexible. Mirror acrylic holds a rigid, sculpted shape. Each product page lists the materials used.'},
-  {question: 'How should I clean the costume after a show?', answer: 'Gently wipe mirror vegan leather with a soft, damp cloth and let it air-dry. Keep bonded pieces out of the wash. For a costume with several finishes, follow the care instructions for that design.', href: '/care', link: 'Care & storage'},
+  {question: 'Can you coordinate looks for a dance cast?', answer: 'Tell us how many performers are in your company or dance school, what each role needs and how the cast moves. We can suggest pieces that read as one ensemble while giving a soloist a distinct silhouette.', measurements: true},
+  {question: 'Can you work from a shoot or event brief?', answer: 'Stylists and event organisers can send a moodboard, colour palette and shoot or show date. We’ll suggest silhouettes and finishes that suit the lighting and theme, and discuss which details can be adapted.'},
+  {question: 'How do wholesale and partnership orders work?', answer: 'We discuss pricing and terms for each project. Send your preferred designs, quantities, budget, destination and deadline. Our atelier will confirm what we can make, the price and the timing.'},
 ];
 
 export default function AboutStudio() {
@@ -47,26 +45,32 @@ export default function AboutStudio() {
             <p className={styles.tagline}>Wear your imagination.</p>
             <p className={styles.lead}>We’re an independent design studio in Ukraine. We make sculptural costumes by hand for the stage, festivals, drag, cosplay and editorial shoots.</p>
             <div className={styles.actions}>
+              <Link href="/shop" className={styles.action}>Explore catalog <ArrowUpRight aria-hidden="true" size={14}/></Link>
               <Link href="/collections" className={styles.action}>Explore collections <ArrowUpRight aria-hidden="true" size={14}/></Link>
-              <a href={chart} className={styles.action} target="_blank" rel="noopener">Measurements &amp; fit <ArrowUpRight aria-hidden="true" size={14}/></a>
             </div>
           </div>
           <div className={styles.heroArt}>
-            <Image src={art + 'about-three-models-approved-v1.png'} width={646} height={346} preload sizes="(max-width: 640px) 100vw, 55vw"
+            <EditorialPicture src={art + 'about-stage-trio-v2.webp'} width={1536} height={1024} preload mobileMaxWidth={767} mobileSizes="(max-width: 640px) 100vw, 55vw"
               alt="Three TheFEYA stage looks in gold, black mirror and silver, including the faceted bunny mask."/>
           </div>
         </div>
       </section>
 
       <div className={`${styles.wrap} ${styles.sections}`}>
-        <section className={styles.darkroom} aria-labelledby="shoot-heading">
-          <figure>
-            <div className={`${styles.frame} ${styles.shoot}`}>
-              <Image src={art + 'cyclorama.webp'} fill sizes="(max-width: 640px) 82vw, (max-width: 1480px) 50vw, 726px" preload fetchPriority="high"
-                alt="A photographer takes a picture of a blonde model in the gold costume on the atelier’s white cyclorama."/>
-            </div>
-            <figcaption className={styles.frameCaption}><b>The studio cyclorama</b><span>Gold mirror stage look</span></figcaption>
-          </figure>
+        <section id="our-story" className={styles.story} aria-labelledby="story-heading">
+          <div className={styles.storyTitle}>
+            <h2 id="story-heading">Our story</h2>
+            <Image src={art + 'feya-story-emblem.webp'} width={614} height={517} unoptimized alt="TheFEYA’s gold butterfly emblem"/>
+          </div>
+          <p>We made our first costumes in Ukraine for festival nights with friends. We wanted shapes we could spot across a crowded dance floor and pieces we could move in until the last track. When we couldn’t find what we pictured, we drew our own patterns and made the outfits ourselves.</p>
+          <p>Today our team still starts with a sketch. At the cutting table it becomes a paper pattern, then a piece we finish by hand and turn under the studio lights. Whether you’re dressing for a first solo or a night in the crowd, we want the costume to say something about you.</p>
+        </section>
+
+        <section className={`${styles.darkroom} ${styles.seam}`} aria-labelledby="shoot-heading">
+          <div className={`${styles.frame} ${styles.shoot}`}>
+            <Image src={art + 'cyclorama.webp'} fill sizes="(max-width: 640px) 100vw, (max-width: 1480px) 51vw, 740px" preload fetchPriority="high"
+              alt="A photographer takes a picture of a blonde model in the gold costume on the atelier’s white cyclorama."/>
+          </div>
           <div className={styles.shootStory}>
             <p className={styles.kicker}>Inside the FEYA studio</p>
             <h2 id="shoot-heading">When the lights come on</h2>
@@ -75,9 +79,6 @@ export default function AboutStudio() {
               <Image src={art + 'showroom.webp'} fill sizes="(max-width: 640px) 100vw, (max-width: 1480px) 42vw, 608px"
                 alt="Showroom rails holding finished TheFEYA costumes in gold, silver, black, white and red."/>
             </div>
-            <h3>Try it in the showroom</h3>
-            <p className={styles.fittingCopy}>Compare finished pieces and try on the design you have in mind.</p>
-            <Link href="/contact" className={styles.inlineLink}>Ask about a fitting <ArrowUpRight aria-hidden="true" size={14}/></Link>
           </div>
         </section>
 
@@ -89,9 +90,9 @@ export default function AboutStudio() {
               <Image src={art + 'atelier-team.webp'} fill sizes="(max-width: 960px) 100vw, (max-width: 1480px) 61vw, 876px"
                 alt="Illustration of the three makers at the black cutting table with the blue hand press and rolls of mirror-finish material."/>
               <svg className={styles.leaders} viewBox="0 0 1000 667" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-                {makers.map(({name, x, y, elbow, label}) => <g key={name}>
-                  <polyline points={`${x},${y} ${elbow},448 ${label},448 ${label},512`}/>
-                  <circle cx={x} cy={y} r="5"/>
+                {makers.map(({name, x, y, bend, label}) => <g key={name}>
+                  <path d={`M${x} ${y} Q${bend} 367 ${label} 378`}/>
+                  <circle cx={x} cy={y} r="3"/>
                 </g>)}
               </svg>
               <figcaption className={styles.teamLabels}>{makers.map(person =>
@@ -100,7 +101,6 @@ export default function AboutStudio() {
                 </span>
               )}</figcaption>
             </figure>
-            <p className={styles.credit}>Illustrative team portrait and example names.</p>
           </article>
           <article className={styles.materials}>
             <p className={styles.kicker}>Materials &amp; craftsmanship</p>
@@ -119,14 +119,7 @@ export default function AboutStudio() {
           </article>
         </section>
 
-        <section id="our-story" className={`${styles.story} ${styles.seam}`} aria-labelledby="story-heading">
-          <h2 id="story-heading">Our story</h2>
-          <p>We made our first costumes for our own festival nights. We could picture the silhouettes we wanted on the dance floor, so we drew the patterns, cut the pieces and wore them ourselves.</p>
-          <p>Those first designs grew into our atelier in Ukraine. Today we make original costumes together, with the same idea in mind. Whether you’re stepping onstage or into a crowd, what you wear should feel unmistakably yours.</p>
-        </section>
-
         <section id="who-we-design-for" className={`${styles.audience} ${styles.seam}`} aria-labelledby="audience-heading">
-          <p className={styles.kicker}>For performance</p>
           <h2 id="audience-heading">Who we design for</h2>
           <div className={styles.collectionStage}>
             <CollectionArc items={HOME_COLLECTIONS} startId={HOME_COLLECTION_START}/>
@@ -134,17 +127,23 @@ export default function AboutStudio() {
         </section>
 
         <section id="faq" className={`${styles.faq} ${styles.seam}`} aria-labelledby="faq-heading">
-          <h2 id="faq-heading">Frequently asked questions</h2>
+          <div className={styles.faqTitle}>
+            <h2 id="faq-heading">Atelier FAQ</h2>
+            <Link href="/contact" className={styles.inlineLink}>Discuss a project <ArrowUpRight aria-hidden="true" size={14}/></Link>
+          </div>
           <div className={styles.notes}>
-            {questions.map(({question, answer, href, link}) => <details key={question}>
+            {questions.map(({question, answer, measurements}) => <details key={question}>
               <summary>{question}</summary><p>{answer}</p>
-              {href && <a href={href} target={href === chart ? '_blank' : undefined} rel={href === chart ? 'noopener' : undefined} className={styles.inlineLink}>
-                {link} <ArrowUpRight aria-hidden="true" size={14}/>
+              {measurements && <a href={chart} target="_blank" rel="noopener" className={styles.inlineLink}>
+                Cast measurement guide <ArrowUpRight aria-hidden="true" size={14}/>
               </a>}
             </details>)}
           </div>
         </section>
-        <p className={styles.studioCredit}>Studio scenes are illustrations. <Link href="/contact">Ask for available production photos</Link>.</p>
+        <details className={styles.studioCredit}>
+          <summary>Image credits</summary>
+          <p>The studio scenes and team portrait are illustrations. The names on the portrait illustrate the three atelier roles.</p>
+        </details>
       </div>
     </main>
     <Footer/>
