@@ -69,6 +69,8 @@
 .photoFigure{overflow:hidden;mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%);-webkit-mask-image:radial-gradient(ellipse 54% 62% at 52% 44%,#000 52%,rgba(0,0,0,.55) 74%,transparent 100%)}
 .photoFigure .portrait{object-fit:cover;filter:saturate(.96) contrast(1.03)}
 .zoomBox{position:absolute;inset:0}
+/* The phone rendition already contains the approved crop. */
+@media (max-width:600px){.zoomBox[data-mobile-frame]{transform:none!important}}
 @media(min-width:900px){
   .compactPair .tile{top:50%;height:46%;transform:translateY(-50%)}
 }
