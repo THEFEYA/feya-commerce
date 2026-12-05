@@ -58,10 +58,7 @@ export default function AboutStudio() {
 
       <div className={`${styles.wrap} ${styles.sections}`}>
         <section id="our-story" className={styles.story} aria-labelledby="story-heading">
-          <div className={styles.storyTitle}>
-            <h2 id="story-heading">Our story</h2>
-            <Image src={art + 'feya-story-emblem.webp'} width={614} height={517} unoptimized alt="TheFEYA’s gold butterfly emblem"/>
-          </div>
+          <h2 id="story-heading" className={styles.storyTitle}>Our Story</h2>
           <p>We made our first costumes in Ukraine for festival nights with friends. We wanted shapes we could spot across a crowded dance floor and pieces we could move in until the last track. When we couldn’t find what we pictured, we drew our own patterns and made the outfits ourselves.</p>
           <p>Today our team still starts with a sketch. At the cutting table it becomes a paper pattern, then a piece we finish by hand and turn under the studio lights. Whether you’re dressing for a first solo or a night in the crowd, we want the costume to say something about you.</p>
         </section>
