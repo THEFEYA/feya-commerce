@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { EditorialPicture } from '@/components/EditorialPicture';
 import Link from 'next/link';
 import { ArrowUpRight, Diamond, Globe2, Layers, Plane, Ruler, Scissors, Shirt, Sparkles, Truck } from 'lucide-react';
 import { CollectionArc } from './CollectionArc';
@@ -67,13 +67,14 @@ function Hero() {
         </div>
       </div>
       <div className={s.heroPortrait} data-testid="home-editorial-portrait">
-        <Image
+        <EditorialPicture
           src={HERO}
           alt="Silver sculptural costume with layered shoulders, mirror-finish cups, white bodysuit and open skirt — AI-assisted TheFEYA editorial illustration"
           width={950}
           height={1196}
           preload
-          unoptimized
+          mobileMaxWidth={700}
+          mobileSizes="(max-width: 425px) 81vw, 345px"
           className={s.heroSubject}
         />
       </div>
