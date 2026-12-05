@@ -2,6 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
+import {AboutNavigationLink} from './AboutNavigationLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { Search, ShoppingBag, User, Menu, ArrowUpRight, ChevronDown, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -275,12 +276,13 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
           <ul className="flex items-center gap-5 xl:gap-7">
             {primaryNavigation.map((item) => {
               const active = navIsActive(pathname, item.href, item.code);
+              const NavLink = item.href === '/about' ? AboutNavigationLink : Link;
               const hasPanel = 'panel' in item && Boolean(item.panel);
               const panelCode = hasPanel ? String(item.panel) : '';
               const expanded = hasPanel && openPanel === panelCode;
               return (
                 <li key={item.code} className="flex items-center">
-                  <Link
+                  <NavLink
                     id={`primary-nav-link-${item.code}`}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
@@ -301,7 +303,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                     }`}
                   >
                     {item.label}
-                  </Link>
+                  </NavLink>
                   {hasPanel ? (
                     <button
                       ref={(node) => { disclosureRefs.current[panelCode] = node; }}
@@ -538,10 +540,11 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
           {primaryNavigation.map((item) => {
             const hasPanel = 'panel' in item && Boolean(item.panel);
             if (!hasPanel) {
+              const NavLink = item.href === '/about' ? AboutNavigationLink : Link;
               return (
-                <Link key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
+                <NavLink key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
                   {item.label}
-                </Link>
+                </NavLink>
               );
             }
 
