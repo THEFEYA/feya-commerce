@@ -98,8 +98,8 @@ export function ShippingPlanner({makingOptions, costsCopy, payment}: {
           <div className={styles.fields}>
             <label>Order date<input type="date" min={today || undefined} max="9998-12-31" value={date} aria-invalid={Boolean(today) && !validDate}
               onChange={event => setCustomDate(event.target.value)}/></label>
-            <label>Making time<select value={makingIndex} onChange={event => setMakingIndex(Number(event.target.value))}>
-              {makingOptions.map((option, index) => <option value={index} key={option.name}>{option.name} · {option.min}–{option.max} business days</option>)}
+            <label><span>Making time <small>(business days)</small></span><select value={makingIndex} onChange={event => setMakingIndex(Number(event.target.value))}>
+              {makingOptions.map((option, index) => <option value={index} key={option.name}>{option.min}–{option.max} · {option.name}</option>)}
             </select></label>
           </div>
           {today && !validDate && <p className={styles.feedback}>Choose today or a later date to see an estimate.</p>}
