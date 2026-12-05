@@ -5,6 +5,7 @@ on:
       - qa/catalog-collections-mobile-20261205
 permissions:
   contents: read
+  actions: read
 jobs:
   measure:
     runs-on: ubuntu-latest
@@ -23,6 +24,12 @@ jobs:
           node-version: 24
       - name: Install locked browser tools
         run: npm ci --no-fund --no-audit --silent
+      - uses: actions/download-artifact@v4
+        with:
+          name: mobile-collection-evidence
+          run-id: 47576480029
+          github-token: ${{ github.token }}
+          path: prior
       - name: Measure five first visits per route, one at a time
         env:
           EXPECTED_RELEASE: 044f9c7bbb5676d8fc846a53343522ede8045cc0

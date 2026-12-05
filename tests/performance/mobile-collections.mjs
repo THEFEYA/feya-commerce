@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
 const origin = process.env.TEST_ORIGIN ?? 'https://thefeya.com';
@@ -20,9 +20,17 @@ const browser = await chromium.launch({channel:'chrome',headless:true});
 report.browser = browser.version();
 
 async function publicRevision() {
-  const res = await fetch('https://thefeya.com/api/production-revision', {cache:'no-store',signal:AbortSignal.timeout(15000)});
-  assert.equal(res.status,200);
-  return (await res.json()).sha;
+  for(let attempt=1;attempt<=3;attempt++){
+    try {
+      const res=await fetch(origin+'/api/production-revision',{cache:'no-store',headers:{connection:'close'},signal:AbortSignal.timeout(15000)});
+      assert.equal(res.status,200);
+      return (await res.json()).sha;
+    } catch(error) {
+      if(attempt===3||!(error instanceof TypeError))throw error;
+      console.log('Retrying release marker after transport error',attempt);
+      await new Promise(resolve=>setTimeout(resolve,750*attempt));
+    }
+  }
 }
 
 function installObservers() {
@@ -61,7 +69,7 @@ function short(url) {
   }catch{return String(url).slice(0,200);}
 }
 
-async function visit(path,round) {
+async function visit(path,round,earlyImage) {
   const size={width:baseWidth,height:baseWidth===360?800:mobile?844:900};
   const ctx=await browser.newContext({viewport:size,deviceScaleFactor:mobile?2:1,isMobile:mobile,
     hasTouch:mobile,locale:'en-US',serviceWorkers:'block'});
@@ -81,6 +89,13 @@ async function visit(path,round) {
       await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:150,
         downloadThroughput:1600000/8,uploadThroughput:750000/8});
     }
+    if(earlyImage)await page.addInitScript(url=>{
+      if(top!==self)return;
+      const add=()=>{if(!document.head)return false;
+        const link=document.createElement('link');link.rel='preload';link.as='image';link.fetchPriority='high';link.href=url;
+        document.head.appendChild(link);return true;};
+      if(!add()){const obs=new MutationObserver(()=>{if(add())obs.disconnect();});obs.observe(document,{subtree:true,childList:true});}
+    },earlyImage);
     await page.addInitScript(installObservers);
     const res=await page.goto(origin+path,{waitUntil:'domcontentloaded',timeout:65000});
     if(!res) throw Error('Navigation has no document response');
@@ -107,10 +122,11 @@ async function visit(path,round) {
     });
     const detail=[...responses.values()],url=snap.element?.source;
     const entry=url?detail.find(r=>r.url===url):null;
+    const imagePath=url&&new URL(url,origin).origin===origin?new URL(url,origin).pathname+new URL(url,origin).search:null;
     if(snap.element)snap.element.source=short(url);
     const bytes={};for(const r of detail)bytes[r.kind]=(bytes[r.kind]??0)+r.bytes;
     const headers=await res.allHeaders();
-    return {path,round,...snap,completed,status:res.status(),finalPath:new URL(page.url()).pathname,
+    return {path,round,...snap,imagePath,imageRequests:detail.filter(r=>r.url===url&&r.status===200).length,completed,status:res.status(),finalPath:new URL(page.url()).pathname,
       cache:headers['x-vercel-cache']??null,pop:headers['x-vercel-id']?.split('::')[0],lcpBytes:entry?.bytes??null,
       bytes,transferred:Object.values(bytes).reduce((sum,b)=>sum+b,0),requests:detail.length,
       largest:detail.filter(r=>r.bytes>0).sort((a,b)=>b.bytes-a.bytes).slice(0,6).map(r=>[r.kind,short(r.url),r.bytes]),
@@ -120,7 +136,15 @@ async function visit(path,round) {
 
 try {
   if(!local) {report.startSha=await publicRevision();assert.equal(report.startSha,expected);}
-  for(let round=1;round<=5;round++) {
+  const prior=JSON.parse(await readFile('prior/evidence.json','utf8'));
+  assert.equal(prior.expected,expected);assert.equal(prior.startSha,expected);assert.deepEqual(prior.selection,selection);
+  assert.deepEqual(prior.failures,[]);assert.equal(prior.rows.length,12);
+  for(let block=1;block<=4;block++)for(const p of selection){
+    const same=prior.rows.filter(r=>r.round===block&&r.path===p);assert.equal(same.length,1);
+    const r=same[0];assert.ok(r.status===200&&r.completed&&r.lcp>0&&r.cards>0&&r.firstPrice);
+    assert.deepEqual(r.errors,[]);assert.deepEqual(r.failures,[]);assert.deepEqual(r.brokenVisibleImages,[]);}
+  report.rows.push(...prior.rows);report.priorRun='47576480029';
+  for(let round=5;round<=5;round++) {
     const shift=(round-1)%selection.length;
     const paths=[...selection.slice(shift),...selection.slice(0,shift)];
     for(const path of paths) {
@@ -140,6 +164,21 @@ try {
     const median=key=>rows.map(row=>row[key]).sort((a,b)=>a-b)[Math.floor(rows.length/2)];
     console.log('RESULT',JSON.stringify({path,samples:rows.length,lcp:median('lcp'),cls:median('cls'),ttfb:median('ttfb'),transferred:median('transferred'),largest:rows.map(r=>r.element?.source),bytes:median('lcpBytes'),renderDelay:Math.round(rows.map(r=>r.lcp-(r.lcpResource?.end??r.lcp)).sort((a,b)=>a-b)[2]),max:Math.max(...rows.map(r=>r.lcp))}));
   }
+  // A bounded one-route crossover isolates browser discovery priority while preserving the published DOM and image.
+  const path='/collections/rave-outfits', baseline=report.rows.find(row=>row.round===5&&row.path===path);
+  assert.ok(baseline.imagePath?.startsWith('/_next/image?')&&baseline.imageRequests===1);
+  const target=new URL(baseline.imagePath,origin).href;report.priorityTrial=[];
+  for(let trial=0;trial<4;trial++){
+    for(const early of (trial%2===0?[false,true]:[true,false])){
+      const row=await visit(path,trial+1,early?target:undefined);
+      assert.ok(row.status===200&&row.completed&&row.lcp>0&&row.cards===baseline.cards&&row.firstPrice===baseline.firstPrice);
+      assert.deepEqual(row.errors,[]);assert.deepEqual(row.failures,[]);assert.deepEqual(row.brokenVisibleImages,[]);
+      assert.equal(row.imagePath,baseline.imagePath);assert.equal(row.imageRequests,1);
+      const sample={early,block:trial+1,lcp:row.lcp,ttfb:row.ttfb,cls:row.cls,resource:row.lcpResource,bytes:row.transferred,source:row.element.source,requests:row.imageRequests};
+      report.priorityTrial.push(sample);console.log('PRIORITY',JSON.stringify(sample));
+    }
+  }
+  assert.equal(await publicRevision(),expected);
   report.complete=true;
 }finally{
   await writeFile(out+'/evidence.json',JSON.stringify(report,null,2));await browser.close();
