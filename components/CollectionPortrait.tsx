@@ -36,7 +36,8 @@ function portraitSources(kind: CollectionPortraitKind) {
     mobile = {
       media: '(max-width: 899px)', type: 'image/avif',
       srcSet: carnivalBase + '-480.avif 480w, ' + carnivalBase + '-731.avif 731w',
-      sizes: mobileSizes,
+      // This 731:960 cutout uses contain inside the 295/300px-high mobile figure.
+      sizes: '(max-width: 480px) min(225px, calc(62vw - 12.4px)), 229px',
     };
   } else {
     const responsive = getImageProps({...image, sizes: mobileSizes}).props;
