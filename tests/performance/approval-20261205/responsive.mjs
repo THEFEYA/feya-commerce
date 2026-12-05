@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 
-const origin='https://thefeya.com', sha='ae344ef95aae3b2f0ccd42b72d8a53d95f179774';
+const origin='https://thefeya.com', sha='6b656aaa381b199602aab7e182e14ddf8b015110';
 const group=process.argv[2], out='runtime-results/responsive-'+group;
 const pathGroups={home:['/'], shoulder:['/collections/shoulder-armor']};
 const report={sha,group,discoveries:[],rows:[],failures:[]};
