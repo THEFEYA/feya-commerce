@@ -2,6 +2,8 @@ import {Suspense, type ReactNode} from 'react';
 import {MobileTemplatePortraitPreload} from '@/components/CollectionPortrait';
 import {COLLECTION_EDITORIAL_ART} from '@/config/collectionEditorialArt';
 
+export const instant = false;
+
 type CollectionParams = Promise<{slug: string}>;
 
 async function RaveOutfitsPortraitHint({params}: {params: CollectionParams}) {
