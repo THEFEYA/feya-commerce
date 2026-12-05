@@ -62,7 +62,7 @@ export default function AboutStudio() {
         <section className={styles.darkroom} aria-labelledby="shoot-heading">
           <figure>
             <div className={`${styles.frame} ${styles.shoot}`}>
-              <Image src={art + 'cyclorama.webp'} fill sizes="(max-width: 640px) 100vw, 62vw"
+              <Image src={art + 'cyclorama.webp'} fill sizes="(max-width: 640px) 100vw, 62vw" preload fetchPriority="high"
                 alt="A photographer takes a picture of a blonde model in the gold costume on the atelier’s white cyclorama."/>
             </div>
             <figcaption className={styles.frameCaption}><b>The studio cyclorama</b><span>Gold mirror stage look</span></figcaption>

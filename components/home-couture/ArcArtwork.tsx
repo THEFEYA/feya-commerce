@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import {EditorialPicture} from '@/components/EditorialPicture';
 import {ArrowUpRight} from 'lucide-react';
 import type {CollectionTile} from './collections';
 import s from './homeDesign.module.css';
@@ -22,7 +22,7 @@ export function ArcArtwork({item}: {item: CollectionTile}) {
      <span className={s.arcFrame}>
       <span className={s.arcMedia}/>
      </span>
-     <span className={s.arcCutout} aria-hidden="true"><Image src={item.cutout} alt="" fill sizes="(max-width: 700px) 65vw, 24vw" unoptimized draggable={false}/></span>
+     <span className={s.arcCutout} aria-hidden="true"><EditorialPicture src={item.cutout} alt="" fill mobileMaxWidth={700} mobileSizes="65vw" fetchPriority="low" draggable={false}/></span>
      <span className={s.arcShade} aria-hidden="true"/>
      <span className={s.arcLabel}><span>{item.lines.map((line,k)=><span key={k}>{line}</span>)}</span><ArrowUpRight size={16} strokeWidth={1.4} aria-hidden="true"/></span>
      </span>

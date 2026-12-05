@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import {EditorialPicture} from './EditorialPicture';
 import {ArrowUpRight,ChevronDown} from 'lucide-react';
 import styles from './ShoulderArmorHeroPreview.module.css';
 
@@ -55,8 +56,8 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
           return <Link className={`${styles.tile} ${styles[id]}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false} aria-label={tile.label}>
             <div className={styles.tileSurface}>
               <div className={styles.pictures}>
-                <Image className={styles.baseImage} src={ASSETS+id+(id==='men'?'-hover-v2.webp':(id==='silver'||id==='full')?'-default-v3.webp':'-default-v2.webp')} alt={tile.label} width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized/>
-                <Image className={styles.hoverImage} src={ASSETS+id+(id==='men'?'-default-v2.webp':id==='full'?'-hover-v3.webp':'-hover-v2.webp')} alt="" width={1000} height={450} sizes="(max-width: 899px) 48vw, 28vw" unoptimized loading="lazy"/>
+                <EditorialPicture className={styles.baseImage} src={ASSETS+id+(id==='men'?'-hover-v2.webp':(id==='silver'||id==='full')?'-default-v3.webp':'-default-v2.webp')} alt={tile.label} width={1000} height={450} mobileMaxWidth={899} mobileSizes="65vw"/>
+                <EditorialPicture className={styles.hoverImage} src={ASSETS+id+(id==='men'?'-default-v2.webp':id==='full'?'-hover-v3.webp':'-hover-v2.webp')} alt="" width={1000} height={450} mobileMaxWidth={899} mobileSizes="65vw" fetchPriority="low"/>
               </div>
               <div className={styles.tileText}><span>{label}</span><small>{sub}</small><ArrowUpRight size={17} aria-hidden="true"/></div>
             </div>
@@ -65,7 +66,7 @@ export function ShoulderArmorHeroPreview({eyebrow,title,intro,tiles,chips}:{eyeb
         }):tiles.map((tile,index)=><Link className={`${styles.tile} ${styles[ART[index]?.id||'full']}`} key={tile.key} href={tile.href} data-edit-filter={tile.filter} prefetch={false}><div className={styles.tileSurface}><Image src={tile.imageUrl} alt={tile.imageAlt} fill sizes="30vw" style={{objectFit:'cover',objectPosition:tile.objectPosition}}/><div className={styles.tileText}><span>{tile.label}</span><ArrowUpRight size={17} aria-hidden="true"/></div></div></Link>)}
       </nav>
       <div className={styles.figure} aria-hidden="true">
-        <Image src={ASSETS+'hero-gold-smile-v1.webp'} className={styles.portrait} alt="" fill sizes="(max-width: 899px) 58vw, 27vw" priority unoptimized/>
+        <EditorialPicture src={ASSETS+'hero-gold-smile-v1.webp'} className={styles.portrait} alt="" fill mobileMaxWidth={899} mobileSizes="(max-width: 480px) 62vw, 57vw" preload/>
       </div>
     </div>
     {rest?<details className={styles.more} data-testid="shoulder-collection-description"><summary><span>More about this collection</span><ChevronDown size={13} strokeWidth={1.6} aria-hidden="true"/></summary><div>{rest}</div></details>:null}

@@ -199,3 +199,9 @@
   .notes details + details { border-top: 0; }
   .studioCredit { text-align: left; }
 }
+
+/* The approved pair fits on one row here. Keep the wider fallback font
+   from pushing the second action and the photos down while Manrope loads. */
+@media (min-width: 384px) and (max-width: 640px) {
+  .actions { flex-wrap: nowrap; }
+}
