@@ -1,0 +1,3078 @@
+{
+  "baseline": "c89a997a4fe4e2d56f15269d00bd883501f01ede",
+  "cardParity": {
+    "checksum": "e317c2e752a096c52fea2ec6ca89248c",
+    "mismatches": {},
+    "n": 207
+  },
+  "checkoutRelease": "2fbec35b84f166dbf49acfe2d312257f6e42fd89",
+  "chromium": "153.0.8010.12",
+  "collectionRelease": "044f9c7bbb5676d8fc846a53343522ede8045cc0",
+  "comparisonPaths": "16 open governed v23 collection URLs. Archived Costume Belts is excluded. Compared no filter, event=Rave and piece=Bodysuit, including valid empty subsets, canonical, robots, h1, cards including prices and SEO structured data. Go-Go and Cosplay have distinct route implementations.",
+  "database": "Isolated loopback, real 207 public card projections and pinned v23 memberships, synthetic private raw rows. No production load test. Raw PostgreSQL row widths/plans differ.",
+  "date": "2026-12-05",
+  "filterStates": {
+    "compared": {
+      "/collections/bodysuits": {
+        "cards": 20,
+        "hash": "e2e648f5398dda1046dd0379b33818c76798d594d01cdd0601e41eb5be2dabf1"
+      },
+      "/collections/bodysuits?event=Rave": {
+        "cards": 1,
+        "hash": "d25bed09d28a600f2243dd425cc0e913e38b38c907913ea7c94f7068c3c75e85"
+      },
+      "/collections/bodysuits?piece=Bodysuit": {
+        "cards": 20,
+        "hash": "f0d5745f0c5f41237a54bb95461d7629efb772e5a4d3bc4fcef049df3ebd1efe"
+      },
+      "/collections/burning-man-outfits": {
+        "cards": 20,
+        "hash": "4dca76a5a329529fc48b4a550093fedf493a79a265c9ee308fd1bb5dd1c11313"
+      },
+      "/collections/burning-man-outfits?event=Rave": {
+        "cards": 17,
+        "hash": "38a035a26253572617420bc48195c2d07a0cf3393ea7f3b8ace13e422fdf3dad"
+      },
+      "/collections/burning-man-outfits?piece=Bodysuit": {
+        "cards": 4,
+        "hash": "79f773fc9456a85d2894cfb35d80020252c5e6b734c16d0392ff4051dd3492b0"
+      },
+      "/collections/carnival-costumes": {
+        "cards": 20,
+        "hash": "60e0aa2ec4b91fb7afc97f1235a5e7273271d948d4ccbb45e7ac1308cd90ae45"
+      },
+      "/collections/carnival-costumes?event=Rave": {
+        "cards": 4,
+        "hash": "1e162be03bdf47f963e62383d192e99e5c423bd5725283d7af2d50e8ff22c305"
+      },
+      "/collections/carnival-costumes?piece=Bodysuit": {
+        "cards": 3,
+        "hash": "a87f06c63886ca631d6cfd9c2b9dbd02222e39a1092c90aa7bb0ebdf2a89afcd"
+      },
+      "/collections/costume-headpieces": {
+        "cards": 20,
+        "hash": "b090efb4561b35a8a41a8a3c3e4da927f1159f5b2b8b4a6ee4a3857bca487b77"
+      },
+      "/collections/costume-headpieces?event=Rave": {
+        "cards": 1,
+        "hash": "b87f625972b91ef8a3c070cd97004976086c925a42595054c1209120c5fedd35"
+      },
+      "/collections/costume-headpieces?piece=Bodysuit": {
+        "cards": 14,
+        "hash": "345038c1843389f030e344883ba86f9518df7048bf23bf40e386d70b46b30629"
+      },
+      "/collections/costume-masks": {
+        "cards": 11,
+        "hash": "99d1898303775074176fef63bab310b1dcd0c80635cf691642b87041845e9048"
+      },
+      "/collections/costume-masks?event=Rave": {
+        "cards": 1,
+        "hash": "738947232c65fb95e8207af3b0d80d69c7723dd70fd3e25dcba5af240d1956d7"
+      },
+      "/collections/costume-masks?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "cb4208c12de72c20d8e6181a4af20f1fdb68bbf28ee190a7b172fff5d3704e3f"
+      },
+      "/collections/cyberpunk-outfits": {
+        "cards": 20,
+        "hash": "d16831e0e23a3b497a3aaf659957369b391444536bfa173dbcf83c86999febc6"
+      },
+      "/collections/cyberpunk-outfits?event=Rave": {
+        "cards": 9,
+        "hash": "c13070d3cc1a0cfd8f1f6f75b6949c634ad290b27fc90000bd25041ada3a42cf"
+      },
+      "/collections/cyberpunk-outfits?piece=Bodysuit": {
+        "cards": 7,
+        "hash": "d9fcc62a5c1662c84b8fd0016176a4fff7ed078f1b6487f6435ebf180aa2f309"
+      },
+      "/collections/edc-outfits": {
+        "cards": 20,
+        "hash": "0b74e4f78e97129d23b9b676fb0e7137da1e0d4bf0ae260d21c626f75d46f103"
+      },
+      "/collections/edc-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "5e37c884c9ac919256e708344df9985667cc120683d5a70413457d3c2a3522f6"
+      },
+      "/collections/edc-outfits?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "393451d2e6b96c188cfc44f3e164ebc7d15468d28c447ccfebfca4522e47f865"
+      },
+      "/collections/festival-outfits": {
+        "cards": 20,
+        "hash": "5cba07c890ef4db22c38f1c77d893f5e32b2e0e0447fb6a100f9041f9861be7e"
+      },
+      "/collections/festival-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "19346d4d3192e53b327f46f699ff8f96ce451f234b02a39cef27af4f0365a5f0"
+      },
+      "/collections/festival-outfits?piece=Bodysuit": {
+        "cards": 6,
+        "hash": "8a9ad7b320b5c38bb9540c4461674d301d8d874674e8762e5706fc60ffbf4a78"
+      },
+      "/collections/festival-skirts": {
+        "cards": 20,
+        "hash": "d38aea4600b157640cbb049e7e444ad3ce635eb423ce65fcfb78a4e8820cd659"
+      },
+      "/collections/festival-skirts?event=Rave": {
+        "cards": 20,
+        "hash": "e9f11e894b6c2bdefa96ff63abc2551b20a5dafde7f1b29ce16c40ea04d94586"
+      },
+      "/collections/festival-skirts?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "81f015ee74f5772c71b45d99d19578f1bc3d33c73eb94f212e15c86e13f74993"
+      },
+      "/collections/mens-chest-harnesses": {
+        "cards": 7,
+        "hash": "7eecd7fa88dcabcc726877e4c4fa1419e6bbe865e95dd1a8799819f0f9925052"
+      },
+      "/collections/mens-chest-harnesses?event=Rave": {
+        "cards": 0,
+        "hash": "a1dabaf988ccf94a6ff645dde35960448522d9c4a4c1b490b369a786cf608a30"
+      },
+      "/collections/mens-chest-harnesses?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "a71f4f27832f99f2b5ddca80c2047196ef8e764f1b7d47d2ce0da2102ec7be12"
+      },
+      "/collections/mens-rave-outfits": {
+        "cards": 17,
+        "hash": "e3b3f0dce81984d94f385f3cdd2f5c945820c1a483eaa272d7b8a823ee1a4602"
+      },
+      "/collections/mens-rave-outfits?event=Rave": {
+        "cards": 3,
+        "hash": "f3b5a53e33c24d8181ad7c42a182c6cf78adc64e66b54e99b2e37b0cf75be7c0"
+      },
+      "/collections/mens-rave-outfits?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "0567106f3bdd91eaffdf765dd1d9ffceb3d64530fc0eec4dbf2dfecb3847674c"
+      },
+      "/collections/performance-costumes": {
+        "cards": 20,
+        "hash": "0ce8b3bec1d87caaf81c3e8f3d393a56ef7c231e0ea6a90bc35564d6e4975034"
+      },
+      "/collections/performance-costumes?event=Rave": {
+        "cards": 8,
+        "hash": "2c6f6fde91ec671a9b330bf46fb1676b05279c253eae216f5e15db9fab73525a"
+      },
+      "/collections/performance-costumes?piece=Bodysuit": {
+        "cards": 20,
+        "hash": "60ea7d377332ece263dff784ac14d6ea4919f9a5ea75d2f543ea71b06c1a6744"
+      },
+      "/collections/rave-outfits": {
+        "cards": 20,
+        "hash": "baea0d82fb14e343d9513c70253b37f561e6bd953e576ed3a55648b2b2c97c1f"
+      },
+      "/collections/rave-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "2d1b3bdd2d7144c30bef45a655e7da4e6019727dd639e7fd62e61a0ce58b79d0"
+      },
+      "/collections/rave-outfits?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "e9f62c4db937dd6003ba9b58f459ee27ed7900d8cad2238fcfd184d4474ed5cd"
+      },
+      "/collections/rave-tops": {
+        "cards": 20,
+        "hash": "36189a0d8d069299f29616b50f4eb5359bd56c8766f603a1c8da4e7ce9225d50"
+      },
+      "/collections/rave-tops?event=Rave": {
+        "cards": 12,
+        "hash": "da6cf227ecd1d9f553aebf7c927885061e2d08e4998e06a0aec6c6fec6115de7"
+      },
+      "/collections/rave-tops?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "6f1d12e527cad1f390c9f026f371d68cb1166f65bd1d182e018f379db29bde0e"
+      },
+      "/collections/shoulder-armor": {
+        "cards": 20,
+        "hash": "4b9b29399b649bf09a721a9a4ec2d6c4c419e9d4964db43cae1c7edef65dec65"
+      },
+      "/collections/shoulder-armor?event=Rave": {
+        "cards": 20,
+        "hash": "b1b3feea1d97cbbea4775e329d6e1a2aa6bad0500b4577fdcbee54446b563fb4"
+      },
+      "/collections/shoulder-armor?piece=Bodysuit": {
+        "cards": 7,
+        "hash": "9b1c9ae8e91f59af59162b96c6066086ed8551b5ab4206830dd9d865c8da3c6b"
+      },
+      "/collections/showgirl-costumes": {
+        "cards": 20,
+        "hash": "740c76a0827a718e381a22b3343209997d4fdf0badfbe12a8272f6ee05e511ec"
+      },
+      "/collections/showgirl-costumes?event=Rave": {
+        "cards": 5,
+        "hash": "5ac3beb576d400126d234f15124a11d1b198ac8f9d050148edb8d2c7d267054b"
+      },
+      "/collections/showgirl-costumes?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "0db703898ed9d07d276fda0184cb5d5deb60d133e7a5a812d65da21c1d5de11e"
+      }
+    },
+    "errors": [],
+    "membershipsMatch": 207,
+    "reference": {
+      "/collections/bodysuits": {
+        "cards": 20,
+        "hash": "e2e648f5398dda1046dd0379b33818c76798d594d01cdd0601e41eb5be2dabf1"
+      },
+      "/collections/bodysuits?event=Rave": {
+        "cards": 1,
+        "hash": "d25bed09d28a600f2243dd425cc0e913e38b38c907913ea7c94f7068c3c75e85"
+      },
+      "/collections/bodysuits?piece=Bodysuit": {
+        "cards": 20,
+        "hash": "f0d5745f0c5f41237a54bb95461d7629efb772e5a4d3bc4fcef049df3ebd1efe"
+      },
+      "/collections/burning-man-outfits": {
+        "cards": 20,
+        "hash": "4dca76a5a329529fc48b4a550093fedf493a79a265c9ee308fd1bb5dd1c11313"
+      },
+      "/collections/burning-man-outfits?event=Rave": {
+        "cards": 17,
+        "hash": "38a035a26253572617420bc48195c2d07a0cf3393ea7f3b8ace13e422fdf3dad"
+      },
+      "/collections/burning-man-outfits?piece=Bodysuit": {
+        "cards": 4,
+        "hash": "79f773fc9456a85d2894cfb35d80020252c5e6b734c16d0392ff4051dd3492b0"
+      },
+      "/collections/carnival-costumes": {
+        "cards": 20,
+        "hash": "60e0aa2ec4b91fb7afc97f1235a5e7273271d948d4ccbb45e7ac1308cd90ae45"
+      },
+      "/collections/carnival-costumes?event=Rave": {
+        "cards": 4,
+        "hash": "1e162be03bdf47f963e62383d192e99e5c423bd5725283d7af2d50e8ff22c305"
+      },
+      "/collections/carnival-costumes?piece=Bodysuit": {
+        "cards": 3,
+        "hash": "a87f06c63886ca631d6cfd9c2b9dbd02222e39a1092c90aa7bb0ebdf2a89afcd"
+      },
+      "/collections/costume-headpieces": {
+        "cards": 20,
+        "hash": "b090efb4561b35a8a41a8a3c3e4da927f1159f5b2b8b4a6ee4a3857bca487b77"
+      },
+      "/collections/costume-headpieces?event=Rave": {
+        "cards": 1,
+        "hash": "b87f625972b91ef8a3c070cd97004976086c925a42595054c1209120c5fedd35"
+      },
+      "/collections/costume-headpieces?piece=Bodysuit": {
+        "cards": 14,
+        "hash": "345038c1843389f030e344883ba86f9518df7048bf23bf40e386d70b46b30629"
+      },
+      "/collections/costume-masks": {
+        "cards": 11,
+        "hash": "99d1898303775074176fef63bab310b1dcd0c80635cf691642b87041845e9048"
+      },
+      "/collections/costume-masks?event=Rave": {
+        "cards": 1,
+        "hash": "738947232c65fb95e8207af3b0d80d69c7723dd70fd3e25dcba5af240d1956d7"
+      },
+      "/collections/costume-masks?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "cb4208c12de72c20d8e6181a4af20f1fdb68bbf28ee190a7b172fff5d3704e3f"
+      },
+      "/collections/cyberpunk-outfits": {
+        "cards": 20,
+        "hash": "d16831e0e23a3b497a3aaf659957369b391444536bfa173dbcf83c86999febc6"
+      },
+      "/collections/cyberpunk-outfits?event=Rave": {
+        "cards": 9,
+        "hash": "c13070d3cc1a0cfd8f1f6f75b6949c634ad290b27fc90000bd25041ada3a42cf"
+      },
+      "/collections/cyberpunk-outfits?piece=Bodysuit": {
+        "cards": 7,
+        "hash": "d9fcc62a5c1662c84b8fd0016176a4fff7ed078f1b6487f6435ebf180aa2f309"
+      },
+      "/collections/edc-outfits": {
+        "cards": 20,
+        "hash": "0b74e4f78e97129d23b9b676fb0e7137da1e0d4bf0ae260d21c626f75d46f103"
+      },
+      "/collections/edc-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "5e37c884c9ac919256e708344df9985667cc120683d5a70413457d3c2a3522f6"
+      },
+      "/collections/edc-outfits?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "393451d2e6b96c188cfc44f3e164ebc7d15468d28c447ccfebfca4522e47f865"
+      },
+      "/collections/festival-outfits": {
+        "cards": 20,
+        "hash": "5cba07c890ef4db22c38f1c77d893f5e32b2e0e0447fb6a100f9041f9861be7e"
+      },
+      "/collections/festival-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "19346d4d3192e53b327f46f699ff8f96ce451f234b02a39cef27af4f0365a5f0"
+      },
+      "/collections/festival-outfits?piece=Bodysuit": {
+        "cards": 6,
+        "hash": "8a9ad7b320b5c38bb9540c4461674d301d8d874674e8762e5706fc60ffbf4a78"
+      },
+      "/collections/festival-skirts": {
+        "cards": 20,
+        "hash": "d38aea4600b157640cbb049e7e444ad3ce635eb423ce65fcfb78a4e8820cd659"
+      },
+      "/collections/festival-skirts?event=Rave": {
+        "cards": 20,
+        "hash": "e9f11e894b6c2bdefa96ff63abc2551b20a5dafde7f1b29ce16c40ea04d94586"
+      },
+      "/collections/festival-skirts?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "81f015ee74f5772c71b45d99d19578f1bc3d33c73eb94f212e15c86e13f74993"
+      },
+      "/collections/mens-chest-harnesses": {
+        "cards": 7,
+        "hash": "7eecd7fa88dcabcc726877e4c4fa1419e6bbe865e95dd1a8799819f0f9925052"
+      },
+      "/collections/mens-chest-harnesses?event=Rave": {
+        "cards": 0,
+        "hash": "a1dabaf988ccf94a6ff645dde35960448522d9c4a4c1b490b369a786cf608a30"
+      },
+      "/collections/mens-chest-harnesses?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "a71f4f27832f99f2b5ddca80c2047196ef8e764f1b7d47d2ce0da2102ec7be12"
+      },
+      "/collections/mens-rave-outfits": {
+        "cards": 17,
+        "hash": "e3b3f0dce81984d94f385f3cdd2f5c945820c1a483eaa272d7b8a823ee1a4602"
+      },
+      "/collections/mens-rave-outfits?event=Rave": {
+        "cards": 3,
+        "hash": "f3b5a53e33c24d8181ad7c42a182c6cf78adc64e66b54e99b2e37b0cf75be7c0"
+      },
+      "/collections/mens-rave-outfits?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "0567106f3bdd91eaffdf765dd1d9ffceb3d64530fc0eec4dbf2dfecb3847674c"
+      },
+      "/collections/performance-costumes": {
+        "cards": 20,
+        "hash": "0ce8b3bec1d87caaf81c3e8f3d393a56ef7c231e0ea6a90bc35564d6e4975034"
+      },
+      "/collections/performance-costumes?event=Rave": {
+        "cards": 8,
+        "hash": "2c6f6fde91ec671a9b330bf46fb1676b05279c253eae216f5e15db9fab73525a"
+      },
+      "/collections/performance-costumes?piece=Bodysuit": {
+        "cards": 20,
+        "hash": "60ea7d377332ece263dff784ac14d6ea4919f9a5ea75d2f543ea71b06c1a6744"
+      },
+      "/collections/rave-outfits": {
+        "cards": 20,
+        "hash": "baea0d82fb14e343d9513c70253b37f561e6bd953e576ed3a55648b2b2c97c1f"
+      },
+      "/collections/rave-outfits?event=Rave": {
+        "cards": 20,
+        "hash": "2d1b3bdd2d7144c30bef45a655e7da4e6019727dd639e7fd62e61a0ce58b79d0"
+      },
+      "/collections/rave-outfits?piece=Bodysuit": {
+        "cards": 1,
+        "hash": "e9f62c4db937dd6003ba9b58f459ee27ed7900d8cad2238fcfd184d4474ed5cd"
+      },
+      "/collections/rave-tops": {
+        "cards": 20,
+        "hash": "36189a0d8d069299f29616b50f4eb5359bd56c8766f603a1c8da4e7ce9225d50"
+      },
+      "/collections/rave-tops?event=Rave": {
+        "cards": 12,
+        "hash": "da6cf227ecd1d9f553aebf7c927885061e2d08e4998e06a0aec6c6fec6115de7"
+      },
+      "/collections/rave-tops?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "6f1d12e527cad1f390c9f026f371d68cb1166f65bd1d182e018f379db29bde0e"
+      },
+      "/collections/shoulder-armor": {
+        "cards": 20,
+        "hash": "4b9b29399b649bf09a721a9a4ec2d6c4c419e9d4964db43cae1c7edef65dec65"
+      },
+      "/collections/shoulder-armor?event=Rave": {
+        "cards": 20,
+        "hash": "b1b3feea1d97cbbea4775e329d6e1a2aa6bad0500b4577fdcbee54446b563fb4"
+      },
+      "/collections/shoulder-armor?piece=Bodysuit": {
+        "cards": 7,
+        "hash": "9b1c9ae8e91f59af59162b96c6066086ed8551b5ab4206830dd9d865c8da3c6b"
+      },
+      "/collections/showgirl-costumes": {
+        "cards": 20,
+        "hash": "740c76a0827a718e381a22b3343209997d4fdf0badfbe12a8272f6ee05e511ec"
+      },
+      "/collections/showgirl-costumes?event=Rave": {
+        "cards": 5,
+        "hash": "5ac3beb576d400126d234f15124a11d1b198ac8f9d050148edb8d2c7d267054b"
+      },
+      "/collections/showgirl-costumes?piece=Bodysuit": {
+        "cards": 0,
+        "hash": "0db703898ed9d07d276fda0184cb5d5deb60d133e7a5a812d65da21c1d5de11e"
+      }
+    }
+  },
+  "gateway": "Actual local service-role PostgREST requests. Full catalog calls select all 41 storefront fields in canonical product order. Membership only uses the same fixed revision, eligible/confirmed and ten allowed URL paths.",
+  "genericPages": {
+    "failures": [],
+    "groups": [
+      {
+        "arm": "V3",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 2157,
+          "/collections/cyberpunk-outfits": 1356,
+          "/collections/rave-tops": 1836,
+          "/shop": 928,
+          "PDP-0": 895,
+          "PDP-1": 1604
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 763,
+          "/collections/cyberpunk-outfits": 78,
+          "/collections/rave-tops": 763,
+          "/shop": 269,
+          "PDP-0": 302,
+          "PDP-1": 815
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 867,
+          "/collections/cyberpunk-outfits": 890,
+          "/collections/rave-tops": 752,
+          "/shop": 870,
+          "PDP-0": 654,
+          "PDP-1": 842
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 44,
+          "/collections/cyberpunk-outfits": 87,
+          "/collections/rave-tops": 22,
+          "/shop": 14,
+          "PDP-0": 109,
+          "PDP-1": 43
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1719,
+          "/collections/cyberpunk-outfits": 812,
+          "/collections/rave-tops": 1752,
+          "/shop": 852,
+          "PDP-0": 846,
+          "PDP-1": 1381
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 725,
+          "/collections/cyberpunk-outfits": 76,
+          "/collections/rave-tops": 728,
+          "/shop": 169,
+          "PDP-0": 248,
+          "PDP-1": 664
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 943,
+          "/collections/cyberpunk-outfits": 769,
+          "/collections/rave-tops": 867,
+          "/shop": 658,
+          "PDP-0": 582,
+          "PDP-1": 668
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 25,
+          "/collections/cyberpunk-outfits": 50,
+          "/collections/rave-tops": 24,
+          "/shop": 15,
+          "PDP-0": 88,
+          "PDP-1": 26
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1584,
+          "/collections/cyberpunk-outfits": 824,
+          "/collections/rave-tops": 1354,
+          "/shop": 1094,
+          "PDP-0": 769,
+          "PDP-1": 1258
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 556,
+          "/collections/cyberpunk-outfits": 60,
+          "/collections/rave-tops": 558,
+          "/shop": 342,
+          "PDP-0": 106,
+          "PDP-1": 600
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 939,
+          "/collections/cyberpunk-outfits": 740,
+          "/collections/rave-tops": 513,
+          "/shop": 662,
+          "PDP-0": 731,
+          "PDP-1": 749
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 17,
+          "/collections/cyberpunk-outfits": 55,
+          "/collections/rave-tops": 17,
+          "/shop": 14,
+          "PDP-0": 68,
+          "PDP-1": 46
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1714,
+          "/collections/cyberpunk-outfits": 1187,
+          "/collections/rave-tops": 1624,
+          "/shop": 1076,
+          "PDP-0": 850,
+          "PDP-1": 1227
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 483,
+          "/collections/cyberpunk-outfits": 322,
+          "/collections/rave-tops": 485,
+          "/shop": 114,
+          "PDP-0": 198,
+          "PDP-1": 526
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 982,
+          "/collections/cyberpunk-outfits": 731,
+          "/collections/rave-tops": 692,
+          "/shop": 587,
+          "PDP-0": 595,
+          "PDP-1": 612
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 41,
+          "/collections/cyberpunk-outfits": 56,
+          "/collections/rave-tops": 18,
+          "/shop": 14,
+          "PDP-0": 74,
+          "PDP-1": 90
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1650,
+          "/collections/cyberpunk-outfits": 973,
+          "/collections/rave-tops": 1474,
+          "/shop": 1096,
+          "PDP-0": 774,
+          "PDP-1": 1462
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 743,
+          "/collections/cyberpunk-outfits": 76,
+          "/collections/rave-tops": 744,
+          "/shop": 203,
+          "PDP-0": 201,
+          "PDP-1": 621
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1003,
+          "/collections/cyberpunk-outfits": 660,
+          "/collections/rave-tops": 789,
+          "/shop": 768,
+          "PDP-0": 459,
+          "PDP-1": 555
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 42,
+          "/collections/rave-tops": 19,
+          "/shop": 15,
+          "PDP-0": 76,
+          "PDP-1": 33
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1519,
+          "/collections/cyberpunk-outfits": 960,
+          "/collections/rave-tops": 1244,
+          "/shop": 985,
+          "PDP-0": 836,
+          "PDP-1": 1243
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 469,
+          "/collections/cyberpunk-outfits": 72,
+          "/collections/rave-tops": 469,
+          "/shop": 232,
+          "PDP-0": 233,
+          "PDP-1": 720
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1107,
+          "/collections/cyberpunk-outfits": 601,
+          "/collections/rave-tops": 807,
+          "/shop": 789,
+          "PDP-0": 580,
+          "PDP-1": 709
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 26,
+          "/collections/rave-tops": 19,
+          "/shop": 17,
+          "PDP-0": 53,
+          "PDP-1": 65
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1546,
+          "/collections/cyberpunk-outfits": 890,
+          "/collections/rave-tops": 1387,
+          "/shop": 1070,
+          "PDP-0": 856,
+          "PDP-1": 1261
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 481,
+          "/collections/cyberpunk-outfits": 66,
+          "/collections/rave-tops": 482,
+          "/shop": 241,
+          "PDP-0": 109,
+          "PDP-1": 674
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 959,
+          "/collections/cyberpunk-outfits": 493,
+          "/collections/rave-tops": 637,
+          "/shop": 474,
+          "PDP-0": 569,
+          "PDP-1": 591
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 17,
+          "/collections/cyberpunk-outfits": 31,
+          "/collections/rave-tops": 17,
+          "/shop": 13,
+          "PDP-0": 61,
+          "PDP-1": 32
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1810,
+          "/collections/cyberpunk-outfits": 1122,
+          "/collections/rave-tops": 1460,
+          "/shop": 1125,
+          "PDP-0": 822,
+          "PDP-1": 1331
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 546,
+          "/collections/cyberpunk-outfits": 168,
+          "/collections/rave-tops": 546,
+          "/shop": 111,
+          "PDP-0": 117,
+          "PDP-1": 608
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 974,
+          "/collections/cyberpunk-outfits": 676,
+          "/collections/rave-tops": 852,
+          "/shop": 748,
+          "PDP-0": 422,
+          "PDP-1": 653
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 38,
+          "/collections/cyberpunk-outfits": 46,
+          "/collections/rave-tops": 15,
+          "/shop": 14,
+          "PDP-0": 86,
+          "PDP-1": 89
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1561,
+          "/collections/cyberpunk-outfits": 1075,
+          "/collections/rave-tops": 1280,
+          "/shop": 1072,
+          "PDP-0": 754,
+          "PDP-1": 1305
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 681,
+          "/collections/cyberpunk-outfits": 166,
+          "/collections/rave-tops": 681,
+          "/shop": 245,
+          "PDP-0": 65,
+          "PDP-1": 488
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 884,
+          "/collections/cyberpunk-outfits": 755,
+          "/collections/rave-tops": 479,
+          "/shop": 679,
+          "PDP-0": 585,
+          "PDP-1": 608
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 20,
+          "/collections/cyberpunk-outfits": 22,
+          "/collections/rave-tops": 19,
+          "/shop": 15,
+          "PDP-0": 47,
+          "PDP-1": 21
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 2016,
+          "/collections/cyberpunk-outfits": 1031,
+          "/collections/rave-tops": 1634,
+          "/shop": 1280,
+          "PDP-0": 1107,
+          "PDP-1": 1621
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 665,
+          "/collections/cyberpunk-outfits": 70,
+          "/collections/rave-tops": 666,
+          "/shop": 327,
+          "PDP-0": 119,
+          "PDP-1": 719
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1034,
+          "/collections/cyberpunk-outfits": 815,
+          "/collections/rave-tops": 803,
+          "/shop": 728,
+          "PDP-0": 621,
+          "PDP-1": 659
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 28,
+          "/collections/cyberpunk-outfits": 44,
+          "/collections/rave-tops": 27,
+          "/shop": 17,
+          "PDP-0": 91,
+          "PDP-1": 51
+        }
+      }
+    ],
+    "summary": [
+      {
+        "arm": "V3",
+        "cache": "cold",
+        "groupRequests": [
+          90
+        ],
+        "n": 30,
+        "readyMedianMs": 1253.5,
+        "readyP75Ms": 1561,
+        "readyP95Ms": 1836
+      },
+      {
+        "arm": "V3",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 711.5,
+        "readyP75Ms": 852,
+        "readyP95Ms": 982
+      },
+      {
+        "arm": "V4",
+        "cache": "cold",
+        "groupRequests": [
+          90
+        ],
+        "n": 30,
+        "readyMedianMs": 1243.5,
+        "readyP75Ms": 1519,
+        "readyP95Ms": 1752
+      },
+      {
+        "arm": "V4",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 718.5,
+        "readyP75Ms": 807,
+        "readyP95Ms": 1034
+      }
+    ]
+  },
+  "genericSql": {
+    "digest": "16a24bcffbe59d87f1df82591bce5dca8ee65cefbc1f4918a180f9ea426bab2c",
+    "errors": [],
+    "summary": [
+      {
+        "arm": "v3",
+        "max": 19.91,
+        "n": 1,
+        "p50": 13.03,
+        "p95": 17.96,
+        "samples": 24
+      },
+      {
+        "arm": "v4",
+        "max": 16.63,
+        "n": 1,
+        "p50": 13.33,
+        "p95": 15.75,
+        "samples": 24
+      },
+      {
+        "arm": "v3",
+        "max": 129.91,
+        "n": 4,
+        "p50": 22.14,
+        "p95": 104.85,
+        "samples": 48
+      },
+      {
+        "arm": "v4",
+        "max": 116.08,
+        "n": 4,
+        "p50": 22,
+        "p95": 106.59,
+        "samples": 48
+      },
+      {
+        "arm": "v3",
+        "max": 131.73,
+        "n": 8,
+        "p50": 33,
+        "p95": 68.51,
+        "samples": 96
+      },
+      {
+        "arm": "v4",
+        "max": 108.56,
+        "n": 8,
+        "p50": 33.94,
+        "p95": 66.85,
+        "samples": 96
+      }
+    ]
+  },
+  "hostSettings": {
+    "effective_cache_size": "384MB",
+    "jit": false,
+    "parallel_workers_per_gather": 1,
+    "productionPlan": "Nested loop left join to membership on V3; local uses a merge join. The production plan was inspected without executing a benchmark there.",
+    "random_page_cost": 1.1,
+    "snapshotTablesWithoutColumnStats": 2,
+    "work_mem": "2184kB"
+  },
+  "hostSettingsPages": {
+    "failures": [],
+    "groups": [
+      {
+        "arm": "V3",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1761,
+          "/collections/cyberpunk-outfits": 1115,
+          "/collections/rave-tops": 1587,
+          "/shop": 1292,
+          "PDP-0": 1123,
+          "PDP-1": 1449
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 914,
+          "/collections/cyberpunk-outfits": 78,
+          "/collections/rave-tops": 918,
+          "/shop": 322,
+          "PDP-0": 132,
+          "PDP-1": 728
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 870,
+          "/collections/cyberpunk-outfits": 524,
+          "/collections/rave-tops": 486,
+          "/shop": 678,
+          "PDP-0": 631,
+          "PDP-1": 591
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 28,
+          "/collections/cyberpunk-outfits": 33,
+          "/collections/rave-tops": 14,
+          "/shop": 15,
+          "PDP-0": 71,
+          "PDP-1": 58
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1542,
+          "/collections/cyberpunk-outfits": 924,
+          "/collections/rave-tops": 1381,
+          "/shop": 1049,
+          "PDP-0": 907,
+          "PDP-1": 1247
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 519,
+          "/collections/cyberpunk-outfits": 119,
+          "/collections/rave-tops": 520,
+          "/shop": 114,
+          "PDP-0": 169,
+          "PDP-1": 773
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 766,
+          "/collections/cyberpunk-outfits": 769,
+          "/collections/rave-tops": 839,
+          "/shop": 666,
+          "PDP-0": 585,
+          "PDP-1": 747
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 21,
+          "/collections/cyberpunk-outfits": 52,
+          "/collections/rave-tops": 21,
+          "/shop": 17,
+          "PDP-0": 86,
+          "PDP-1": 21
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1500,
+          "/collections/cyberpunk-outfits": 889,
+          "/collections/rave-tops": 1276,
+          "/shop": 964,
+          "PDP-0": 728,
+          "PDP-1": 1209
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 502,
+          "/collections/cyberpunk-outfits": 61,
+          "/collections/rave-tops": 503,
+          "/shop": 307,
+          "PDP-0": 110,
+          "PDP-1": 681
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 930,
+          "/collections/cyberpunk-outfits": 718,
+          "/collections/rave-tops": 618,
+          "/shop": 668,
+          "PDP-0": 724,
+          "PDP-1": 736
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 37,
+          "/collections/cyberpunk-outfits": 47,
+          "/collections/rave-tops": 23,
+          "/shop": 19,
+          "PDP-0": 82,
+          "PDP-1": 35
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1550,
+          "/collections/cyberpunk-outfits": 952,
+          "/collections/rave-tops": 1315,
+          "/shop": 656,
+          "PDP-0": 752,
+          "PDP-1": 1231
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 590,
+          "/collections/cyberpunk-outfits": 159,
+          "/collections/rave-tops": 592,
+          "/shop": 109,
+          "PDP-0": 146,
+          "PDP-1": 631
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 877,
+          "/collections/cyberpunk-outfits": 698,
+          "/collections/rave-tops": 714,
+          "/shop": 619,
+          "PDP-0": 570,
+          "PDP-1": 595
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 27,
+          "/collections/rave-tops": 18,
+          "/shop": 12,
+          "PDP-0": 55,
+          "PDP-1": 36
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1498,
+          "/collections/cyberpunk-outfits": 879,
+          "/collections/rave-tops": 1328,
+          "/shop": 1029,
+          "PDP-0": 652,
+          "PDP-1": 1278
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 562,
+          "/collections/cyberpunk-outfits": 117,
+          "/collections/rave-tops": 562,
+          "/shop": 105,
+          "PDP-0": 168,
+          "PDP-1": 710
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 830,
+          "/collections/cyberpunk-outfits": 783,
+          "/collections/rave-tops": 504,
+          "/shop": 665,
+          "PDP-0": 631,
+          "PDP-1": 451
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 28,
+          "/collections/cyberpunk-outfits": 64,
+          "/collections/rave-tops": 14,
+          "/shop": 15,
+          "PDP-0": 83,
+          "PDP-1": 64
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1484,
+          "/collections/cyberpunk-outfits": 873,
+          "/collections/rave-tops": 1251,
+          "/shop": 1080,
+          "PDP-0": 1004,
+          "PDP-1": 1129
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 538,
+          "/collections/cyberpunk-outfits": 62,
+          "/collections/rave-tops": 535,
+          "/shop": 136,
+          "PDP-0": 107,
+          "PDP-1": 472
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 632,
+          "/collections/cyberpunk-outfits": 781,
+          "/collections/rave-tops": 805,
+          "/shop": 670,
+          "PDP-0": 608,
+          "PDP-1": 603
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 34,
+          "/collections/cyberpunk-outfits": 34,
+          "/collections/rave-tops": 16,
+          "/shop": 15,
+          "PDP-0": 66,
+          "PDP-1": 84
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1597,
+          "/collections/cyberpunk-outfits": 1042,
+          "/collections/rave-tops": 1445,
+          "/shop": 920,
+          "PDP-0": 904,
+          "PDP-1": 1170
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 766,
+          "/collections/cyberpunk-outfits": 199,
+          "/collections/rave-tops": 767,
+          "/shop": 121,
+          "PDP-0": 225,
+          "PDP-1": 563
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 979,
+          "/collections/cyberpunk-outfits": 812,
+          "/collections/rave-tops": 812,
+          "/shop": 877,
+          "PDP-0": 604,
+          "PDP-1": 656
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 45,
+          "/collections/cyberpunk-outfits": 47,
+          "/collections/rave-tops": 19,
+          "/shop": 19,
+          "PDP-0": 93,
+          "PDP-1": 106
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1578,
+          "/collections/cyberpunk-outfits": 1105,
+          "/collections/rave-tops": 1396,
+          "/shop": 1132,
+          "PDP-0": 819,
+          "PDP-1": 1295
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 559,
+          "/collections/cyberpunk-outfits": 245,
+          "/collections/rave-tops": 556,
+          "/shop": 169,
+          "PDP-0": 62,
+          "PDP-1": 757
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 868,
+          "/collections/cyberpunk-outfits": 490,
+          "/collections/rave-tops": 653,
+          "/shop": 753,
+          "PDP-0": 434,
+          "PDP-1": 686
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 39,
+          "/collections/rave-tops": 19,
+          "/shop": 16,
+          "PDP-0": 39,
+          "PDP-1": 33
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1482,
+          "/collections/cyberpunk-outfits": 773,
+          "/collections/rave-tops": 1324,
+          "/shop": 1017,
+          "PDP-0": 765,
+          "PDP-1": 1235
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 621,
+          "/collections/cyberpunk-outfits": 66,
+          "/collections/rave-tops": 622,
+          "/shop": 274,
+          "PDP-0": 109,
+          "PDP-1": 559
+        }
+      },
+      {
+        "arm": "V3",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 686,
+          "/collections/cyberpunk-outfits": 555,
+          "/collections/rave-tops": 692,
+          "/shop": 693,
+          "PDP-0": 452,
+          "PDP-1": 606
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 35,
+          "/collections/cyberpunk-outfits": 39,
+          "/collections/rave-tops": 16,
+          "/shop": 15,
+          "PDP-0": 82,
+          "PDP-1": 77
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v4_candidate": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1556,
+          "/collections/cyberpunk-outfits": 899,
+          "/collections/rave-tops": 1620,
+          "/shop": 1012,
+          "PDP-0": 845,
+          "PDP-1": 1230
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 560,
+          "/collections/cyberpunk-outfits": 125,
+          "/collections/rave-tops": 562,
+          "/shop": 117,
+          "PDP-0": 134,
+          "PDP-1": 732
+        }
+      },
+      {
+        "arm": "V4",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 685,
+          "/collections/cyberpunk-outfits": 732,
+          "/collections/rave-tops": 675,
+          "/shop": 803,
+          "PDP-0": 712,
+          "PDP-1": 576
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 24,
+          "/collections/cyberpunk-outfits": 34,
+          "/collections/rave-tops": 23,
+          "/shop": 13,
+          "PDP-0": 88,
+          "PDP-1": 30
+        }
+      }
+    ],
+    "summary": [
+      {
+        "arm": "V3",
+        "cache": "cold",
+        "groupRequests": [
+          90
+        ],
+        "n": 30,
+        "readyMedianMs": 1233.0,
+        "readyP75Ms": 1396,
+        "readyP95Ms": 1587
+      },
+      {
+        "arm": "V3",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 642.0,
+        "readyP75Ms": 698,
+        "readyP95Ms": 870
+      },
+      {
+        "arm": "V4",
+        "cache": "cold",
+        "groupRequests": [
+          90
+        ],
+        "n": 30,
+        "readyMedianMs": 1104.5,
+        "readyP75Ms": 1381,
+        "readyP95Ms": 1597
+      },
+      {
+        "arm": "V4",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 721.0,
+        "readyP75Ms": 803,
+        "readyP95Ms": 930
+      }
+    ]
+  },
+  "hostSettingsSql": {
+    "digest": "16a24bcffbe59d87f1df82591bce5dca8ee65cefbc1f4918a180f9ea426bab2c",
+    "errors": [],
+    "summary": [
+      {
+        "arm": "v3",
+        "max": 26.84,
+        "n": 1,
+        "p50": 13.42,
+        "p95": 23.93,
+        "samples": 24
+      },
+      {
+        "arm": "v4",
+        "max": 27.77,
+        "n": 1,
+        "p50": 14.23,
+        "p95": 20.7,
+        "samples": 24
+      },
+      {
+        "arm": "v3",
+        "max": 120.69,
+        "n": 4,
+        "p50": 21.98,
+        "p95": 107.59,
+        "samples": 48
+      },
+      {
+        "arm": "v4",
+        "max": 57.33,
+        "n": 4,
+        "p50": 22.89,
+        "p95": 48.22,
+        "samples": 48
+      },
+      {
+        "arm": "v3",
+        "max": 126.09,
+        "n": 8,
+        "p50": 32.23,
+        "p95": 84.46,
+        "samples": 96
+      },
+      {
+        "arm": "v4",
+        "max": 97.67,
+        "n": 8,
+        "p50": 37.2,
+        "p95": 67.38,
+        "samples": 96
+      }
+    ]
+  },
+  "independentMembershipCheck": {
+    "cards": 207,
+    "cardsWithMembership": 167,
+    "disagreements": 0,
+    "eligibleRowsInTenPaths": 375
+  },
+  "membershipPages": {
+    "failures": [],
+    "groups": [
+      {
+        "arm": "before",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1640,
+          "/collections/cyberpunk-outfits": 1145,
+          "/collections/rave-tops": 1487,
+          "/shop": 1015,
+          "PDP-0": 875,
+          "PDP-1": 1357
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 673,
+          "/collections/cyberpunk-outfits": 317,
+          "/collections/rave-tops": 674,
+          "/shop": 156,
+          "PDP-0": 166,
+          "PDP-1": 725
+        }
+      },
+      {
+        "arm": "before",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 997,
+          "/collections/cyberpunk-outfits": 784,
+          "/collections/rave-tops": 682,
+          "/shop": 585,
+          "PDP-0": 599,
+          "PDP-1": 609
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 32,
+          "/collections/cyberpunk-outfits": 30,
+          "/collections/rave-tops": 14,
+          "/shop": 13,
+          "PDP-0": 62,
+          "PDP-1": 83
+        }
+      },
+      {
+        "arm": "before",
+        "block": 1,
+        "cache": "seven",
+        "dbRequests": 154,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pages_v1": 42,
+          "feya_search_link_edges_v1": 7,
+          "feya_search_membership_items_v1": 14,
+          "feya_search_membership_snapshots_v1": 14,
+          "feya_search_page_specs_v1": 21,
+          "feya_search_page_versions_v1": 14,
+          "feya_search_release_items_v1": 14,
+          "feya_search_releases_v1": 14,
+          "feya_storefront_facet_items_v1": 7,
+          "feya_storefront_facet_snapshots_v1": 7
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1016,
+          "/collections/cyberpunk-outfits": 681,
+          "/collections/edc-outfits": 659,
+          "/collections/mens-chest-harnesses": 898,
+          "/collections/mens-rave-outfits": 677,
+          "/collections/rave-tops": 683,
+          "/collections/showgirl-costumes": 1010
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 17,
+          "/collections/cyberpunk-outfits": 14,
+          "/collections/edc-outfits": 29,
+          "/collections/mens-chest-harnesses": 59,
+          "/collections/mens-rave-outfits": 47,
+          "/collections/rave-tops": 17,
+          "/collections/showgirl-costumes": 29
+        }
+      },
+      {
+        "arm": "after",
+        "block": 1,
+        "cache": "cold",
+        "dbRequests": 84,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 19,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 5,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1575,
+          "/collections/cyberpunk-outfits": 1151,
+          "/collections/rave-tops": 1429,
+          "/shop": 1151,
+          "PDP-0": 1161,
+          "PDP-1": 1297
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 624,
+          "/collections/cyberpunk-outfits": 61,
+          "/collections/rave-tops": 625,
+          "/shop": 147,
+          "PDP-0": 432,
+          "PDP-1": 663
+        }
+      },
+      {
+        "arm": "after",
+        "block": 1,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 884,
+          "/collections/cyberpunk-outfits": 556,
+          "/collections/rave-tops": 695,
+          "/shop": 775,
+          "PDP-0": 582,
+          "PDP-1": 438
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 23,
+          "/collections/cyberpunk-outfits": 20,
+          "/collections/rave-tops": 20,
+          "/shop": 16,
+          "PDP-0": 37,
+          "PDP-1": 37
+        }
+      },
+      {
+        "arm": "after",
+        "block": 1,
+        "cache": "seven",
+        "dbRequests": 140,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pages_v1": 35,
+          "feya_search_link_edges_v1": 7,
+          "feya_search_membership_items_v1": 14,
+          "feya_search_membership_snapshots_v1": 7,
+          "feya_search_page_specs_v1": 21,
+          "feya_search_page_versions_v1": 14,
+          "feya_search_release_items_v1": 14,
+          "feya_search_releases_v1": 14,
+          "feya_storefront_facet_items_v1": 7,
+          "feya_storefront_facet_snapshots_v1": 7
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1221,
+          "/collections/cyberpunk-outfits": 711,
+          "/collections/edc-outfits": 980,
+          "/collections/mens-chest-harnesses": 940,
+          "/collections/mens-rave-outfits": 684,
+          "/collections/rave-tops": 826,
+          "/collections/showgirl-costumes": 975
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 29,
+          "/collections/cyberpunk-outfits": 23,
+          "/collections/edc-outfits": 25,
+          "/collections/mens-chest-harnesses": 74,
+          "/collections/mens-rave-outfits": 32,
+          "/collections/rave-tops": 17,
+          "/collections/showgirl-costumes": 47
+        }
+      },
+      {
+        "arm": "after",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 84,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 19,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 5,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1533,
+          "/collections/cyberpunk-outfits": 1129,
+          "/collections/rave-tops": 1357,
+          "/shop": 895,
+          "PDP-0": 914,
+          "PDP-1": 1478
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 568,
+          "/collections/cyberpunk-outfits": 224,
+          "/collections/rave-tops": 566,
+          "/shop": 119,
+          "PDP-0": 153,
+          "PDP-1": 498
+        }
+      },
+      {
+        "arm": "after",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 824,
+          "/collections/cyberpunk-outfits": 688,
+          "/collections/rave-tops": 678,
+          "/shop": 771,
+          "PDP-0": 422,
+          "PDP-1": 710
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 17,
+          "/collections/cyberpunk-outfits": 19,
+          "/collections/rave-tops": 17,
+          "/shop": 15,
+          "PDP-0": 33,
+          "PDP-1": 31
+        }
+      },
+      {
+        "arm": "before",
+        "block": 2,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1451,
+          "/collections/cyberpunk-outfits": 953,
+          "/collections/rave-tops": 1303,
+          "/shop": 726,
+          "PDP-0": 909,
+          "PDP-1": 1327
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 534,
+          "/collections/cyberpunk-outfits": 74,
+          "/collections/rave-tops": 535,
+          "/shop": 261,
+          "PDP-0": 125,
+          "PDP-1": 635
+        }
+      },
+      {
+        "arm": "before",
+        "block": 2,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 957,
+          "/collections/cyberpunk-outfits": 771,
+          "/collections/rave-tops": 731,
+          "/shop": 647,
+          "PDP-0": 645,
+          "PDP-1": 784
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 42,
+          "/collections/cyberpunk-outfits": 41,
+          "/collections/rave-tops": 15,
+          "/shop": 15,
+          "PDP-0": 85,
+          "PDP-1": 100
+        }
+      },
+      {
+        "arm": "before",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1746,
+          "/collections/cyberpunk-outfits": 1125,
+          "/collections/rave-tops": 1395,
+          "/shop": 983,
+          "PDP-0": 749,
+          "PDP-1": 1272
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 576,
+          "/collections/cyberpunk-outfits": 160,
+          "/collections/rave-tops": 577,
+          "/shop": 111,
+          "PDP-0": 149,
+          "PDP-1": 761
+        }
+      },
+      {
+        "arm": "before",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 839,
+          "/collections/cyberpunk-outfits": 732,
+          "/collections/rave-tops": 789,
+          "/shop": 642,
+          "PDP-0": 585,
+          "PDP-1": 455
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 22,
+          "/collections/cyberpunk-outfits": 36,
+          "/collections/rave-tops": 18,
+          "/shop": 13,
+          "PDP-0": 75,
+          "PDP-1": 41
+        }
+      },
+      {
+        "arm": "after",
+        "block": 3,
+        "cache": "cold",
+        "dbRequests": 84,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 19,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 5,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1489,
+          "/collections/cyberpunk-outfits": 1014,
+          "/collections/rave-tops": 1542,
+          "/shop": 666,
+          "PDP-0": 909,
+          "PDP-1": 1213
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 516,
+          "/collections/cyberpunk-outfits": 148,
+          "/collections/rave-tops": 518,
+          "/shop": 110,
+          "PDP-0": 237,
+          "PDP-1": 627
+        }
+      },
+      {
+        "arm": "after",
+        "block": 3,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 915,
+          "/collections/cyberpunk-outfits": 744,
+          "/collections/rave-tops": 679,
+          "/shop": 801,
+          "PDP-0": 594,
+          "PDP-1": 570
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 21,
+          "/collections/cyberpunk-outfits": 33,
+          "/collections/rave-tops": 19,
+          "/shop": 12,
+          "PDP-0": 71,
+          "PDP-1": 38
+        }
+      },
+      {
+        "arm": "after",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 84,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 19,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 5,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1528,
+          "/collections/cyberpunk-outfits": 1136,
+          "/collections/rave-tops": 1366,
+          "/shop": 1140,
+          "PDP-0": 843,
+          "PDP-1": 1214
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 512,
+          "/collections/cyberpunk-outfits": 190,
+          "/collections/rave-tops": 513,
+          "/shop": 189,
+          "PDP-0": 65,
+          "PDP-1": 749
+        }
+      },
+      {
+        "arm": "after",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 815,
+          "/collections/cyberpunk-outfits": 754,
+          "/collections/rave-tops": 592,
+          "/shop": 801,
+          "PDP-0": 641,
+          "PDP-1": 423
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 54,
+          "/collections/cyberpunk-outfits": 64,
+          "/collections/rave-tops": 13,
+          "/shop": 13,
+          "PDP-0": 88,
+          "PDP-1": 72
+        }
+      },
+      {
+        "arm": "before",
+        "block": 4,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1608,
+          "/collections/cyberpunk-outfits": 906,
+          "/collections/rave-tops": 1459,
+          "/shop": 957,
+          "PDP-0": 702,
+          "PDP-1": 1433
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 630,
+          "/collections/cyberpunk-outfits": 125,
+          "/collections/rave-tops": 631,
+          "/shop": 115,
+          "PDP-0": 243,
+          "PDP-1": 677
+        }
+      },
+      {
+        "arm": "before",
+        "block": 4,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 975,
+          "/collections/cyberpunk-outfits": 764,
+          "/collections/rave-tops": 724,
+          "/shop": 707,
+          "PDP-0": 588,
+          "PDP-1": 590
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 34,
+          "/collections/cyberpunk-outfits": 38,
+          "/collections/rave-tops": 16,
+          "/shop": 13,
+          "PDP-0": 81,
+          "PDP-1": 35
+        }
+      },
+      {
+        "arm": "before",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 90,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 22,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 8,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1510,
+          "/collections/cyberpunk-outfits": 911,
+          "/collections/rave-tops": 1370,
+          "/shop": 1091,
+          "PDP-0": 765,
+          "PDP-1": 1260
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 651,
+          "/collections/cyberpunk-outfits": 218,
+          "/collections/rave-tops": 653,
+          "/shop": 217,
+          "PDP-0": 59,
+          "PDP-1": 538
+        }
+      },
+      {
+        "arm": "before",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 671,
+          "/collections/cyberpunk-outfits": 764,
+          "/collections/rave-tops": 636,
+          "/shop": 755,
+          "PDP-0": 631,
+          "PDP-1": 700
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 50,
+          "/collections/rave-tops": 18,
+          "/shop": 18,
+          "PDP-0": 90,
+          "PDP-1": 33
+        }
+      },
+      {
+        "arm": "after",
+        "block": 5,
+        "cache": "cold",
+        "dbRequests": 84,
+        "errors": [],
+        "fullCatalogReads": 2,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 19,
+          "feya_search_link_edges_v1": 3,
+          "feya_search_membership_items_v1": 10,
+          "feya_search_membership_snapshots_v1": 5,
+          "feya_search_page_specs_v1": 9,
+          "feya_search_page_versions_v1": 6,
+          "feya_search_release_items_v1": 8,
+          "feya_search_releases_v1": 8,
+          "feya_storefront_approved_product_bindings_v1": 2,
+          "feya_storefront_facet_items_v1": 3,
+          "feya_storefront_facet_snapshots_v1": 3,
+          "feya_storefront_product_card_snapshots_v1": 2,
+          "feya_storefront_product_cards_fast_v3": 2,
+          "feya_storefront_product_details_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 1625,
+          "/collections/cyberpunk-outfits": 803,
+          "/collections/rave-tops": 1563,
+          "/shop": 1043,
+          "PDP-0": 910,
+          "PDP-1": 1243
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 749,
+          "/collections/cyberpunk-outfits": 68,
+          "/collections/rave-tops": 751,
+          "/shop": 161,
+          "PDP-0": 239,
+          "PDP-1": 564
+        }
+      },
+      {
+        "arm": "after",
+        "block": 5,
+        "cache": "warm",
+        "dbRequests": 19,
+        "errors": [],
+        "fullCatalogReads": 0,
+        "gateway": {
+          "feya_commerce_seo_pack_drafts_v1": 2,
+          "feya_commerce_seo_pages_v1": 2,
+          "feya_search_page_versions_v1": 3,
+          "feya_search_release_items_v1": 5,
+          "feya_search_releases_v1": 5,
+          "feya_storefront_approved_product_bindings_v1": 2
+        },
+        "readyMs": {
+          "/collections/carnival-costumes": 667,
+          "/collections/cyberpunk-outfits": 754,
+          "/collections/rave-tops": 700,
+          "/shop": 620,
+          "PDP-0": 683,
+          "PDP-1": 447
+        },
+        "ttfbMs": {
+          "/collections/carnival-costumes": 19,
+          "/collections/cyberpunk-outfits": 48,
+          "/collections/rave-tops": 17,
+          "/shop": 13,
+          "PDP-0": 67,
+          "PDP-1": 52
+        }
+      }
+    ],
+    "summary": [
+      {
+        "arm": "before",
+        "cache": "cold",
+        "groupRequests": [
+          90
+        ],
+        "n": 30,
+        "readyMedianMs": 1202.5,
+        "readyP75Ms": 1433,
+        "readyP95Ms": 1640
+      },
+      {
+        "arm": "before",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 703.5,
+        "readyP75Ms": 771,
+        "readyP95Ms": 975
+      },
+      {
+        "arm": "before",
+        "cache": "seven",
+        "groupRequests": [
+          154
+        ],
+        "n": 7,
+        "readyMedianMs": 683,
+        "readyP75Ms": 1010,
+        "readyP95Ms": 1016
+      },
+      {
+        "arm": "after",
+        "cache": "cold",
+        "groupRequests": [
+          84
+        ],
+        "n": 30,
+        "readyMedianMs": 1187.0,
+        "readyP75Ms": 1478,
+        "readyP95Ms": 1575
+      },
+      {
+        "arm": "after",
+        "cache": "warm",
+        "groupRequests": [
+          19
+        ],
+        "n": 30,
+        "readyMedianMs": 685.5,
+        "readyP75Ms": 771,
+        "readyP95Ms": 884
+      },
+      {
+        "arm": "after",
+        "cache": "seven",
+        "groupRequests": [
+          140
+        ],
+        "n": 7,
+        "readyMedianMs": 940,
+        "readyP75Ms": 980,
+        "readyP95Ms": 1221
+      }
+    ]
+  },
+  "pageMethod": "Two newly started real production-build Next workers, each receives 3 simultaneous pages. New Chrome context per visit. Cold and then warm server cache. Five alternating crossover blocks. 390 px viewport. External media replaced, unrelated route prefetch suppressed. Ready means the next animation frame after the grid card or product heading has a visible layout box. It may be below the fold. This is not LCP. The baseline and #351 differ only in checkout and its tests on these GET routes.",
+  "postgres": "17.6",
+  "postgrest": "16.7",
+  "protectedPreviewAndLiveBefore": {
+    "base-preview": {
+      "/collections/bodysuits?event=Rave": {
+        "canonical": "/collections/bodysuits",
+        "cards": 1,
+        "digest": "35cc369c9bffd515bee66346a72c961ec1923e01f0dacd76f74004c6d5e9127e",
+        "h1": "Costume Bodysuits",
+        "status": 200
+      },
+      "/collections/cyberpunk-outfits?piece=Bodysuit": {
+        "canonical": "/collections/cyberpunk-outfits",
+        "cards": 7,
+        "digest": "d032dd3cf666868d95ea4c7168461f5c0062e7d1fc3999dee19b3041aed8e8de",
+        "h1": "Cyberpunk Outfits",
+        "status": 200
+      },
+      "/collections/rave-tops?event=Rave": {
+        "canonical": "/collections/rave-tops",
+        "cards": 12,
+        "digest": "1f91e1341f437daac4b708e959352d00cc1866b6240061f06d1d99be7c8212ac",
+        "h1": "Rave Tops",
+        "status": 200
+      }
+    },
+    "candidate-preview": {
+      "/collections/bodysuits?event=Rave": {
+        "canonical": "/collections/bodysuits",
+        "cards": 1,
+        "digest": "35cc369c9bffd515bee66346a72c961ec1923e01f0dacd76f74004c6d5e9127e",
+        "h1": "Costume Bodysuits",
+        "status": 200
+      },
+      "/collections/cyberpunk-outfits?piece=Bodysuit": {
+        "canonical": "/collections/cyberpunk-outfits",
+        "cards": 7,
+        "digest": "d032dd3cf666868d95ea4c7168461f5c0062e7d1fc3999dee19b3041aed8e8de",
+        "h1": "Cyberpunk Outfits",
+        "status": 200
+      },
+      "/collections/rave-tops?event=Rave": {
+        "canonical": "/collections/rave-tops",
+        "cards": 12,
+        "digest": "1f91e1341f437daac4b708e959352d00cc1866b6240061f06d1d99be7c8212ac",
+        "h1": "Rave Tops",
+        "status": 200
+      }
+    },
+    "live-before": {
+      "/collections/bodysuits?event=Rave": {
+        "canonical": "/collections/bodysuits",
+        "cards": 1,
+        "digest": "35cc369c9bffd515bee66346a72c961ec1923e01f0dacd76f74004c6d5e9127e",
+        "h1": "Costume Bodysuits",
+        "status": 200
+      },
+      "/collections/cyberpunk-outfits?piece=Bodysuit": {
+        "canonical": "/collections/cyberpunk-outfits",
+        "cards": 7,
+        "digest": "d032dd3cf666868d95ea4c7168461f5c0062e7d1fc3999dee19b3041aed8e8de",
+        "h1": "Cyberpunk Outfits",
+        "status": 200
+      },
+      "/collections/rave-tops?event=Rave": {
+        "canonical": "/collections/rave-tops",
+        "cards": 12,
+        "digest": "1f91e1341f437daac4b708e959352d00cc1866b6240061f06d1d99be7c8212ac",
+        "h1": "Rave Tops",
+        "status": 200
+      }
+    }
+  },
+  "quoteSummary": {
+    "afterCheckoutRelease": [
+      {
+        "ms": 6849,
+        "totalMinor": 16376,
+        "unitMinor": 14476
+      },
+      {
+        "ms": 3781,
+        "totalMinor": 16376,
+        "unitMinor": 14476
+      },
+      {
+        "ms": 3147,
+        "totalMinor": 16376,
+        "unitMinor": 14476
+      },
+      {
+        "ms": 4988,
+        "totalMinor": 16376,
+        "unitMinor": 14476
+      },
+      {
+        "ms": 3230,
+        "totalMinor": 16376,
+        "unitMinor": 14476
+      }
+    ],
+    "candidateCi": "47573013029",
+    "country": "DE",
+    "currency": "EUR",
+    "operation": "quote only"
+  }
+}
