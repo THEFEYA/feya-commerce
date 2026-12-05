@@ -94,12 +94,18 @@ export async function generateMetadata({params,searchParams}:PageProps):Promise<
   };
 }
 
+// Owner-approved Carnival hero from #315. The hint and the presentation read this same choice.
+function ownerCarnivalPortrait(candidate:{slug:string}):EditorialPortrait|null {
+  if(candidate.slug==='carnival-costumes')return {imageUrl:'/editorial/home-couture/carnival-hero-cutout-v1.webp',imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
+  return null;
+}
+
 export default async function SearchLandingCandidatePage({params,searchParams}:PageProps){
   const {slug}=await params;
   const candidate=getSearchLandingCandidate(slug);
   if(!candidate||candidate.searchStatus==='hold_noindex')notFound();
 
-  const staticPortrait=slug==='cyberpunk-outfits'?'cyberpunk':slug==='carnival-costumes'?'carnival':undefined;
+  const staticPortrait=slug==='cyberpunk-outfits'?'cyberpunk':ownerCarnivalPortrait(candidate)?.imageUrl===collectionPortraitSources.carnival?'carnival':undefined;
   const resources=staticPortrait?<><CollectionPortraitQueue/><CollectionPortraitPreload kind={staticPortrait}/></>:null;
 
   // Keep the approved Shoulder navigation outside the request-dependent catalog
@@ -112,9 +118,9 @@ export default async function SearchLandingCandidatePage({params,searchParams}:P
     </Suspense>
   </main>;
 
-  return <>{resources}<Suspense fallback={<CollectionRouteFallback/>}>
-    <ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>
-  </Suspense></>;
+  const contents=<ResolvedSearchLandingCandidatePage slug={slug} searchParams={searchParams}/>;
+  if(resources)return <>{resources}<Suspense fallback={<CollectionRouteFallback/>}>{contents}</Suspense></>;
+  return <Suspense fallback={<CollectionRouteFallback/>}>{contents}</Suspense>;
 }
 
 // Internal governance labels are not customer copy.
@@ -329,8 +335,8 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
   const templatePortrait:EditorialPortrait|null=(()=>{
     if(!template)return null;
     if(festivalSkirtsOwner)return {imageUrl:FESTIVAL_SKIRTS_OWNER_PORTRAIT,imageAlt:'Gold fringe festival skirt from the back',objectPosition:'67% 72%'};
-    // Owner-approved Carnival hero from #315, independent of all other collections.
-    if(candidate.slug==='carnival-costumes')return {imageUrl:collectionPortraitSources.carnival,imageAlt:'Gold reflective plastic strip carnival costume with matching handheld mask',objectPosition:'50% 100%',cutout:true};
+    const carnivalPortrait=ownerCarnivalPortrait(candidate);
+    if(carnivalPortrait)return carnivalPortrait;
     // New owner-supplied original retains the opaque thighs and cape structure.
     // The existing Home carousel silhouette is deliberately unchanged.
     if(burningManOwner)return {imageUrl:BURNING_MAN_OWNER_PORTRAIT,imageAlt:'Gold costume and translucent white cape',objectPosition:'50% 100%',cutout:true};
@@ -446,7 +452,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
         </div>
       </section>:null}
 
-      <section id="catalog" data-portrait-grid={cyberpunkOutfits||portraitKind?'':undefined} className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" style={(compactEditorial||quietLayout)?{paddingBottom:8}:undefined}>
+      <section id="catalog" className="container-feya scroll-mt-24 pb-5 sm:pb-12 lg:pb-16" data-portrait-grid={cyberpunkOutfits||portraitKind?'':undefined} style={(compactEditorial||quietLayout)?{paddingBottom:8}:undefined}>
         <h2 data-testid="collection-snapshot-summary" className="sr-only">{compactShoulder?products.length:membershipCount} orderable pieces</h2>
 
         {facetedProducts.length
