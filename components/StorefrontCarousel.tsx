@@ -20,6 +20,18 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
 }) {
   const track = useRef<HTMLDivElement>(null);
   const [overflow, setOverflow] = useState(false);
+  const [photosReady, setPhotosReady] = useState(false);
+  useEffect(() => {
+    if (variant !== 'pieces' || !track.current) return;
+    const approaching = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setPhotosReady(true);
+        approaching.disconnect();
+      }
+    }, {rootMargin: '500px 0px'});
+    approaching.observe(track.current);
+    return () => approaching.disconnect();
+  }, [variant]);
   useEffect(() => {
     const node = track.current;
     if (!node) return;
@@ -66,7 +78,8 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
     if (track.current) step(track.current, direction, !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
   return <div className={styles.carousel} role="region" aria-label={label} aria-roledescription="carousel">
-    <div ref={track} data-carousel-track={variant} className={`${styles.track} ${styles[variant]}`}>{children}</div>
+    <div ref={track} data-carousel-track={variant} data-defer-photos={variant === 'pieces' && !photosReady || undefined}
+      className={`${styles.track} ${styles[variant]}`}>{children}</div>
     {overflow && <div className={styles.arrows}>
       <button type="button" aria-label={'Previous ' + label} onClick={() => move(-1)}><ArrowLeft size={16}/></button>
       <button type="button" aria-label={'Next ' + label} onClick={() => move(1)}><ArrowRight size={16}/></button>
