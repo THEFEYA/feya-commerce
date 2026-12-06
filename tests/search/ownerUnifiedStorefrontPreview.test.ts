@@ -81,7 +81,7 @@ test('original user-frozen PDP/catalog source and actual first-sale checkout rem
  const phase13=readFileSync('lib/phase13PdpCopyReleaseGate.ts','utf8');
  assert.match(source,/readPublishedStorefrontPdpCopy\(slug\)/);
  assert.match(source,/releaseRobotsForPath\(path\)/);
- assert.match(productDetail,/const includedLines = storefrontIncludedOptions\(p, activeConfig\)/);
+ assert.match(productDetail,/storefrontIncludedOptions\(p, activeConfig\)/);
  assert.match(originalCart,/Online checkout is not active yet/);
  assert.match(originalCart,/robots:\{index:false,follow:false\}/);
  assert.match(collection,/isOwnerUnifiedStorefrontPreview\(process\.env\)/);

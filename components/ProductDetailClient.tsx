@@ -39,12 +39,13 @@ import { ProductCard } from '@/components/ProductCard';
 import { SalePrice } from '@/components/SalePrice';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
-import { resolveFullSetPriceComparison } from '@/lib/storefrontPriceComparison';
+import { compareStorefrontBundle } from '@/lib/storefrontBundleComparison';
 import type { StorefrontProduct } from '@/lib/types';
 import { storefrontIncludedOptions } from '@/lib/storefrontIncludedOptions';
 import {
   resolveStorefrontSellableOffer,
   sellableOfferAvailabilitySentence,
+  sellableOfferIncludedLabels,
   sellableOfferCoupleIncludedGroups,
 } from '@/lib/storefrontSellableOffer';
 import {
@@ -55,7 +56,6 @@ import {
   isFullSetOption,
   optionKey,
   optionLabel,
-  optionPrice,
   productSlug,
   productTitle,
   sortedOptions,
@@ -168,7 +168,7 @@ export function ProductDetailClient({
   const display = selectedOptionPrice(activeConfig,size) ?? p.full_set_display_price_amount ?? p.max_price ?? p.min_price ?? 0;
   const compareAt = selectedCompareAtPrice(activeConfig,size);
   const hasCompareAt = compareAt != null && display != null && compareAt > display;
-  const regular = hasCompareAt ? compareAt : display;
+  const regular = compareAt ?? display;
   const sale = display;
   const currency = activeConfig?.currency || p.currency || 'EUR';
   const colors = colorOptions(p);
@@ -215,33 +215,23 @@ export function ProductDetailClient({
       ))
     : [];
   const reviewSummary = useMemo(() => readReviewSummary(p), [p]);
-  const includedLines = storefrontIncludedOptions(p, activeConfig);
   const sellableOffer = useMemo(() => resolveStorefrontSellableOffer(p), [p]);
+  const selectedIsFullSet = isFullSetOption(activeConfig, activeConfigIndex);
+  const physicalLines = selectedIsFullSet ? sellableOfferIncludedLabels(sellableOffer, activeConfig) : [];
+  const includedLines = physicalLines.length ? [...new Set(physicalLines)] : storefrontIncludedOptions(p, activeConfig);
   const coupleIncludedGroups = sellableOfferCoupleIncludedGroups(sellableOffer);
-  const availabilitySentence = sellableOfferAvailabilitySentence(sellableOffer);
+  const singleFull = sellableOffer.aggregate_options.filter(row => row.is_full_set);
+  const availabilitySentence = activeConfig && !selectedIsFullSet && singleFull.length === 1 && singleFull[0].member_labels.length && sellableOffer.status === 'ready'
+    ? 'Full set includes ' + new Intl.ListFormat('en').format([...new Set(singleFull[0].member_labels)]) + '.'
+    : sellableOfferAvailabilitySentence(sellableOffer);
   const canChoosePiecesSeparately = options.length > 1 && Boolean(full);
   const rightPdpPanel = useMemo(() => resolveThefeyaRightPdpPanel({
     canonical_product_id: p.canonical_product_id,
   }), [p.canonical_product_id]);
 
-  const fullRegularPrice = full ? optionPrice(full) : null;
-  const fallbackSeparateRegularTotal = options
-    .filter((o, i) => !isFullSetOption(o, i))
-    .reduce((sum, option) => sum + (optionPrice(option) || 0), 0);
-  const v4ComponentSum = typeof p.component_sum_display_price_amount === 'number'
-    ? p.component_sum_display_price_amount
-    : null;
-  const v4Savings = typeof p.full_set_savings_amount === 'number' ? p.full_set_savings_amount : null;
-  const { separateRegularTotal, displayedFullSetSavings } = resolveFullSetPriceComparison({
-    fullSetPrice: fullRegularPrice,
-    storedComponentSum: v4ComponentSum,
-    storedSavings: v4Savings,
-    fallbackSeparateTotal: fallbackSeparateRegularTotal,
-  });
-  const selectedIsFullSet = activeConfig ? isFullSetOption(activeConfig, activeConfigIndex) : false;
-  const savingsText = selectedIsFullSet && displayedFullSetSavings > 0
-    ? `Best value: save ${formatPrice(displayedFullSetSavings, currency)} vs ordering ${coupleIncludedGroups.length ? 'both outfits' : 'pieces'} separately${separateRegularTotal > 0 ? ` (${formatPrice(separateRegularTotal, currency)})` : ''}.`
-    : '';
+  const comparison = useMemo(() => compareStorefrontBundle({
+    offer: sellableOffer, options, selected: activeConfig, size, womenSize, menSize,
+  }), [sellableOffer, options, activeConfig, size, womenSize, menSize]);
 
   useEffect(() => {
     const thumb = thumbnailRefs.current[idx];
@@ -474,7 +464,10 @@ export function ProductDetailClient({
             })}
           </div> : null}
         </div> : null}
-        <p className="mt-1.5 min-h-[18px] text-[12px] leading-relaxed text-[var(--gold-warm)]">{savingsText}</p>
+        {comparison && comparison.savings > 0 ? <p data-testid="full-set-savings" className="mt-1.5 text-[12px] leading-relaxed text-[var(--bone-dim)]">
+          <strong className="font-medium text-[#9bc6a5]">{comparison.bestValue ? 'Best value · ' : ''}Save {formatPrice(comparison.savings, currency)}</strong>
+          {' vs ordering '}{comparison.basis === 'pieces' ? 'all pieces' : comparison.basis === 'outfits' ? 'both outfits' : 'the matching options'} separately ({formatPrice(comparison.separateTotal, currency)}).
+        </p> : null}
 
         {isCoupleSet && couple
           ? <CouplePartnerColorSelector
@@ -541,10 +534,6 @@ export function ProductDetailClient({
         {customOutfits>0 ? <p className="mt-2 text-[11px] leading-5 text-[#d4b26a]">
           Custom measurements (+€15 per customized outfit) will be preselected in your bag. You can change the selection there.
         </p> : null}
-
-        <div className="mt-3 rounded-md border border-[rgba(216,214,211,.10)] bg-[rgba(255,255,255,.018)] px-3 py-2 text-[11px] text-[var(--bone-dim)]">
-          Ships from Ukraine. Choose delivery in your bag. Your carrier may collect import taxes, duty or clearance fees on delivery.
-        </div>
 
         <div className="mt-3 border-t border-[rgba(216,214,211,0.12)] pt-3 flex items-end justify-between"><div className="eyebrow text-[10px]">Total · {activeConfig ? `${qty} × ${formatPrice(sale,currency)}` : 'Choose configuration'}</div><div className="font-price text-gold-grad text-[29px] leading-none">{activeConfig ? formatPrice(total,currency) : '—'}</div></div>
         {previewMode
@@ -703,7 +692,7 @@ function IncludedDetail({
   canChooseSeparately: boolean;
   availabilitySentence: string;
 }) {
-  return <section className="border-t border-[rgba(216,214,211,0.12)] mt-6 pt-5">
+  return <section data-testid="included-detail" className="border-t border-[rgba(216,214,211,0.12)] mt-6 pt-5">
     <div className="eyebrow-gold mb-3 flex items-center gap-2"><Scissors size={15} />What&apos;s included</div>
     {groups.length ? <div className="grid gap-5 sm:grid-cols-2">
       {groups.map((group) => <div key={group.code}>

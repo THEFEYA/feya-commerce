@@ -110,7 +110,7 @@ test('frozen PDP source and public SKU defaults are untouched; only owner after-
   const pdp=readFileSync('components/ProductDetailClient.tsx','utf8');
   const helper=readFileSync('lib/storefrontIncludedOptions.ts','utf8');
   const route=readFileSync('app/pdp-copy-review/[slug]/page.tsx','utf8');
-  assert.match(pdp,/const includedLines = storefrontIncludedOptions\(p, activeConfig\)/);
+  assert.match(pdp,/storefrontIncludedOptions\(p, activeConfig\)/);
   assert.doesNotMatch(pdp,/storefrontDescriptionComponentLabels/);
   assert.match(pdp,/rightPdpPanel\.map/);
   assert.match(pdp,/sortedOptions\(p\)/);

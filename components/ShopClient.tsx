@@ -728,13 +728,13 @@ export function ShopClient({
       </section> : null}
       {!embedded && !activeChips.length ? <section data-catalog-intro className="container-feya border-b border-white/[0.08]">
         <div className="catalog-kicker">TheFEYA catalog</div>
-        <div className="catalog-intro-heading">
-          <h1 className="visual-display font-medium text-[#f7f3ec]">Find your piece.</h1>
+        <h1 className="visual-display font-medium text-[#f7f3ec]">Find your piece</h1>
+        <div className="catalog-intro-actions">
+          <p>Filter by audience, style or piece.</p>
           <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
             Explore collections <ArrowUpRight size={14} aria-hidden="true"/>
           </Link>
         </div>
-        <p>Filter by audience, style or piece.</p>
       </section> : null}
 
       {syncCollectionUrl && <CollectionCatalogScope/>}

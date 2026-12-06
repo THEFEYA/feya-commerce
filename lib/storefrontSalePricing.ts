@@ -1,8 +1,9 @@
 import type {StorefrontConfiguration, StorefrontProduct} from './types.ts';
-import {isFullSetOption, optionPrice} from './storefront.ts';
-import {publishedCardConfiguration, publishedSeparateConfigurations} from './storefrontPublishedPrices.ts';
-import {storefrontSaleMinor, storefrontPriorMinor} from './storefrontSaleMath.ts';
-import {resolveMinimumSeparatePurchaseTotal} from './storefrontPriceComparison.ts';
+import {isFullSetOption, optionPrice, sortedOptions} from './storefront.ts';
+import {publishedCardConfiguration} from './storefrontPublishedPrices.ts';
+import {storefrontSaleMinor, storefrontPriorMinor, STOREFRONT_SALE_PERCENT} from './storefrontSaleMath.ts';
+import {compareStorefrontBundle} from './storefrontBundleComparison.ts';
+import {resolveStorefrontSellableOffer} from './storefrontSellableOffer.ts';
 
 type PricedCard = Pick<StorefrontProduct,'canonical_product_id'|'currency'|'min_price'|'max_price'> & {
   card_display_price_amount?: number | null;
@@ -34,7 +35,7 @@ function applyOptionSale(option: StorefrontConfiguration): StorefrontConfigurati
   const prior = storefrontPriorMinor(cents, id) / 100;
   const schedule = option.published_size_eur_minor;
   return {...option, display_price_amount: sale, sale_price_amount: sale, previous_unit_price_amount: regular, compare_at_price_amount: prior,
-    discount_percent: prior > sale ? Math.round((1 - sale / prior) * 100) : null,
+    discount_percent: STOREFRONT_SALE_PERCENT,
     ...(schedule ? {
       published_size_eur_minor: Object.fromEntries(Object.entries(schedule).map(([size, value]) => [size, storefrontSaleMinor(value)])),
       regular_size_eur_minor: schedule,
@@ -46,22 +47,13 @@ export function applyStorefrontProductSale(product: StorefrontProduct): Storefro
   if (product.storefront_sale_applied || product.currency !== 'EUR' || !Array.isArray(product.configurations)) return product;
   const configurations = (product.configurations as StorefrontConfiguration[]).map(applyOptionSale);
   const card = applyStorefrontCardSale(product);
-  const full = configurations.find(isFullSetOption);
-  const components = publishedSeparateConfigurations(product.canonical_product_id);
-  let separate: number | null = null;
-  if (product.component_sum_display_price_amount && full) {
-    if (components?.length) {
-      const byId = new Map(configurations.map(row => [row.configuration_id || row.configuration_price_id, optionPrice(row)]));
-      const values = components.map(id => byId.get(id));
-      if (values.every((value): value is number => value != null)) separate = values.reduce((sum, value) => sum + Math.round(value * 100), 0) / 100;
-    } else {
-      separate = resolveMinimumSeparatePurchaseTotal({targetMemberCodes: full.bundle_component_codes,
-        candidates: configurations.filter((row,i) => !isFullSetOption(row,i)).map(row => ({
-          price: optionPrice(row), memberCodes: row.bundle_component_codes?.length ? row.bundle_component_codes : [row.component_code],
-        }))});
-    }
-  }
-  const saving = Math.max(0, Math.round(((separate ?? 0) - (optionPrice(full) ?? 0)) * 100) / 100);
+  const options = sortedOptions({...product, configurations});
+  const full = options.find(isFullSetOption);
+  const comparison = full && compareStorefrontBundle({
+    offer: resolveStorefrontSellableOffer(product), options, selected: full,
+  });
+  const separate = comparison?.separateTotal;
+  const saving = comparison?.savings ?? 0;
   return {...card, configurations, component_sum_display_price_amount: separate ?? 0,
     full_set_savings_amount: saving, full_set_savings_percent: separate ? Math.round(10000 * saving / separate) / 100 : null};
 }
