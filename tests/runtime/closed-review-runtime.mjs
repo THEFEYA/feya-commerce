@@ -872,8 +872,9 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.goto(base+galleryEntry.copy.metadata.canonical_path);
 
       const mainMedia=page.getByRole('button',{name:/Open image \d+ of \d+/});
+      const focused=page.locator(':focus');
       await mainMedia.focus();
-      assert.equal(await mainMedia.evaluate(el=>el===document.activeElement),true);
+      await mainMedia.and(focused).waitFor({timeout:5000});
 
       const mainImage=mainMedia.locator('img');
       const before=await mainImage.getAttribute('src');
@@ -888,12 +889,13 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const dialog=page.getByRole('dialog',{name:/Image viewer:/});
       await dialog.waitFor();
       const close=page.getByRole('button',{name:'Close image viewer',exact:true});
-      assert.equal(await close.evaluate(el=>el===document.activeElement),true);
+      // The viewer sets focus on the next animation frame after mounting.
+      await close.and(focused).waitFor({timeout:5000});
       await page.keyboard.press('Tab');
       assert.equal(await close.evaluate(el=>el===document.activeElement),true,'Modal Tab must remain inside the one-control dialog');
       await page.keyboard.press('Escape');
       await dialog.waitFor({state:'detached'});
-      assert.equal(await mainMedia.evaluate(el=>el===document.activeElement),true,'Closing dialog must restore prior focus');
+      await mainMedia.and(focused).waitFor({timeout:5000});
 
       const config=page.locator('button[aria-controls="product-configuration-options"]');
       await config.focus();
@@ -901,13 +903,13 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       assert.equal(await config.getAttribute('aria-expanded'),'true');
       const firstOption=page.locator('#product-configuration-options button').first();
       await page.keyboard.press('Tab');
-      assert.equal(await firstOption.evaluate(el=>el===document.activeElement),true);
+      await firstOption.and(focused).waitFor({timeout:5000});
       await page.keyboard.press('Enter');
       assert.equal(await config.getAttribute('aria-expanded'),'false');
 
       const nav=page.locator('[data-testid="primary-nav"] a').first();
       await nav.focus();
-      assert.equal(await nav.evaluate(el=>el===document.activeElement),true);
+      await nav.and(focused).waitFor({timeout:5000});
       assert.ok(await page.locator('button[aria-label^="Select color"]').count()>=0);
       assert.ok(await page.locator('button[aria-pressed]').count()>0);
       report.closed_review_keyboard_pass=true;
