@@ -5,9 +5,12 @@ import {coupleColorSelection} from './bonanzaCoupleColorChoices.ts';
 import {verifiedColorPriceRows} from './bonanzaColorPriceExceptions.ts';
 import {isSourceConfirmedPairedSet, PAIRED_SET_SIZES} from './payments/pairedSetSelection.ts';
 
+import {isGbPilotOffer} from './gbPilotDelivery.ts';
+
 export type PdpLandingQuery = Record<string,string|string[]|undefined>;
 export type PdpLandingSelection = {
   configurationId:string;
+  deliveryCountry?:'GB';
   colorCode:string|null;
   size:string|null;
   womenColorCode:string|null;
@@ -76,6 +79,7 @@ export function resolvePdpLandingSelection(product:StorefrontProduct,query:PdpLa
       ||option.configuration_color!==colorChoiceLabel(color)))return invalid();
     selection.colorCode=color;selection.size=values.size||null;
   }
+  if (isGbPilotOffer(query.ship_to, selection.configurationId, selection.size)) selection.deliveryCountry = 'GB';
   return {status:'selected',selection};
 }
 
@@ -87,6 +91,7 @@ export function pdpLandingParams(selection:PdpLandingSelection):Record<string,st
     ['women_color',selection.womenColorCode],['men_color',selection.menColorCode],
     ['women_size',selection.womenSize],['men_size',selection.menSize],
   ] as const)if(value)params[key]=value;
+  if (selection.deliveryCountry === 'GB') params.ship_to = 'GB';
   return params;
 }
 

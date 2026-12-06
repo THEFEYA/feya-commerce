@@ -24,6 +24,7 @@ import {
 } from '@/lib/payments/checkoutBrowser';
 import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient';
 import {checkoutUsesPostalCode} from '@/lib/payments/checkoutAddress';
+import {gbBagDestinationKey} from '@/lib/gbPilotDelivery';
 import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
 import {StorefrontSelect} from './StorefrontSelect';
 import styles from './PurchaseBag.module.css';
@@ -117,6 +118,12 @@ export function CartOwnerLiveReviewClient(){
       setHydrated(true);
     };
     sync();
+    let fromGbOffer = new URLSearchParams(window.location.search).get('ship_to') === 'GB';
+    try {
+      fromGbOffer ||= window.sessionStorage.getItem(gbBagDestinationKey) === 'GB';
+      window.sessionStorage.removeItem(gbBagDestinationKey);
+    } catch { /* Buy now also carries the destination in the URL. */ }
+    if (fromGbOffer) setForm(current => current.country ? current : {...current, country:'GB'});
     window.addEventListener('storage',sync);
     return()=>window.removeEventListener('storage',sync);
   },[]);

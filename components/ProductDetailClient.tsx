@@ -38,6 +38,7 @@ import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices
 import { ProductCard } from '@/components/ProductCard';
 import {StorefrontCarousel} from '@/components/StorefrontCarousel';
 import { SalePrice } from '@/components/SalePrice';
+import {gbBagDestinationKey, gbStandardCheckoutMinor, isGbPilotOffer} from '@/lib/gbPilotDelivery';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
 import { compareStorefrontBundle } from '@/lib/storefrontBundleComparison';
@@ -198,6 +199,8 @@ export function ProductDetailClient({
   // PDP shows the approved merchandise price only. The €15 per-customized-
   // outfit add-on is selected/quoted exclusively in the nonpayable bag.
   const total=Math.round(sale*100)*qty/100;
+  const showGbDelivery = currency === 'EUR' && isGbPilotOffer(initialLandingSelection?.deliveryCountry, activeConfig?.configuration_id, size);
+  const gbTotal = showGbDelivery ? gbStandardCheckoutMinor(Math.round(sale * 100), qty) / 100 : null;
   const slug = productSlug(p);
   const originalTitle = splitTitle(productTitle(p));
   const draftTitle = String(draft?.h1 || '').trim();
@@ -375,6 +378,9 @@ export function ProductDetailClient({
       : [...current, nextItem];
     window.localStorage.setItem(CART_KEY, JSON.stringify(next));
     window.localStorage.setItem(COUNT_KEY, String(next.reduce((sum: number, item: { qty: number }) => sum + item.qty, 0)));
+    if (showGbDelivery) {
+      try { window.sessionStorage.setItem(gbBagDestinationKey, 'GB'); } catch { /* The bag still offers its country selector. */ }
+    }
     window.dispatchEvent(new Event('storage'));
     trackEcommerceEvent('add_to_cart',{
       canonical_product_id:p.canonical_product_id,
@@ -386,7 +392,7 @@ export function ProductDetailClient({
     },{currency,value:sale*qty});
     setAdded(true);
     if (goToCart) {
-      window.location.href = '/cart';
+      window.location.href = showGbDelivery ? '/cart?ship_to=GB' : '/cart';
       return;
     }
     setTimeout(() => setAdded(false), 1300);
@@ -448,7 +454,11 @@ export function ProductDetailClient({
         {tail ? <p className="editorial-italic text-[var(--bone-dim)] text-[12px] mt-1 leading-relaxed line-clamp-1">{tail}</p> : null}
         {reviewSummary.count > 0 ? <ReviewAnchor average={reviewSummary.average} count={reviewSummary.count} /> : null}
 
-        <div className="mt-2">{activeConfig ? <SalePrice regular={regular} sale={sale} previous={selectedPreviousPrice(activeConfig,size)} currency={currency} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
+        <div className="mt-2">{gbTotal !== null && <div data-testid="gb-checkout-price">
+          <div className="eyebrow text-[10px]">Pay at checkout · Standard delivery to Great Britain</div>
+          <div className="font-price text-gold-grad text-[32px] lg:text-[38px]">{formatPrice(gbTotal,currency)}</div>
+          <span className="eyebrow text-[10px]">Item price</span>
+        </div>}{activeConfig ? <SalePrice regular={regular} sale={sale} previous={selectedPreviousPrice(activeConfig,size)} currency={currency} variant={showGbDelivery ? 'card' : 'pdp'} testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
@@ -544,7 +554,7 @@ export function ProductDetailClient({
           Custom measurements (+€15 per customized outfit) will be preselected in your bag. You can change the selection there.
         </p> : null}
 
-        <div className="mt-3 border-t border-[rgba(216,214,211,0.12)] pt-3 flex items-end justify-between"><div className="eyebrow text-[10px]">Total · {activeConfig ? `${qty} × ${formatPrice(sale,currency)}` : 'Choose configuration'}</div><div className="font-price text-gold-grad text-[29px] leading-none">{activeConfig ? formatPrice(total,currency) : '—'}</div></div>
+        <div className="mt-3 border-t border-[rgba(216,214,211,0.12)] pt-3 flex items-end justify-between"><div className="eyebrow text-[10px]">{showGbDelivery ? 'With Standard delivery' : 'Total'} · {activeConfig ? `${qty} × ${formatPrice(sale,currency)}` : 'Choose configuration'}</div><div className="font-price text-gold-grad text-[29px] leading-none">{activeConfig ? formatPrice(gbTotal ?? total,currency) : '—'}</div></div>
         {previewMode
           ? <button type="button" disabled className="btn-chrome justify-center rounded-md h-10 w-full mt-2 opacity-45"><ShieldCheck size={14} /> Preview only</button>
           : <>
