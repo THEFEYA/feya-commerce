@@ -119,7 +119,7 @@ export default function AboutStudio() {
         <section id="who-we-design-for" className={`${styles.audience} ${styles.seam}`} aria-labelledby="audience-heading">
           <h2 id="audience-heading">Who we design for</h2>
           <div className={styles.collectionStage}>
-            <CollectionArc items={HOME_COLLECTIONS} startId={HOME_COLLECTION_START}/>
+            <CollectionArc items={HOME_COLLECTIONS} startId={HOME_COLLECTION_START} autoAdvanceMs={3000}/>
           </div>
         </section>
 

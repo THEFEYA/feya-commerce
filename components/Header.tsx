@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import {AboutNavigationLink} from './AboutNavigationLink';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, ShoppingBag, User, Menu, ArrowUpRight, ChevronDown, X } from 'lucide-react';
+import { Search, ShoppingBag, User, Menu, ArrowUpRight, ChevronDown, Dna, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FeyaButterfly, FeyaMark } from '@/components/FeyaMark';
 import branches from './NavigationBranch.module.css';
@@ -43,7 +43,7 @@ function MegaLeaf({
 }) {
   if (!item.enabled) return null;
 
-  const rowClass = `group flex items-center justify-between border-b border-white/[0.07] py-2.5 transition-colors ${nested ? `${branches.link} text-[10px] tracking-[0.14em]` : 'text-[11px] tracking-[0.16em]'} uppercase`;
+  const rowClass = `group flex items-center justify-between border-b border-white/[0.07] py-2.5 text-[12px] tracking-[0.11em] uppercase transition-colors ${nested ? branches.link : ''}`;
 
   return (
     <div className={nested ? branches.node : undefined}>
@@ -273,7 +273,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
         </Link>
 
         <nav aria-label="Main" className="hidden lg:block" data-testid="primary-nav">
-          <ul className="flex items-center gap-5 xl:gap-7">
+          <ul className={branches.primary}>
             {primaryNavigation.map((item) => {
               const active = navIsActive(pathname, item.href, item.code);
               const NavLink = item.href === '/about' ? AboutNavigationLink : Link;
@@ -296,13 +296,13 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                     onMouseLeave={() => {
                       if (hasPanel) schedulePanelClose();
                     }}
-                    className={`relative py-3 text-[11px] tracking-[0.24em] uppercase font-medium transition-colors duration-300 ${
+                    className={`${branches.primaryLink} relative py-3 uppercase transition-colors duration-300 ${
                       active || expanded
                         ? 'text-white nav-active-glow'
                         : 'text-[#C8C2B5] hover:text-white'
                     }`}
                   >
-                    {item.label}
+                    <span className="feya-navigation-gold">{item.label}</span>
                   </NavLink>
                   {hasPanel ? (
                     <button
@@ -321,7 +321,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                           }
                         }
                       }}
-                      className="relative -ml-3 -mr-3 flex h-11 w-11 items-center justify-center rounded-full text-[#C8C2B5] transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#d8b56d]/55"
+                      className={branches.disclosure}
                     >
                       <ChevronDown size={12} className={`transition-transform ${expanded ? 'rotate-180' : ''}`}/>
                     </button>
@@ -403,6 +403,11 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
         const panel = navigationPanel(panelCode);
         const groups = enabledNavigationGroups(panelCode);
         if (!panel || !groups.length) return null;
+        const shopColumns = [['shop_all', 'shop_for'], ['full_body', 'upper_body', 'lower_body'], ['arms', 'legs']];
+        const columns = panelCode === 'shop' ? [
+          ...shopColumns.map(codes => groups.filter(group => codes.includes(group.code))),
+          groups.filter(group => !shopColumns.some(codes => codes.includes(group.code))),
+        ].filter(column => column.length) : groups.map(group => [group]);
         const previewMap =
           panelCode === 'shop'
             ? SHOP_MEGA_PREVIEWS
@@ -431,18 +436,18 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             <div className="container-feya py-7">
               <div className="flex items-center justify-between gap-6 border-b border-white/10 pb-4">
                 <div>
-                  <div className="eyebrow-gold mb-1">{panel.label}</div>
+                  <div className={`${branches.heading} feya-navigation-gold mb-1`}>{panel.code === 'shop' ? <><Dna size={19} strokeWidth={1.35} aria-hidden="true"/> Shop DNA</> : panel.label}</div>
                   <p className="text-[13px] leading-5 text-[var(--bone-dim)]">
                     {panel.code === 'shop' ? 'Choose a product family.' : panel.code === 'events_performance' ? 'Choose an event or performance path.' : 'Choose a style or persona.'}
                   </p>
                 </div>
-                <Link
+                {panel.code !== 'shop' && <Link
                   href={parentItem.href}
                   onClick={() => setOpenPanel(null)}
                   className="text-[10px] uppercase tracking-[0.24em] text-[var(--gold-warm)] hover:text-white transition-colors"
                 >
                   View all {panel.label.toLowerCase()} <ArrowUpRight size={11} className="inline-block ml-1" />
-                </Link>
+                </Link>}
               </div>
 
               <div className="mt-5 grid grid-cols-[minmax(0,1fr)_minmax(280px,.34fr)] gap-8">
@@ -453,7 +458,8 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                       ? 'grid-cols-3'
                       : 'grid-cols-2'
                 }`}>
-                  {groups.map((group) => (
+                  {columns.map(column => <div key={column[0].code} className={branches.column}>
+                    {column.map(group => (
                     <section
                       key={group.code}
                       className="min-w-0"
@@ -462,23 +468,23 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                       }}
                     >
                       <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-2">
-                        {group.href ? (
+                        {group.href && group.code !== 'shop_all' ? (
                           <Link
                             href={group.href}
                             onFocus={() => {
                               if (previewMap[group.label]) setMenuPreviewLabel(group.label);
                             }}
                             onClick={() => setOpenPanel(null)}
-                            className="text-[10px] uppercase tracking-[0.28em] text-[var(--gold-warm)] hover:text-white transition-colors"
+                            className={`${branches.heading} feya-navigation-gold`}
                           >
                             {group.label}
                           </Link>
                         ) : (
-                          <div className="text-[10px] uppercase tracking-[0.28em] text-[var(--gold-warm)]">{group.label}</div>
+                          <div className={`${branches.heading} feya-navigation-gold`}>{group.code === 'shop_all' ? 'Catalog' : group.label}</div>
                         )}
-                        {group.href ? <ArrowUpRight size={10} className="text-[var(--gold-warm)] opacity-60" /> : null}
+                        {group.href && group.code !== 'shop_all' ? <ArrowUpRight size={10} className="text-[var(--gold-warm)] opacity-60" /> : null}
                       </div>
-                      <div className="mt-1">
+                      <div className={panel.code === 'shop' ? branches.family : 'mt-1'}>
                         {group.items.filter((item) => item.enabled).map((item) => (
                           <MegaLeaf
                             key={item.code}
@@ -490,8 +496,8 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                           />
                         ))}
                       </div>
-                    </section>
-                  ))}
+                    </section>))}
+                  </div>)}
                 </div>
 
                 {menuPreview ? (
@@ -543,7 +549,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
               const NavLink = item.href === '/about' ? AboutNavigationLink : Link;
               return (
                 <NavLink key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
-                  {item.label}
+                  <span className="feya-navigation-gold text-[14px]">{item.label}</span>
                 </NavLink>
               );
             }
@@ -559,13 +565,14 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                   aria-expanded={expanded}
                   aria-controls={mobilePanelId}
                   onClick={() => setOpenMobileSection(expanded ? null : item.code)}
-                  className="flex min-h-11 w-full items-center justify-between py-2 text-left text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]"
+                  className="flex min-h-11 w-full items-center justify-between py-2 text-left text-[14px] uppercase tracking-[0.24em] text-[#D8D6D3]"
                 >
-                  {item.label}
+                  <span className="feya-navigation-gold">{item.label}</span>
                   <ChevronDown size={14} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
                 </button>
 
                 <div id={mobilePanelId} className={expanded ? 'pb-1' : 'hidden'}>
+                  {item.code === 'shop' && <p className={`${branches.heading} feya-navigation-gold py-2`}><Dna size={17} aria-hidden="true"/> Shop DNA</p>}
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
@@ -580,15 +587,15 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                         <Link
                           href={group.href}
                           onClick={() => setMobileOpen(false)}
-                          className="inline-flex min-h-11 items-center text-[10px] uppercase tracking-[0.18em] text-[var(--gold-warm)]"
+                          className={`${branches.heading} feya-navigation-gold inline-flex min-h-11 items-center`}
                         >
                           {group.label}
                         </Link>
                       ) : (
-                        <div className="text-[10px] uppercase tracking-[0.26em] text-[var(--gold-warm)]">{group.label}</div>
+                        <div className={`${branches.heading} feya-navigation-gold`}>{group.label}</div>
                       )}
-                      <div className="mt-2 pl-3">
-                        {group.items.filter(child => child.enabled && (child.href || child.children?.length) && child.href !== item.href).map((child) => (
+                      <div className={item.code === 'shop' ? branches.family : 'mt-2 pl-3'}>
+                        {group.items.filter(child => child.enabled && child.href !== item.href).map((child) => (
                           <MegaLeaf key={child.code} item={child} onNavigate={() => setMobileOpen(false)} />
                         ))}
                       </div>

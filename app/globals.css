@@ -5383,3 +5383,17 @@ a.owner-list-row:hover {
 @media (prefers-reduced-motion: reduce) {
   .feya-collection-panel { animation: none; }
 }
+
+.feya-navigation-gold, #site-footer .footer-column-title {
+  color: #dac189;
+  background-image: linear-gradient(180deg, #efd9a6, #d4b26a 55%, #a88a50);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-family: Manrope, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+}
+@media (forced-colors: active) {
+  .feya-navigation-gold, #site-footer .footer-column-title { background: none; -webkit-text-fill-color: currentColor; }
+}

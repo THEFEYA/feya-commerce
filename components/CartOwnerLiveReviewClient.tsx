@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {CartSavedColourPicker} from './CartSavedColourPicker';
-import {replaceSavedCartColour} from '@/lib/cartColourSelection';
+import {CartFitChoice} from './CartFitChoice';
+import {replaceSavedCartColour, replaceSavedCartSize} from '@/lib/cartColourSelection';
 import type {CartColourChoice, CartColourRecovery} from '@/lib/payments/cartColourRecovery';
 import {colorChoiceLabel} from '@/lib/bonanzaColorChoices';
 import {useEffect,useMemo,useRef,useState} from 'react';
@@ -69,6 +70,7 @@ export function CartOwnerLiveReviewClient(){
   const [hydrated,setHydrated]=useState(false);
   const [items,setItems]=useState<OwnerCartPreviewItem[]>([]);
   const [invalidCount,setInvalidCount]=useState(0);
+  const [editingFits, setEditingFits] = useState<string[]>([]);
   const [storageIssue,setStorageIssue]=useState('');
   const [internationalMethod,setMethod]=useState<InternationalDeliveryMethod>('standard');
   const [form,setForm]=useState<ContactForm>(blank);
@@ -185,7 +187,8 @@ export function CartOwnerLiveReviewClient(){
     return sum+prior*item.qty;
   },0);
   const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? totals.merchandise_subtotal_minor));
-  const canPay=checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading;
+  const editingFit = items.some(item => editingFits.includes(item.id));
+  const canPay=!editingFit&&checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading;
 
   useEffect(()=>{
     function reportVisibleStages(){
@@ -268,7 +271,8 @@ export function CartOwnerLiveReviewClient(){
     setItems(next);
     setStorageIssue('');
     try{
-      window.localStorage.setItem(OWNER_CART_STORAGE_KEY,JSON.stringify(next));
+      window.localStorage.setItem(OWNER_CART_STORAGE_KEY,JSON.stringify(next.map(item=>({...item,
+        compare_at_price_amount:item.compare_at_unit_price_amount}))));
       window.localStorage.setItem(OWNER_BAG_COUNT_STORAGE_KEY,
         String(next.reduce((n,x)=>n+x.qty,0)));
       window.dispatchEvent(new Event('storage'));
@@ -280,10 +284,14 @@ export function CartOwnerLiveReviewClient(){
     try{
       const raw=JSON.parse(window.localStorage.getItem(OWNER_CART_STORAGE_KEY)||'[]');
       const update=replaceSavedCartColour(raw,item,choice,recovery.title,wearerByItem,menChoice);
+      commitSelection(item, update);
+    }catch{setStorageIssue('Your browser could not save the colour. Please check your bag before continuing.');}
+  }
+  function commitSelection(item: OwnerCartPreviewItem, update: ReturnType<typeof replaceSavedCartColour>) {
       if(!update){
         window.dispatchEvent(new Event('storage'));
         setStorageIssue('Your bag has changed. Please review the current selection.');
-        return;
+        return false;
       }
       window.localStorage.setItem(OWNER_CART_STORAGE_KEY,JSON.stringify(update.raw));
       setQuote(null);setQuoteLoading(true);setPayError('');setStorageIssue('');
@@ -296,7 +304,21 @@ export function CartOwnerLiveReviewClient(){
       }
       window.dispatchEvent(new Event('storage'));
       window.localStorage.setItem(OWNER_BAG_COUNT_STORAGE_KEY,String(update.count));
-    }catch{setStorageIssue('Your browser could not save the colour. Please check your bag before continuing.');}
+      return true;
+  }
+  async function chooseSize(item: OwnerCartPreviewItem, size: string, menSize: string | null) {
+    const current = checkoutLines.find(line => line.id === item.id);
+    if (!current) return false;
+    const pair = item.paired_selection && menSize ? {
+      women: {...item.paired_selection.women, size}, men: {...item.paired_selection.men, size: menSize},
+    } : null;
+    const updatedLine = {...current, size, paired_selection:pair, made_to_measure:size === 'Custom' || menSize === 'Custom'};
+    const result = await checkoutApi.quote({...quoteRequest, lines:[updatedLine]});
+    const price = result.ok && result.lines?.find(line => line.line_id === item.id);
+    if (!price) return false;
+    const raw = JSON.parse(window.localStorage.getItem(OWNER_CART_STORAGE_KEY) || '[]');
+    return commitSelection(item, replaceSavedCartSize(raw, item, size, menSize, price.unit_minor,
+      price.compare_at_unit_minor ?? null, wearerByItem));
   }
   function changeQty(id:string,delta:number){
     persist(items.map(x=>x.id!==id?x:{
@@ -453,15 +475,11 @@ export function CartOwnerLiveReviewClient(){
                 <strong className="text-[13px] font-medium text-[#f7f3ec]">Made to your measurements</strong>
                 <span className="text-[13px] text-[#e4c87d]">+€15 per piece</span>
               </div>
-              <p className="mt-1 text-[11px] leading-5 text-[var(--bone-dim)]">We’ll contact you to confirm measurements. For Custom size, this service is required and is included automatically in your order total.</p>
+              <p className="mt-1 text-[11px] leading-5 text-[var(--bone-dim)]">We’ll contact you to confirm measurements. To remove this service from a Custom item, choose a standard size here.</p>
               <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2">
-                {items.map(item=><label key={item.id}
-                  className="flex min-h-8 min-w-0 cursor-pointer items-center gap-2 text-[12px] text-[#d8d0c6]">
-                  <input type="checkbox" checked={customFitIds.includes(item.id)}
-                    disabled={requiresPaidCustomMeasurements(item)}
-                    onChange={()=>toggleCustomFit(item.id)} className="h-4 w-4 shrink-0 accent-[#d4b26a]"/>
-                  <span className="min-w-0 flex-1 truncate" title={item.title}>{item.title}{requiresPaidCustomMeasurements(item)?' · Required for Custom size':''}</span>
-                </label>)}
+                {items.map(item=><CartFitChoice key={item.id} item={item} selected={customFitIds.includes(item.id)}
+                  editing={editingFits.includes(item.id)} setEditing={open=>setEditingFits(ids=>open ? [...ids.filter(id=>id!==item.id), item.id] : ids.filter(id=>id!==item.id))}
+                  toggle={()=>toggleCustomFit(item.id)} apply={(size,men)=>chooseSize(item,size,men)}/>)}
               </div>
             </div>}
             <div className={styles.gifts}>
@@ -678,6 +696,7 @@ export function CartOwnerLiveReviewClient(){
               className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg text-[14px] font-medium ${canPay?'bg-[#d4b26a] text-[#151318] hover:bg-[#e4c87d]':'cursor-not-allowed border border-[rgba(216,214,211,.26)] bg-[rgba(216,214,211,.11)] text-[var(--bone-dim)]'}`}>
               <LockKeyhole size={16}/> {paying?'Opening PayPal…':'Pay securely with PayPal'}
             </button>
+            {editingFit && <p className="mt-3 text-[12px] text-[var(--bone-dim)]">Update or cancel your size change to continue.</p>}
             {payError&&<p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[12px] leading-5 text-amber-100" role="alert">{payError}</p>}
             {!fulfilled&&items.length>0&&<p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Complete your contact and delivery details to continue.</p>}
             {fulfilled&&!acceptedTerms&&<p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Please confirm the terms, returns and shipping policy.</p>}
@@ -720,4 +739,3 @@ export function CartOwnerLiveReviewClient(){
     </div>
   </div>;
 }
-

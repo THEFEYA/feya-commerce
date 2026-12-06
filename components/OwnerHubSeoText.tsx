@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import {ChevronDown} from 'lucide-react';
 
 /** Buyer-first SSR content. No SEO keyword wall, no crawler-only hidden markup.
  * Review route current release noindex rules are unchanged.
@@ -10,11 +9,7 @@ export function OwnerHubSeoText({kind}:{kind:'events'|'style'}){
     aria-label={events?'About our event outfits':'About our costume styles'}>
     <div className="w-full min-w-0">
       <p className="eyebrow-gold">TheFEYA · {events?'Dressing for the occasion':'Style inspiration'}</p>
-      <details className="group mt-4">
-        <summary aria-label={events?'Expand or collapse information about event outfits':'Expand or collapse information about styles'}
-          className="flex cursor-pointer list-none items-start justify-between gap-6 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#d4b26a] [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0">
-            <h2 className="text-[clamp(22px,2.7vw,32px)] font-medium leading-tight tracking-[-.02em] text-[#f7f3ec]">
+            <h2 className="mt-4 text-[clamp(22px,2.7vw,32px)] font-medium leading-tight tracking-[-.02em] text-[#f7f3ec]">
               {events?'Make every occasion your own':'Find the look that feels like you'}
             </h2>
             <p className="mt-3 w-full text-[14px] leading-7 text-[var(--bone-dim)] sm:text-[15px]">
@@ -22,11 +17,10 @@ export function OwnerHubSeoText({kind}:{kind:'events'|'style'}){
                 ? 'Explore handmade festival outfits, rave looks and performance costumes from TheFEYA. Discover complete statement designs or choose the individual pieces that express your style.'
                 : 'Explore original costume styles from futuristic and sci-fi to glam, fantasy, goth and punk. Use the visual categories to find your direction, then choose the right piece, size and finish.'}
             </p>
-          </div>
-          <span className="mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[.20] text-[#d7b974] transition-colors group-hover:border-[#d4b26a]">
-            <ChevronDown size={23} strokeWidth={1.65} className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true"/>
-          </span>
-          <span className="sr-only">More information</span>
+      <details className="group mt-2">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[13px] text-[#dfc58e] underline decoration-[#8b7651] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Read more</span><span className="hidden group-open:inline">Show less</span>
+          <span className="sr-only"> about {events ? 'event outfits' : 'costume styles'}</span>
         </summary>
         <div className="mt-5 grid gap-4 border-t border-white/[.08] pt-5 text-[14px] leading-7 text-[var(--bone-dim)] sm:text-[15px] lg:grid-cols-2 lg:gap-x-8">
           {events?<>
