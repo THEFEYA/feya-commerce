@@ -10,6 +10,7 @@ import {colorChoiceLabel} from '../../lib/bonanzaColorChoices.ts';
 import {verifiedColorPriceRows} from '../../lib/bonanzaColorPriceExceptions.ts';
 import {priceCartLine,PDP_SIZES} from '../../lib/payments/catalogLinePricing.ts';
 import {isSourceConfirmedPairedSet} from '../../lib/payments/pairedSetSelection.ts';
+import {gbStandardCheckoutMinor} from '../../lib/gbDelivery.ts';
 
 const fixtures=JSON.parse(readFileSync('tests/fixtures/merchant-landing-products-20261106.json','utf8')).products as {etsy_tail:string;product:StorefrontProduct}[];
 const product=(tail:string)=>fixtures.find(f=>f.etsy_tail===tail)!.product;
@@ -117,4 +118,27 @@ test('UTM-only and no-query visits retain defaults; invalid, foreign and repeate
   assert.equal(quote(p,s).unit_minor,Math.round(optionPrice(sortedOptions(p)[0])!*100));
   assert.equal(pdpLandingHref(p,{...s,colorCode:'silver'}),null);
   assert.equal(pdpOfferJsonLd(p,base+'/shop/'+p.product_slug,{...s,colorCode:'silver'}),null);
+});
+
+test('GB quote includes one Standard delivery and preserves the price of the item in the bag', () => {
+  const fullSet = '0693fead-19f6-401e-beaf-6d0d95462e7f';
+  assert.equal(gbStandardCheckoutMinor(20318, 1), 22218);
+  assert.equal(gbStandardCheckoutMinor(20318, 2), 42536);
+
+  const unrelated = product('4348580005');
+  const firstOption = sortedOptions(unrelated)[0];
+  const query = {configuration:optionKey(firstOption, 0), color:unrelated.default_color_choice!, size:'M', ship_to:'GB'};
+  assert.equal(selected(unrelated, query).deliveryCountry, 'GB');
+  assert.equal(resolvePdpLandingSelection(unrelated, {...query, ship_to:['GB','US']}).selection?.deliveryCountry, undefined);
+  const knownOption = {...firstOption, configuration_id:fullSet};
+  const single = {...unrelated, configurations:[knownOption]};
+  const gb = selected(single, {...query, configuration:fullSet});
+  assert.equal(gb.deliveryCountry, 'GB');
+  assert.equal(pdpLandingParams(gb).ship_to, 'GB');
+  const normal = selected(single, {...query, configuration:fullSet, ship_to:'US'});
+  assert.equal(pdpLandingParams(normal).ship_to, undefined);
+  const gbOffer = pdpOfferJsonLd(single, base + '/shop/' + single.product_slug, gb);
+  const normalOffer = pdpOfferJsonLd(single, base + '/shop/' + single.product_slug, normal);
+  assert.ok(gbOffer && 'price' in gbOffer && normalOffer && 'price' in normalOffer);
+  assert.equal(gbOffer.price, normalOffer.price);
 });

@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node --experimental-strip-types scripts/merchant/build-market-files.mjs",
     "dev": "next dev",
+    "prebuild": "node --experimental-strip-types scripts/merchant/build-market-files.mjs",
     "build": "npm run check:admin-boundary && npm run check:product-os-freeze && npm run check:owner-ui && next build",
     "start": "next start",
     "lint": "eslint . --max-warnings=0",

@@ -52,7 +52,7 @@ export default async function ShippingPage() {
         </div>
         <div className={styles.faq}>
           <details><summary>Import charges</summary>
-            <p>We prepare the export documents. Import duties, taxes and clearance fees depend on the destination and goods. The carrier or customs authority may collect charges that were not paid at checkout before delivery.</p>
+            <p>We prepare the export documents and cover applicable import duties, import taxes and customs clearance fees for orders placed on thefeya.com. Your checkout total includes delivery and any extras you choose.</p>
           </details>
           <details><summary>Courier or address changes</summary>
             <p>We regularly ship with Nova Post. The carrier varies by route. To change an address or request a courier, <Link href="/contact">contact the studio</Link> before dispatch.</p>

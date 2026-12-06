@@ -115,8 +115,12 @@ export function CartOwnerLiveReviewClient(){
       const parsed=safeStorageRead();
       setItems(parsed.items);setInvalidCount(parsed.invalid_count);
       setHydrated(true);
+      return parsed.items;
     };
-    sync();
+    const initialItems = sync();
+    const fromGbOffer = new URLSearchParams(window.location.search).get('ship_to') === 'GB'
+      || (initialItems.length > 0 && initialItems.every(item => item.gb_delivery_offer));
+    if (fromGbOffer) setForm(current => current.country ? current : {...current, country:'GB'});
     window.addEventListener('storage',sync);
     return()=>window.removeEventListener('storage',sync);
   },[]);
@@ -667,9 +671,7 @@ export function CartOwnerLiveReviewClient(){
                   ?'One of the pieces in your bag needs to be selected again on its product page before payment.'
                   :colourRecovery?<a className="text-[#d4b26a] underline underline-offset-4" href="#saved-bag-colour">Choose a current colour for your piece</a>
                   :quote&&!quote.ok?quote.message
-                  :form.country==='CA'&&form.region==='ON'
-                    ?<>You pay in EUR. On import, Ontario generally charges 13% HST on the customs value plus applicable duty. Your carrier may also charge a clearance fee. <a className="underline underline-offset-2" href="https://www.cbsa-asfc.gc.ca/travel-voyage/dte-acl/est-cal-eng.html" target="_blank" rel="noreferrer">Estimate Canadian import charges</a></>
-                  :form.country?'Price in EUR, confirmed by TheFEYA. Customs/import charges, where applicable, may be collected separately on delivery.'
+                  :form.country?'Price in EUR, confirmed by TheFEYA.'
                   :'Select your destination country to confirm delivery charges.'}
               </p>
             </div>
