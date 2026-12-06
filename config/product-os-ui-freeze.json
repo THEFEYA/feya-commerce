@@ -8,7 +8,7 @@
     "components/Header.tsx": "a95aeb624908d27f8e0f0f574aee2ad9c613b331",
     "components/Footer.tsx": "aa588c2db5a1c847956a624a0286edcd9648aa68",
     "components/ProductCard.tsx": "8c6a34fcb71f86cfa5a688be5c5a3b53f11b2280",
-    "components/ProductDetailClient.tsx": "023e7200efafc0661fd015e7f987ba1e11bab076",
+    "components/ProductDetailClient.tsx": "6df01913a43d144e049ae6fccea4a9cd8a6c2bd7",
     "components/ShopClient.tsx": "6177d476cef399d110b3fd95f2bf6193b497de5c",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
     "app/admin/products/page.tsx": "116d6739cc88c923cb905aaeca5610a3b1b6e38a",

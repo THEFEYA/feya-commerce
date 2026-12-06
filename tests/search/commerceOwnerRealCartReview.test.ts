@@ -22,6 +22,13 @@ const line=(id=A,config=c1,extra:Record<string,unknown>={})=>({
   ...extra,
 });
 
+test('a valid catalogue offer can suggest GB and an ordinary line carries no destination',()=>{
+  const marked=line(A,c1,{gb_delivery_offer:true});
+  assert.equal(parseOwnerCartStorage([marked]).items[0].gb_delivery_offer,true);
+  assert.equal(parseOwnerCartStorage([line()]).items[0].gb_delivery_offer,undefined);
+  assert.equal(parseOwnerCartStorage([{...marked,gb_delivery_offer:'GB'}]).items[0].gb_delivery_offer,undefined);
+});
+
 test('real PDP local cart parser reads EXACT variant identity, no untrusted contact payload',()=>{
   const raw=line();
   const parsed=parseOwnerCartStorage([raw]);

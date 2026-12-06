@@ -142,3 +142,7 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# Generated from the canonical Merchant catalogue at build time.
+/public/merchant/thefeya-gb.tsv
+/public/merchant/thefeya-catalog.tsv
