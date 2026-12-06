@@ -118,6 +118,7 @@ test('every submitted offer keeps US service inheritance and carries both quoted
   const xmlItems=files['thefeya_us_free_listings_catalog_20261105.xml'].split('<item>').slice(1);
   const postalHeader='shipping(country:postal_code:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
   const caGroups=['66058dbc-f8ed-4189-ba0e-464204df96df','9cf4b355-2c03-4c05-b5ba-2ca8c49ab572'];
+  const sgGroups=['f17cad18-1bc9-4d89-9163-d11239fb7fc0','5094a13c-8d15-4685-8fed-43e2942b94ea'];
   let ontarioOffers=0;
   assert.equal(lines.length,1576);
   assert.equal(xmlItems.length,lines.length);
@@ -135,7 +136,7 @@ test('every submitted offer keeps US service inheritance and carries both quoted
     originalOffers++;
     const [low,high]=byGroup.get(group);
     const header='shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
-    const countries=group==='f17cad18-1bc9-4d89-9163-d11239fb7fc0'?['HK','SG']:['HK'];
+    const countries=sgGroups.includes(group)?['HK','SG']:['HK'];
     const expected=['US::::::',...countries.flatMap(country=>[
       country+':Standard:19.00 EUR:'+low+':'+high+':10:14',
       country+':Express:35.00 EUR:'+low+':'+high+':6:9',
