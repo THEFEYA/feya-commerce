@@ -25,6 +25,8 @@ const FOOTER_COLUMNS = [
       ['Rave', '/collections/rave-outfits'],
       ['Burning Man', '/collections/burning-man-outfits'],
       ['Stage & Fashion', '/collections/performance-costumes'],
+      ['Carnival & Mardi Gras', '/collections/carnival-costumes'],
+      ['Cosplay', '/collections/cosplay-costumes'],
     ],
   },
   {
@@ -43,7 +45,7 @@ const FOOTER_COLUMNS = [
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-[rgba(216,214,211,0.12)] bg-[rgba(7,7,10,0.72)] overflow-hidden">
+    <footer id="site-footer" className="relative border-t border-[rgba(216,214,211,0.12)] bg-[rgba(7,7,10,0.72)] overflow-hidden">
       <div className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_10%_0%,rgba(212,178,106,0.12),transparent_32%),radial-gradient(circle_at_90%_70%,rgba(216,214,211,0.10),transparent_35%)]" />
       <div className="container-feya relative z-10 py-5 sm:py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-8 lg:gap-10">
         <div className="lg:col-span-4">
@@ -65,11 +67,11 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="lg:col-span-8 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3 sm:gap-10">
+        <div className="lg:col-span-8 grid grid-cols-[minmax(0,1fr)_minmax(9rem,1fr)] gap-x-4 gap-y-3 sm:grid-cols-3 sm:gap-10">
           {FOOTER_COLUMNS.map((column, index) => (
             <div key={column.title} className={index === 2 ? "col-span-2 min-w-0 sm:col-span-1" : "min-w-0"}>
               <div className={`eyebrow mb-1 text-[10.5px] leading-snug sm:mb-4 ${index < 2 ? 'min-h-[2.8em] sm:min-h-0' : ''}`}>{column.title}</div>
-              <div className={index === 2 ? "grid grid-cols-2 gap-x-4 sm:block sm:space-y-3" : "sm:space-y-3"}>
+              <div className={index === 2 ? "grid grid-cols-[minmax(0,1fr)_minmax(9rem,1fr)] gap-x-4 max-sm:!gap-y-0 sm:block sm:space-y-3" : "sm:space-y-3"}>
                 {column.links.filter(([,href])=>!isArchivedCollectionPath(href)).map(([label, href]) => {
                   const NavLink = href === '/about' ? AboutNavigationLink : Link;
                   return <NavLink key={label} href={href} className="flex min-h-[30px] items-center py-0.5 text-[14px] leading-snug sm:block sm:min-h-0 sm:py-0 sm:text-[15px] text-[var(--bone-dim)] hover:text-white transition-colors">
