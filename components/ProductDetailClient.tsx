@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode, TouchEvent, MouseEvent } from 'react';
+import {storefrontPriorMinor} from '@/lib/storefrontSaleMath';
 import {selectedOptionPrice,selectedCompareAtPrice,selectedPreviousPrice,selectedPriceConfidence} from '@/lib/storefrontSizePrice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -32,7 +33,7 @@ import { verifiedColorPriceRows } from '@/lib/bonanzaColorPriceExceptions';
 import type {PdpLandingSelection} from '@/lib/pdpLandingSelection';
 import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
 import {
-  customMeasurementRequiredCount,customMeasurementSelectionNeedsReview,
+  CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR,customMeasurementRequiredCount,customMeasurementSelectionNeedsReview,
 } from '@/lib/commerceCustomMeasurementsPreview';
 import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices';
 import { ProductCard } from '@/components/ProductCard';
@@ -167,15 +168,18 @@ export function ProductDetailClient({
   const activeConfig = options.find((o, i) => optionKey(o, i) === configKey) || (options.length === 1 ? options[0] : null);
   const activeConfigIndex = activeConfig ? Math.max(0, options.indexOf(activeConfig)) : 0;
   const activeConfigLabel = activeConfig ? optionLabel(activeConfig, activeConfigIndex) : 'Select configuration';
-  const display = selectedOptionPrice(activeConfig,size) ?? p.full_set_display_price_amount ?? p.max_price ?? p.min_price ?? 0;
-  const compareAt = selectedCompareAtPrice(activeConfig,size);
+  const isCoupleSet = Boolean(couple && activeConfig && isFullSetOption(activeConfig,activeConfigIndex));
+  const priceSize = isCoupleSet ? womenSize : size;
+  const display = selectedOptionPrice(activeConfig,priceSize) ?? p.full_set_display_price_amount ?? p.max_price ?? p.min_price ?? 0;
+  const compareAt = selectedCompareAtPrice(activeConfig,priceSize);
   const hasCompareAt = compareAt != null && display != null && compareAt > display;
   const regular = compareAt ?? display;
   const sale = display;
+  const campaignBase = selectedPreviousPrice(activeConfig,priceSize);
+  const earlier = campaignBase == null ? null : storefrontPriorMinor(Math.round(campaignBase * 100), activeConfig?.configuration_id || activeConfig?.configuration_price_id, priceSize) / 100;
   const currency = activeConfig?.currency || p.currency || 'EUR';
   const colors = colorOptions(p);
   const reviewedColors = productColorChoices(p);
-  const isCoupleSet = Boolean(couple && activeConfig && isFullSetOption(activeConfig,activeConfigIndex));
   const audience = String(activeConfig?.configuration_audience || '').toLowerCase();
   const activePartner = couple && (audience === 'women' || audience === 'men') ? audience : null;
   const selectedColorCode = isCoupleSet ? null
@@ -196,11 +200,12 @@ export function ProductDetailClient({
     mens_size:isCoupleSet?menSize:null,
   };
   const customOutfits=customMeasurementRequiredCount(sizingSelection);
-  // PDP shows the approved merchandise price only. The €15 per-customized-
-  // outfit add-on is selected/quoted exclusively in the nonpayable bag.
-  const total=Math.round(sale*100)*qty/100;
+  const customFeeMinor = customOutfits * CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR;
+  const unitWithFitMinor = Math.round(sale * 100) + customFeeMinor;
+  const unitWithFit = unitWithFitMinor / 100;
+  const total = unitWithFitMinor * qty / 100;
   const showGbDelivery = currency === 'EUR' && initialLandingSelection?.deliveryCountry === 'GB' && !!activeConfig;
-  const gbTotal = showGbDelivery ? gbStandardCheckoutMinor(Math.round(sale * 100), qty) / 100 : null;
+  const gbTotal = showGbDelivery ? gbStandardCheckoutMinor(unitWithFitMinor, qty) / 100 : null;
   const slug = productSlug(p);
   const originalTitle = splitTitle(productTitle(p));
   const draftTitle = String(draft?.h1 || '').trim();
@@ -363,7 +368,7 @@ export function ProductDetailClient({
       gb_delivery_offer: showGbDelivery || undefined,
       currency,
       price_contract_version: p.price_contract_version || null,
-      price_confidence_status: selectedPriceConfidence(activeConfig,size) || p.price_confidence_status || null,
+      price_confidence_status: selectedPriceConfidence(activeConfig,priceSize) || p.price_confidence_status || null,
       label_confidence_status: activeConfig?.needs_label_review ? 'needs_review' : activeConfig?.public_label ? 'approved' : null,
       component_code: componentCode(activeConfig),
       component_family: activeConfig?.component_family || null,
@@ -452,12 +457,18 @@ export function ProductDetailClient({
         {tail ? <p className="editorial-italic text-[var(--bone-dim)] text-[12px] mt-1 leading-relaxed line-clamp-1">{tail}</p> : null}
         {reviewSummary.count > 0 ? <ReviewAnchor average={reviewSummary.average} count={reviewSummary.count} /> : null}
 
-        <div className="mt-2">{gbTotal !== null && <div data-testid="gb-checkout-price">
+        <div className="mt-2" aria-live="polite">{gbTotal !== null && <div data-testid="gb-checkout-price">
           <div className="eyebrow text-[10px]">Pay at checkout · Standard delivery to Great Britain</div>
           <div className="font-price text-gold-grad text-[32px] lg:text-[38px]">{formatPrice(gbTotal,currency)}</div>
           <span className="eyebrow text-[10px]">Item price</span>
-        </div>}{activeConfig ? <SalePrice regular={regular} sale={sale} previous={selectedPreviousPrice(activeConfig,size)} currency={currency} variant={showGbDelivery ? 'card' : 'pdp'} testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
+        </div>}{activeConfig && customFeeMinor > 0 && !showGbDelivery && <div data-testid="pdp-price-with-fit" className="font-price text-gold-grad text-[32px] lg:text-[38px]">{formatPrice(unitWithFit,currency)}</div>}
+          {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
+          {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
+        {earlier != null && campaignBase != null && earlier < campaignBase && <details className="storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]">
+          <summary className="w-fit cursor-pointer underline underline-offset-2">Price history</summary>
+          <p>Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>
+        </details>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
           <button
@@ -549,10 +560,10 @@ export function ProductDetailClient({
         </div>}
 
         {customOutfits>0 ? <p className="mt-2 text-[11px] leading-5 text-[#d4b26a]">
-          Custom measurements (+€15 per customized outfit) will be preselected in your bag. You can change the selection there.
+          Made to your measurements · +{formatPrice(customFeeMinor / 100,currency)}{customOutfits > 1 ? ' for both outfits' : ' per outfit'}.
         </p> : null}
 
-        <div className="mt-3 border-t border-[rgba(216,214,211,0.12)] pt-3 flex items-end justify-between"><div className="eyebrow text-[10px]">{showGbDelivery ? 'With Standard delivery' : 'Total'} · {activeConfig ? `${qty} × ${formatPrice(sale,currency)}` : 'Choose configuration'}</div><div className="font-price text-gold-grad text-[29px] leading-none">{activeConfig ? formatPrice(gbTotal ?? total,currency) : '—'}</div></div>
+        <div className="mt-3 border-t border-[rgba(216,214,211,0.12)] pt-3 flex items-end justify-between"><div className="eyebrow text-[10px]">{showGbDelivery ? 'With Standard delivery' : 'Total'} · {activeConfig ? `${qty} × ${formatPrice(unitWithFit,currency)}` : 'Choose configuration'}</div><div className="font-price text-gold-grad text-[29px] leading-none">{activeConfig ? formatPrice(gbTotal ?? total,currency) : '—'}</div></div>
         {previewMode
           ? <button type="button" disabled className="btn-chrome justify-center rounded-md h-10 w-full mt-2 opacity-45"><ShieldCheck size={14} /> Preview only</button>
           : <>

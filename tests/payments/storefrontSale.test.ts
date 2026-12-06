@@ -8,7 +8,7 @@ import {applyPublishedProductPrices} from '../../lib/storefrontPublishedPrices.t
 import {applyStorefrontProductSale,applyStorefrontCardSale} from '../../lib/storefrontSalePricing.ts';
 import {storefrontSaleMinor} from '../../lib/storefrontSaleMath.ts';
 import {optionPrice,optionKey,sortedOptions} from '../../lib/storefront.ts';
-import {selectedOptionPrice,selectedPreviousPrice} from '../../lib/storefrontSizePrice.ts';
+import {selectedOptionPrice,selectedCompareAtPrice,selectedPreviousPrice} from '../../lib/storefrontSizePrice.ts';
 import type {StorefrontProduct,StorefrontConfiguration} from '../../lib/types.ts';
 
 test('every catalog configuration and size uses 70% of its last saved price, once per unit',()=>{
@@ -32,6 +32,7 @@ test('every catalog configuration and size uses 70% of its last saved price, onc
         const expected=Math.round(Math.round(original*100)*7/10);
         assert.equal(Math.round(selectedOptionPrice(option,size)!*100),expected);
         assert.equal(selectedPreviousPrice(option,size),original);
+        assert.equal(selectedCompareAtPrice(option,size),original);
         assert.equal(option.discount_percent,30);
       }
     }

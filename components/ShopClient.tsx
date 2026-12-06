@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {CatalogScrollControl} from './CatalogScrollControl';
 import {useSearchParams} from 'next/navigation';
 import { ArrowUpRight, Check, ChevronDown, Columns2, Square, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -84,7 +85,7 @@ function FilterSection({
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center justify-between gap-3 py-1 text-left"
       >
-        <span className="eyebrow text-[10.5px]">{title}</span>
+        <span className="feya-navigation-gold text-[12px] tracking-[.19em]">{title}</span>
         <span className="flex items-center gap-2 text-[10px] text-[var(--smoke)]">
           {activeCount > 0 ? (
             <span className="min-w-5 rounded-full border border-[rgba(212,178,106,.35)] px-1.5 py-0.5 text-center text-[var(--gold-warm)]">
@@ -287,7 +288,7 @@ function CatalogFilterPanel({
   return (
     <div className="space-y-4">
       <div>
-        <div className="eyebrow text-[10.5px] mb-2">Search</div>
+        <div className="feya-navigation-gold text-[12px] tracking-[.19em] mb-2">Search</div>
         <div className="relative">
           <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--smoke)]" />
           <input
@@ -471,6 +472,7 @@ export function ShopClient({
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const productGrid = useRef<HTMLDivElement>(null);
   const filterDialog = useRef<HTMLDialogElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null);
 
@@ -800,10 +802,11 @@ export function ShopClient({
             </button> : null}
           </div> : null}
 
-          <div data-product-grid data-columns={columns} className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+          <div ref={productGrid} data-product-grid data-columns={columns} className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} oneColumn={columns === 1} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
           </div>
 
+          <CatalogScrollControl key={`${catalogPath}/${page}/${JSON.stringify(filters)}`} grid={productGrid} count={visibleProducts.length} batchSize={PAGE_SIZE}/>
           {navigation ? (
             <ShopPagination page={page} count={filtered.length} filters={filters} basePath={catalogPath} />
           ) : canLoadMore ? (

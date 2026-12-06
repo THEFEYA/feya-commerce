@@ -1,7 +1,6 @@
 import type {StorefrontConfiguration, StorefrontProduct} from './types.ts';
 import {isFullSetOption, optionPrice, sortedOptions} from './storefront.ts';
-import {publishedCardConfiguration} from './storefrontPublishedPrices.ts';
-import {storefrontSaleMinor, storefrontPriorMinor, STOREFRONT_SALE_PERCENT} from './storefrontSaleMath.ts';
+import {storefrontSaleMinor, STOREFRONT_SALE_PERCENT} from './storefrontSaleMath.ts';
 import {compareStorefrontBundle} from './storefrontBundleComparison.ts';
 import {resolveStorefrontSellableOffer} from './storefrontSellableOffer.ts';
 
@@ -19,8 +18,7 @@ function saleAmount(value: number | null | undefined) {
 export function applyStorefrontCardSale<T extends PricedCard>(card: T) {
   if (card.storefront_sale_applied || card.currency !== 'EUR') return card;
   const displayed = card.card_display_price_amount ?? card.full_set_display_price_amount ?? card.max_price ?? card.min_price;
-  const reference = displayed == null ? null : storefrontPriorMinor(Math.round(displayed * 100), publishedCardConfiguration(card.canonical_product_id)) / 100;
-  return {...card, storefront_sale_applied: true, previous_card_price_amount: displayed, card_compare_at_price_amount: reference,
+  return {...card, storefront_sale_applied: true, previous_card_price_amount: displayed, card_compare_at_price_amount: displayed,
     min_price: saleAmount(card.min_price), max_price: saleAmount(card.max_price),
     ...('card_display_price_amount' in card ? {card_display_price_amount: saleAmount(card.card_display_price_amount)} : {}),
     ...('full_set_display_price_amount' in card ? {full_set_display_price_amount: saleAmount(card.full_set_display_price_amount)} : {})} as T & Partial<StorefrontProduct>;
@@ -29,17 +27,15 @@ export function applyStorefrontCardSale<T extends PricedCard>(card: T) {
 function applyOptionSale(option: StorefrontConfiguration): StorefrontConfiguration {
   const regular = optionPrice(option);
   if (regular == null || regular <= 0) return option;
-  const id = option.configuration_id || option.configuration_price_id;
   const cents = Math.round(regular * 100);
   const sale = storefrontSaleMinor(cents) / 100;
-  const prior = storefrontPriorMinor(cents, id) / 100;
   const schedule = option.published_size_eur_minor;
-  return {...option, display_price_amount: sale, sale_price_amount: sale, previous_unit_price_amount: regular, compare_at_price_amount: prior,
+  return {...option, display_price_amount: sale, sale_price_amount: sale, previous_unit_price_amount: regular, compare_at_price_amount: regular,
     discount_percent: STOREFRONT_SALE_PERCENT,
     ...(schedule ? {
       published_size_eur_minor: Object.fromEntries(Object.entries(schedule).map(([size, value]) => [size, storefrontSaleMinor(value)])),
       regular_size_eur_minor: schedule,
-      prior_size_eur_minor: Object.fromEntries(Object.entries(schedule).map(([size, value]) => [size, storefrontPriorMinor(value, id, size)])),
+      prior_size_eur_minor: schedule,
     } : {})};
 }
 
