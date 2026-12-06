@@ -6,6 +6,7 @@ import {cache, Suspense, type CSSProperties} from 'react';
 import {ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
+import {HomeCostumePiecesSection} from '@/components/home-editorial/HomeCostumePiecesSection';
 import {SalePrice} from '@/components/SalePrice';
 import {DIRECTORY_SECTIONS, HOME_COSTUME_PIECES, type DirectoryCollection} from '@/config/collectionDirectoryEdits';
 import {readDiscoveryHubCatalog} from '@/lib/discoveryHubServer';
@@ -98,7 +99,8 @@ function DirectoryGroup({section, first = false, homeProducts}: {
   homeProducts?: ProductIndex;
 }) {
   const id = homeProducts ? 'costume-pieces' : section.id;
-  return <section id={id} aria-labelledby={`section-${id}`}
+  const Section = homeProducts ? HomeCostumePiecesSection : 'section';
+  return <Section id={id} aria-labelledby={`section-${id}`}
     className={homeProducts ? `${styles.directory} ${styles.section} ${styles.homePieces}` : styles.section}>
     <div className="container-feya">
       <h2 id={`section-${id}`} className={styles.sectionTitle}>{section.label}</h2>
@@ -106,7 +108,7 @@ function DirectoryGroup({section, first = false, homeProducts}: {
         <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={first && i === 0} homeProducts={homeProducts}/>
       )}</div>
     </div>
-  </section>;
+  </Section>;
 }
 
 function DirectoryGroups() {
