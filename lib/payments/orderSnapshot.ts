@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
 import {colorChoiceLabel} from '../bonanzaColorChoices.ts';
 import {CHECKOUT_POLICY_BUNDLE_V1, SHIPPING_TRANSIT_BUSINESS_DAYS} from './checkoutPolicyEvidence.ts';
-import type {CheckoutAddress, CheckoutBuyer, CheckoutRequestV1} from './checkoutRequest.ts';
+import type {CheckoutAddress, CheckoutBuyer, CheckoutRequestV1, CheckoutWallet} from './checkoutRequest.ts';
 import {CHECKOUT_PRICING_V1, type CheckoutAmounts, type DeliveryMethod, type ExtraLine, type PricedLine} from './pricing.ts';
 
 export const SELLER_ONLINE_CHECKOUT_DISCLOSURE =
@@ -19,7 +19,7 @@ export type OrderSnapshotLine = Omit<PricedLine, never>;
 export type OrderSnapshotV1 = {
   contract: 'feya_order_snapshot_v1';
   kind: 'customer' | 'test';
-  wallet?: 'google_pay';
+  wallet?: CheckoutWallet;
   pricing_contract: string;
   currency: 'EUR';
   lines: OrderSnapshotLine[];

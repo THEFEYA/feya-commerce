@@ -29,6 +29,7 @@ import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payme
 import {StorefrontSelect} from './StorefrontSelect';
 import {PayPalBuyerMethods} from './checkout/PayPalBuyerMethods';
 import type {HostedOrder} from '@/lib/payments/paypalWebSdk';
+import type {CheckoutWallet} from '@/lib/payments/checkoutRequest';
 import styles from './PurchaseBag.module.css';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '@/lib/payments/checkoutPolicyEvidence';
 import {buildBeginCheckoutMeasurement,cartQuoteEvent,type CartFunnelEvent} from '@/lib/measurementContract';
@@ -214,7 +215,7 @@ export function CartOwnerLiveReviewClient(){
     return ()=>window.removeEventListener('feya:measurement-ready',reportVisibleStages);
   },[checkoutActive,hydrated,linesOrderable,quoteLoading,quote,canPay]);
 
-  async function pay(wallet?:'google_pay'){
+  async function pay(wallet?:CheckoutWallet){
     if(!canPay)return;
     setPaying(true);setPayError('');setAlternateOrder(null);
     // GA4 begin_checkout: once per bag visit, server-confirmed EUR merchandise
@@ -730,8 +731,8 @@ export function CartOwnerLiveReviewClient(){
             </button>
             {paypalOrdersActive && serverAmounts && <PayPalBuyerMethods total={serverAmounts.total_minor} country={form.country}
               enabled={canPay} createOrder={createSdkOrder}
-              createGoogleOrder={async()=>{const session=await pay('google_pay');
-                if(session?.kind!=='google_pay')return;
+              createWalletOrder={async wallet=>{const session=await pay(wallet);
+                if(session?.kind!==wallet)return;
                 trackCartStageOnce('cart_provider_handoff',reportedCartStages.current);
                 return session.provider_order_id;}}
               reset={message=>{setPaying(false);if(message)setPayError(message);}}

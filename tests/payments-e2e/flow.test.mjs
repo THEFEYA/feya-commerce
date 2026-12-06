@@ -166,6 +166,30 @@ test('Google Pay keeps the seller mapping, reuses the order and verifies approva
   assert.equal((await checkout.buyerReceipt(result.access_token)).total_minor, result.total_minor);
 });
 
+test('Apple Pay requires the registered domain and installed app, then captures the verified native wallet only', async () => {
+  const body = validCheckoutBody({wallet: 'apple_pay', idempotency_key: 'da0c3098-b1e3-46e6-860e-22584be49bcc'});
+  const previous = process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION;
+  delete process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION;
+  try {
+    await assert.rejects(checkout.startCheckout(body, ctx()), /payments_not_active/);
+    const provider = await paymentsStore.providerRuntime();
+    process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION = 'thefeya.com@' + provider.config_version;
+    await assert.rejects(checkout.startCheckout(body, {...ctx(), origin:'https://preview.example'}), /payments_not_active/);
+    const started = await checkout.startCheckout(body, ctx());
+    assert.equal(started.session.kind, 'apple_pay');
+    const id = started.session.provider_order_id, order = paypal.order(id);
+    assert.equal(order.payload.payment_source, undefined);
+    paypal.approve(id);
+    await assert.rejects(checkout.completeProviderOrder(id), /provider_rejected/);
+    order.confirmedSource = {apple_pay: {card: {}}};
+    assert.equal((await checkout.completeProviderOrder(id)).status, 'paid');
+    assert.equal((await checkout.buyerReceipt(started.access_token)).total_minor, started.total_minor);
+  } finally {
+    if (previous === undefined) delete process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION;
+    else process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION = previous;
+  }
+});
+
 test('6. webhooks: forged signature refused, valid event processed once, refund recorded', async () => {
   const o = paypal.order(paidProviderOrder);
   const resource = {...o.capture, supplementary_data: {related_ids: {order_id: paidProviderOrder}}};

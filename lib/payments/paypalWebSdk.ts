@@ -13,6 +13,13 @@ export type EligibleMethods = {
   isEligible: (method: string) => boolean;
   getDetails(method: 'paylater'): {countryCode: string; productCode: string};
   getDetails(method: 'googlepay'): {config: unknown};
+  getDetails(method: 'applepay'): {config: AppleConfig};
+};
+export type AppleConfig = {merchantCountry: string; merchantCapabilities: string[]; supportedNetworks: string[]};
+export type ApplePayment = {token: object; billingContact?: object; shippingContact?: object};
+export type AppleProviderSession = {
+  validateMerchant: (input: {validationUrl: string; displayName: string}) => Promise<{merchantSession: object}>;
+  confirmOrder: (input: ApplePayment & {orderId: string}) => Promise<{status?: string}>;
 };
 export type GoogleConfig = {
   apiVersion: number; apiVersionMinor: number; allowedPaymentMethods: object[]; countryCode: string;
@@ -27,6 +34,7 @@ export type PayPalWebSdk = {
   createPayPalGuestOneTimePaymentSession: (callbacks: PaymentCallbacks) => PaymentSession | Promise<PaymentSession>;
   createPayLaterOneTimePaymentSession: (callbacks: PaymentCallbacks) => PaymentSession;
   createGooglePayOneTimePaymentSession: () => GoogleSession;
+  createApplePayOneTimePaymentSession: () => AppleProviderSession;
 };
 type PayPalGlobal = {createInstance: (options: {
   clientId: string; components: string[]; pageType: 'checkout';
@@ -48,7 +56,7 @@ export function loadPaymentScript(src: string, namespace?: string): Promise<void
   scripts.set(src, work);
   return work;
 }
-let sdkPromise: Promise<{sdk: PayPalWebSdk; clientId: string}> | undefined;
+let sdkPromise: Promise<{sdk: PayPalWebSdk; clientId: string; apple: boolean}> | undefined;
 
 export function loadPayPalWebSdk() {
   if (sdkPromise) return sdkPromise;
@@ -60,9 +68,12 @@ export function loadPayPalWebSdk() {
     if (!globals.paypal?.createInstance) {
       await loadPaymentScript('https://www.paypal.com/web-sdk/v6/core');
     }
-    const sdk = await globals.paypal!.createInstance({clientId: config.client_id,
-      components: ['paypal-guest-payments', 'paypal-payments', 'googlepay-payments'], pageType: 'checkout'});
-    return {sdk, clientId: config.client_id as string};
+    const apple = config.apple_pay_domain === 'thefeya.com' && location.hostname === 'thefeya.com'
+      && 'ApplePaySession' in window;
+    const components = ['paypal-guest-payments', 'paypal-payments', 'googlepay-payments'];
+    if (apple) components.push('applepay-payments');
+    const sdk = await globals.paypal!.createInstance({clientId: config.client_id, components, pageType: 'checkout'});
+    return {sdk, clientId: config.client_id as string, apple};
   })().catch(error => { sdkPromise = undefined; throw error; });
   return sdkPromise;
 }

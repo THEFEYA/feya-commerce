@@ -20,7 +20,7 @@ export type QuoteResult = {
 export type StartResult = {
   ok: boolean; code?: string; message?: string; field?: string | null;
   order_number?: string; access_token?: string | null; total_minor?: number;
-  session?: {kind: 'redirect'; url: string; provider_order_id: string} | {kind: 'google_pay'; provider_order_id: string}
+  session?: {kind: 'redirect'; url: string; provider_order_id: string} | {kind: 'google_pay' | 'apple_pay'; provider_order_id: string}
     | {kind: 'form'; form: {action: string; method: 'POST'; fields: Record<string, string>}};
 };
 
