@@ -880,13 +880,8 @@
     right: -4px;
   }
 
-  .trust>div {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-
-  .trust span {
-    justify-content: flex-start;
-    font-size: 9px;
+  .trust {
+    display: none;
   }
 }
 
