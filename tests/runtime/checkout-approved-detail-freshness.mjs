@@ -49,11 +49,12 @@ export async function verifyCheckoutApprovedDetailFreshness({db,env,check,report
         return {status:r.status,body:await r.json()};};
       const foreign=await quote('https://foreign.example.invalid');
       assert.equal(foreign.status,403);assert.equal(foreign.body.code,'same_origin_required');
-      const first=await quote();assert.equal(first.status,200,JSON.stringify(first.body));assert.equal(first.body.lines[0].unit_minor,18900);
+      const first=await quote();assert.equal(first.status,200,JSON.stringify(first.body));assert.equal(first.body.lines[0].unit_minor,13230);
+      // Raising the approved price from €189 to €207 updates the discounted quote immediately.
       const changed=structuredClone(product);changed.configurations[0].display_price_amount=207;
       await db.query('update public.runtime_checkout_approved_detail_fixture set product_json=$1::jsonb',[JSON.stringify(changed)]);
-      const second=await quote();assert.equal(second.status,200,JSON.stringify(second.body));assert.equal(second.body.lines[0].unit_minor,20700);
-      assert.equal(second.body.lines[0].price_changed,true);assert.equal(second.body.amounts.merchandise_minor-first.body.amounts.merchandise_minor,1800);
+      const second=await quote();assert.equal(second.status,200,JSON.stringify(second.body));assert.equal(second.body.lines[0].unit_minor,14490);
+      assert.equal(second.body.lines[0].price_changed,true);assert.equal(second.body.amounts.merchandise_minor-first.body.amounts.merchandise_minor,1260);
       changed.configurations=changed.configurations.slice(1);
       await db.query('update public.runtime_checkout_approved_detail_fixture set product_json=$1::jsonb',[JSON.stringify(changed)]);
       const removed=await quote();assert.equal(removed.status,422);assert.equal(removed.body.code,'checkout_option_unavailable');
@@ -62,7 +63,7 @@ export async function verifyCheckoutApprovedDetailFreshness({db,env,check,report
       await db.query('update public.runtime_checkout_approved_detail_fixture set eligible=true,product_json=$1::jsonb',[JSON.stringify(product)]);
       const recovered=await quote();assert.equal(recovered.status,200,JSON.stringify(recovered.body));
       assert.deepEqual(recovered.body.lines,first.body.lines);assert.deepEqual(recovered.body.amounts,first.body.amounts);
-      report.checkout_approved_detail_freshness={scope:'real loopback HTTP and PostgREST; synthetic governed payload',initial_minor:18900,updated_minor:20700,removed_option:422,unpublished:422,recovered:true,order_requests:0};
+      report.checkout_approved_detail_freshness={scope:'real loopback HTTP and PostgREST; synthetic governed payload',initial_base_minor:18900,updated_base_minor:20700,initial_minor:13230,updated_minor:14490,removed_option:422,unpublished:422,recovered:true,order_requests:0};
     } finally { await restore(); }
   });
 }
