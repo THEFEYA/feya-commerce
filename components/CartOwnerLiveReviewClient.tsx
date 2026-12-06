@@ -188,7 +188,7 @@ export function CartOwnerLiveReviewClient(){
   },0);
   const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? totals.merchandise_subtotal_minor));
   const editingFit = items.some(item => editingFits.includes(item.id));
-  const canPay=!editingFit&&checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading;
+  const canPay=checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading&&!editingFit;
 
   useEffect(()=>{
     function reportVisibleStages(){
@@ -317,8 +317,10 @@ export function CartOwnerLiveReviewClient(){
     const price = result.ok && result.lines?.find(line => line.line_id === item.id);
     if (!price) return false;
     const raw = JSON.parse(window.localStorage.getItem(OWNER_CART_STORAGE_KEY) || '[]');
-    return commitSelection(item, replaceSavedCartSize(raw, item, size, menSize, price.unit_minor,
+    const saved = commitSelection(item, replaceSavedCartSize(raw, item, size, menSize, price.unit_minor,
       price.compare_at_unit_minor ?? null, wearerByItem));
+    if (saved) setExtrasOpen(true);
+    return saved;
   }
   function changeQty(id:string,delta:number){
     persist(items.map(x=>x.id!==id?x:{
