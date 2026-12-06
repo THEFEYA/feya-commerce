@@ -10,27 +10,25 @@
 export const SITEMAP_RELEASE_DATES = {
   /** #258 restored crawler <head> metadata on every prerendered storefront page; #250 synchronized published offers. */
   storefrontBaseline: '2026-11-23',
-  /** #270 added Men's Chest Harnesses to the collection directory. */
-  collectionDirectory: '2026-11-29',
-  /** #277 renamed 70 PDPs and replaced every collection card caption and home card name with the PDP name. */
-  productNaming: '2026-11-30',
-  /** Related products in the existing "Complete the look" block and collection breadcrumbs on every PDP. */
-  pdpRelatedProducts: '2026-11-30',
+  /** #336 published the directory of 18 collections and 65 curated selections. */
+  collectionDirectory: '2026-12-04',
+  /** #348 changed the Our Story heading and editorial content. */
+  about: '2026-12-05',
+  /** #364 published free domestic Nova Poshta delivery and the shipping country calendar. */
+  shipping: '2026-12-06',
+  /** #356–358 published the new home sections and navigation. */
+  home: '2026-12-06',
+  /** #359 changed the displayed prices on the 207 PDPs and their collection cards. */
+  cataloguePrices: '2026-12-06',
 } as const;
-
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The documented last content release for a sitemap path, or undefined when none is documented. */
 export function sitemapLastModified(path: string): string | undefined {
-  if (path.startsWith('/shop/')) return latest(SITEMAP_RELEASE_DATES.productNaming, SITEMAP_RELEASE_DATES.pdpRelatedProducts);
-  if (path === '/') return SITEMAP_RELEASE_DATES.productNaming;
+  if (path.startsWith('/shop/') || path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.cataloguePrices;
+  if (path === '/') return SITEMAP_RELEASE_DATES.home;
   if (path === '/collections') return SITEMAP_RELEASE_DATES.collectionDirectory;
-  if (path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.productNaming;
-  if (/^\/(about|care|contact|returns|shipping|size-guide)$/.test(path)) return SITEMAP_RELEASE_DATES.storefrontBaseline;
+  if (path === '/about') return SITEMAP_RELEASE_DATES.about;
+  if (path === '/shipping') return SITEMAP_RELEASE_DATES.shipping;
+  if (/^\/(care|contact|returns|size-guide)$/.test(path)) return SITEMAP_RELEASE_DATES.storefrontBaseline;
   return undefined;
-}
-
-function latest(...dates: string[]): string {
-  for (const date of dates) if (!DAY.test(date)) throw new Error('SITEMAP_RELEASE_DATE_INVALID');
-  return [...dates].sort().at(-1)!;
 }
