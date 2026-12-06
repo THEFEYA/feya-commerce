@@ -3,5 +3,7 @@
 .jump:focus-visible { outline: 2px solid #ebcd91; outline-offset: 3px; }
 .jump:focus-visible span { opacity: 1; }
 @media (hover:hover) { .jump:hover { border-color:#e7cd92; } .jump:hover span { opacity:1; } }
-:global(body:has(header[data-testid="site-header"] [aria-expanded="true"])) .jump,
+:global(body:has(header [aria-controls^="nav-panel-"][aria-expanded="true"])) .jump,
+:global(body:has(header [aria-controls="mobile-site-navigation"][aria-expanded="true"])) .jump,
+:global(body:has(header [aria-label="Close search"][aria-expanded="true"])) .jump,
 :global(body:has(dialog[open])) .jump { visibility: hidden; }
