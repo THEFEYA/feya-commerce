@@ -50,7 +50,7 @@ export function GoogleWalletButton(props: Props) {
       const ready = await client.isReadyToPay({apiVersion: config.apiVersion, apiVersionMinor: config.apiVersionMinor,
         allowedPaymentMethods: config.allowedPaymentMethods});
       if (!ready.result || !active || !mount) return;
-      const button = client.createButton({buttonSizeMode: 'fill', onClick: () => {
+      const button = client.createButton({buttonSizeMode: 'fill', buttonColor: 'white', buttonType: 'plain', onClick: () => {
         if (!latest.current.enabled || open) return;
         open = true; order = undefined; confirmedId = undefined; captureStarted = false;
         void client.loadPaymentData({...config, transactionInfo: {currencyCode: 'EUR', countryCode: config.countryCode,

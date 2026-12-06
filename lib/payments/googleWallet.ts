@@ -5,7 +5,7 @@ type WalletResponse = {transactionState: 'SUCCESS'} | {transactionState: 'ERROR'
 }};
 export type GoogleClient = {
   isReadyToPay: (config: Pick<GoogleConfig, 'apiVersion' | 'apiVersionMinor' | 'allowedPaymentMethods'>) => Promise<{result: boolean}>;
-  createButton: (config: {onClick: () => void; buttonSizeMode: 'fill'}) => HTMLElement;
+  createButton: (config: {onClick: () => void; buttonSizeMode: 'fill'; buttonColor: 'white'; buttonType: 'plain'}) => HTMLElement;
   loadPaymentData: (data: object) => Promise<unknown>;
 };
 type WalletGlobals = Window & {

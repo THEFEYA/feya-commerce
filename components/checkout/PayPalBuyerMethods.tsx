@@ -1,6 +1,6 @@
 'use client';
 
-import {createElement, useEffect, useRef, useState} from 'react';
+import {createElement, useEffect, useRef, useState, type MouseEvent} from 'react';
 import {loadPayPalWebSdk, openPayPalMethod, type GoogleConfig, type GoogleSession, type HostedOrder, type PayPalWebSdk} from '@/lib/payments/paypalWebSdk';
 import {GoogleWalletButton} from './GoogleWalletButton';
 
@@ -37,21 +37,22 @@ export function PayPalBuyerMethods({total, country, enabled, createOrder, create
   }, [total, country]);
   if (!options || options.total !== total || options.country !== country || (!options.card && !options.later && !options.google)) return null;
 
-  function choose(method: 'card' | 'paylater') {
+  function choose(method: 'card' | 'paylater', element: HTMLElement) {
     if (!enabled || busy.current || !options) return;
     busy.current = true;
     void openPayPalMethod(options.sdk, method, createOrder, {
       approved,
       cancelled: id => { busy.current = false; cancelled(id); },
       failed: order => { busy.current = false; failed(order); },
-    });
+    }, element);
   }
   return <div data-testid="paypal-buyer-methods" inert={!enabled} aria-disabled={!enabled}
     className={'mt-2 grid gap-2' + (enabled ? '' : ' opacity-60')}>
-    {options.card && createElement('paypal-basic-card-button', {onClick: () => choose('card'), 'data-testid': 'guest-card'})}
+    {options.card && createElement('paypal-basic-card-container', {style: {width:'100%'}},
+      createElement('paypal-basic-card-button', {onClick: (event: MouseEvent<HTMLElement>) => choose('card', event.currentTarget), 'data-testid': 'guest-card'}))}
     {options.google && <GoogleWalletButton {...options.google} total={total} clientId={options.clientId}
       enabled={enabled && !busy.current} createOrder={createGoogleOrder} showReceipt={approved} reset={reset}/>}
-    {options.later && createElement('paypal-pay-later-button', {onClick: () => choose('paylater'),
+    {options.later && createElement('paypal-pay-later-button', {onClick: (event: MouseEvent<HTMLElement>) => choose('paylater', event.currentTarget), style: {width:'100%'},
       productCode: options.later.productCode, countryCode: options.later.countryCode, 'data-testid': 'pay-later'})}
   </div>;
 }

@@ -7,7 +7,7 @@ export type PaymentCallbacks = {
 };
 
 type PaymentSession = {
-  start: (options: {presentationMode: 'auto'}, order: Promise<{orderId: string}>) => Promise<void>;
+  start: (options: {presentationMode: 'auto'; targetElement?: HTMLElement}, order: Promise<{orderId: string}>) => Promise<void>;
 };
 export type EligibleMethods = {
   isEligible: (method: string) => boolean;
@@ -71,6 +71,7 @@ export function loadPayPalWebSdk() {
 export async function openPayPalMethod(
   sdk: PayPalWebSdk, method: 'card' | 'paylater', createOrder: () => Promise<HostedOrder | undefined>,
   handlers: {approved: (id: string) => void; cancelled: (id?: string) => void; failed: (order?: HostedOrder) => void},
+  targetElement?: HTMLElement,
 ) {
   let order: HostedOrder | undefined;
   let pending: Promise<{orderId: string}> | undefined;
@@ -101,6 +102,6 @@ export async function openPayPalMethod(
       order = result;
       return {orderId: result.provider_order_id};
     });
-    await session.start({presentationMode: 'auto'}, pending);
+    await session.start({presentationMode: 'auto', ...(method === 'card' ? {targetElement} : {})}, pending);
   } catch { callbacks.onError(); }
 }
