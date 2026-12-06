@@ -465,10 +465,7 @@ export function ProductDetailClient({
           {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
           {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
-        {earlier != null && campaignBase != null && earlier < campaignBase && <details className="storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]">
-          <summary className="w-fit cursor-pointer underline underline-offset-2">Price history</summary>
-          <p>Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>
-        </details>}
+        {earlier != null && campaignBase != null && earlier < campaignBase && <p className="storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]">Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
           <button

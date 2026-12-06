@@ -89,7 +89,12 @@ test('variant landing initialization preserves the complete approved client JSX 
   // that single insertion when checking all original JSX against its old pin.
   const control='        <OwnerPdpMobileInfoToggle/>\n';
   assert.equal(source.split(control).length,2);
-  assert.equal(pdpJsxHash(source.replace(control,'')),baseline.normalized_jsx_sha256);
+  // Owner-requested 6 December: remove the Price history disclosure; keep the existing regional prior-price notice.
+  const priorNotice="        {earlier != null && campaignBase != null && earlier < campaignBase && <p className=\"storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]\">Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>}";
+  const originalDisclosure="        {earlier != null && campaignBase != null && earlier < campaignBase && <details className=\"storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]\">\n          <summary className=\"w-fit cursor-pointer underline underline-offset-2\">Price history</summary>\n          <p>Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>\n        </details>}";
+  assert.equal(source.split(priorNotice).length,2);
+  assert.doesNotMatch(source,/>Price history</);
+  assert.equal(pdpJsxHash(source.replace(priorNotice,originalDisclosure).replace(control,'')),baseline.normalized_jsx_sha256);
 });
 
 test('hybrid PDP keeps the purchase reminder sweep while approved SEO copy is projected', () => {

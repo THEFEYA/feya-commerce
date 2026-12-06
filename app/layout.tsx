@@ -4,6 +4,7 @@ import {connection} from 'next/server';
 import {headers} from 'next/headers';
 import { getSiteUrl } from '@/lib/siteConfig';
 import { MeasurementRuntime } from '@/components/MeasurementRuntime';
+import {CatalogScrollControl} from '@/components/CatalogScrollControl';
 import './globals.css';
 
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Suspense fallback={null}><SearchReleaseRuntimeMarker /></Suspense>
         <Suspense fallback={null}><MeasurementRuntime /></Suspense>
         {children}
+        <Suspense fallback={null}><CatalogScrollControl /></Suspense>
       </body>
     </html>
   );

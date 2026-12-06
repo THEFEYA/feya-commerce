@@ -5385,8 +5385,8 @@ a.owner-list-row:hover {
 }
 
 .feya-navigation-gold, #site-footer .footer-column-title {
-  color: #dac189;
-  background-image: linear-gradient(180deg, #efd9a6, #d4b26a 55%, #a88a50);
+  color: #efdbad;
+  background-image: linear-gradient(180deg, #fff0cb 0%, #e8d09d 48%, #c9ab73 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

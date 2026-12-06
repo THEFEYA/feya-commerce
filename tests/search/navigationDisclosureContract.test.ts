@@ -33,8 +33,12 @@ test('mega-menu and mobile drawer links stay in rendered markup while disclosure
 test('mobile navigation has accordion disclosure, View-all destination and focus trap',()=>{
   const header=readFileSync('components/Header.tsx','utf8');
   assert.match(header,/aria-controls=\{mobilePanelId\}/);
-  assert.match(header,/Shop all/);
+  assert.match(header,/All products/);
   assert.match(header,/View all/);
+  assert.match(header,/className=\{branches.mobileParentLink\}/);
+  assert.match(header,/className=\{branches.mobileDisclosure\}/);
+  assert.match(header,/aria-label=\{`Expand or collapse \$\{item.label\}`\}/);
+  assert.match(header,/Product DNA/);
   assert.match(header,/mobileDialogRef/);
   assert.match(header,/event\.key !== 'Tab'/);
   assert.match(header,/mobileMenuButtonRef\.current\?\.focus\(\)/);
