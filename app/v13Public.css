@@ -326,6 +326,8 @@
   }
 }
 
+.owner-hub-products [data-catalog-grid-section] { padding-top: 8px; }
+
 /* Catalog introduction and mobile browsing share the storefront's existing grid. */
 .owner-visual-v2-root [data-testid="shop-page"]:not(.visual-commerce-embedded) > section[data-catalog-intro] {
   padding-top: calc(var(--feya-owner-intro-top) - 1rem) !important;

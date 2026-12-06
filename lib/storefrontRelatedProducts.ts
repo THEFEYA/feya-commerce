@@ -48,7 +48,7 @@ export function selectRelatedProducts(
 
     const colors = shared(product.photo_color_filter_values, card.photo_color_filter_values);
     const score = Math.min(12, collection) + Math.min(3, pieces) * 2.5 + Math.min(2, styles) * 2 +
-      Math.min(2, personas) * 3 + Math.min(2, performance) * 2 + Math.min(2, event) + Math.min(2, colors) + (audience ? 2 : 0);
+      Math.min(2, personas) * 3 + Math.min(2, performance) * 2 + Math.min(2, event) + Math.min(2, colors) * 2.5 + (audience ? 2 : 0);
     candidates.push({card, score});
   }
   return candidates.sort((a, b) => b.score - a.score).slice(0, limit).map(entry => entry.card);

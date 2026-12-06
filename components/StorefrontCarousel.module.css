@@ -1,5 +1,5 @@
 .carousel { min-width: 0; }
-.track { position: relative; display: grid; grid-auto-flow: column; gap: var(--rail-gap,12px); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; padding:3px 0 5px; }
+.track { --rail-gap:12px; position: relative; display: grid; grid-auto-flow: column; gap: var(--rail-gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; padding:3px 0 5px; }
 .track::-webkit-scrollbar { display:none; }
 .track > * { scroll-snap-align:start; min-width:0; }
 .pieces { --rail-gap:16px; grid-auto-columns:calc((100% - 3 * var(--rail-gap))/4); }

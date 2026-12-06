@@ -37,7 +37,7 @@ export const OWNER_EVENTS_HUB_TILES = tiles('Events & Performance', [
 const styleFilter = (style: string) => '/style?style='+encodeURIComponent(style)+'#hub-products';
 export const OWNER_STYLE_HUB_TILES = tiles('Style', [
   ['Glam',styleFilter('Glam'),collectionArt+'gold-braid-stage.webp','Gold stage styling with a long braid'],
-  ['Futuristic',styleFilter('Futuristic'),'/editorial/shoulder-looks/silver-portrait.webp','Sculptural silver shoulders and mirrored glasses'],
+  ['Futuristic',styleFilter('Futuristic'),'/editorial/home-couture/futuristic-card-cutout-v1.webp','Chrome bodysuit with pointed mirror shoulders and a silver visor','50% 0%'],
   ['Sci-Fi',styleFilter('Sci-Fi'),occasionArt+'silver-armor.webp','Male performer in sculpted silver sci-fi armor'],
   ['Cyberpunk',paths.cyberpunk,STYLE_MEGA_PREVIEWS.Cyberpunk.imageUrl,'Silver cyberpunk shoulder and arm armor'],
   ['Post-Apocalyptic',styleFilter('Post-Apocalyptic'),listingArt+'e5d737/7238314434/il_fullxfull.7238314434_b5n9.jpg','Black bodysuit with gold armor in a desert setting'],
