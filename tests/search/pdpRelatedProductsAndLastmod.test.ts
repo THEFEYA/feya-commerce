@@ -78,3 +78,21 @@ test('only meaningful matches fill the eight recommendation slots', () => {
   assert.equal(ids[0], 'warrior');
   assert.ok(!ids.includes('different'));
 });
+
+test('paired outfits and sparsely tagged accessories can match on several concrete attributes', () => {
+  const design = (id: string, audience: string, subtypes: string[], events: string[], styles: string[] = []) => ({
+    canonical_product_id: id, photo_color_filter_values: ['Black'], facets: {audience: [audience], subtypes, events, styles},
+  }) as never;
+  const cards = [
+    design('chest', 'Men', ['Harness'], ['Pride']), design('studded', 'Men', ['Harness'], ['Pride']),
+    design('unrelated', 'Men', ['Mask'], ['Pride']),
+    design('garters', 'Women', ['Harness', 'Garter'], []), design('straps', 'Women', ['Harness', 'Garter'], []),
+    design('pair', 'Couples', [], [], ['Sci-Fi', 'Futuristic']), design('duo', 'Couples', [], [], ['Futuristic', 'Sci-Fi']),
+    design('generic', 'Couples', [], [], ['Glam']),
+  ];
+  const matches = (id: string) => selectRelatedProducts(id, [], cards).map(product => product.canonical_product_id);
+  assert.deepEqual(matches('chest'), ['studded']);
+  assert.deepEqual(matches('garters'), ['straps']);
+  assert.deepEqual(matches('pair'), ['duo']);
+  assert.deepEqual(matches('generic'), []);
+});

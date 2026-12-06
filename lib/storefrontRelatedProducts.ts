@@ -42,11 +42,13 @@ export function selectRelatedProducts(
     const personas = shared(own?.personas, facets?.personas);
     const performance = shared(own?.performance, facets?.performance) + shared(own?.dance, facets?.dance);
     const event = shared(own?.events, facets?.events);
-    // A broad occasion or a common color alone cannot make two designs similar.
-    if (!(collection >= 1 || (collection > 0 && (pieces || styles || personas || performance)) ||
-        (pieces && (styles || personas || performance)))) continue;
-
     const colors = shared(product.photo_color_filter_values, card.photo_color_filter_values);
+    const matchingPieces = audience && colors && (pieces >= 2 || (pieces && event));
+    const matchingCouples = own?.audience?.includes('Couples') && facets?.audience?.includes('Couples') &&
+      styles && (styles >= 2 || personas || event);
+    if (!(collection >= 1 || (collection > 0 && (pieces || styles || personas || performance)) ||
+        (pieces && (styles || personas || performance)) || matchingPieces || matchingCouples)) continue;
+
     const score = Math.min(12, collection) + Math.min(3, pieces) * 2.5 + Math.min(2, styles) * 2 +
       Math.min(2, personas) * 3 + Math.min(2, performance) * 2 + Math.min(2, event) + Math.min(2, colors) * 2.5 + (audience ? 2 : 0);
     candidates.push({card, score});
