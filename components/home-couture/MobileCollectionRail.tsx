@@ -14,18 +14,21 @@ type Props = {
   initialIndex: number;
   reduced: boolean;
   playing: boolean;
+  autoAdvanceMs?: number;
+  pauseAfterInteraction: () => void;
   setPlaying: (value: boolean) => void;
 };
 
 // The browser owns touch movement, braking and deceleration. Only the nearest
 // collection changes React state; the ten real links are reused across laps.
-export function MobileCollectionRail({items, initialIndex, reduced, playing, setPlaying}: Props) {
+export function MobileCollectionRail({items, initialIndex, reduced, playing, setPlaying, autoAdvanceMs, pauseAfterInteraction}: Props) {
   const count = items.length;
   const middle = Math.floor(LAPS / 2) * count;
   const rail = useRef<HTMLDivElement>(null);
   const slot = useRef(middle + initialIndex);
   const step = useRef(0);
   const [active, setActive] = useState(slot.current);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [announce, setAnnounce] = useState('');
   const quietTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inMotion = useRef(false);
@@ -84,25 +87,25 @@ export function MobileCollectionRail({items, initialIndex, reduced, playing, set
     const next = (destination.current ?? Math.round(port.scrollLeft / step.current)) + direction;
     destination.current = next;
     if (manual) {
-      setPlaying(false);
+      pauseAfterInteraction();
       const index = indexOfPhase(next, count);
       setAnnounce(items[index].label + ', ' + (index + 1) + ' of ' + count);
     }
     port.scrollTo({left: next * step.current, behavior: reduced ? 'instant' : 'smooth'});
-  }, [count, items, reduced, setPlaying]);
+  }, [count, items, reduced, pauseAfterInteraction]);
 
   useEffect(() => {
-    if (!playing || reduced || count < 2) return;
+    if (!playing || keyboardFocus || reduced || count < 2) return;
     const timer = setInterval(() => {
       if (!document.hidden && !contact.current && !inMotion.current) advance(1, false);
-    }, AUTOPLAY_MS);
+    }, autoAdvanceMs ?? AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [playing, reduced, count, advance]);
+  }, [playing, keyboardFocus, reduced, count, advance, autoAdvanceMs]);
 
   function touchStart(event: TouchEvent) {
     const touch = event.touches[0];
     const control = (event.target as Element).closest('button');
-    if (!control) setPlaying(false);
+    if (!control) pauseAfterInteraction();
     destination.current = null;
     suppressTap.current = false;
     // A compositor may deliver touchstart after its scroll events have gone
@@ -125,7 +128,8 @@ export function MobileCollectionRail({items, initialIndex, reduced, playing, set
 
   return <div className={s.arc + ' ' + s.mobileArc} data-testid="home-collection-arc" data-ready="true"
     role="region" aria-roledescription="carousel" aria-label="Shop by collection"
-    onFocus={event => {if (event.target.matches(':focus-visible')) setPlaying(false);}}
+    onFocus={event => {if (event.target.matches(':focus-visible')) {if (autoAdvanceMs) setKeyboardFocus(true); else setPlaying(false);}}}
+    onBlur={event => {if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setKeyboardFocus(false);}}
     onKeyDown={event => {
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
         event.preventDefault();
@@ -147,7 +151,7 @@ export function MobileCollectionRail({items, initialIndex, reduced, playing, set
         {count > 1 && <div className={s.nativeControls}>
           <button type="button" className={s.arcArrow + ' ' + s.arcPrev} aria-label="Previous collection" onClick={() => advance(-1)}><ArrowLeft size={18}/></button>
           <button type="button" className={s.arcArrow + ' ' + s.arcNext} aria-label="Next collection" onClick={() => advance(1)}><ArrowRight size={18}/></button>
-          {!reduced && <button type="button" className={s.arcRotation} aria-label={playing ? 'Pause collection rotation' : 'Start collection rotation'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={13}/> : <Play size={13}/>}</button>}
+          {autoAdvanceMs === undefined && !reduced && <button type="button" className={s.arcRotation} aria-label={playing ? 'Pause collection rotation' : 'Start collection rotation'} onClick={() => setPlaying(!playing)}>{playing ? <Pause size={13}/> : <Play size={13}/>}</button>}
         </div>}
         {items.map((item, index) => {
           const offset = offsetOf(index, nearest, count);

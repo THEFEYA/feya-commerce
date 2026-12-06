@@ -348,10 +348,17 @@ function section(id: string, label: string, slugs: string[], feature?: string) {
 
 const homePieceSlugs = ["shoulder-armor", "festival-skirts", "rave-tops", "bodysuits", "mens-chest-harnesses"];
 const costumePieces = section("pieces", "Costume Pieces", [...homePieceSlugs, "costume-masks", "costume-headpieces"], "shoulder-armor");
+const homeShoulderProducts = [
+  "043406cd-0a96-45c5-8796-57c5cc4b276e", // Gold Warrior Armor Costume for Festival Photoshoots
+  "f746beae-43c9-4f4f-8307-301d136eda58", // Men's Compact Gold Warrior Armor for Burning Man
+  "818a1991-46e2-4628-ac61-6db77314c9af", // Silver Robot Armor Costume for Burning Man
+  "0395cb11-424f-407f-a849-7ee3b617ab57", // Men's Gold Rave Armor Set with Arm Bracers
+];
 
 export const HOME_COSTUME_PIECES = {
   ...costumePieces,
-  collections: costumePieces.collections.filter(collection => homePieceSlugs.includes(collection.slug)),
+  collections: costumePieces.collections.filter(collection => homePieceSlugs.includes(collection.slug))
+    .map(collection => collection.slug === "shoulder-armor" ? {...collection, productIds: homeShoulderProducts} : collection),
 };
 
 export const DIRECTORY_SECTIONS = [

@@ -99,7 +99,7 @@ export function CoutureTop() {
           <span className={s.sectionLine} aria-hidden="true" />
           <Link className={s.sectionLink} href="/collections">Explore collections <ArrowUpRight size={15} /></Link>
         </div>
-        <CollectionArc items={HOME_COLLECTIONS} startId={HOME_COLLECTION_START} />
+        <CollectionArc items={HOME_COLLECTIONS} startId={HOME_COLLECTION_START} autoAdvanceMs={3000} />
       </section>
     </div>
   );

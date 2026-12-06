@@ -13,6 +13,8 @@ const armorCaptions: Record<string, string> = {
   'e51e0a66-8358-41f9-bd51-2ab4833b24b3': 'Silver Captain Armor',
 };
 
+export const editorialPieceSizes = '(max-width: 650px) 46vw, (max-width: 1050px) 25vw, 16vw';
+
 export function CollectionButton({ href, children, label }: { href: string; children: string; label?: string }) {
   return <Link href={href} prefetch={false} aria-label={label} className={s.cta}>
     {children}<ArrowUpRight size={14} aria-hidden="true" />
@@ -27,7 +29,7 @@ export function EditorialPiece({ piece, angled = false }: { piece: HomeEditorial
       <div className={s.pieceMedia}>
         <Image src={piece.image} alt={piece.alt} fill
           style={angled && piece.image.endsWith('7777842881_jqk2.webp') ? { objectPosition: '0% 0%' } : undefined}
-          sizes="(max-width: 650px) 46vw, (max-width: 1050px) 25vw, 16vw" />
+          sizes={editorialPieceSizes} />
       </div>
       <div className={s.pieceCaption}>
         <span className={s.pieceTitle}>{(angled && armorCaptions[piece.id]) || piece.title}</span>

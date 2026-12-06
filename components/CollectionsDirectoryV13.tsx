@@ -14,7 +14,7 @@ import {mainCompareAtPrice, mainRegularPrice, productSlug, productTitle} from '@
 import type {StorefrontProduct} from '@/lib/types';
 import styles from './CollectionsDirectory.module.css';
 
-function ProductExample({product}: {product: StorefrontProduct}) {
+function ProductExample({product, onHome}: {product: StorefrontProduct; onHome: boolean}) {
   const title = productTitle(product);
   const slug = productSlug(product);
   const price = mainRegularPrice(product);
@@ -23,7 +23,7 @@ function ProductExample({product}: {product: StorefrontProduct}) {
   return <Link href={`/shop/${slug}`} prefetch={false} className={styles.sample} data-directory-product={product.canonical_product_id}>
     <span className={styles.samplePhoto}>
       <Image src={product.primary_image_url!} alt={product.primary_image_alt || title} fill
-        sizes="(max-width: 599px) 68px, (max-width: 1159px) 19vw, 11vw"/>
+        sizes={onHome ? "(max-width: 650px) 46vw, (max-width: 1159px) 19vw, 13vw" : "(max-width: 599px) 68px, (max-width: 1159px) 19vw, 11vw"}/>
     </span>
     <span className={styles.caption}>
       <span className={styles.productName} title={title}>{title}</span>
@@ -56,7 +56,7 @@ async function ProductExamples({collection, wide, homeProducts}: {collection: Di
   if (!products.length) return null;
   return <div className={styles.samples} style={{'--sample-count':products.length} as CSSProperties}
     role="group" aria-label={`Pieces from ${collection.label}`}>
-    {products.map(product => <ProductExample key={product.canonical_product_id} product={product}/>)}
+    {products.map(product => <ProductExample key={product.canonical_product_id} product={product} onHome={!!homeProducts}/>)}
   </div>;
 }
 
