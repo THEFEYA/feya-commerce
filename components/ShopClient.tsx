@@ -5,6 +5,7 @@ import {useSearchParams} from 'next/navigation';
 import { ArrowUpRight, Check, ChevronDown, Columns2, Square, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
+import {CatalogPriceRange} from './CatalogPriceRange';
 import { ProductCard } from '@/components/ProductCard';
 import { ShopPagination } from '@/components/ShopPagination';
 import type { StorefrontProduct } from '@/lib/types';
@@ -315,41 +316,10 @@ function CatalogFilterPanel({
 
       <FilterSection
         title="Price"
-        activeCount={filters.priceMin > 0 || filters.priceMax < 1000 ? 1 : 0}
+        activeCount={filters.priceMin > 0 || filters.priceMax !== 1000 ? 1 : 0}
         defaultOpen
       >
-        <div className="relative h-7">
-          <div className="absolute top-3 left-0 right-0 h-px bg-[rgba(216,214,211,0.25)]" />
-          <input
-            className="price-range absolute inset-x-0 top-0 w-full bg-transparent appearance-none"
-            type="range"
-            min="0"
-            max="1000"
-            value={filters.priceMin}
-            onChange={(event) => setPriceMin(Math.min(Number(event.target.value), filters.priceMax - 10))}
-          />
-          <input
-            className="price-range absolute inset-x-0 top-0 w-full bg-transparent appearance-none"
-            type="range"
-            min="0"
-            max="1000"
-            value={filters.priceMax}
-            onChange={(event) => setPriceMax(Math.max(Number(event.target.value), filters.priceMin + 10))}
-          />
-        </div>
-        <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-          <input
-            value={filters.priceMin}
-            onChange={(event) => setPriceMin(Number(event.target.value) || 0)}
-            className="min-w-0 w-full h-8 bg-white/5 border border-white/10 rounded px-2 text-xs"
-          />
-          <span className="text-smoke">to</span>
-          <input
-            value={filters.priceMax}
-            onChange={(event) => setPriceMax(Number(event.target.value) || 1000)}
-            className="min-w-0 w-full h-8 bg-white/5 border border-white/10 rounded px-2 text-xs"
-          />
-        </div>
+        <CatalogPriceRange min={filters.priceMin} max={filters.priceMax} setMin={setPriceMin} setMax={setPriceMax}/>
       </FilterSection>
 
       <FilterSection title="Color" activeCount={filters.color.length} defaultOpen>
@@ -663,7 +633,7 @@ export function ShopClient({
   const activeCount =
     piece.length +
     part.length +
-    Number(priceMin > 0 || priceMax < 1000) +
+    Number(priceMin > 0 || priceMax !== 1000) +
     color.length +
     event.length +
     performance.length +
@@ -704,7 +674,7 @@ export function ShopClient({
     ...audience.map((value) => ({ key: `audience:${value}`, label: value, remove: () => setAudience((current) => current.filter((item) => item !== value)) })),
     ...part.map((value) => ({ key: `part:${value}`, label: value, remove: () => setPart((current) => current.filter((item) => item !== value)) })),
     ...piece.map((value) => ({ key: `piece:${value}`, label: value, remove: () => setPiece((current) => current.filter((item) => item !== value)) })),
-    ...(priceMin > 0 || priceMax < 1000 ? [{ key: 'price', label: `€${priceMin}–€${priceMax}`, remove: () => { setPriceMin(0); setPriceMax(1000); } }] : []),
+    ...(priceMin > 0 || priceMax !== 1000 ? [{ key: 'price', label: `€${priceMin}–€${priceMax}`, remove: () => { setPriceMin(0); setPriceMax(1000); } }] : []),
     ...color.map((value) => ({ key: `color:${value}`, label: value, remove: () => setColor((current) => current.filter((item) => item !== value)) })),
     ...event.map((value) => ({ key: `event:${value}`, label: value, remove: () => setEvent((current) => current.filter((item) => item !== value)) })),
     ...performance.map((value) => ({ key: `performance:${value}`, label: value, remove: () => setPerformance((current) => current.filter((item) => item !== value)) })),
@@ -745,9 +715,9 @@ export function ShopClient({
         <main className="col-span-12 lg:col-span-9 xl:col-span-10">
           <div className="catalog-toolbar">
             <div className="catalog-toolbar-selection">
-              <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
+              {!syncCollectionUrl && <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
                 Explore collections <ArrowUpRight size={14} aria-hidden="true"/>
-              </Link>
+              </Link>}
               {activeChips.length ? (
                 <>
                   {activeChips.map((chip) => (
@@ -884,8 +854,8 @@ export function ShopClient({
               <CatalogFilterPanel {...panelProps} />
             </div>
             <div className="shrink-0 border-t border-white/10 pt-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
-              <button type="button" onClick={() => setMobileFiltersOpen(false)} className="btn-chrome w-full justify-center">
-                View {filtered.length} pieces
+              <button type="button" onClick={() => setMobileFiltersOpen(false)} className="catalog-results-button">
+                View {filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'}
               </button>
             </div>
           </div>

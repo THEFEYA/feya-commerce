@@ -1,0 +1,38 @@
+.bag { padding-top: 86px; }
+.linesHeading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 10px; }
+.linesHeading a { min-height: 36px; }
+.item { display: grid; grid-template-columns: minmax(0,136px) minmax(0,1fr); align-items: start; gap: 5px 16px; }
+.photo { display: block; position: relative; align-self: stretch; min-height: 164px; border-radius: 8px; overflow: hidden; background: #19191d; }
+.photo img { position: absolute; inset: 0; object-position: center 32%; }
+.itemControls { display: flex; align-items: center; margin-top: 8px; }
+.itemFooter { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px; }
+.itemFooter p { margin: 0 0 0 auto; }
+.services { display: grid; gap: 6px; margin-top: 8px; }
+.service { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: baseline; gap: 1px 8px; cursor: pointer; padding: 8px 11px; }
+.service > span:first-child { align-self: center; }
+.servicePrice { color: #e8dcc5; font-size: 15px; font-variant-numeric: tabular-nums; }
+.serviceDays, .preparation { grid-column: 1 / -1; padding-left: 26px; }
+.serviceDays { color: #e5c785; font-size: 14px; line-height: 1.4; }
+.preparation { color: #a7a09a; font-size: 11px; line-height: 1.4; }
+.domesticService { display: flex; align-items: center; gap: 9px; margin-top: 8px; padding: 10px 12px; border: 1px solid #75633f; border-radius: 9px; background: #211e19; color: #ead4a6; }
+.domesticService span { margin-left: auto; }
+.gifts { display: grid; gap: 3px; }
+.bag .field { color: #eadfcf; background: linear-gradient(160deg,#1d1b1b,#131216 78%); border-color: #49433c; box-shadow: inset 0 2px 6px #0005; caret-color: #e9c987; }
+.bag .field:focus { border-color: #c9ab71; }
+.bag .field:-webkit-autofill { -webkit-text-fill-color: #eadfcf; -webkit-box-shadow: inset 0 2px 5px #0006, inset 0 0 0 1000px #1d1b1c; }
+.bag .field:autofill { color: #eadfcf; box-shadow: inset 0 2px 5px #0006, inset 0 0 0 1000px #1d1b1c; }
+@media (min-width: 640px) {
+  .services, .gifts { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 639px) {
+  .bag.bag { padding: 64px clamp(12px,4vw,20px) 32px; }
+  .bag section { padding: 13px; }
+  .linesHeading h2 { font-size: 19px; line-height: 1.2; }
+  .linesHeading a { font-size: 12px; }
+  .item { grid-template-columns: minmax(0,.42fr) minmax(0,.58fr); gap: 2px 11px; }
+  .item fieldset { margin-top: 6px; gap: 4px 9px; }
+  .item fieldset legend { line-height: 1.35; }
+  .item p { margin-top: 3px; line-height: 1.4; }
+  .itemFooter button { min-height: 38px; }
+  .bag .field { font-size: 16px; min-height: 43px; padding: 8px 11px; }
+}

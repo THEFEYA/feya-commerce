@@ -82,11 +82,17 @@ export async function verifySavedCartColour({browser, env, out}) {
     await page.getByTestId('server-order-summary').waitFor();
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
     await page.screenshot({path:join(out,'saved-colour-desktop.png')});
-    const country=page.getByLabel('Destination country');
+    const country=page.getByRole('combobox',{name:'Destination country',exact:true});
+    const chooseCountry=async (code)=>{
+      const name=await page.evaluate(countryCode=>new Intl.DisplayNames(['en'],{type:'region'}).of(countryCode),code);
+      await country.click();
+      await page.getByRole('combobox',{name:'Search destination country'}).fill(code);
+      await page.getByRole('option',{name,exact:true}).click();
+    };
     const postalCode=page.getByLabel('ZIP / postal code');
-    await country.selectOption('US');
+    await chooseCountry('US');
     await postalCode.fill('90210');
-    await country.selectOption('HK');
+    await chooseCountry('HK');
     assert.equal(await postalCode.count(),0);
     await page.getByLabel('First name').fill('Test');
     await page.getByLabel('Last name').fill('Buyer');
@@ -95,11 +101,12 @@ export async function verifySavedCartColour({browser, env, out}) {
     await page.getByLabel('District / locality').fill('Sha Tin');
     await page.getByLabel('Street address').fill('1 Test Road');
     await page.locator('input[type="checkbox"][required]').check();
-    const area=page.getByLabel('Area (optional)');
-    assert.equal(await area.inputValue(),'');
+    const area=page.getByRole('combobox',{name:'Area (optional)',exact:true});
+    assert.equal((await area.innerText()).trim(),'Select area');
     await page.waitForFunction(()=>document.querySelector('[data-testid="checkout-pay"]')?.disabled===false);
-    await area.selectOption('New Territories');
-    await country.selectOption('US');
+    await area.click();
+    await page.getByRole('option',{name:'New Territories',exact:true}).click();
+    await chooseCountry('US');
     assert.equal(await postalCode.inputValue(),'');
     assert.equal(await page.getByTestId('checkout-pay').isDisabled(),true);
     paymentsEnabled=false;

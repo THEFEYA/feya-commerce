@@ -126,7 +126,8 @@ test('desktop catalog filters no longer sit inside framed outer or Body Area pan
   const source = readFileSync('components/ShopClient.tsx','utf8');
   assert.doesNotMatch(source,/rounded-xl border border-white\/\[0\.08\] bg-\[linear-gradient\(180deg,rgba\(255,255,255,\.025\),rgba\(255,255,255,\.008\)\)\]/);
   assert.doesNotMatch(source,/divide-y divide-white\/\[0\.07\] rounded-lg border border-white\/\[0\.08\]/);
-  assert.match(source,/grid-cols-\[minmax\(0,1fr\)_auto_minmax\(0,1fr\)\]/);
+  const price = readFileSync('components/CatalogPriceRange.module.css','utf8');
+  assert.match(price,/grid-template-columns: minmax\(0,1fr\) auto minmax\(0,1fr\)/);
   assert.match(source,/grid-cols-2 gap-x-3 gap-y-3/);
 });
 
