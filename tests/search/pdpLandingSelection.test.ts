@@ -10,7 +10,7 @@ import {colorChoiceLabel} from '../../lib/bonanzaColorChoices.ts';
 import {verifiedColorPriceRows} from '../../lib/bonanzaColorPriceExceptions.ts';
 import {priceCartLine,PDP_SIZES} from '../../lib/payments/catalogLinePricing.ts';
 import {isSourceConfirmedPairedSet} from '../../lib/payments/pairedSetSelection.ts';
-import {gbStandardCheckoutMinor,isGbPilotOffer} from '../../lib/gbPilotDelivery.ts';
+import {gbStandardCheckoutMinor} from '../../lib/gbDelivery.ts';
 
 const fixtures=JSON.parse(readFileSync('tests/fixtures/merchant-landing-products-20261106.json','utf8')).products as {etsy_tail:string;product:StorefrontProduct}[];
 const product=(tail:string)=>fixtures.find(f=>f.etsy_tail===tail)!.product;
@@ -122,19 +122,14 @@ test('UTM-only and no-query visits retain defaults; invalid, foreign and repeate
 
 test('GB quote includes one Standard delivery and preserves the price of the item in the bag', () => {
   const fullSet = '0693fead-19f6-401e-beaf-6d0d95462e7f';
-  for (const size of ['M', 'XL']) assert.equal(isGbPilotOffer('GB', fullSet, size), true);
-  assert.equal(isGbPilotOffer('GB', fullSet, 'Custom'), false);
-  assert.equal(isGbPilotOffer('GB', fullSet, 'S'), false);
-  assert.equal(isGbPilotOffer('GB', 'another-configuration', 'M'), false);
-  assert.equal(isGbPilotOffer(undefined, fullSet, 'M'), false);
-  assert.equal(isGbPilotOffer(['GB', 'US'], fullSet, 'M'), false);
   assert.equal(gbStandardCheckoutMinor(20318, 1), 22218);
   assert.equal(gbStandardCheckoutMinor(20318, 2), 42536);
 
   const unrelated = product('4348580005');
   const firstOption = sortedOptions(unrelated)[0];
   const query = {configuration:optionKey(firstOption, 0), color:unrelated.default_color_choice!, size:'M', ship_to:'GB'};
-  assert.equal(selected(unrelated, query).deliveryCountry, undefined);
+  assert.equal(selected(unrelated, query).deliveryCountry, 'GB');
+  assert.equal(resolvePdpLandingSelection(unrelated, {...query, ship_to:['GB','US']}).selection?.deliveryCountry, undefined);
   const knownOption = {...firstOption, configuration_id:fullSet};
   const single = {...unrelated, configurations:[knownOption]};
   const gb = selected(single, {...query, configuration:fullSet});

@@ -38,7 +38,7 @@ import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices
 import { ProductCard } from '@/components/ProductCard';
 import {StorefrontCarousel} from '@/components/StorefrontCarousel';
 import { SalePrice } from '@/components/SalePrice';
-import {gbStandardCheckoutMinor, isGbPilotOffer} from '@/lib/gbPilotDelivery';
+import {gbStandardCheckoutMinor} from '@/lib/gbDelivery';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
 import { compareStorefrontBundle } from '@/lib/storefrontBundleComparison';
@@ -199,7 +199,7 @@ export function ProductDetailClient({
   // PDP shows the approved merchandise price only. The €15 per-customized-
   // outfit add-on is selected/quoted exclusively in the nonpayable bag.
   const total=Math.round(sale*100)*qty/100;
-  const showGbDelivery = currency === 'EUR' && isGbPilotOffer(initialLandingSelection?.deliveryCountry, activeConfig?.configuration_id, size);
+  const showGbDelivery = currency === 'EUR' && initialLandingSelection?.deliveryCountry === 'GB' && !!activeConfig;
   const gbTotal = showGbDelivery ? gbStandardCheckoutMinor(Math.round(sale * 100), qty) / 100 : null;
   const slug = productSlug(p);
   const originalTitle = splitTitle(productTitle(p));

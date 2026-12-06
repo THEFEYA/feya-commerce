@@ -1,5 +1,4 @@
 import {acceptsDeliveryMethod, checkoutDeliveryCharges, type DeliveryMethod} from './payments/pricing.ts';
-import {isGbPilotOffer} from './gbPilotDelivery.ts';
 import {DELIVERY_COUNTRIES} from './commerceDeliveryWorkspace.ts';
 import {parsePairedSetSelection, type PairedSetSelection} from './payments/pairedSetSelection.ts';
 import {customMeasurementLineMinor} from './commerceCustomMeasurementsPreview.ts';
@@ -134,7 +133,7 @@ export function parseOwnerCartStorage(raw:unknown):{
       image:safeImage(v.image),config:v.config.trim(),size:v.size.trim(),
       color:v.color.trim(),qty:v.qty,price:unitMinor/100,currency:'EUR',
       configuration_id:v.configuration_id??null,
-      ...(v.gb_delivery_offer === true && isGbPilotOffer('GB', v.configuration_id, v.size)
+      ...(v.gb_delivery_offer === true && typeof v.configuration_id === 'string'
         ? {gb_delivery_offer:true as const} : {}),
       ...(short(v.color_code,40)?{color_code:v.color_code.trim()}:{}),
       ...(typeof v.custom_measurements_selected==='boolean'

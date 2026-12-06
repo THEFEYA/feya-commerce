@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {buildMarketFiles} from '../../scripts/merchant/build-market-files.mjs';
+
+function byId(tsv) {
+  const [first, ...lines] = tsv.trimEnd().split('\n');
+  const keys = first.split('\t');
+  const rows = new Map();
+  for (const line of lines) {
+    const cells = line.split('\t');
+    assert.equal(cells.length,keys.length);
+    const row=Object.fromEntries(keys.map((key,i)=>[key,cells[i]]));
+    assert.ok(!rows.has(row.id)); rows.set(row.id,row);
+  }
+  return rows;
+}
+
+test('both regional exports retain every approved offer with the same item price, variants and photograph',()=>{
+  const base=byId(readFileSync('docs/merchant/pilot-us-20261103/thefeya_us_free_listings_pilot_20261103.tsv','utf8'));
+  const exports=buildMarketFiles(), uk=byId(exports.uk), world=byId(exports.international);
+  assert.deepEqual([...uk.keys()], [...base.keys()]);
+  assert.deepEqual([...world.keys()], [...base.keys()]);
+  assert.equal(exports.pages,207);
+  const shipping=Object.keys(base.values().next().value).find(k=>k.startsWith('shipping(country:service:'));
+  const postal=Object.keys(base.values().next().value).find(k=>k.startsWith('shipping(country:postal_code:'));
+  for(const [id, original] of base) {
+    const gb=uk.get(id), other=world.get(id);
+    for(const key of Object.keys(original).filter(key=>![shipping,postal,'link'].includes(key))){
+      assert.equal(gb[key],original[key]);assert.equal(other[key],original[key]);
+    }
+    const originalUrl=new URL(original.link), link=new URL(gb.link), q=link.searchParams;
+    assert.equal(link.pathname,originalUrl.pathname);assert.equal(link.origin,'https://thefeya.com');
+    assert.equal(q.get('configuration'),gb.item_group_id);assert.equal(q.get('ship_to'),'GB');
+    assert.equal(q.get('size') || q.get('women_size')+'/'+q.get('men_size'),gb.size);
+    assert.deepEqual(gb[shipping].split(',').map(s=>s.split(':').slice(0,3)),[['GB','Standard','19.00 EUR'],['GB','Express','35.00 EUR']]);
+    assert.equal(other.link,original.link);
+    assert.ok(other[shipping].includes('HK:Standard:19.00 EUR')&&other[shipping].includes('SG:Express:35.00 EUR'));
+    assert.equal(other[postal].split(',').length,10);
+    assert.equal(other[shipping].includes('AU:Standard:39.00 EUR'),
+      ['Clothing Accessories > Suspenders','Costume Accessories > Headwear'].includes(other.product_type));
+  }
+});

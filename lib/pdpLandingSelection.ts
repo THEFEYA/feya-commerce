@@ -5,7 +5,6 @@ import {coupleColorSelection} from './bonanzaCoupleColorChoices.ts';
 import {verifiedColorPriceRows} from './bonanzaColorPriceExceptions.ts';
 import {isSourceConfirmedPairedSet, PAIRED_SET_SIZES} from './payments/pairedSetSelection.ts';
 
-import {isGbPilotOffer} from './gbPilotDelivery.ts';
 
 export type PdpLandingQuery = Record<string,string|string[]|undefined>;
 export type PdpLandingSelection = {
@@ -79,7 +78,7 @@ export function resolvePdpLandingSelection(product:StorefrontProduct,query:PdpLa
       ||option.configuration_color!==colorChoiceLabel(color)))return invalid();
     selection.colorCode=color;selection.size=values.size||null;
   }
-  if (isGbPilotOffer(query.ship_to, selection.configurationId, selection.size)) selection.deliveryCountry = 'GB';
+  if (query.ship_to === 'GB') selection.deliveryCountry = 'GB';
   return {status:'selected',selection};
 }
 
