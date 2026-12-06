@@ -7,6 +7,8 @@ import { CollectionButton, EditorialPiece, editorialPieceSizes } from './Editori
 import s from './homeEditorial.module.css';
 
 const heroSizes = '(max-width: 650px) 94vw, (max-width: 740px) 52vw, (min-width: 1760px) 680px, 40vw';
+const portraitSizes = '(max-width: 650px) 72vw, (max-width: 1050px) 34vw, 430px';
+const imageSizes = (key: HomeEditorialEvent['key']) => key === 'showgirl' ? heroSizes : portraitSizes;
 const occasionArt = {
   showgirl: { heading: 'Made for the spotlight', image: '/assets/home-editorial/events-showgirl.webp', position: '52% 2%', alt: 'Performer in a red and gold sculptural costume with white wings' },
   pole: { heading: 'Dressed for the spin', image: '/assets/home-editorial/events-pole.webp', position: '50% 5%', alt: 'Pole dancer wearing a sculpted silver top and skirt at a brass pole' },
@@ -24,7 +26,7 @@ export function OccasionSelector({ events }: { events: HomeEditorialEvent[] }) {
   function warmSelection(event: HomeEditorialEvent) {
     if (event.key === selected || warmed.current.has(event.key)) return;
     warmed.current.add(event.key);
-    const photos = [{src: occasionArt[event.key].image, sizes: heroSizes},
+    const photos = [{src: occasionArt[event.key].image, sizes: imageSizes(event.key)},
       ...event.pieces.map(piece => ({src: piece.image, sizes: editorialPieceSizes}))];
     for (const {src, sizes} of photos) {
       const {props} = getImageProps({src, sizes, alt: '', fill: true});
@@ -55,8 +57,10 @@ export function OccasionSelector({ events }: { events: HomeEditorialEvent[] }) {
         ))}
       </div>
       <div id="home-occasion-selection" className={s.occasionSelection}>
-        <div className={s.spotlight}>
-          <Image key={art.image} src={art.image} alt={art.alt} fill sizes={heroSizes} style={{objectFit: 'cover', objectPosition: art.position}} />
+        <div className={s.spotlight} data-occasion={active.key}>
+          <div className={s.spotlightArt}>
+            <Image key={art.image} src={art.image} alt={art.alt} fill sizes={imageSizes(active.key)} style={{objectFit: 'cover', objectPosition: art.position}} />
+          </div>
           <div className={s.spotlightCopy}>
             <h3 aria-live="polite">{art.heading}</h3>
             <CollectionButton href={active.href} label={`Explore the ${active.label} collection`}>Explore collection</CollectionButton>

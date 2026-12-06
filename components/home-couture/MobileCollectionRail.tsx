@@ -24,10 +24,11 @@ type Props = {
 export function MobileCollectionRail({items, initialIndex, reduced, playing, setPlaying, autoAdvanceMs, pauseAfterInteraction}: Props) {
   const count = items.length;
   const middle = Math.floor(LAPS / 2) * count;
+  const initialSlot = middle + initialIndex;
   const rail = useRef<HTMLDivElement>(null);
-  const slot = useRef(middle + initialIndex);
+  const slot = useRef(initialSlot);
   const step = useRef(0);
-  const [active, setActive] = useState(slot.current);
+  const [active, setActive] = useState(initialSlot);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [announce, setAnnounce] = useState('');
   const quietTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
