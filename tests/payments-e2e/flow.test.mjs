@@ -110,6 +110,8 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
   assert.ok(started.access_token);
   const providerId = lastOrderId(started.session.url);
   const order = paypal.order(providerId);
+  assert.equal(started.session.provider_order_id, providerId);
+  assert.equal(order.payload.payment_source.paypal.experience_context.landing_page, 'GUEST_CHECKOUT');
   assert.equal(order.payee, 'payments@seller-online.example');
   assert.equal(order.unit.invoice_id, started.order_number);
   assert.equal(order.unit.amount.value, (quote.amounts.total_minor / 100).toFixed(2));
@@ -123,6 +125,7 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
   assert.equal(again.order_number, started.order_number);
   assert.equal(again.replayed, true);
   assert.equal(lastOrderId(again.session.url), providerId);
+  assert.equal(again.session.provider_order_id, providerId);
 
   // Returning before approval does not mark anything paid.
   assert.equal((await checkout.completeProviderOrder(providerId)).status, 'not_approved');
@@ -138,6 +141,29 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
   assert.equal(await checkout.buyerReceipt('x'.repeat(32)), null);
   paidProviderOrder = providerId;
   paidOrderNumber = started.order_number;
+});
+
+test('Google Pay keeps the seller mapping, reuses the order and verifies approval and bank authentication before capture', async () => {
+  const body = validCheckoutBody({wallet: 'google_pay', idempotency_key: 'abcc3098-b1e3-46e6-860e-22584be49bcc'});
+  const result = await checkout.startCheckout(body, ctx());
+  assert.equal(result.session.kind, 'google_pay');
+  const id = result.session.provider_order_id;
+  const order = paypal.order(id);
+  assert.equal(order.payload.payment_source, undefined);
+  assert.equal(order.unit.invoice_id, result.order_number);
+  assert.ok(order.unit.custom_id.startsWith(result.order_number + ';opencart:'));
+  assert.equal(order.payee, 'payments@seller-online.example');
+  assert.equal((await checkout.startCheckout(body, ctx())).session.provider_order_id, id);
+  assert.equal((await checkout.completeProviderOrder(id)).status, 'not_approved');
+  paypal.approve(id);
+  await assert.rejects(checkout.completeProviderOrder(id), /provider_rejected/);
+  order.confirmedSource = {google_pay: {card: {authentication_result: {liability_shift: 'NO'}}}};
+  await assert.rejects(checkout.completeProviderOrder(id), /provider_rejected/);
+  assert.equal(order.capture, null);
+  order.confirmedSource.google_pay.card.authentication_result.liability_shift = 'POSSIBLE';
+  assert.equal((await checkout.completeProviderOrder(id)).status, 'paid');
+  assert.equal((await checkout.completeProviderOrder(id)).outcome, 'already_paid');
+  assert.equal((await checkout.buyerReceipt(result.access_token)).total_minor, result.total_minor);
 });
 
 test('6. webhooks: forged signature refused, valid event processed once, refund recorded', async () => {

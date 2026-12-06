@@ -19,6 +19,7 @@ export type OrderSnapshotLine = Omit<PricedLine, never>;
 export type OrderSnapshotV1 = {
   contract: 'feya_order_snapshot_v1';
   kind: 'customer' | 'test';
+  wallet?: 'google_pay';
   pricing_contract: string;
   currency: 'EUR';
   lines: OrderSnapshotLine[];
@@ -53,6 +54,7 @@ export function buildCustomerSnapshot(input: {
   return {
     contract: 'feya_order_snapshot_v1',
     kind: 'customer',
+    ...(request.wallet ? {wallet: request.wallet} : {}),
     pricing_contract: CHECKOUT_PRICING_V1.contract,
     currency: 'EUR',
     // The existing buyer-receipt RPC exposes only the top-level color/size

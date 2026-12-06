@@ -10,6 +10,7 @@ export type {CheckoutAddress} from './checkoutAddress.ts';
 export type CheckoutBuyer = {first_name: string; last_name: string; email: string; phone: string};
 export type CheckoutRequestV1 = {
   idempotency_key: string;
+  wallet?: 'google_pay';
   lines: CartLineInput[];
   method: DeliveryMethod;
   gift_card: boolean;
@@ -122,8 +123,9 @@ export function parseCheckoutQuoteRequest(raw: unknown): CheckoutQuoteRequestV1 
 export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
   if (!record(raw)) throw new CheckoutRequestError('checkout_request_invalid');
   const allowed = new Set(['idempotency_key', 'lines', 'method', 'gift_card', 'gift_message', 'gift_box',
-    'buyer', 'address', 'note', 'accepted_terms', 'marketing_opt_in']);
+    'buyer', 'address', 'note', 'accepted_terms', 'marketing_opt_in', 'wallet']);
   if (Object.keys(raw).some(k => !allowed.has(k))) throw new CheckoutRequestError('checkout_request_invalid');
+  if (raw.wallet !== undefined && raw.wallet !== 'google_pay') throw new CheckoutRequestError('checkout_field_invalid', 'wallet');
   if (typeof raw.idempotency_key !== 'string' || !UUID.test(raw.idempotency_key))
     throw new CheckoutRequestError('checkout_request_invalid', 'idempotency_key');
   if (raw.accepted_terms !== true) throw new CheckoutRequestError('checkout_terms_required', 'accepted_terms');
@@ -160,6 +162,7 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
   const giftCard = bool(raw.gift_card, 'gift_card');
   return {
     idempotency_key: raw.idempotency_key.toLowerCase(),
+    ...(raw.wallet === 'google_pay' ? {wallet: 'google_pay' as const} : {}),
     lines: parseLines(raw.lines),
     method: parseMethod(raw.method, country),
     gift_card: giftCard,
