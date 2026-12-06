@@ -34,7 +34,13 @@ export function SalePrice({regular, previous, sale, currency = 'EUR', variant = 
   return <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5" data-testid={testidPrefix+'-sale-wrapper'}>
     <span className={currentClass} data-testid={testidPrefix+'-sale'}><span className="sr-only">Current price </span>{formatPrice(amount,currency)}</span>
     {previous != null && previous !== regular
-      ? <>{reference(regular,'price-reference-low inline-flex')}{reference(previous,'price-reference-recent hidden')}</>
+      ? <>
+        {variant === 'pdp' && regular != null ? <span className="price-reference-low inline-flex flex-col gap-0.5 text-xs leading-tight text-[var(--bone-dim)]">
+          <span>Lowest price in 30 days before sale <span className="tabular-nums">{formatPrice(regular,currency)}</span></span>
+          <span>Last regular price <span className="tabular-nums">{formatPrice(previous,currency)}</span></span>
+        </span> : reference(regular,'price-reference-low inline-flex')}
+        {reference(previous,'price-reference-recent hidden')}
+      </>
       : reference(regular)}
   </span>;
 }

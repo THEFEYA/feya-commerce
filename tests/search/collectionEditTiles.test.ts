@@ -68,7 +68,7 @@ test('ShopClient keeps the filter sidebar and adds a compact filtered hero',()=>
   assert.match(shop,/<aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">/);
   assert.match(shop,/grid grid-cols-2 gap-x-2\.5/);
   assert.match(shop,/data-testid="shop-filtered-hero"/);
-  assert.match(shop,/Find your piece\./);
+  assert.match(shop,/>Find your piece<\/h1>/);
 });
 
 test('armor edits crop to the shoulders and arm guards',()=>{
