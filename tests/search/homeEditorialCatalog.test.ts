@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { DIRECTORY_SECTIONS, HOME_COSTUME_PIECES } from '../../config/collectionDirectoryEdits.ts';
 import { buildHomeEditorialCatalog, homeEditorialProductIds, HOME_EDITORIAL_LINKS } from '../../lib/homeEditorialCatalog.ts';
 import type { StorefrontProduct } from '../../lib/types.ts';
 
@@ -35,7 +36,7 @@ test('live homepage renders the approved collection arc, occasions, paired looks
   assert.match(page, /<CoutureTop\s*\/>[\s\S]*?<PublicHomeEditorial\s*\/>[\s\S]*?<CoutureTrust\s*\/>/);
   assert.match(page, /if \(review\.status === 'review'\)[\s\S]*?<ClosedReviewHome byId=\{byId\}/);
   const editorial = readFileSync('components/home-editorial/HomeEditorial.tsx','utf8');
-  assert.match(editorial, /<OccasionSelector[\s\S]*?<FeatureTiles\s*\/>[\s\S]*?Men’s Futuristic Armor/);
+  assert.match(editorial, /<OccasionSelector[\s\S]*?<FeatureTiles\s*\/>[\s\S]*?Men’s Futuristic Armor[\s\S]*?<HomeCostumePieces/);
   assert.match(editorial, /couples-playa-05\.webp/);
   const occasions = readFileSync('components/home-editorial/OccasionSelector.tsx','utf8');
   assert.match(occasions, /events-wings\.webp/);
@@ -44,4 +45,19 @@ test('live homepage renders the approved collection arc, occasions, paired looks
     const file = readFileSync(`public/assets/home-editorial/${path}.webp`);
     assert.equal(file.toString('ascii', 8, 12), 'WEBP');
   }
+});
+
+test('the five home costume edits reuse the directory selections and the cached home catalog', () => {
+  const directory = DIRECTORY_SECTIONS.find(section => section.id === 'pieces')!;
+  const edits = HOME_COSTUME_PIECES.collections;
+  assert.equal(HOME_COSTUME_PIECES.feature, 'shoulder-armor');
+  assert.deepEqual(edits.map(edit => edit.slug), ['shoulder-armor', 'festival-skirts', 'rave-tops', 'bodysuits', 'mens-chest-harnesses']);
+  const products = homeEditorialProductIds().map(id => sample(id));
+  const {productIndex} = buildHomeEditorialCatalog(products);
+  for (const edit of edits) {
+    assert.equal(edit, directory.collections.find(collection => collection.slug === edit.slug));
+    assert.ok(edit.productIds.every(id => productIndex.has(id)));
+  }
+  const id = edits[0].productIds[0];
+  assert.equal(buildHomeEditorialCatalog([sample(id, {primary_image_url: null})]).productIndex.has(id), false);
 });

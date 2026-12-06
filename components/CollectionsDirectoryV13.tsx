@@ -7,7 +7,7 @@ import {ArrowDownRight, ArrowRight, ArrowUpRight, ChevronDown} from 'lucide-reac
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {SalePrice} from '@/components/SalePrice';
-import {DIRECTORY_SECTIONS, type DirectoryCollection} from '@/config/collectionDirectoryEdits';
+import {DIRECTORY_SECTIONS, HOME_COSTUME_PIECES, type DirectoryCollection} from '@/config/collectionDirectoryEdits';
 import {readDiscoveryHubCatalog} from '@/lib/discoveryHubServer';
 import {mainCompareAtPrice, mainRegularPrice, productSlug, productTitle} from '@/lib/storefront';
 import type {StorefrontProduct} from '@/lib/types';
@@ -47,8 +47,10 @@ const readProductIndex = cache(async () => {
   return new Map(catalog.filter(p => p.primary_image_url).map(p => [p.canonical_product_id, p]));
 });
 
-async function ProductExamples({collection, wide}: {collection: DirectoryCollection; wide: boolean}) {
-  const productIndex = await readProductIndex();
+type ProductIndex = ReadonlyMap<string, StorefrontProduct>;
+
+async function ProductExamples({collection, wide, homeProducts}: {collection: DirectoryCollection; wide: boolean; homeProducts?: ProductIndex}) {
+  const productIndex = homeProducts ?? await readProductIndex();
   const products = collection.productIds.flatMap(id => productIndex.get(id) || []).slice(0, wide ? 4 : 2);
   if (!products.length) return null;
   return <div className={styles.samples} style={{'--sample-count':products.length} as CSSProperties}
@@ -57,10 +59,11 @@ async function ProductExamples({collection, wide}: {collection: DirectoryCollect
   </div>;
 }
 
-function CollectionPanel({collection, wide, first}: {
+function CollectionPanel({collection, wide, first, homeProducts}: {
   collection: DirectoryCollection;
   wide: boolean;
   first: boolean;
+  homeProducts?: ProductIndex;
 }) {
   const {slug, label, href, hero, alt, position, description, looks} = collection;
 
@@ -84,20 +87,34 @@ function CollectionPanel({collection, wide, first}: {
       </div>
     </div>
     <Suspense fallback={<div className={styles.samples} aria-hidden="true"/>}>
-      <ProductExamples collection={collection} wide={wide}/>
+      <ProductExamples collection={collection} wide={wide} homeProducts={homeProducts}/>
     </Suspense>
   </article>;
 }
 
-function DirectoryGroups() {
-  return DIRECTORY_SECTIONS.map((section, index) => <section key={section.id} id={section.id} className={styles.section} aria-labelledby={`section-${section.id}`}>
+function DirectoryGroup({section, first = false, homeProducts}: {
+  section: typeof DIRECTORY_SECTIONS[number];
+  first?: boolean;
+  homeProducts?: ProductIndex;
+}) {
+  const id = homeProducts ? 'costume-pieces' : section.id;
+  return <section id={id} aria-labelledby={`section-${id}`}
+    className={homeProducts ? `${styles.directory} ${styles.section} ${styles.homePieces}` : styles.section}>
     <div className="container-feya">
-      <h2 id={`section-${section.id}`} className={styles.sectionTitle}>{section.label}</h2>
+      <h2 id={`section-${id}`} className={styles.sectionTitle}>{section.label}</h2>
       <div className={styles.grid}>{section.collections.map((collection, i) =>
-        <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={index === 0 && i === 0}/>
+        <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={first && i === 0} homeProducts={homeProducts}/>
       )}</div>
     </div>
-  </section>);
+  </section>;
+}
+
+function DirectoryGroups() {
+  return DIRECTORY_SECTIONS.map((section, i) => <DirectoryGroup key={section.id} section={section} first={i === 0}/>);
+}
+
+export function HomeCostumePieces({productIndex}: {productIndex: ProductIndex}) {
+  return <DirectoryGroup section={HOME_COSTUME_PIECES} homeProducts={productIndex}/>;
 }
 
 const ribbonPortraits = [

@@ -79,6 +79,14 @@
 .section[id="stage"] { --wash: rgba(102,80,87,.16); --panel: #181517; }
 .section[id="fantasy"] { --wash: rgba(85,85,110,.16); --panel: #161519; }
 .section[id="pieces"] { --wash: rgba(99,80,54,.15); }
+.section.homePieces { padding-top: 0; background: transparent; font-family: Manrope, system-ui, sans-serif; }
+.homePieces .wide {
+  background:
+    radial-gradient(ellipse at 29% 42%, rgba(143,102,70,.39), transparent 44%),
+    radial-gradient(ellipse at 63% 14%, rgba(134,127,129,.21), transparent 50%),
+    linear-gradient(112deg, #281e18, #211c1c 53%, #141215);
+}
+.homePieces .wide .sample { box-shadow: 0 .4rem .8rem -.45rem rgba(0,0,0,.8); }
 .sectionTitle, .questions h2 { font: 500 clamp(1.9rem, 2.9vw, 2.95rem)/1.09 var(--serif); color: #f2dfbe; letter-spacing: -.025em; }
 .sectionTitle { margin: 0 0 .7rem; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
@@ -134,7 +142,7 @@
 .question[open] .indicator::after { display: none; }
 .question p { max-width: 65ch; margin: .1rem 1.5rem .85rem 0; font-size: .92rem; line-height: 1.5; color: var(--muted); }
 .question p a { color: var(--paper); text-decoration: underline; text-decoration-color: #9c835c; text-underline-offset: .17em; }
-.content :is(a, summary):focus-visible { outline: 2px solid #f1cc86; outline-offset: -2px; }
+:is(.content, .homePieces) :is(a, summary):focus-visible { outline: 2px solid #f1cc86; outline-offset: -2px; }
 @media (max-width: 1023px) {
   .directory { --header-space: 2.3125rem; }
 }
@@ -189,6 +197,6 @@
   .questions h2 { margin-bottom: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .content *, .content *::after, .index a, .index a::before, .index a svg { transition: none; }
+  :is(.content, .homePieces) *, :is(.content, .homePieces) *::after, .index a, .index a::before, .index a svg { transition: none; }
   .index a:is(:hover, :active), .index a:hover svg { transform: none; }
 }
