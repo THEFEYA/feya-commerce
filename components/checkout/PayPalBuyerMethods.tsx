@@ -23,9 +23,11 @@ export function PayPalBuyerMethods({total, country, enabled, createOrder, create
       const later = methods.isEligible('paylater') ? methods.getDetails('paylater') : null;
       let google: Options['google'] = null;
       if (methods.isEligible('googlepay')) {
-        const session = sdk.createGooglePayOneTimePaymentSession();
-        const config = session.formatConfigForPaymentRequest(methods.getDetails('googlepay').config);
-        if (config?.merchantInfo?.merchantId) google = {session, config};
+        try {
+          const session = sdk.createGooglePayOneTimePaymentSession();
+          const config = session.formatConfigForPaymentRequest(methods.getDetails('googlepay').config);
+          if (config?.merchantInfo?.merchantId) google = {session, config};
+        } catch { /* The other eligible methods can still be used. */ }
       }
       if (active) setOptions({sdk, clientId, total, country, google,
         card: methods.isEligible('card') && !!customElements.get('paypal-basic-card-button'),

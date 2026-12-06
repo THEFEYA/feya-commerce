@@ -92,6 +92,7 @@ export function CartOwnerLiveReviewClient(){
   // Live checkout: availability and totals are decided by the server, never by this page.
   const [availability,setAvailability]=useState<'loading'|'active'|'inactive'|'unavailable'>('loading');
   const [statusAttempt,setStatusAttempt]=useState(0);
+  const [paypalOrdersActive,setPayPalOrdersActive]=useState(false);
   const checkoutActive=availability==='active';
   const checkoutInactive=availability==='inactive';
   const [quoteLoading,setQuoteLoading]=useState(false);
@@ -108,6 +109,7 @@ export function CartOwnerLiveReviewClient(){
     const timeout=window.setTimeout(()=>{if(alive)setAvailability('unavailable');},10000);
     checkoutApi.status().then(state=>{
       if(!alive)return;
+      setPayPalOrdersActive(state.ok && state.checkout_active && state.engine==='paypal_checkout');
       if(state.ok===false||state.storage_ready===false||typeof state.checkout_active!=='boolean')setAvailability('unavailable');
       else setAvailability(state.checkout_active?'active':'inactive');
     }).catch(()=>{if(alive)setAvailability('unavailable');})
@@ -726,7 +728,7 @@ export function CartOwnerLiveReviewClient(){
               className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg text-[14px] font-medium ${canPay?'bg-[#d4b26a] text-[#151318] hover:bg-[#e4c87d]':'cursor-not-allowed border border-[rgba(216,214,211,.26)] bg-[rgba(216,214,211,.11)] text-[var(--bone-dim)]'}`}>
               <LockKeyhole size={16}/> {paying?'Opening PayPal…':'Pay securely with PayPal'}
             </button>
-            {serverAmounts && <PayPalBuyerMethods total={serverAmounts.total_minor} country={form.country}
+            {paypalOrdersActive && serverAmounts && <PayPalBuyerMethods total={serverAmounts.total_minor} country={form.country}
               enabled={canPay} createOrder={createSdkOrder}
               createGoogleOrder={async()=>{const session=await pay('google_pay');
                 if(session?.kind!=='google_pay')return;

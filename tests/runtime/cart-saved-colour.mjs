@@ -42,8 +42,10 @@ export async function verifySavedCartColour({browser, env, out}) {
           await initialStatus;
           return route.fulfill({json:{ok:true,checkout_active:false,storage_ready:false}});
         }
-        return route.fulfill({json:{ok:true,checkout_active:paymentsEnabled,storage_ready:true}});
+        return route.fulfill({json:{ok:true,checkout_active:paymentsEnabled,engine:paymentsEnabled?'paypal_checkout':null,storage_ready:true}});
       }
+      if(url.pathname==='/api/checkout/paypal-browser' && route.request().method()==='GET')
+        return route.fulfill({json:{client_id:null}});
       if(url.pathname==='/api/checkout/quote'){
         const [line]=route.request().postDataJSON().lines;
         const valid=choices.some(c=>c.code===line.color_code&&c.label===line.color);
