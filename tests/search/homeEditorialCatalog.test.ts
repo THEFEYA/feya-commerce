@@ -39,7 +39,7 @@ test('homepage selects distinct, priced listings from the current corpus for fou
 
 test('live homepage renders the approved collection arc, occasions, paired looks and four-card armor band in order', () => {
   const page = readFileSync('app/page.tsx','utf8');
-  assert.match(page, /<CoutureTop\s*\/>[\s\S]*?<PublicHomeEditorial products=\{homeProducts\}\s*\/>[\s\S]*?<CoutureTrust\s*\/>[\s\S]*?<PublicHomeCatalogRail products=\{homeProducts\}\s*\/>/);
+  assert.match(page, /<CoutureTop\s*\/>[\s\S]*?<PublicHomeEditorial products=\{homeProducts\}\s*\/>[\s\S]*?<PublicHomeCatalogRail products=\{homeProducts\}\s*\/>/);
   assert.match(page, /if \(review\.status === 'review'\)[\s\S]*?<ClosedReviewHome byId=\{byId\}/);
   const editorial = readFileSync('components/home-editorial/HomeEditorial.tsx','utf8');
   assert.match(editorial, /<OccasionSelector[\s\S]*?<FeatureTiles\s*\/>[\s\S]*?Men’s Futuristic Armor[\s\S]*?<HomeCostumePieces/);

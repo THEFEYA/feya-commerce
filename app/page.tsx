@@ -19,7 +19,7 @@ import { releaseRobotsForPath } from '@/lib/searchReleaseIndexationServer';
 import type { StorefrontProduct } from '@/lib/types';
 import { productTitle } from '@/lib/storefront';
 import { readCachedHomePresentationProducts } from '@/lib/homePresentationServer';
-import { CoutureTop, CoutureTrust, coutureShellClass, coutureContentClass } from '@/components/home-couture/CoutureHome';
+import { CoutureTop, coutureShellClass, coutureContentClass } from '@/components/home-couture/CoutureHome';
 import { HomeEditorial } from '@/components/home-editorial/HomeEditorial';
 import { HomeCatalogRail } from '@/components/home-editorial/HomeCatalogRail';
 import { buildHomeEditorialCatalog } from '@/lib/homeEditorialCatalog';
@@ -103,7 +103,6 @@ async function HomeBody() {
       <div className={coutureContentClass}>
         <CoutureTop />
         <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}><PublicHomeEditorial products={homeProducts} /></Suspense>
-        <CoutureTrust />
         <Suspense fallback={null}><PublicHomeCatalogRail products={homeProducts}/></Suspense>
       </div>
     </HomeShell>

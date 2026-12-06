@@ -1,0 +1,42 @@
+/* Home-only section headings: the approved Costume Pieces typography and rule.
+   Keep collection-directory pages, hero display type and product captions intact. */
+.heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.8vw, 32px);
+  margin: 0 0 .7rem;
+  min-width: 0;
+  font: 500 clamp(1.9rem, 2.9vw, 2.95rem)/1.09 'Cormorant Garamond', Georgia, serif;
+  color: #f2dfbe;
+  letter-spacing: -.025em;
+}
+.heading::after {
+  content: '';
+  flex: 1;
+  min-width: 10px;
+  height: 1px;
+  background: linear-gradient(90deg, #ae8a55a6, #a9885d18);
+}
+.rail:global(.container-feya) {
+  padding-block: 0 clamp(20px, 2vw, 30px);
+}
+.railHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px clamp(10px, 1.6vw, 24px);
+  margin-bottom: .7rem;
+}
+.railHeader .heading {
+  flex: 1 1 240px;
+  margin-bottom: 0;
+}
+.railHeader > a {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+@media (max-width: 650px) {
+  .heading { font-size: clamp(1.8rem, 7.3vw, 2.2rem); margin-bottom: .65rem; }
+  .rail:global(.container-feya) { padding-inline: 14px; padding-bottom: 20px; }
+  .railHeader { margin-bottom: .65rem; }
+}
