@@ -15,10 +15,11 @@ function step(track: HTMLDivElement, direction: number, smooth: boolean) {
   track.scrollTo({left, behavior: smooth && !atEdge ? 'smooth' : 'instant'});
 }
 
-export function StorefrontCarousel({children, label, variant, count, interval = 3000}: {
-  children: ReactNode; label: string; variant: 'pieces' | 'categories'; count: number; interval?: number;
+export function StorefrontCarousel({children, label, variant, count, interval = 3000, pauseOnInteraction = false}: {
+  children: ReactNode; label: string; variant: 'pieces' | 'categories'; count: number; interval?: number; pauseOnInteraction?: boolean;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const manuallyPaused = useRef(false);
   const [overflow, setOverflow] = useState(false);
   const [photosReady, setPhotosReady] = useState(false);
   useEffect(() => {
@@ -43,17 +44,22 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
     let timer: number | undefined;
     let visible = false;
     let touching = false;
+    let pointerOver = false;
     const schedule = () => {
       window.clearInterval(timer);
-      if (visible && !document.hidden && !motion.matches && !touching && !container.querySelector(':focus-visible') && node.scrollWidth > node.clientWidth + 2) {
+      if (visible && !document.hidden && !motion.matches && !touching && !pointerOver && !(pauseOnInteraction && manuallyPaused.current) && !container.querySelector(':focus-visible') && node.scrollWidth > node.clientWidth + 2) {
         timer = window.setInterval(() => step(node, 1, true), interval);
       }
     };
     const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; schedule(); }, {threshold: 0.15});
-    const touchStart = () => { touching = true; schedule(); };
+    const touchStart = () => { touching = true; if (pauseOnInteraction) manuallyPaused.current = true; schedule(); };
+    const pointerEnter = (event: PointerEvent) => { if (pauseOnInteraction && event.pointerType === 'mouse') { pointerOver = true; schedule(); } };
+    const pointerLeave = () => { pointerOver = false; schedule(); };
     const touchEnd = () => { touching = false; schedule(); };
     const focusOut = (event: FocusEvent) => { if (!container.contains(event.relatedTarget as Node | null)) queueMicrotask(schedule); };
     seen.observe(node);
+    container.addEventListener('pointerenter', pointerEnter);
+    container.addEventListener('pointerleave', pointerLeave);
     container.addEventListener('focusin', schedule);
     container.addEventListener('focusout', focusOut);
     container.addEventListener('click', schedule);
@@ -66,13 +72,16 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
     return () => {
       window.clearInterval(timer);
       resize.disconnect(); seen.disconnect();
+      container.removeEventListener('pointerenter', pointerEnter);
+      container.removeEventListener('pointerleave', pointerLeave);
       container.removeEventListener('focusin', schedule); container.removeEventListener('focusout', focusOut);
       container.removeEventListener('click', schedule);
       node.removeEventListener('touchstart', touchStart); node.removeEventListener('touchend', touchEnd); node.removeEventListener('touchcancel', touchEnd);
       document.removeEventListener('visibilitychange', schedule); motion.removeEventListener('change', schedule);
     };
-  }, [count, interval, overflow]);
+  }, [count, interval, overflow, pauseOnInteraction]);
   const move = (direction: number) => {
+    if (pauseOnInteraction) manuallyPaused.current = true;
     if (track.current) step(track.current, direction, !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
   return <div className={styles.carousel} role="region" aria-label={label} aria-roledescription="carousel">

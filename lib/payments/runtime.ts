@@ -10,6 +10,12 @@ export const PAYPAL_IPN_PATH = '/api/commerce/paypal/ipn';
 export const PAYPAL_WEBHOOK_URL = PAYMENTS_SITE_ORIGIN + PAYPAL_WEBHOOK_PATH;
 export const PAYPAL_IPN_URL = PAYMENTS_SITE_ORIGIN + PAYPAL_IPN_PATH;
 
+/** Set only after the account holder registers the production domain with PayPal.
+ * Rotating the installed app invalidates the old registration receipt. */
+export function applePayRegistered(configVersion: number) {
+  return process.env.FEYA_PAYPAL_APPLE_DOMAIN_REGISTRATION === 'thefeya.com@' + configVersion;
+}
+
 /** Optional: TheFEYA's own PayPal REST app ("pay another account" mode). */
 export function platformCredentials(env: Record<string, string | undefined> = process.env) {
   const clientId = env.FEYA_PAYPAL_PLATFORM_CLIENT_ID?.trim();

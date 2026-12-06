@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import {Suspense} from 'react';
 import {connection} from 'next/server';
-import {headers} from 'next/headers';
 import { getSiteUrl } from '@/lib/siteConfig';
 import { MeasurementRuntime } from '@/components/MeasurementRuntime';
 import {CatalogScrollControl} from '@/components/CatalogScrollControl';
@@ -24,10 +23,7 @@ async function SearchReleaseRuntimeMarker(){
   // gives release-aware generateMetadata() a request-time boundary while Cache
   // Components can continue prerendering the visible storefront shell.
   await connection();
-  const country = (await headers()).get('x-vercel-ip-country');
-  // Previous displayed prices are available separately from the campaign's regular price.
-  if (!country || !/^[A-Z]{2}$/.test(country) || /^(AT|BE|BG|HR|CY|CZ|DK|EE|FI|FR|DE|GR|HU|IS|IE|IT|LV|LI|LT|LU|MT|NL|NO|PL|PT|RO|SK|SI|ES|SE)$/.test(country)) return null;
-  return <style>{'.storefront-price-history{display:none!important}'}</style>;
+  return null;
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

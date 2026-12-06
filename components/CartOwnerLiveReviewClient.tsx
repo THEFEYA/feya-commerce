@@ -27,6 +27,9 @@ import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient'
 import {checkoutUsesPostalCode} from '@/lib/payments/checkoutAddress';
 import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
 import {StorefrontSelect} from './StorefrontSelect';
+import {PayPalBuyerMethods} from './checkout/PayPalBuyerMethods';
+import type {HostedOrder} from '@/lib/payments/paypalWebSdk';
+import type {CheckoutWallet} from '@/lib/payments/checkoutRequest';
 import styles from './PurchaseBag.module.css';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '@/lib/payments/checkoutPolicyEvidence';
 import {buildBeginCheckoutMeasurement,cartQuoteEvent,type CartFunnelEvent} from '@/lib/measurementContract';
@@ -90,11 +93,13 @@ export function CartOwnerLiveReviewClient(){
   // Live checkout: availability and totals are decided by the server, never by this page.
   const [availability,setAvailability]=useState<'loading'|'active'|'inactive'|'unavailable'>('loading');
   const [statusAttempt,setStatusAttempt]=useState(0);
+  const [paypalOrdersActive,setPayPalOrdersActive]=useState(false);
   const checkoutActive=availability==='active';
   const checkoutInactive=availability==='inactive';
   const [quoteLoading,setQuoteLoading]=useState(false);
   const [paying,setPaying]=useState(false);
   const [payError,setPayError]=useState('');
+  const [alternateOrder,setAlternateOrder]=useState<HostedOrder | null>(null);
   const quoteSeq=useRef(0);
   const [quoteRefresh,setQuoteRefresh]=useState(0);
   const beginCheckoutTracked=useRef(false);
@@ -105,6 +110,7 @@ export function CartOwnerLiveReviewClient(){
     const timeout=window.setTimeout(()=>{if(alive)setAvailability('unavailable');},10000);
     checkoutApi.status().then(state=>{
       if(!alive)return;
+      setPayPalOrdersActive(state.ok && state.checkout_active && state.engine==='paypal_checkout');
       if(state.ok===false||state.storage_ready===false||typeof state.checkout_active!=='boolean')setAvailability('unavailable');
       else setAvailability(state.checkout_active?'active':'inactive');
     }).catch(()=>{if(alive)setAvailability('unavailable');})
@@ -193,6 +199,7 @@ export function CartOwnerLiveReviewClient(){
   const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? totals.merchandise_subtotal_minor));
   const editingFit = items.some(item => editingFits.includes(item.id));
   const canPay=checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading&&!editingFit;
+  useEffect(()=>{setAlternateOrder(null);},[quoteRequest,form,acceptedTerms,marketingConsent,giftMessage]);
 
   useEffect(()=>{
     function reportVisibleStages(){
@@ -208,9 +215,9 @@ export function CartOwnerLiveReviewClient(){
     return ()=>window.removeEventListener('feya:measurement-ready',reportVisibleStages);
   },[checkoutActive,hydrated,linesOrderable,quoteLoading,quote,canPay]);
 
-  async function pay(){
+  async function pay(wallet?:CheckoutWallet){
     if(!canPay)return;
-    setPaying(true);setPayError('');
+    setPaying(true);setPayError('');setAlternateOrder(null);
     // GA4 begin_checkout: once per bag visit, server-confirmed EUR merchandise
     // value. Consent/production gates live in trackMeasurementEvent; analytics
     // must never block or delay the PayPal hand-off.
@@ -224,6 +231,7 @@ export function CartOwnerLiveReviewClient(){
     }
     const request={
       idempotency_key:newIdempotencyKey(),
+      ...(wallet?{wallet}:{}),
       lines:checkoutLines.map(line=>({...line,client_unit_minor:quotedLines.get(line.id)?.unit_minor??line.client_unit_minor})),method,
       gift_card:extras.includes('card'),gift_message:extras.includes('card')?giftMessage:'',
       gift_box:extras.includes('box'),
@@ -250,15 +258,36 @@ export function CartOwnerLiveReviewClient(){
         setPaying(false);return;
       }
       rememberPendingCheckout({order_number:result.order_number,access_token:result.access_token??null});
-      if(result.session.kind==='redirect')redirectToProvider(result.session.url);
-      else submitProviderForm(result.session.form);
-      // The navigation call returned, not confirmation that PayPal loaded or took payment.
-      trackCartStageOnce('cart_provider_handoff',reportedCartStages.current);
+      return result.session;
     }catch{
       trackCartStageOnce('cart_start_failed',reportedCartStages.current);
       setPayError('We could not reach PayPal. Your card has not been charged. Please try again.');
       setPaying(false);
     }
+  }
+
+  async function payHosted(){
+    if(!canPay)return;
+    if(alternateOrder){redirectToProvider(alternateOrder.url);return;}
+    const session=await pay();
+    if(!session)return;
+    try {
+      if(session.kind==='redirect')redirectToProvider(session.url);
+      else if(session.kind==='form')submitProviderForm(session.form);
+      trackCartStageOnce('cart_provider_handoff',reportedCartStages.current);
+    } catch {
+      setPayError('The payment page could not open. Please try again.');
+      setPaying(false);
+    }
+  }
+
+  async function createSdkOrder(){
+    const session=await pay();
+    if(!session)return;
+    if(session.kind==='form'){submitProviderForm(session.form);return;}
+    if(session.kind!=='redirect')return;
+    trackCartStageOnce('cart_provider_handoff',reportedCartStages.current);
+    return session;
   }
 
   const change=(name:keyof ContactForm,value:string)=>{
@@ -597,7 +626,7 @@ export function CartOwnerLiveReviewClient(){
             </div>
               {checkoutActive?<p className="text-[11px] leading-5 text-[var(--bone-dim)]">
                 Your contact and delivery details are sent securely only to make and deliver this order.
-                Card details are entered on PayPal&apos;s page, never on thefeya.com. See the
+                Your payment provider handles card details. See the
                 {' '}<Link className="underline underline-offset-4" href="/privacy">privacy notice</Link>.
               </p>:checkoutInactive?<p className="text-[11px] leading-5 text-[var(--bone-dim)]">
                 Necessary contact details are not stored or sent by this prepayment form. See the
@@ -695,18 +724,29 @@ export function CartOwnerLiveReviewClient(){
                   :'Select your destination country to confirm delivery charges.'}
               </p>
             </div>
-            <button type="button" onClick={pay} disabled={!canPay} aria-disabled={!canPay}
+            <button type="button" onClick={payHosted} disabled={!canPay} aria-disabled={!canPay}
               data-testid="checkout-pay"
               className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg text-[14px] font-medium ${canPay?'bg-[#d4b26a] text-[#151318] hover:bg-[#e4c87d]':'cursor-not-allowed border border-[rgba(216,214,211,.26)] bg-[rgba(216,214,211,.11)] text-[var(--bone-dim)]'}`}>
               <LockKeyhole size={16}/> {paying?'Opening PayPal…':'Pay securely with PayPal'}
             </button>
+            {paypalOrdersActive && serverAmounts && <PayPalBuyerMethods total={serverAmounts.total_minor} country={form.country}
+              enabled={canPay} createOrder={createSdkOrder}
+              createWalletOrder={async wallet=>{const session=await pay(wallet);
+                if(session?.kind!==wallet)return;
+                trackCartStageOnce('cart_provider_handoff',reportedCartStages.current);
+                return session.provider_order_id;}}
+              reset={message=>{setPaying(false);if(message)setPayError(message);}}
+              approved={id=>window.location.assign('/checkout/return?token='+encodeURIComponent(id))}
+              cancelled={id=>{if(id)void checkoutApi.cancel(id).catch(()=>undefined);setPaying(false);}}
+              failed={order=>{setPaying(false);setAlternateOrder(order??null);
+                setPayError(current=>current||'This payment option could not open. You can continue with PayPal.');}}/>}
             {editingFit && <p className="mt-3 text-[12px] text-[var(--bone-dim)]">Update or cancel your size change to continue.</p>}
             {payError&&<p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[12px] leading-5 text-amber-100" role="alert">{payError}</p>}
             {!fulfilled&&items.length>0&&<p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Complete your contact and delivery details to continue.</p>}
             {fulfilled&&!acceptedTerms&&<p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Please confirm the terms, returns and shipping policy.</p>}
             <p className="mt-3 flex gap-2 text-[11px] leading-5 text-[var(--bone-dim)]">
               <ShieldCheck size={15} className="mt-0.5 shrink-0 text-[#d4b26a]" aria-hidden="true"/>
-              <span>You’ll continue to PayPal. If guest checkout is available, you can pay by card without a PayPal account.
+              <span>PayPal processes your payment. Where available, you can pay by card without a PayPal account.
                 Legal seller: Seller-Online LLC. Payments are securely processed by Seller-Online LLC, our authorized payment recipient and logistics partner.</span>
             </p>
           </>:checkoutInactive?<>

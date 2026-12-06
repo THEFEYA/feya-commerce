@@ -94,6 +94,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
   const disclosureRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+  const mobileOpenedWithKeyboard = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -147,14 +148,19 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
     if (!dialog) return;
     const focusable = () => [...dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled])')]
       .filter((element) => element.offsetParent !== null);
-    const frame = window.requestAnimationFrame(() => focusable()[0]?.focus());
+    // Touch/pointer opening must not paint an unsolicited browser focus ring on Shop.
+    // Keyboard opening still lands on the first actionable link.
+    const frame = window.requestAnimationFrame(() => {
+      if (mobileOpenedWithKeyboard.current) focusable()[0]?.focus({preventScroll:true});
+      else dialog.focus({preventScroll:true});
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
       const items = focusable();
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -363,7 +369,10 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             aria-label={mobileOpen ? 'Close menu' : 'Menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-navigation"
-            onClick={() => setMobileOpen((value) => !value)}
+            onClick={(event) => {
+              if (!mobileOpen) mobileOpenedWithKeyboard.current = event.detail === 0;
+              setMobileOpen((value) => !value);
+            }}
             className="lg:hidden w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-[rgba(216,214,211,0.18)] text-white"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
@@ -536,11 +545,12 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
       <div
         id="mobile-site-navigation"
         ref={mobileDialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
         aria-hidden={!mobileOpen}
-        className={`${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
+        className={`${branches.mobileDialog} ${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
       >
         <div className="container-feya pt-1 pb-[max(.75rem,env(safe-area-inset-bottom))]">
           {primaryNavigation.map((item) => {

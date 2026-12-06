@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode, TouchEvent, MouseEvent } from 'react';
-import {storefrontPriorMinor} from '@/lib/storefrontSaleMath';
 import {selectedOptionPrice,selectedCompareAtPrice,selectedPreviousPrice,selectedPriceConfidence} from '@/lib/storefrontSizePrice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -176,7 +175,6 @@ export function ProductDetailClient({
   const regular = compareAt ?? display;
   const sale = display;
   const campaignBase = selectedPreviousPrice(activeConfig,priceSize);
-  const earlier = campaignBase == null ? null : storefrontPriorMinor(Math.round(campaignBase * 100), activeConfig?.configuration_id || activeConfig?.configuration_price_id, priceSize) / 100;
   const currency = activeConfig?.currency || p.currency || 'EUR';
   const colors = colorOptions(p);
   const reviewedColors = productColorChoices(p);
@@ -465,7 +463,6 @@ export function ProductDetailClient({
           {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
           {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
-        {earlier != null && campaignBase != null && earlier < campaignBase && <p className="storefront-price-history mt-1 text-[12px] text-[var(--bone-dim)]">Lowest price displayed in the 30 days before this promotion: {formatPrice(earlier,currency)}.</p>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
           <button

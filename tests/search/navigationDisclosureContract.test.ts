@@ -71,3 +71,14 @@ test('keyboard focus cancels pending pointer intent so focus never races hover s
   assert.match(header,/onFocusCapture=\{\(\) => \{[\s\S]{0,180}cancelScheduledOpen\(\)/);
   assert.match(header,/onFocusCapture=\{\(\) => \{[\s\S]{0,180}cancelScheduledClose\(\)/);
 });
+
+test('mobile touch opening focuses the dialog, not the Shop link; keyboard opening preserves focus indication',()=>{
+  const header=readFileSync('components/Header.tsx','utf8');
+  assert.match(header,/mobileOpenedWithKeyboard.current = event.detail === 0/);
+  assert.match(header,/if \(mobileOpenedWithKeyboard.current\) focusable\(\)\[0\]\?\.focus/);
+  assert.match(header,/else dialog.focus\(\{preventScroll:true\}\)/);
+  assert.match(header,/ref=\{mobileDialogRef\}\s+tabIndex=\{-1\}/);
+  const css=readFileSync('components/NavigationBranch.module.css','utf8');
+  assert.match(css,/\.mobileDialog:focus \{ outline:none/);
+  assert.match(css,/\.mobileDialog :is\(a,button\):focus-visible \{ outline:2px solid #e8ca87/);
+});

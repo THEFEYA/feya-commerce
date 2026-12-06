@@ -48,6 +48,7 @@ test('PayPal order: exact breakdown, items, payee = Seller Online, buyer address
   assert.equal(unit.shipping.address.country_code, 'US');
   assert.equal(unit.shipping.address.postal_code, '73301');
   const ctx = (body.payment_source.paypal as any).experience_context;
+  assert.equal(ctx.landing_page, 'GUEST_CHECKOUT');
   assert.equal(ctx.shipping_preference, 'SET_PROVIDED_ADDRESS');
   assert.equal(ctx.user_action, 'PAY_NOW');
   assert.equal(ctx.return_url, 'https://thefeya.com/checkout/return');
@@ -84,6 +85,7 @@ test('connection test order has no shipping and digital category', () => {
   const unit = body.purchase_units[0] as any;
   assert.equal(unit.amount.value, '1.00');
   assert.equal(unit.shipping, undefined);
+  assert.equal((body.payment_source.paypal as any).experience_context.landing_page, 'NO_PREFERENCE');
   assert.equal((body.payment_source.paypal as any).experience_context.shipping_preference, 'NO_SHIPPING');
 });
 
