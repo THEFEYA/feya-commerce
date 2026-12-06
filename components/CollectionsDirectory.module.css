@@ -79,7 +79,12 @@
 .section[id="stage"] { --wash: rgba(102,80,87,.16); --panel: #181517; }
 .section[id="fantasy"] { --wash: rgba(85,85,110,.16); --panel: #161519; }
 .section[id="pieces"] { --wash: rgba(99,80,54,.15); }
-.section.homePieces { padding-top: 0; background: transparent; font-family: Manrope, system-ui, sans-serif; }
+.section.homePieces {
+  padding-top: 0;
+  scroll-margin-top: calc(var(--header-space) + 2.75rem);
+  background: transparent;
+  font-family: Manrope, system-ui, sans-serif;
+}
 .homePieces .wide {
   background:
     radial-gradient(ellipse at 29% 42%, rgba(143,102,70,.39), transparent 44%),
