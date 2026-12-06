@@ -28,6 +28,7 @@ const utcDate = new Intl.DateTimeFormat('en-GB', {dateStyle: 'medium', timeStyle
 export const receiptMoney = (minor: number) => euros.format(minor / 100);
 export const paymentStatusLabel = (status: string) => paymentStatuses[status] ?? status;
 export function receiptDeliveryLabel(method: string | null) {
+  if (method === 'nova_poshta') return 'Nova Poshta';
   if (method === 'express') return 'Express Shipping';
   if (method === 'standard') return 'Standard Shipping';
   return 'Shipping';

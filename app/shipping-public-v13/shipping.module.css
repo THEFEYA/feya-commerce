@@ -145,3 +145,25 @@
   .lookup { flex-wrap: wrap; }
   .lookup input { min-width: 115px; }
 }
+.control { display: grid; align-content: start; gap: 5px; min-width: 0; font-size: 13px; color: #e2d9c9; }
+.costControls { display: grid; grid-template-columns: minmax(110px,.7fr) minmax(140px,1.3fr); gap: 12px; max-width: 440px; margin-block: 9px; }
+.stepper { display: grid; grid-template-columns: minmax(42px,1fr) 34px; grid-template-rows: 1fr 1fr; min-height: 44px; border: 1px solid #5b5143; border-radius: 8px; overflow: hidden; background: linear-gradient(160deg,#262327,#131215); }
+.costControls .stepper input { grid-row: span 2; min-width: 0; min-height: 42px; width: 100%; padding: 3px 8px; border: 0; background: transparent; appearance: textfield; -moz-appearance: textfield; font-size: 16px; }
+.stepper input::-webkit-inner-spin-button { appearance: none; }
+.stepper button, .calendar button { display: grid; place-items: center; border-radius: 4px; color: #dac189; }
+.stepper button { border-left: 1px solid #54493a; border-radius: 0; }
+.stepper button + button { border-top: 1px solid #54493a; }
+.stepper:focus-within { outline: 1px solid #c9ab71; }
+.stepper button:disabled, .calendar button:disabled { opacity: .35; }
+.calendarRoot { position: relative; }
+.calendar { position: absolute; z-index: 31; top: calc(100% + 4px); left: 0; width: min(282px,calc(100vw - 42px)); padding: 8px; border: 1px solid #726143; border-radius: 11px; background: linear-gradient(150deg,#252126,#141316 70%); box-shadow: 0 10px 24px #0009; }
+.calendar[data-up] { top: auto; bottom: calc(100% + 4px); }
+.calendarMonth { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; color: #eed9ac; }
+.calendarMonth button { width: 34px; height: 34px; }
+.days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 1px; align-items: center; text-align: center; }
+.days span { font-size: 11px; color: #b7ad9e; padding-bottom: 4px; }
+.days button { min-height: 34px; color: #eee3d1; font-variant-numeric: tabular-nums; }
+.days button[aria-pressed=true] { background: #d3b67d; color: #211b13; }
+.calendar button:enabled:hover, .stepper button:enabled:hover { background: #bea16829; }
+.calendar button:focus-visible { outline: 2px solid #dcc18e; outline-offset: -2px; }
+.localService { display: flex; align-items: center; gap: 9px; color: var(--gold); margin-block: 12px; }

@@ -204,6 +204,14 @@ export function ProductDetailClient({
   const head = draftTitle || originalTitle.head;
   const tail = draftTitle ? '' : originalTitle.tail;
   const shortHead = compactHead(head);
+  const sizeChartIndex = gallery.findIndex(photo => photo.media_type === 'image' && /\bsize chart\b/i.test(photo.alt || ''));
+  const sizeGuide = <a href={sizeChartIndex >= 0 ? '#size-chart-photo' : '/size-guide'}
+    onClick={event => {
+      if (sizeChartIndex < 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      setIdx(sizeChartIndex);
+      setLightboxOpen(true);
+    }} className="eyebrow-dim hover:text-white flex items-center gap-1"><Ruler size={12}/> Size guide</a>;
   const activeImage = gallery[idx];
   const main = activeImage?.url || p.primary_image_url || '';
   const draftBlocks = Array.isArray(draft?.pdp_blocks)
@@ -410,7 +418,7 @@ export function ProductDetailClient({
         </div>
         <div className="col-span-12 lg:min-w-0 lg:flex-1 lg:self-start flex justify-center">
           <button
-            ref={mainMediaRef}
+            ref={mainMediaRef} id={sizeChartIndex >= 0 ? 'size-chart-photo' : undefined}
             {...galleryGestures}
             type="button"
             onClick={() => main && setLightboxOpen(true)}
@@ -464,9 +472,9 @@ export function ProductDetailClient({
             })}
           </div> : null}
         </div> : null}
-        {comparison && comparison.savings > 0 ? <p data-testid="full-set-savings" className="mt-1.5 text-[12px] leading-relaxed text-[var(--bone-dim)]">
-          <strong className="font-medium text-[#9bc6a5]">{comparison.bestValue ? 'Best value · ' : ''}Save {formatPrice(comparison.savings, currency)}</strong>
-          {' vs ordering '}{comparison.basis === 'pieces' ? 'all pieces' : comparison.basis === 'outfits' ? 'both outfits' : 'the matching options'} separately ({formatPrice(comparison.separateTotal, currency)}).
+        {comparison && comparison.savings > 0 ? <p data-testid="full-set-savings" className="mt-1.5 text-[12px] leading-relaxed text-[#a6a09a]">
+          {comparison.bestValue ? 'Best value · ' : ''}Save <strong className="font-medium text-[#9bc6a5]">{formatPrice(comparison.savings, currency)}</strong>
+          {' vs ordering '}{comparison.basis === 'pieces' ? 'all pieces' : comparison.basis === 'outfits' ? 'both outfits' : 'the matching options'} separately ({formatPrice(comparison.separateTotal, currency)})
         </p> : null}
 
         {isCoupleSet && couple
@@ -522,8 +530,9 @@ export function ProductDetailClient({
           </div>
             </>}
 
+        {isCoupleSet && <div className="flex justify-end">{sizeGuide}</div>}
         {!isCoupleSet && <div className="mt-2">
-          <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Size · {size || 'Select size'}</div><a href="#description" className="eyebrow-dim hover:text-white flex items-center gap-1"><Ruler size={12} /> Size guide</a></div>
+          <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Size · {size || 'Select size'}</div>{sizeGuide}</div>
           <div className="flex flex-wrap gap-1.5">{SIZES.map((s) => <button type="button" key={s} aria-pressed={size === s} onClick={() => {
             setSize(s); setCustomMeasurementsEnabled(s==='Custom');
             setSelectionWarning(false);

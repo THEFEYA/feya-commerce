@@ -153,3 +153,15 @@ test('custom measurements charge once per actual customized outfit, including tw
   const paidSingle = buildExtraLines([{...base, size: 'Custom', made_to_measure: true}], {giftCard: false, giftBox: false});
   assert.equal(paidSingle[0].amount_minor, 1500);
 });
+
+test('domestic Nova Poshta waives all delivery fees for several designs, while charging selected gifts', () => {
+  const first = priced();
+  const second = priceCartLine(productB(), {id:PRODUCT_B_ID+'-'+CONFIG_B+'-M-Silver',slug:'chrome-mask',
+    configuration_id:CONFIG_B,size:'M',color:'Silver',quantity:2,wearer:null,made_to_measure:false,client_unit_minor:null});
+  const lines = [first, second];
+  const extras = buildExtraLines(lines, {giftCard:true, giftBox:false});
+  const result = computeCheckoutAmounts({lines,extras,method:'nova_poshta',country:'UA'});
+  assert.deepEqual([result.shipping_minor,result.handling_minor,result.remote_minor], [0,0,0]);
+  assert.equal(result.total_minor,first.line_minor+second.line_minor+1000);
+  assert.throws(()=>computeCheckoutAmounts({lines,extras,method:'nova_poshta',country:'AU'}), /checkout_method_invalid/);
+});

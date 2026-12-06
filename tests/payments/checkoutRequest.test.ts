@@ -29,7 +29,7 @@ test('terms, contact and address are required', () => {
 test('US/CA/AU require a valid state; blocked or unknown countries refused', () => {
   assert.throws(() => parseCheckoutRequest(validCheckoutBody({address: {country: 'US', region: '', city: 'Austin', postal_code: '73301', line1: '1 Main St'}})), /checkout_region_required/);
   assert.equal(parseCheckoutRequest(validCheckoutBody({address: {country: 'US', region: 'TX', city: 'Austin', postal_code: '73301', line1: '1 Main St'}})).address.region, 'TX');
-  assert.throws(() => parseCheckoutRequest(validCheckoutBody({address: {country: 'UA', city: 'Kyiv', postal_code: '01001', line1: 'x'}})), /checkout_country_unavailable/);
+  assert.throws(() => parseCheckoutRequest(validCheckoutBody({address: {country: 'RU', city: 'City', postal_code: '101000', line1: 'x'}})), /checkout_country_unavailable/);
   assert.throws(() => parseCheckoutRequest(validCheckoutBody({address: {country: 'ZZ', city: 'x', postal_code: '1', line1: 'x'}})), /checkout_country_unavailable/);
 });
 
@@ -97,4 +97,21 @@ test('paired outfit data is preserved and changes the immutable order fingerprin
     checkoutRequestFingerprint(parseCheckoutRequest(make({...fits, men: {size: 'L', color: 'Silver'}}))));
   assert.throws(() => parseCheckoutRequest(make({women: fits.women})), /checkout_paired_selection_invalid/);
   assert.throws(() => parseCheckoutQuoteRequest({lines: [lineA({paired_selection: {women: fits.women}})], method: 'standard'}), /checkout_paired_selection_invalid/);
+});
+
+test('Ukraine selects Nova Poshta only and +380 contacts work independently of destination', () => {
+  const address = {country:'UA', city:'Kyiv', postal_code:'01001', line1:'Nova Poshta branch 1'};
+  const buyer = {first_name:'Test', last_name:'Buyer', email:'test@example.com', phone:'+380 67 000 0000'};
+  const request = parseCheckoutRequest(validCheckoutBody({address, buyer, method:'nova_poshta'}));
+  assert.equal(request.method, 'nova_poshta');
+  assert.equal(parseCheckoutRequest(validCheckoutBody({buyer})).buyer.phone, buyer.phone);
+  const quote = {lines:[lineA()], gift_box:false, gift_card:false, country:'UA', method:'nova_poshta'};
+  assert.equal(parseCheckoutQuoteRequest(quote).method, 'nova_poshta');
+  for (const method of ['standard','express']) {
+    assert.throws(() => parseCheckoutQuoteRequest({...quote,method}), /checkout_method_invalid/);
+    assert.throws(() => parseCheckoutRequest(validCheckoutBody({address,buyer,method})), /checkout_method_invalid/);
+  }
+  for (const country of ['', 'DE', 'AU']) {
+    assert.throws(() => parseCheckoutQuoteRequest({...quote,country}), /checkout_method_invalid/);
+  }
 });

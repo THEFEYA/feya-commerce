@@ -93,10 +93,10 @@ test('invalid/malicious local storage never creates payable money, links or trac
   assert.equal(parseOwnerCartStorage([line(A,c1,{image:'javascript:alert(1)'})]).items[0].image,'');
 });
 test('country UI has source ISO labels, hard-blocked exporters omitted, specific USA/CA/AU conditional regions',()=>{
-  for(const country of ['US','CA','AU','GB','DE','ES','MX','NZ']){
+  for(const country of ['US','CA','AU','GB','DE','ES','MX','NZ','UA']){
     assert.ok(OWNER_CART_COUNTRIES.includes(country),country);
   }
-  for(const country of ['RU','BY','KP','UA','SY','IR']){
+  for(const country of ['RU','BY','KP','SY','IR']){
     assert.ok(!OWNER_CART_COUNTRIES.includes(country),country);
   }
   assert.ok(OWNER_CART_COUNTRIES.length>150);

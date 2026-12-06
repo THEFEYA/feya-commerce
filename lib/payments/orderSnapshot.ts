@@ -8,6 +8,7 @@ export const SELLER_ONLINE_CHECKOUT_DISCLOSURE =
   'Legal seller: Seller-Online LLC. Payments are securely processed by Seller-Online LLC, our authorized payment recipient and logistics partner.';
 
 export const DELIVERY_LABELS: Record<DeliveryMethod, {label: string; window: string}> = {
+  nova_poshta: {label: 'Nova Poshta', window: 'Domestic delivery in Ukraine'},
   standard: {label: 'Standard Shipping', window: `${SHIPPING_TRANSIT_BUSINESS_DAYS.standard} business days`},
   express: {label: 'Express Shipping', window: `${SHIPPING_TRANSIT_BUSINESS_DAYS.express} business days, priority order preparation`},
 };

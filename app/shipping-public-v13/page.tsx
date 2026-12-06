@@ -33,8 +33,8 @@ export default async function ShippingPage() {
     <Header coutureLogo/>
     <main className={styles.page}>
       <ShippingPlanner makingOptions={makingOptions} costsCopy={<div className={styles.copy}>
-        <p>Allow €5 for each different design after the first to cover extra packing space. Several sizes or quantities of one design count once.</p>
-        <p>Australia, Mexico and New Zealand add €20 per order.</p>
+        <p>International orders add €5 for each different design after the first to cover extra packing space. Several sizes or quantities of one design count once.</p>
+        <p>Australia, Mexico and New Zealand add €20 per order. Delivery within Ukraine is free with Nova Poshta.</p>
       </div>} payment={<section className={styles.payment} aria-labelledby="shipping-payment">
         <h2 id="shipping-payment">Payment <em>EUR · PayPal</em></h2>
         {live
@@ -43,7 +43,7 @@ export default async function ShippingPage() {
         <p>We’re adding more ways to pay. <Link href="/contact">Ask about another method.</Link></p>
         <OwnerSellerOnlinePartnerDetails live={live}/>
       </section>}/>
-      <noscript><div className={styles.wrap}><p>Standard Shipping is €19 and takes 10–14 working days after dispatch. Express Shipping is €35 and takes 6–9 working days after dispatch, with priority preparation. See the making time on your product page. Enable JavaScript for calendar dates and a shipping total.</p></div></noscript>
+      <noscript><div className={styles.wrap}><p>Standard Shipping is €19 and takes 10–14 working days after dispatch. Express Shipping is €35 and takes 6–9 working days after dispatch, with priority preparation. Delivery within Ukraine is free with Nova Poshta for any number of designs. See the making time on your product page. Enable JavaScript for calendar dates and a shipping total.</p></div></noscript>
       <section className={styles.tracking + ' ' + styles.wrap} aria-labelledby="tracking-title">
         <div className={styles.trackBar}>
           <h2 id="tracking-title">Tracking <em>&amp; customs</em></h2>

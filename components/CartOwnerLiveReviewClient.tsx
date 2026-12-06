@@ -15,7 +15,7 @@ import {
   OWNER_CART_COUNTRIES,ownerCartAddressRegions,
   ownerCartVisualTotals,ownerCartPreviewExtraEstimate,parseOwnerCartStorage,
   requiresPaidCustomMeasurements,selectedPaidCustomMeasurementIds,toggleOptionalCustomMeasurement,
-  type OwnerCartPreviewItem,type OwnerCartPreviewMethod,
+  type OwnerCartPreviewItem,
 } from '@/lib/commerceOwnerCartReview';
 import {
   checkoutApi,newIdempotencyKey,redirectToProvider,rememberPendingCheckout,submitProviderForm,
@@ -23,6 +23,9 @@ import {
 } from '@/lib/payments/checkoutBrowser';
 import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient';
 import {checkoutUsesPostalCode} from '@/lib/payments/checkoutAddress';
+import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
+import {StorefrontSelect} from './StorefrontSelect';
+import styles from './PurchaseBag.module.css';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '@/lib/payments/checkoutPolicyEvidence';
 import {buildBeginCheckoutMeasurement,cartQuoteEvent,type CartFunnelEvent} from '@/lib/measurementContract';
 
@@ -46,7 +49,7 @@ const countryOptions=OWNER_CART_COUNTRIES.map(code=>({
   code,label:labels.of(code)||code,
 })).sort((a,b)=>a.label.localeCompare(b.label,'en'));
 
-const fieldStyle='min-h-11 w-full rounded-lg border border-[rgba(216,214,211,.20)] bg-[#141418] px-3.5 py-3 text-[14px] text-[#f7f3ec] outline-none placeholder:text-[#7d7572] focus:border-[#d4b26a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d4b26a]';
+const fieldStyle=styles.field+' min-h-11 w-full rounded-lg border border-[rgba(216,214,211,.20)] bg-[#141418] px-3.5 py-3 text-[14px] text-[#f7f3ec] outline-none placeholder:text-[#7d7572] focus:border-[#d4b26a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d4b26a]';
 const cardStyle='rounded-[16px] border border-[rgba(216,214,211,.15)] bg-[rgba(255,255,255,.025)] p-5 sm:p-7';
 const labelStyle='flex flex-col gap-1.5 text-[12px] font-medium text-[#d8d1c5]';
 
@@ -66,8 +69,11 @@ export function CartOwnerLiveReviewClient(){
   const [items,setItems]=useState<OwnerCartPreviewItem[]>([]);
   const [invalidCount,setInvalidCount]=useState(0);
   const [storageIssue,setStorageIssue]=useState('');
-  const [method,setMethod]=useState<OwnerCartPreviewMethod>('standard');
+  const [internationalMethod,setMethod]=useState<InternationalDeliveryMethod>('standard');
   const [form,setForm]=useState<ContactForm>(blank);
+  const domestic=form.country==='UA';
+  const method=domestic?'nova_poshta':internationalMethod;
+  const deliveryLabel=domestic?'Nova Poshta':method==='express'?'Express Shipping':'Standard Shipping';
   const [acceptedTerms,setAcceptedTerms]=useState(false);
   const [marketingConsent,setMarketingConsent]=useState(false);
   // Owner visual-only selectable EUR proposals, never authorized payable prices.
@@ -115,7 +121,7 @@ export function CartOwnerLiveReviewClient(){
   },[]);
 
   const customFitIds=useMemo(()=>selectedPaidCustomMeasurementIds(items),[items]);
-  const totals=useMemo(()=>ownerCartVisualTotals(items,method),[items,method]);
+  const totals=useMemo(()=>ownerCartVisualTotals(items,method,form.country),[items,method,form.country]);
   const visualExtras=useMemo(()=>ownerCartPreviewExtraEstimate(items,{
     madeToMeasureItemIds:customFitIds.filter(id=>items.some(x=>x.id===id)),
     giftCard:extras.includes('card'),giftBox:extras.includes('box'),destination:form.country,
@@ -302,13 +308,13 @@ export function CartOwnerLiveReviewClient(){
   }
   function toggleCustomFit(id:string){persist(toggleOptionalCustomMeasurement(items,id));}
 
-  return <div data-testid="owner-cart-review" className="container-feya pt-20 pb-16 sm:pt-24 lg:pt-24 lg:pb-20">
+  return <div data-testid="owner-cart-review" className={styles.bag+' container-feya pt-20 pb-16 sm:pt-24 lg:pt-24 lg:pb-20'}>
     <header className="max-w-4xl">
       <p className="eyebrow-gold">TheFEYA · Your order</p>
-      <h1 className="visual-display mt-4 text-[clamp(30px,3.7vw,46px)] font-medium leading-[1.03] tracking-[-.035em] text-[#f7f3ec]">
+      <h1 className="visual-display mt-1.5 text-[clamp(30px,3.7vw,46px)] font-medium leading-[1.03] tracking-[-.035em] text-[#f7f3ec]">
         Your bag
       </h1>
-      <p className="mt-4 max-w-3xl text-[14px] leading-7 text-[var(--bone-dim)]">
+      <p className="mt-2 max-w-3xl text-[14px] leading-5 text-[var(--bone-dim)]">
         Review your pieces, choose delivery and add the finishing touches you would like.
       </p>
     </header>
@@ -322,27 +328,27 @@ export function CartOwnerLiveReviewClient(){
     </p>}
     {storageIssue&&<p className="mt-3 text-[12px] text-amber-100" role="alert">{storageIssue}</p>}
 
-    <div className="mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.24fr)_minmax(340px,.76fr)] xl:gap-7">
-      <div className="min-w-0 space-y-6">
+    <div className="mt-3 sm:mt-6 grid gap-5 xl:grid-cols-[minmax(0,1.24fr)_minmax(340px,.76fr)] xl:gap-7">
+      <div className="min-w-0 space-y-3 sm:space-y-5">
         <section className={cardStyle} aria-labelledby="owner-cart-lines-title">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className={styles.linesHeading}>
             <h2 id="owner-cart-lines-title" className="text-[22px] font-medium text-[#f7f3ec]">Your selected pieces</h2>
             <Link href="/shop" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-[#d4b26a] underline underline-offset-4 hover:text-white">
               Continue shopping <ArrowRight size={15}/>
             </Link>
           </div>
           {!hydrated?<p className="mt-7 text-[13px] text-[var(--bone-dim)]" role="status">Reading your browser bag…</p>
-          :items.length===0?<div className="mt-6 rounded-xl border border-dashed border-[rgba(216,214,211,.20)] p-8 text-center">
+          :items.length===0?<div className="mt-2 rounded-xl border border-dashed border-[rgba(216,214,211,.20)] px-4 py-4 text-center sm:py-6">
             <ShoppingBag className="mx-auto text-[#d4b26a]" size={28} strokeWidth={1.4}/>
             <p className="mt-4 text-[14px] text-[var(--bone-dim)]">Your bag is empty. Choose an actual product and use “Add to bag”.</p>
-            <Link href="/shop" className="btn-chrome mt-5">Explore the catalog</Link>
+            <Link href="/shop" className="bag-catalog-link mt-3">Explore the catalog</Link>
           </div>
-          :<div className="mt-6 divide-y divide-[rgba(216,214,211,.12)]">
+          :<div className="mt-2 divide-y divide-[rgba(216,214,211,.12)]">
             {items.map(item=><article key={item.id}
-              className="py-5 first:pt-0" aria-label={item.title}>
-              <div className="flex gap-4 sm:gap-5">
+              className="py-2.5 first:pt-0" aria-label={item.title}>
+              <div className={styles.item}>
               <Link href={`/shop/${item.slug}`}
-                className="h-[138px] w-[106px] shrink-0 overflow-hidden rounded-lg bg-[#19191d] sm:h-[172px] sm:w-[136px]">
+                className={styles.photo}>
                 {item.image?
                   // eslint-disable-next-line @next/next/no-img-element
                   <img alt="" src={item.image} loading="lazy" className="h-full w-full object-cover"/>:null}
@@ -369,7 +375,7 @@ export function CartOwnerLiveReviewClient(){
                     {choice==='men'?'Men':'Women'}
                   </label>)}
                 </fieldset> : null}
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+                <div className={styles.itemControls}>
                   <div className="flex h-10 items-center rounded-lg border border-[rgba(216,214,211,.23)]">
                     <button type="button" aria-label={`Decrease quantity of ${item.title}`}
                       className="flex h-10 w-9 items-center justify-center hover:text-[#d4b26a]"
@@ -383,14 +389,16 @@ export function CartOwnerLiveReviewClient(){
                       <Plus size={15} aria-hidden="true"/>
                     </button>
                   </div>
+                </div>
+              </div>
+              <div className={styles.itemFooter}>
                   <button type="button" onClick={()=>remove(item.id)}
                     className="inline-flex min-h-11 items-center gap-1.5 text-[12px] text-[var(--bone-dim)] hover:text-[#f7f3ec]">
                     <Trash2 size={14} aria-hidden="true"/> Remove
                   </button>
                   <Link className="text-[12px] text-[#d4b26a] underline underline-offset-4"
                     href={`/shop/${item.slug}`}>View product</Link>
-                </div>
-                <p className="mt-auto pt-2 text-right text-[17px] font-medium text-[#f7f3ec]">
+                <p className="mt-1 text-right text-[17px] font-medium text-[#e6cd97]">
                   {currency(quotedLines.get(item.id)?.line_minor??Math.round(item.price*100)*item.qty)}
                 </p>
               </div>
@@ -400,31 +408,32 @@ export function CartOwnerLiveReviewClient(){
             </article>)}
           </div>}
 
-          {serverAmounts&&<a href="#order-summary" className="mt-3 flex min-h-11 items-center justify-between gap-3 border-t border-white/15 pt-2 text-[14px] text-[#e4c87d] xl:hidden">
+          {serverAmounts&&<a href="#order-summary" className="mt-1 flex min-h-10 items-center justify-between gap-3 border-t border-white/15 pt-1 text-[14px] text-[#e4c87d] xl:hidden">
             <span>Order summary</span><strong>{currency(serverAmounts.total_minor)}</strong>
           </a>}
         </section>
 
         <section className={cardStyle} aria-labelledby="owner-cart-shipping-title">
           <h2 id="owner-cart-shipping-title" className="text-[22px] font-medium text-[#f7f3ec]"><RequiredMark/>Delivery preference</h2>
-          <p className="mt-2 text-[13px] leading-6 text-[var(--bone-dim)]">Choose how you would like your order delivered.</p>
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+          {domestic ? <div className={styles.domesticService}><Truck size={22} aria-hidden="true"/><strong>Nova Poshta</strong><span>Free</span></div> : <>
+          <div className={styles.services}>
             {(['standard','express'] as const).map(choice=><label key={choice}
-              className={`flex min-w-0 cursor-pointer flex-col rounded-xl border p-4 ${method===choice?'border-[#d4b26a] bg-[rgba(212,178,106,.07)]':'border-[rgba(216,214,211,.19)] hover:border-[rgba(212,178,106,.40)]'}`}>
+              className={`${styles.service} rounded-xl border ${method===choice?'border-[#d4b26a] bg-[rgba(212,178,106,.07)]':'border-[rgba(216,214,211,.19)] hover:border-[rgba(212,178,106,.40)]'}`}>
               <span className="flex items-center gap-2">
                 <input type="radio" name="owner-cart-shipping" required value={choice} checked={method===choice}
                   onChange={()=>setMethod(choice)} className="h-[18px] w-[18px] accent-[#d4b26a]"/>
-                {choice==='express'?<Clock3 size={17} className="text-[#d4b26a]"/>:<Truck size={17} className="text-[#d4b26a]"/>}
-                <strong className="text-[17px] text-[#f7f3ec]">{choice==='express'?'Express Shipping':'Standard Shipping'}</strong>
+                {choice==='express'?<Clock3 size={21} className="text-[#d4b26a]"/>:<Truck size={21} className="text-[#d4b26a]"/>}
+                <strong className="text-[15px] text-[#f7f3ec]">{choice==='express'?'Express Shipping':'Standard Shipping'}</strong>
               </span>
-              <span className="mt-3 text-[24px] text-[#f7f3ec]">{currency(choice==='express'?3500:1900)}</span>
-              <span className="mt-2 text-[12px] leading-5 text-[var(--bone-dim)]">
+              <span className={styles.servicePrice}>{currency(CHECKOUT_PRICING_V1.shippingMinor[choice])}</span>
+              <span className={styles.serviceDays}>
                 {SHIPPING_TRANSIT_BUSINESS_DAYS[choice]} business days
               </span>
-              <span className="mt-2 text-[12px] text-[#e5d2a2]">{choice==='express'?'Priority order preparation':'Regular preparation'}</span>
+              <span className={styles.preparation}>{choice==='express'?'Priority order preparation':'Regular preparation'}</span>
             </label>)}
           </div>
-          <p className="mt-4 text-[12px] leading-6 text-[var(--bone-dim)]">
+          </>}
+          <p className="mt-2 text-[12px] leading-5 text-[var(--bone-dim)]">
             Each product page lists its production estimate. Delivery times start after dispatch and vary by destination.
           </p>
         </section>
@@ -455,12 +464,12 @@ export function CartOwnerLiveReviewClient(){
                 </label>)}
               </div>
             </div>}
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className={styles.gifts}>
               {([
                 {id:'card',label:'Gift message card',price:'€10'},
                 {id:'box',label:'Gift box',price:'€25'},
               ] as const).map(extra=><label key={extra.id}
-                className="flex min-h-12 cursor-pointer items-center gap-2 rounded-lg border border-white/[.12] px-3 py-2">
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/[.12] px-3 py-2">
                 <input type="checkbox" checked={extras.includes(extra.id)} onChange={()=>toggleExtra(extra.id)}
                   className="h-4 w-4 shrink-0 accent-[#d4b26a]"/>
                 <span className="min-w-0 flex-1 text-[13px] text-[#f7f3ec]">{extra.label}</span>
@@ -478,7 +487,7 @@ export function CartOwnerLiveReviewClient(){
         <section className={cardStyle} aria-labelledby="owner-cart-address-title">
           <h2 id="owner-cart-address-title" className="text-[22px] font-medium text-[#f7f3ec]">Contact & delivery details</h2>
 
-          <form className="mt-5 space-y-5" autoComplete={checkoutActive?'on':'off'} onSubmit={e=>e.preventDefault()}>
+          <form className="mt-3 space-y-3" autoComplete={checkoutActive?'on':'off'} onSubmit={e=>e.preventDefault()}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelStyle}><span><RequiredMark/>First name</span>
                 <input value={form.first_name} onChange={e=>change('first_name',e.target.value)}
@@ -494,22 +503,21 @@ export function CartOwnerLiveReviewClient(){
               </label>
               <label className={labelStyle}><span><RequiredMark/>Telephone</span>
                 <input value={form.phone} type="tel" onChange={e=>change('phone',e.target.value)}
-                  autoComplete={checkoutActive?'tel':'off'} required maxLength={100} className={fieldStyle} placeholder="For the delivery courier"/>
+                  autoComplete={checkoutActive?'tel':'off'} required maxLength={40} className={fieldStyle} placeholder="Include country code, e.g. +380"/>
               </label>
             </div>
-            <label className={labelStyle}><span><RequiredMark/>Destination country</span>
-              <select required autoComplete={checkoutActive?'shipping country':'off'} value={form.country} onChange={e=>change('country',e.target.value)} className={fieldStyle}>
-                <option value="">Select your country</option>
-                {hydrated&&countryOptions.map(x=><option key={x.code} value={x.code}>{x.label}</option>)}
-              </select>
-            </label>
-            {addressRegions.length>0&&<label className={labelStyle}>
+            <div className={labelStyle}><span><RequiredMark/>Destination country</span>
+              <StorefrontSelect label="Destination country" required searchable autoComplete={checkoutActive?'shipping country':'off'}
+                placeholder="Select your country" value={form.country} onChange={value=>change('country',value)}
+                options={hydrated ? countryOptions.map(x=>({value:x.code,label:x.label})) : []}/>
+            </div>
+            {addressRegions.length>0&&<div className={labelStyle}>
               <span><RequiredMark/>{form.country==='US'?'State':form.country==='CA'?'Province / territory':'State / territory'}</span>
-              <select required autoComplete={checkoutActive?'shipping address-level1':'off'} className={fieldStyle} value={form.region} onChange={e=>change('region',e.target.value)}>
-                <option value="">Select region</option>
-                {addressRegions.map(([code,name])=><option value={code} key={code}>{name}</option>)}
-              </select>
-            </label>}
+              <StorefrontSelect label={form.country==='US'?'State':form.country==='CA'?'Province / territory':'State / territory'}
+                required searchable autoComplete={checkoutActive?'shipping address-level1':'off'} placeholder="Select region"
+                value={form.region} onChange={value=>change('region',value)}
+                options={addressRegions.map(([code,name])=>({value:code,label:name}))}/>
+            </div>}
             <div className="grid gap-3 sm:grid-cols-2">
               <label className={labelStyle}><span><RequiredMark/>{isHongKong?'District / locality':'City'}</span>
                 <input className={fieldStyle} required autoComplete={checkoutActive?'shipping address-level2':'off'} maxLength={150}
@@ -519,20 +527,16 @@ export function CartOwnerLiveReviewClient(){
                 <input className={fieldStyle} required autoComplete={checkoutActive?'shipping postal-code':'off'} maxLength={32}
                   value={form.postal_code} onChange={e=>change('postal_code',e.target.value)} placeholder="Postal code"/>
               </label>}
-              {isHongKong&&<label className={labelStyle}><span>Area (optional)</span>
-                <select className={fieldStyle} autoComplete={checkoutActive?'shipping address-level1':'off'}
-                  value={form.region} onChange={e=>change('region',e.target.value)}>
-                  <option value="">Select area</option>
-                  <option value="Hong Kong">Hong Kong Island</option>
-                  <option>Kowloon</option>
-                  <option>New Territories</option>
-                </select>
-              </label>}
+              {isHongKong&&<div className={labelStyle}><span>Area (optional)</span>
+                <StorefrontSelect label="Area (optional)" autoComplete={checkoutActive?'shipping address-level1':'off'}
+                  value={form.region} onChange={value=>change('region',value)}
+                  options={[{value:'',label:'Select area'},{value:'Hong Kong',label:'Hong Kong Island'},{value:'Kowloon',label:'Kowloon'},{value:'New Territories',label:'New Territories'}]}/>
+              </div>}
             </div>
             <label className={labelStyle}><span><RequiredMark/>Street address</span>
               <input className={fieldStyle} required autoComplete={checkoutActive?'shipping address-line1':'off'} maxLength={250}
                 value={form.address_line1} onChange={e=>change('address_line1',e.target.value)}
-                placeholder="Street and house number"/>
+                placeholder={domestic?'Street address or Nova Poshta branch number':'Street and house number'}/>
             </label>
             <label className={labelStyle}>Apartment, suite, additional details
               <input className={fieldStyle} autoComplete={checkoutActive?'shipping address-line2':'off'} maxLength={250}
@@ -587,7 +591,7 @@ export function CartOwnerLiveReviewClient(){
               <span>Merchandise subtotal</span><span className="text-[#f7f3ec]">{currency(serverAmounts.merchandise_minor)}</span>
             </div>
             <div className="flex justify-between gap-3 text-[var(--bone-dim)]">
-              <span>{method==='express'?'Express Shipping':'Standard Shipping'}</span>
+              <span>{deliveryLabel}</span>
               <span className="text-[#f7f3ec]">{currency(serverAmounts.shipping_minor)}</span>
             </div>
             {serverAmounts.remote_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
@@ -611,7 +615,7 @@ export function CartOwnerLiveReviewClient(){
               <span className="text-[#f7f3ec]">{currency(totals.merchandise_subtotal_minor)}</span>
             </div>
             <div className="flex justify-between gap-3 text-[var(--bone-dim)]">
-              <span>{method==='express'?'Express Shipping':'Standard Shipping'}</span>
+              <span>{deliveryLabel}</span>
               <span className="text-[#f7f3ec]">{currency(totals.shipping_minor)}</span>
             </div>
             {totals.show_handling_fee&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">

@@ -390,7 +390,7 @@
   .catalog-result-count { font-size: 9px; letter-spacing: .06em; }
 }
 
-.container-feya.related-pieces { padding-block: clamp(20px,2.2vw,32px) clamp(22px,2.4vw,36px); }
+.container-feya.related-pieces { padding-block: clamp(20px,2.2vw,32px) 12px; }
 #reviews { position:relative; }
 #reviews::after { content:''; position:absolute; inset:auto 0 0; height:1px; background:linear-gradient(90deg,transparent 1%,#c2a67870 12%,#8876574d 44%,transparent 94%); }
 .related-pieces .product-card { height:100%; }
@@ -398,4 +398,24 @@
 @media(max-width:639px) {
   .related-pieces [data-card-caption] { padding:8px; gap:3px; }
   .related-pieces [data-card-price] { align-items:baseline; margin-top:2px; padding-top:5px; }
+}
+
+#site-footer .footer-column-title { font-size: 14px; letter-spacing: .14em; }
+.catalog-results-button, .bag-catalog-link {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 6px 19px;
+  color: #ead09a; border: 1px solid #857149; border-radius: 999px;
+  background: linear-gradient(160deg,#29251e,#151316 74%); font-size: 14px; font-weight: 550; line-height: 1.25;
+}
+.catalog-results-button { display: flex; width: fit-content; margin-inline: auto; }
+.catalog-results-button:hover, .bag-catalog-link:hover { border-color: #dbb977; color: #f7e4bf; }
+.catalog-results-button:focus-visible, .bag-catalog-link:focus-visible { outline: 2px solid #e8c681; outline-offset: 3px; }
+.catalog-toolbar-selection:empty { display: none; }
+.catalog-toolbar:has(.catalog-toolbar-selection:empty) .catalog-result-count { grid-column: 2; }
+@media (max-width: 767px) {
+  [data-catalog-grid-section] [data-testid="collection-load-more"], [data-catalog-grid-section] nav[aria-label="Catalog pages"] { padding-top: 18px; }
+}
+@media (max-width: 639px) {
+  [data-testid="site-header"] > .container-feya { padding-block: 4px; }
+  [data-testid="site-header"] :is([aria-label="Bag"],[aria-label="Search"],[aria-label="Close search"],[aria-controls="mobile-site-navigation"]) svg { width: 19px; height: 19px; stroke-width: 1.65; }
+  .catalog-toolbar:has(.catalog-toolbar-selection:empty) .catalog-result-count { justify-self: end; }
 }
