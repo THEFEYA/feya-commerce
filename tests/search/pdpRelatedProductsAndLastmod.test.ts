@@ -14,10 +14,10 @@ const collections = [
 
 test('related products favour the most specific shared collection and never include the product itself', () => {
   const related = selectRelatedProducts('a', collections, catalog) as Array<{ canonical_product_id: string }>;
-  assert.equal(related.length, 4);
+  assert.equal(related.length, 6);
   assert.equal(related[0].canonical_product_id, 'g');
   assert.ok(!related.some(item => item.canonical_product_id === 'a'));
-  assert.deepEqual(related.slice(1).map(item => item.canonical_product_id), ['b', 'c', 'd']);
+  assert.deepEqual(related.slice(1).map(item => item.canonical_product_id), ['b', 'c', 'd', 'e', 'f']);
 });
 
 test('related products prefer the same audience before collection specificity', () => {
@@ -25,7 +25,7 @@ test('related products prefer the same audience before collection specificity', 
   const cards = [withAudience('m1', ['Men']), withAudience('w1', ['Women']), withAudience('w2', ['Women']), withAudience('m2', ['Men'])];
   const groups = [{ slug: 'small', title: 'Small', productIds: ['m1', 'w1'] }, { slug: 'large', title: 'Large', productIds: ['m1', 'w1', 'w2', 'm2'] }];
   const related = selectRelatedProducts('m1', groups, cards) as Array<{ canonical_product_id: string }>;
-  assert.deepEqual(related.map(item => item.canonical_product_id), ['m2', 'w1', 'w2']);
+  assert.deepEqual(related.map(item => item.canonical_product_id), ['m2']);
 });
 
 test('related products only come from approved storefront cards and fail empty, not wide', () => {
@@ -62,4 +62,19 @@ test('sitemap lastmod is a documented release date per page type, never an opera
   const sitemap = readFileSync('app/sitemap.ts', 'utf8');
   assert.match(sitemap, /sitemapLastModified\(item\.path\)/);
   assert.doesNotMatch(sitemap, /updated_at/);
+});
+
+test('only meaningful matches fill the eight recommendation slots', () => {
+  const item = (id: string, subtypes: string[], styles: string[], personas: string[] = []) => ({
+    canonical_product_id: id, facets: {audience: ['Women'], events: ['Festival'], subtypes, styles, personas},
+  }) as never;
+  const source = item('source', ['Shoulder', 'Tops & Bras'], ['Glam'], ['Warrior']);
+  const close = item('warrior', ['Shoulder'], ['Glam'], ['Warrior']);
+  const candidates = Array.from({length: 10}, (_, i) => item(String(i), ['Tops & Bras'], ['Glam']));
+  const broad = item('different', ['Mask'], ['Goth']);
+  const group = {slug:'festival', title:'Festival', productIds:['source','different', ...Array.from({length:50}, (_,i) => String(i))]};
+  const ids = selectRelatedProducts('source', [group], [source,broad,...candidates,close]).map(card => card.canonical_product_id);
+  assert.equal(ids.length, 8);
+  assert.equal(ids[0], 'warrior');
+  assert.ok(!ids.includes('different'));
 });

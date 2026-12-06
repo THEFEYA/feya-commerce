@@ -40,8 +40,7 @@ export async function readCachedStorefrontProductPresentation(slug:string):Promi
   cacheTag(storefrontCacheTagForProduct(String(product.canonical_product_id)));
   const productCollections=await readProductLandingLinks(String(product.canonical_product_id));
 
-  // Related cards fill the existing "Complete the look" block from the same governed
-  // collections. Optional enrichment: a failed read keeps the PDP and its links intact.
+  // Rank slim catalog cards using the existing shared collection and catalog reads.
   let related:StorefrontProduct[]=[];
   let breadcrumbCollection:{slug:string;title:string}|null=null;
   try{

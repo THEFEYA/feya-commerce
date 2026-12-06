@@ -9,7 +9,8 @@ test('PDP related collection links come from immutable Page Portfolio membership
   assert.match(pdp,/readProductLandingLinks/);
   assert.doesNotMatch(pdp,/collectionsForProduct/);
   assert.doesNotMatch(pdp,/\/shop\?collection=/);
-  assert.match(pdp,/href=\{`\/collections\/\$\{collection\.slug\}`\}/);
+  assert.match(pdp,/<CollectionRelatedLinks compact links=/);
+  assert.match(pdp,/href: `\/collections\/\$\{collection\.slug\}`/);
 
   assert.match(helper,/feya_search_membership_items_v1/);
   assert.match(helper,/feya_search_membership_snapshots_v1/);

@@ -6,6 +6,7 @@ import { cache, Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/Header';
+import {CollectionRelatedLinks} from '@/components/CollectionRelatedLinks';
 import { ProductDetailClient } from '@/components/ProductDetailClient';
 import { readProductLandingLinks } from '@/lib/searchProductLandingLinks';
 import { getMedia, productTitle } from '@/lib/storefront';
@@ -243,12 +244,9 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
     <ProductDetailClient key={landingKey} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} />
-    {productCollections.length ? <section className="container-feya py-10 border-t border-[rgba(216,214,211,.12)]">
-      <div className="eyebrow-gold mb-4">Explore related collections</div>
-      <div className="flex flex-wrap gap-2">
-        {productCollections.map((collection) => <Link key={collection.slug} href={`/collections/${collection.slug}`} className="chip">{collection.title}</Link>)}
-      </div>
-    </section> : null}
+    {productCollections.length ? <CollectionRelatedLinks compact links={productCollections.map(collection => ({
+      href: `/collections/${collection.slug}`, anchor: collection.title,
+    }))}/> : null}
   </main>;
 }
 

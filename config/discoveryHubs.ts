@@ -15,6 +15,7 @@ export type DiscoveryHubTile = {
   description: string;
   imageUrl: string;
   imageAlt: string;
+  imagePosition?: string;
   role: 'owner' | 'filter' | 'support';
 };
 
