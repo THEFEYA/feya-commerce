@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import {CartSavedColourPicker} from './CartSavedColourPicker';
 import {replaceSavedCartColour} from '@/lib/cartColourSelection';
 import type {CartColourChoice, CartColourRecovery} from '@/lib/payments/cartColourRecovery';
@@ -46,7 +47,7 @@ const euGuaranteeCountries=new Set('AT BE BG HR CY CZ DE DK EE ES FI FR GR HU IE
 const euGuaranteeLanguages:Readonly<Record<string,string>>={AT:'de',DE:'de',NL:'nl'};
 const guaranteeLinkStyle='inline-flex min-h-6 items-center text-bone underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4b26a]';
 const countryOptions=OWNER_CART_COUNTRIES.map(code=>({
-  code,label:labels.of(code)||code,
+  value:code, label:labels.of(code)||code, searchTerms:code==='UA'?['Україна','Украина']:undefined,
 })).sort((a,b)=>a.label.localeCompare(b.label,'en'));
 
 const fieldStyle=styles.field+' min-h-11 w-full rounded-lg border border-[rgba(216,214,211,.20)] bg-[#141418] px-3.5 py-3 text-[14px] text-[#f7f3ec] outline-none placeholder:text-[#7d7572] focus:border-[#d4b26a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#d4b26a]';
@@ -344,14 +345,13 @@ export function CartOwnerLiveReviewClient(){
             <Link href="/shop" className="bag-catalog-link mt-3">Explore the catalog</Link>
           </div>
           :<div className="mt-2 divide-y divide-[rgba(216,214,211,.12)]">
-            {items.map(item=><article key={item.id}
+            {items.map((item,index)=><article key={item.id}
               className="py-2.5 first:pt-0" aria-label={item.title}>
               <div className={styles.item}>
-              <Link href={`/shop/${item.slug}`}
-                className={styles.photo}>
-                {item.image?
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img alt="" src={item.image} loading="lazy" className="h-full w-full object-cover"/>:null}
+              <Link href={`/shop/${item.slug}`} aria-label={`View ${item.title}`} className={styles.photo}>
+                {item.image && <Image alt="" src={item.image} fill sizes="(max-width: 639px) 42vw, 136px"
+                  unoptimized={!item.image.startsWith('https://i.etsystatic.com/')} loading={index===0?'eager':'lazy'}
+                  className="object-cover"/>}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
                 <Link href={`/shop/${item.slug}`}
@@ -509,7 +509,7 @@ export function CartOwnerLiveReviewClient(){
             <div className={labelStyle}><span><RequiredMark/>Destination country</span>
               <StorefrontSelect label="Destination country" required searchable autoComplete={checkoutActive?'shipping country':'off'}
                 placeholder="Select your country" value={form.country} onChange={value=>change('country',value)}
-                options={hydrated ? countryOptions.map(x=>({value:x.code,label:x.label})) : []}/>
+                options={hydrated ? countryOptions : []}/>
             </div>
             {addressRegions.length>0&&<div className={labelStyle}>
               <span><RequiredMark/>{form.country==='US'?'State':form.country==='CA'?'Province / territory':'State / territory'}</span>

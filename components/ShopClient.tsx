@@ -316,7 +316,7 @@ function CatalogFilterPanel({
 
       <FilterSection
         title="Price"
-        activeCount={filters.priceMin > 0 || filters.priceMax < 1000 ? 1 : 0}
+        activeCount={filters.priceMin > 0 || filters.priceMax !== 1000 ? 1 : 0}
         defaultOpen
       >
         <CatalogPriceRange min={filters.priceMin} max={filters.priceMax} setMin={setPriceMin} setMax={setPriceMax}/>
@@ -633,7 +633,7 @@ export function ShopClient({
   const activeCount =
     piece.length +
     part.length +
-    Number(priceMin > 0 || priceMax < 1000) +
+    Number(priceMin > 0 || priceMax !== 1000) +
     color.length +
     event.length +
     performance.length +
@@ -674,7 +674,7 @@ export function ShopClient({
     ...audience.map((value) => ({ key: `audience:${value}`, label: value, remove: () => setAudience((current) => current.filter((item) => item !== value)) })),
     ...part.map((value) => ({ key: `part:${value}`, label: value, remove: () => setPart((current) => current.filter((item) => item !== value)) })),
     ...piece.map((value) => ({ key: `piece:${value}`, label: value, remove: () => setPiece((current) => current.filter((item) => item !== value)) })),
-    ...(priceMin > 0 || priceMax < 1000 ? [{ key: 'price', label: `€${priceMin}–€${priceMax}`, remove: () => { setPriceMin(0); setPriceMax(1000); } }] : []),
+    ...(priceMin > 0 || priceMax !== 1000 ? [{ key: 'price', label: `€${priceMin}–€${priceMax}`, remove: () => { setPriceMin(0); setPriceMax(1000); } }] : []),
     ...color.map((value) => ({ key: `color:${value}`, label: value, remove: () => setColor((current) => current.filter((item) => item !== value)) })),
     ...event.map((value) => ({ key: `event:${value}`, label: value, remove: () => setEvent((current) => current.filter((item) => item !== value)) })),
     ...performance.map((value) => ({ key: `performance:${value}`, label: value, remove: () => setPerformance((current) => current.filter((item) => item !== value)) })),

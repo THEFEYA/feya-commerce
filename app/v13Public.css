@@ -195,8 +195,8 @@
   .owner-visual-v2-root main.visual-commerce-shell:has([aria-label="Order summary"]) > footer {
     margin-top: .65rem;
   }
-  .owner-visual-v2-root main.visual-commerce-shell:has([aria-label="Order summary"]) > .container-feya {
-    padding-top: 6rem !important;
+  .owner-visual-v2-root main.visual-commerce-shell > [data-testid="owner-cart-review"] {
+    padding-top: 64px !important;
     padding-bottom: 1rem !important;
   }
 }

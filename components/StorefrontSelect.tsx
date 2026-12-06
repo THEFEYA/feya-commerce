@@ -4,7 +4,7 @@ import {useEffect, useId, useRef, useState, type KeyboardEvent} from 'react';
 import {Check, ChevronDown, Search} from 'lucide-react';
 import styles from './StorefrontSelect.module.css';
 
-type Option = {value: string; label: string};
+type Option = {value: string; label: string; searchTerms?: readonly string[]};
 type Props = {
   label: string; value: string; options: readonly Option[]; onChange: (value: string) => void;
   searchable?: boolean; required?: boolean; autoComplete?: string; placeholder?: string;
@@ -21,7 +21,8 @@ export function StorefrontSelect({label, value, options, onChange, searchable, r
   const [active, setActive] = useState(0);
   const selected = options.find(option => option.value === value);
   const needle = query.trim().toLocaleLowerCase('en');
-  const matches = needle ? options.filter(option => option.label.toLocaleLowerCase('en').includes(needle) || option.value.toLowerCase() === needle) : options;
+  const matches = needle ? options.filter(option => option.label.toLocaleLowerCase('en').includes(needle) ||
+    option.value.toLowerCase() === needle || option.searchTerms?.some(word => word.toLowerCase().includes(needle))) : options;
   function show() {
     const rect = trigger.current?.getBoundingClientRect();
     setUp(Boolean(rect && window.innerHeight - rect.bottom < 260 && rect.top > window.innerHeight - rect.bottom));
