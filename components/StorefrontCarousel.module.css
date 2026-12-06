@@ -1,0 +1,22 @@
+.carousel { min-width: 0; }
+.track { --rail-gap:12px; position: relative; display: grid; grid-auto-flow: column; gap: var(--rail-gap); overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; padding:3px 0 5px; }
+.track::-webkit-scrollbar { display:none; }
+.track > * { scroll-snap-align:start; min-width:0; }
+.pieces { --rail-gap:16px; grid-auto-columns:calc((100% - 3 * var(--rail-gap))/4); }
+/* Lazy photos stay out of the initial gallery request queue. The cards reserve their full height. */
+@media (scripting:enabled) {
+  .pieces[data-defer-photos] img[loading="lazy"] { display:none; }
+}
+.categories { grid-auto-columns:calc((100% - 5 * var(--rail-gap))/6); }
+.arrows { display:flex; justify-content:flex-end; gap:6px; margin-top:4px; }
+.arrows button { display:grid; place-items:center; width:36px; height:36px; border-radius:50%; border:1px solid #b39c723f; color:#d5c6ae; background:#141214; }
+.arrows button:hover,.arrows button:focus-visible { color:#f4dfb1; border-color:#c5a66c; }
+.track > :focus-visible { outline:2px solid #e8ca91; outline-offset:-2px; }
+@media(max-width:1023px) {
+  .pieces { grid-auto-columns:calc((100% - 2 * var(--rail-gap))/3); }
+  .categories { grid-auto-columns:calc((100% - 3 * var(--rail-gap))/4); }
+}
+@media(max-width:639px) {
+  .pieces { --rail-gap:9px; grid-auto-columns:calc((100% - var(--rail-gap))/2); }
+  .categories { --rail-gap:9px; grid-auto-columns:42%; }
+}

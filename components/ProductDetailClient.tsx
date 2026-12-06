@@ -36,6 +36,7 @@ import {
 } from '@/lib/commerceCustomMeasurementsPreview';
 import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices';
 import { ProductCard } from '@/components/ProductCard';
+import {StorefrontCarousel} from '@/components/StorefrontCarousel';
 import { SalePrice } from '@/components/SalePrice';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
@@ -205,7 +206,6 @@ export function ProductDetailClient({
   const shortHead = compactHead(head);
   const activeImage = gallery[idx];
   const main = activeImage?.url || p.primary_image_url || '';
-  const complete = related.filter((x) => x.canonical_product_id !== p.canonical_product_id).slice(0, 4);
   const draftBlocks = Array.isArray(draft?.pdp_blocks)
     ? draft.pdp_blocks
       .filter((block) => block?.placement === 'left_description' && block?.body)
@@ -586,7 +586,15 @@ export function ProductDetailClient({
 
     <ReviewsSection summary={reviewSummary} />
 
-    {complete.length ? <section className="container-feya py-12"><div className="flex items-end justify-between mb-6"><div><div className="eyebrow-gold mb-3">Complete the look</div><h2 className="display-section text-bone" style={{ fontSize: 'clamp(24px,2.6vw,32px)' }}>Same world.</h2></div><Link href="/shop" className="btn-ghost">View all <ArrowUpRight size={13} /></Link></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{complete.map((item, i) => <ProductCard key={item.canonical_product_id || i} product={item} index={i} />)}</div></section> : null}
+    {related.length > 0 && <section className="container-feya related-pieces" aria-labelledby="related-pieces-heading">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <h2 id="related-pieces-heading" className="display-section text-bone text-[clamp(23px,2.4vw,32px)]">Similar pieces</h2>
+        <Link href="/shop" prefetch={false} className="catalog-collections-link">Browse full catalog <ArrowUpRight size={13} aria-hidden="true"/></Link>
+      </div>
+      <StorefrontCarousel label="similar pieces" variant="pieces" count={related.length}>
+        {related.map((item, index) => <ProductCard key={item.canonical_product_id} product={item} index={index}/>)}
+      </StorefrontCarousel>
+    </section>}
 
     {lightboxOpen ? <div
       {...galleryGestures}

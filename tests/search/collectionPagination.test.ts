@@ -18,6 +18,16 @@ test('collection pagination retains the collection and every active filter acros
   assert.equal(catalogPageHref(3,nav.filters),shopPageHref(3,nav.filters));
 });
 
+test('discovery hub filters round-trip on the same origin and path',()=>{
+  for (const [path, params] of [['/events-performance', {performance:'Stage & Fashion'}], ['/style', {style:'Sci-Fi'}]] as const) {
+    const nav = parseShopNavigation(params)!;
+    const url = new URL(catalogPageHref(1, nav.filters, path),'https://thefeya.com');
+    assert.equal(url.pathname, path);
+    assert.deepEqual(parseShopNavigation(Object.fromEntries(url.searchParams)), nav);
+    assert.equal(catalogPageHref(1, defaultShopFilters(), path), path);
+  }
+});
+
 test('collection links cannot escape into another origin, route, query or fragment',()=>{
   for(const path of ['https://example.com','//example.com','/shop/other','/collections/../shop','/collections/gold?audience=Men','/collections/gold#page=2','/collections/%2fother']){
     assert.throws(()=>catalogPageHref(2,defaultShopFilters(),path),/INVALID_CATALOG_PATH/);

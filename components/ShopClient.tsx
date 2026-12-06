@@ -27,6 +27,7 @@ import {
   catalogPageHref,
   filterShopProducts,
   parseShopNavigation,
+  isDiscoveryHubPath,
   isShopTrackingParam,
   shopPageHref,
   type ShopFilters,
@@ -487,6 +488,7 @@ export function ShopClient({
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
   const syncCollectionUrl = embedded && catalogPath.startsWith('/collections/');
+  const syncEmbeddedUrl = syncCollectionUrl || (embedded && isDiscoveryHubPath(catalogPath));
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [columns, setColumns] = useState<1 | 2>(2);
   useEffect(() => {
@@ -576,19 +578,19 @@ export function ShopClient({
   );
 
   useEffect(() => {
-    if (navigation || (embedded&&!syncCollectionUrl) || typeof window==='undefined') return;
-    const baseHref=syncCollectionUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters);
+    if (navigation || (embedded&&!syncEmbeddedUrl) || typeof window==='undefined') return;
+    const baseHref=syncEmbeddedUrl?catalogPageHref(1,filters,catalogPath):shopPageHref(1,filters);
     const target=new URL(baseHref,window.location.origin);
     const current=new URLSearchParams(window.location.search);
     for (const [key,value] of current.entries()) {
       if (isShopTrackingParam(key)) target.searchParams.append(key,value);
     }
-    const hash=syncCollectionUrl?window.location.hash:'';
+    const hash=syncEmbeddedUrl?window.location.hash:'';
     const nextHref=target.pathname+(target.searchParams.size?'?'+target.searchParams.toString():'')+hash;
     const currentHref=window.location.pathname+window.location.search+hash;
     // Next observes native URL changes when they are made as shopper navigation.
-    if (nextHref!==currentHref) window.history.replaceState(syncCollectionUrl ? null : window.history.state,'',nextHref);
-  }, [navigation, embedded, filters, catalogPath, syncCollectionUrl]);
+    if (nextHref!==currentHref) window.history.replaceState(syncEmbeddedUrl ? null : window.history.state,'',nextHref);
+  }, [navigation, embedded, filters, catalogPath, syncEmbeddedUrl]);
 
   const deferredFilters = useDeferredValue(filters);
   const filtered = useMemo(() => filterShopProducts(products, deferredFilters), [products, deferredFilters]);
@@ -716,7 +718,7 @@ export function ShopClient({
 
   return (
     <div data-testid="shop-page" className={`visual-commerce-shell relative ${embedded ? 'visual-commerce-embedded pt-0' : 'pt-24 lg:pt-28'}`}>
-      {syncCollectionUrl && !navigation && (
+      {syncEmbeddedUrl && !navigation && (
         <Suspense fallback={null}><CollectionFilterLocation catalogPath={catalogPath} onNavigate={restoreCollectionFilters}/></Suspense>
       )}
       {!embedded && activeChips.length ? <section data-testid="shop-filtered-hero" className="container-feya border-b border-white/[0.08] py-5 lg:py-7">
@@ -731,23 +733,46 @@ export function ShopClient({
         <h1 className="visual-display font-medium text-[#f7f3ec]">Find your piece</h1>
         <div className="catalog-intro-actions">
           <p>Filter by audience, style or piece.</p>
-          <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
-            Explore collections <ArrowUpRight size={14} aria-hidden="true"/>
-          </Link>
         </div>
       </section> : null}
 
       {syncCollectionUrl && <CollectionCatalogScope/>}
-      <section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-2 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
+      <section data-catalog-grid-section className={`${embedded ? '' : 'container-feya'} grid grid-cols-12 gap-7 lg:gap-10 ${compactShoulder ? 'pt-2 pb-2' : activeChips.length && !embedded ? 'pt-6 pb-10' : 'py-10'}`}>
         <aside className="hidden lg:block col-span-3 xl:col-span-2 pr-1" data-testid="filter-sidebar">
           <CatalogFilterPanel {...panelProps} />
         </aside>
 
         <main className="col-span-12 lg:col-span-9 xl:col-span-10">
-          <div className="relative flex items-center justify-between gap-4 mb-5 border-b border-white/10 pb-4">
-            <div className="eyebrow-dim">Showing {visibleProducts.length} of {filtered.length} pieces</div>
-
-            <div className="flex items-center gap-2">
+          <div className="catalog-toolbar">
+            <div className="catalog-toolbar-selection">
+              <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
+                Explore collections <ArrowUpRight size={14} aria-hidden="true"/>
+              </Link>
+              {activeChips.length ? (
+                <>
+                  {activeChips.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      onClick={chip.remove}
+                      aria-label={`Remove filter ${chip.label}`}
+                      className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/[0.12] bg-[#17171e] px-3 text-[10px] uppercase tracking-[.12em] text-[#d9d2c8] transition-colors hover:border-[#d8b56d] hover:text-white"
+                    >
+                      {chip.label}<X size={10} />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={clear}
+                    className="min-h-8 px-2 text-[10px] uppercase tracking-[.12em] text-[#e7cf96] hover:text-white"
+                  >
+                    Clear all
+                  </button>
+                </>
+              ) : null}
+            </div>
+            <div className="catalog-result-count eyebrow-dim">Showing {visibleProducts.length} of {filtered.length} pieces</div>
+            <div className="catalog-toolbar-controls">
               <button
                 type="button"
                 ref={filterTrigger}
@@ -790,29 +815,6 @@ export function ShopClient({
             </div>
           </div>
 
-          {activeChips.length ? (
-            <div className="mb-6 flex flex-wrap items-center gap-2">
-              {activeChips.map((chip) => (
-                <button
-                  key={chip.key}
-                  type="button"
-                  onClick={chip.remove}
-                  aria-label={`Remove filter ${chip.label}`}
-                  className="inline-flex min-h-8 items-center gap-2 rounded-full border border-white/[0.12] bg-[#17171e] px-3 text-[10px] uppercase tracking-[.12em] text-[#d9d2c8] transition-colors hover:border-[#d8b56d] hover:text-white"
-                >
-                  {chip.label}<X size={10} />
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={clear}
-                className="min-h-8 px-2 text-[10px] uppercase tracking-[.12em] text-[#e7cf96] hover:text-white"
-              >
-                Clear all
-              </button>
-            </div>
-          ) : null}
-
           {color.length>0 ? <div role="status" className="mb-5 flex items-start gap-2.5 border-l-2 border-[#bfa26f]/60 bg-white/[0.025] px-3 py-2.5 text-[11px] leading-relaxed text-[var(--bone-dim)]">
             <Info size={14} className="mt-0.5 shrink-0 text-[#d6b56c]" />
             {colorMode==='photo'
@@ -836,7 +838,7 @@ export function ShopClient({
             <ShopPagination page={page} count={filtered.length} filters={filters} basePath={catalogPath} />
           ) : canLoadMore ? (
             <div className={`flex justify-center ${compactShoulder ? "pt-5" : "pt-10"}`} data-testid="collection-load-more">
-              {embedded && catalogPath === '/shop' ? (
+              {embedded && !syncCollectionUrl ? (
                 <button onClick={() => setVisibleCount((count) => Math.min(count + PAGE_SIZE, filtered.length))} className="btn-ghost">
                   Show 20 more
                 </button>

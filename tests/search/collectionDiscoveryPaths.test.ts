@@ -73,3 +73,17 @@ test('all eighteen current collection designs have owner approval',()=>{
  assert.ok(review.includes('Коллекции на визуальную доработку ({visualReview.length})'));
  assert.match(review,/VERCEL_ENV!=='preview'/);
 });
+
+test('discovery portraits are distinct and filter tiles stay in their own hub',()=>{
+  const all=[...OWNER_EVENTS_HUB_TILES,...OWNER_STYLE_HUB_TILES];
+  assert.equal(new Set(all.map(tile=>tile.imageUrl)).size,all.length);
+  for(const [list,hub] of [[OWNER_EVENTS_HUB_TILES,'/events-performance'],[OWNER_STYLE_HUB_TILES,'/style']] as const){
+    for(const tile of list){
+      const url=new URL(tile.href,'https://thefeya.com');
+      if(tile.role==='filter'){
+        assert.equal(url.pathname,hub);
+        assert.equal(url.hash,'#hub-products');
+      }else assert.ok(url.pathname.startsWith('/collections/'));
+    }
+  }
+});
