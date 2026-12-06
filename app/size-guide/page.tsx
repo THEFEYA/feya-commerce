@@ -1,7 +1,6 @@
 export const instant = false;
 
 import type {Metadata} from 'next';
-import Link from 'next/link';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
@@ -58,13 +57,6 @@ export default function SizeGuidePage(){
         </article>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/contact" className="btn-ghost">Ask about sizing</Link>
-        <Link href="/returns" className="btn-ghost">Returns & exchanges</Link>
-        <Link href="/collections/bodysuits" className="btn-ghost">Costume bodysuits</Link>
-        <Link href="/collections/stage-outfits" className="btn-ghost">Stage & performance</Link>
-        <Link href="/shop" className="btn-ghost">Shop products</Link>
-      </div>
     </section>
     <Footer/>
   </main>;

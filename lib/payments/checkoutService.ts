@@ -79,7 +79,7 @@ export async function quoteCheckout(raw: unknown) {
   return {
     checkout_active: state.active,
     lines: lines.map(l => ({line_id: l.line_id, title: l.title, option_label: l.option_label, quantity: l.quantity,
-      unit_minor: l.unit_minor, line_minor: l.line_minor, price_changed: l.price_changed})),
+      unit_minor: l.unit_minor, compare_at_unit_minor: l.compare_at_unit_minor, line_minor: l.line_minor, price_changed: l.price_changed})),
     extras, amounts,
     remote_destination: request.country ? isRemoteDestination(request.country) : false,
     country_selected: Boolean(request.country),

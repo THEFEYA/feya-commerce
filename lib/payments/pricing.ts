@@ -46,6 +46,7 @@ export type PricedLine = {
   paired_selection?: PairedSetSelection | null;
   quantity: number;
   unit_minor: number;
+  compare_at_unit_minor?: number;
   line_minor: number;
   image: string | null;
 };
@@ -55,6 +56,7 @@ export type ExtraLine = {
   label: string;
   quantity: number;
   unit_minor: number;
+  compare_at_unit_minor?: number;
   amount_minor: number;
 };
 

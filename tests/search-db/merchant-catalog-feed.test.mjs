@@ -6,6 +6,8 @@ import {inputs,buildCatalog,buildFiles,toXml,toMerchantTsv,assertFresh,POLICY_GE
 import {extractFlightProduct,inspectPublicPage} from '../../scripts/merchant/capture-catalog.mjs';
 import {EXACT_COLOR_PRICE_PRODUCTS} from '../../lib/bonanzaColorPriceExceptions.ts';
 import {pdpOfferJsonLd} from '../../lib/storefrontOfferJsonLd.ts';
+import {applyStorefrontProductSale} from '../../lib/storefrontSalePricing.ts';
+import {storefrontSaleMinor} from '../../lib/storefrontSaleMath.ts';
 import {applyPublishedProductPrices,publishedPriceContractVersion,publishedRegularEurMinor} from '../../lib/storefrontPublishedPrices.ts';
 import {applyOwnerReviewedStorefrontCorrections} from '../../lib/storefrontOwnerReviewedCorrections.ts';
 import {restoreSourceProvenPurchaseOptions} from '../../lib/storefrontSourceOptionLabels.ts';
@@ -87,7 +89,7 @@ test('reviewed clothing accessories keep their own categories across sizes', () 
   }
 });
 
-test('live feeds publish the regular Silver Full Set price for the seven reviewed sizes',()=>{
+test('live feeds publish both regular and payable Silver Full Set prices for the seven reviewed sizes',()=>{
   const data=inputs();
   const {rows}=buildCatalog(data);
   const {files}=buildFiles(data);
@@ -103,6 +105,7 @@ test('live feeds publish the regular Silver Full Set price for the seven reviewe
     assert.equal(prices.get(row.id),'409.46 EUR');
     const item=xml.find(block=>block.includes('<g:id>'+row.id+'</g:id>'));
     assert.ok(item?.includes('<g:price>409.46 EUR</g:price>'));
+    assert.ok(item?.includes('<g:sale_price>286.62 EUR</g:sale_price>'));
   }
 });
 
@@ -116,7 +119,7 @@ test('every submitted offer keeps US service inheritance and carries both quoted
   const postalHeader='shipping(country:postal_code:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
   const caGroups=['66058dbc-f8ed-4189-ba0e-464204df96df','9cf4b355-2c03-4c05-b5ba-2ca8c49ab572'];
   let ontarioOffers=0;
-  assert.equal(lines.length,1577);
+  assert.equal(lines.length,1576);
   assert.equal(xmlItems.length,lines.length);
   let originalOffers=0;
   for(const [index,cells] of lines.entries()){
@@ -442,10 +445,10 @@ test('all Merchant URLs select the advertised SKU and charge the exact advertise
   const byConfig=new Map(report.products.map(p=>[p.configuration_id,p.canonical_product_id]));
   const extra=JSON.parse(readFileSync(new URL('../../docs/merchant/catalog-us-20261105/international-offers-20261123.json',import.meta.url)));
   for(const entry of extra)byConfig.set(entry.configurationId,entry.productId);
-  const pages=new Map(data.capture.products.map(c=>[c.canonical_product_id,capturedProduct(c)]));
+  const pages=new Map(data.capture.products.map(c=>[c.canonical_product_id,applyStorefrontProductSale(capturedProduct(c))]));
   const tsv=files['../pilot-us-20261103/thefeya_us_free_listings_pilot_20261103.tsv'];
   const [header,...rows]=tsv.trimEnd().split('\n').map(line=>line.split('\t'));
-  assert.equal(rows.length,1577);
+  assert.equal(rows.length,1576);
   for(const cells of rows){
     const row=Object.fromEntries(header.map((key,i)=>[key,cells[i]]));
     const product=pages.get(byConfig.get(row.item_group_id)),url=new URL(row.link);
@@ -453,7 +456,7 @@ test('all Merchant URLs select the advertised SKU and charge the exact advertise
     assert.notEqual(landing.status,'invalid',row.id);
     const selection=landing.selection,offer=pdpOfferJsonLd(product,url.origin+url.pathname,selection);
     assert.equal(offer?.sku,row.item_group_id,row.id);
-    assert.equal(offer.price+' '+offer.priceCurrency,row.price,row.id);
+    assert.equal(offer.price+' '+offer.priceCurrency,row.sale_price,row.id);
     const pair=selection?.womenSize?{
       women:{size:selection.womenSize,color:selection.womenColorCode},men:{size:selection.menSize,color:selection.menColorCode},
     }:null;
@@ -474,13 +477,18 @@ test('international single items carry their own photo, effective price and chec
   const extra=JSON.parse(readFileSync(new URL('../../docs/merchant/catalog-us-20261105/international-offers-20261123.json',import.meta.url)));
   for(const entry of extra){
     const row=rows.find(r=>r.item_group_id===entry.configurationId);
+    const regular = publishedRegularEurMinor(entry.productId, entry.configurationId, entry.size);
+    const sale = storefrontSaleMinor(regular);
+    const countries = entry.countries.filter(c=>sale >= (c==='AU' ? 66000 : 31000));
+    if (!countries.length) { assert.equal(row,undefined); continue; }
     assert.equal(row.id,entry.configurationId+'-M');
+    assert.equal(row.sale_price,(sale/100).toFixed(2)+' EUR');
     assert.equal(row.price,entry.countries.includes('AU')?'700.64 EUR':'370.34 EUR');
     assert.equal(row.image_link,entry.imageUrl);
     assert.equal(row.excluded_destination,'Shopping_ads');
     assert.match(row.structured_description,/only/);
     const services=row[header.find(k=>k.startsWith('shipping('))].split(',').map(s=>s.split(':'));
-    assert.deepEqual(services.map(s=>s[0]),entry.countries.flatMap(c=>[c,c]));
+    assert.deepEqual(services.map(s=>s[0]),countries.flatMap(c=>[c,c]));
     for(const [c,method,price,, ,min,max] of services){
       const standard=method==='Standard';
       assert.equal(price,(c==='AU'?(standard?'39.00':'55.00'):(standard?'19.00':'35.00'))+' EUR');

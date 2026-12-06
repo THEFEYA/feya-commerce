@@ -102,8 +102,8 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
     address: {country: 'AU', region: 'NSW', city: 'Sydney', postal_code: '2000', line1: '1 George St', line2: ''},
   });
   const quote = await checkout.quoteCheckout({lines: body.lines, method: 'express', gift_card: false, gift_box: true, country: 'AU'});
-  // 189 + 45 + 15 (made to measure) + 25 (box) + 35 express + 20 remote + 5 packaging
-  assert.equal(quote.amounts.total_minor, 18900 + 4500 + 1500 + 2500 + 3500 + 2000 + 500);
+  // Current shop prices €189 and €45 become €132.30 and €31.50. Extras and delivery keep their exact amounts.
+  assert.equal(quote.amounts.total_minor, 13230 + 3150 + 1500 + 2500 + 3500 + 2000 + 500);
   assert.equal(quote.lines[0].price_changed, true);
   const started = await checkout.startCheckout(body, ctx());
   assert.equal(started.total_minor, quote.amounts.total_minor);
@@ -264,15 +264,15 @@ test('14. Checkout price reads are request-local, fresh and fail closed; no reco
   try {
     const first=await checkout.quoteCheckout(request);
     assert.deepEqual(detailReads.slice(before),[slug]);
-    assert.deepEqual(first.lines.map(l=>l.unit_minor),[18900,18900]);
+    assert.deepEqual(first.lines.map(l=>l.unit_minor),[13230,13230]);
     const changed=structuredClone(original);
     changed.configurations[0].display_price_amount=207;
     PRODUCTS.set(slug,changed);
     const second=await checkout.quoteCheckout(request);
     assert.deepEqual(detailReads.slice(before),[slug,slug]);
-    assert.deepEqual(second.lines.map(l=>l.unit_minor),[20700,20700]);
+    assert.deepEqual(second.lines.map(l=>l.unit_minor),[14490,14490]);
     assert.ok(second.lines.every(l=>l.price_changed));
-    assert.equal(second.amounts.merchandise_minor-first.amounts.merchandise_minor,5400);
+    assert.equal(second.amounts.merchandise_minor-first.amounts.merchandise_minor,3780);
     const without=structuredClone(changed);
     without.configurations=without.configurations.slice(1);
     PRODUCTS.set(slug,without);

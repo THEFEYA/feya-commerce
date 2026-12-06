@@ -111,6 +111,7 @@ export function formatPrice(amount: number | null | undefined, currency = 'EUR')
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, minimumFractionDigits: digits, maximumFractionDigits: digits }).format(minor / 100);
 }
 export function asConfigurations(product: StorefrontProduct): StorefrontConfiguration[] {
+  if (product.storefront_sale_applied && Array.isArray(product.configurations)) return product.configurations;
   const corrected = restoreSourceProvenPurchaseOptions(applyOwnerReviewedStorefrontCorrections(product as Record<string, any>));
   return Array.isArray(corrected.configurations) ? corrected.configurations as StorefrontConfiguration[] : [];
 }
@@ -190,7 +191,7 @@ export function mainRegularPrice(product: StorefrontProduct) {
   return optionPrice(fullSetOption(product)) ?? toNumber(product.full_set_display_price_amount) ?? product.max_price ?? product.min_price ?? null;
 }
 export function mainCompareAtPrice(product: StorefrontProduct) {
-  return optionCompareAtPrice(fullSetOption(product));
+  return optionCompareAtPrice(fullSetOption(product)) ?? product.card_compare_at_price_amount ?? null;
 }
 export function salePrice(regular: number | null | undefined) {
   return regular == null ? null : Number(regular);

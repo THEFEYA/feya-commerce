@@ -1,4 +1,5 @@
 import 'server-only';
+import {applyStorefrontCardSale} from './storefrontSalePricing.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 
 import {applyReviewedBonanzaCatalogColors} from '@/lib/bonanzaColorCatalogServer';
@@ -43,6 +44,9 @@ export type StorefrontCardReadRowV1 = {
   min_price: number | null;
   max_price: number | null;
   card_display_price_amount: number;
+  previous_card_price_amount?: number | null;
+  card_compare_at_price_amount?: number | null;
+  storefront_sale_applied?: boolean;
   category_label: string | null;
   world_label: string | null;
   canonical_color_label: string | null;
@@ -139,7 +143,7 @@ export async function readApprovedStorefrontCardRowsV1(): Promise<StorefrontCard
 
   return rows.map(row => {
     const reviewedCard = applyReviewedProductNamingCard(applyReviewedDanceCostumeCard(row, row.approved_content_sha256), row.approved_content_sha256);
-    return applyPublishedCardPrices(applyReviewedPrimaryImageAlt(reviewedCard, row.source_draft_id));
+    return applyStorefrontCardSale(applyPublishedCardPrices(applyReviewedPrimaryImageAlt(reviewedCard, row.source_draft_id)));
   });
 }
 
@@ -191,6 +195,9 @@ export async function readApprovedStorefrontCardProductsV1(): Promise<Storefront
     configurations: [],
     storefront_candidate_flag: true,
     full_set_display_price_amount: Number(row.card_display_price_amount),
+    card_compare_at_price_amount: row.card_compare_at_price_amount ?? null,
+    previous_card_price_amount: row.previous_card_price_amount ?? null,
+    storefront_sale_applied: row.storefront_sale_applied,
     category_label: row.category_label,
     world_label: row.world_label,
     canonical_color_label: row.canonical_color_label,

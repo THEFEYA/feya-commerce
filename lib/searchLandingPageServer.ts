@@ -3,6 +3,7 @@ import {isArchivedCollectionPath} from '../config/collectionArchive.ts';
 import {CARNIVAL_PATH} from './carnivalLook.ts';
 import {collectionDisplayIds} from './collectionDisplayMembership.ts';
 import {stagePerformanceFacets} from './stagePerformanceLook.ts';
+import {applyStorefrontCardSale} from './storefrontSalePricing.ts';
 import {applyPublishedCardPrices} from './storefrontPublishedPrices.ts';
 import {cache} from 'react';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
@@ -418,7 +419,7 @@ async function readSearchLandingReleaseInner(slug: string, withCarnivalEditorial
           .limit(500)
         : snapshotRead as unknown as {data: unknown[] | null; error: {message: string} | null};
       if (productError) throw new Error(`SEARCH_LANDING_PRODUCT_READ_FAILED:${productError.message}`);
-      typedRows = ((rows || []) as unknown as StorefrontProduct[]).map(applyPublishedCardPrices);
+      typedRows = ((rows || []) as unknown as StorefrontProduct[]).map(row => applyStorefrontCardSale(applyPublishedCardPrices(row)));
     }
     const byId = new Map(typedRows.map((row) => [String(row.canonical_product_id), row]));
     const missing = ids.filter((id) => !byId.has(id));

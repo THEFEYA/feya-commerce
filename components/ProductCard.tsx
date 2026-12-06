@@ -8,7 +8,7 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { BONANZA_COLOR_PARTS, productAvailableBaseColors } from '@/lib/bonanzaColorChoices';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
 import { SalePrice } from '@/components/SalePrice';
-import { storefrontCardImageSizes as cardSizes } from '@/lib/storefrontCardImageSizes';
+import { storefrontCardImageSizes, storefrontSingleCardImageSizes } from '@/lib/storefrontCardImageSizes';
 import type { StorefrontProduct } from '@/lib/types';
 import { colorOptions, mainCompareAtPrice, mainRegularPrice, productSlug, productTitle, worldLabel } from '@/lib/storefront';
 
@@ -82,8 +82,9 @@ function galleryUrls(product: StorefrontProduct) {
   return uniqueUrls(collectUrls(product.media_gallery));
 }
 
-export function ProductCard({ product: p, index = 0, matchingColors = [] }: { product: StorefrontProduct; index?: number; matchingColors?: string[] }) {
+export function ProductCard({ product: p, index = 0, matchingColors = [], oneColumn = false }: { product: StorefrontProduct; index?: number; matchingColors?: string[]; oneColumn?: boolean }) {
   const router = useRouter();
+  const cardSizes = oneColumn ? storefrontSingleCardImageSizes : storefrontCardImageSizes;
   const prefetched = useRef(false);
   const [hoverRequested, setHoverRequested] = useState(false);
   const [hoverReady, setHoverReady] = useState(false);
@@ -149,12 +150,12 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
         {primary ? <Image src={primary} alt={p.primary_image_alt || title} fill sizes={cardSizes} loading="lazy" className={primaryClassName} /> : <div className="h-full grid place-items-center text-sm text-[var(--smoke)]">Missing image</div>}
         {hoverRequested && video ? <video src={video} muted playsInline loop preload="metadata" onCanPlay={() => setHoverReady(true)} className="hover-media absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" /> : hoverRequested && cleanSwap ? <Image src={cleanSwap} alt="" fill sizes={cardSizes} loading="lazy" onLoad={() => setHoverReady(true)} className="hover-media absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" /> : null}
       </div>
-      <div className="flex flex-col gap-1.5 px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-5">
+      <div data-card-caption className="flex flex-col gap-1.5 px-3 py-3 sm:px-4 sm:py-4 lg:px-5 lg:py-5">
         <h3 className="product-card-title text-bone text-[18px] lg:text-[19px] leading-[1.15] line-clamp-2 min-h-[2.45em]" title={title}>{title}</h3>
-        <div className="flex items-center justify-between gap-2 mt-0.5">
+        <div data-card-world className="flex items-center justify-between gap-2 mt-0.5">
           <div className="flex items-center gap-2 text-[10px] tracking-[0.22em] uppercase text-[var(--smoke)] min-w-0"><span className="truncate">{worldLabel(p)}</span></div>
         </div>
-        {previewColors.length > 0 ? <div
+        {previewColors.length > 0 ? <div data-card-colors
           className="flex min-h-4 items-center gap-2"
           aria-label={`Available colors: ${previewColors.join(', ')}`}
           title={`Available colors: ${previewColors.join(', ')}`}>
@@ -164,7 +165,7 @@ export function ProductCard({ product: p, index = 0, matchingColors = [] }: { pr
           </div>
         </div> : null}
         {requiresExplanation ? <div className="text-[10px] tracking-[0.04em] text-[#d4bb85]">Available in {availableNotShown.join(' or ')}</div> : null}
-        <div className="flex items-end justify-between mt-1.5 pt-2 sm:mt-2.5 sm:pt-2.5 border-t border-[rgba(216,214,211,0.10)] gap-2"><SalePrice regular={regular} sale={sale} currency={currency} variant="card" testidPrefix={`card-price-${slug}`} /><span className="max-sm:hidden inline-flex items-center gap-1 text-[10.5px] tracking-[0.22em] uppercase text-[#C8C2B5] group-hover:text-white group-hover:gap-1.5 transition-all shrink-0">View <ArrowUpRight size={12} /></span></div>
+        <div data-card-price className="flex items-end justify-between mt-1.5 pt-2 sm:mt-2.5 sm:pt-2.5 border-t border-[rgba(216,214,211,0.10)] gap-2"><SalePrice regular={regular} previous={p.previous_card_price_amount} sale={sale} currency={currency} variant="card" testidPrefix={`card-price-${slug}`} /><span className="max-sm:hidden inline-flex items-center gap-1 text-[10.5px] tracking-[0.22em] uppercase text-[#C8C2B5] group-hover:text-white group-hover:gap-1.5 transition-all shrink-0">View <ArrowUpRight size={12} /></span></div>
       </div>
     </Link>
   );

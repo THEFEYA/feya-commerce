@@ -2,8 +2,8 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
-import {selectedOptionPrice,selectedPriceConfidence} from '@/lib/storefrontSizePrice';
+import type { ReactNode, TouchEvent, MouseEvent } from 'react';
+import {selectedOptionPrice,selectedCompareAtPrice,selectedPreviousPrice,selectedPriceConfidence} from '@/lib/storefrontSizePrice';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -53,8 +53,6 @@ import {
   componentCode,
   formatPrice,
   isFullSetOption,
-  optionCompareAtPrice,
-  optionDiscountPercent,
   optionKey,
   optionLabel,
   optionPrice,
@@ -160,13 +158,15 @@ export function ProductDetailClient({
   const thumbnailRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const mainMediaRef = useRef<HTMLButtonElement | null>(null);
   const lightboxCloseRef = useRef<HTMLButtonElement | null>(null);
+  const touchOrigin = useRef<{ x: number; y: number } | null>(null);
+  const dragged = useRef(false);
   const measuredViewProductRef = useRef('');
 
   const activeConfig = options.find((o, i) => optionKey(o, i) === configKey) || (options.length === 1 ? options[0] : null);
   const activeConfigIndex = activeConfig ? Math.max(0, options.indexOf(activeConfig)) : 0;
   const activeConfigLabel = activeConfig ? optionLabel(activeConfig, activeConfigIndex) : 'Select configuration';
   const display = selectedOptionPrice(activeConfig,size) ?? p.full_set_display_price_amount ?? p.max_price ?? p.min_price ?? 0;
-  const compareAt = optionCompareAtPrice(activeConfig);
+  const compareAt = selectedCompareAtPrice(activeConfig,size);
   const hasCompareAt = compareAt != null && display != null && compareAt > display;
   const regular = hasCompareAt ? compareAt : display;
   const sale = display;
@@ -244,8 +244,14 @@ export function ProductDetailClient({
     : '';
 
   useEffect(() => {
-    thumbnailRefs.current[idx]?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
-  }, [idx]);
+    const thumb = thumbnailRefs.current[idx];
+    const rail = thumb?.parentElement;
+    if (lightboxOpen || !thumb || !rail?.clientHeight) return;
+    const item = thumb.getBoundingClientRect();
+    const bounds = rail.getBoundingClientRect();
+    const shift = item.top < bounds.top ? item.top - bounds.top : Math.max(0, item.bottom - bounds.bottom);
+    if (shift) rail.scrollBy({top: shift, behavior: 'instant'});
+  }, [idx, lightboxOpen]);
 
   useEffect(() => {
     if (!p.canonical_product_id || measuredViewProductRef.current === p.canonical_product_id) return;
@@ -263,7 +269,7 @@ export function ProductDetailClient({
   useEffect(() => {
     if (!lightboxOpen) return;
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const focusClose = () => lightboxCloseRef.current?.focus();
+    const focusClose = () => lightboxCloseRef.current?.focus({preventScroll:true});
     const frame = window.requestAnimationFrame(focusClose);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
@@ -280,13 +286,47 @@ export function ProductDetailClient({
     return () => {
       window.cancelAnimationFrame(frame);
       document.removeEventListener('keydown', onKeyDown);
-      previousFocus?.focus();
+      (previousFocus || mainMediaRef.current)?.focus({preventScroll:true});
     };
   }, [lightboxOpen]);
 
   const moveImage = (direction: number) => {
     if (gallery.length <= 1) return;
-    setIdx((idx + direction + gallery.length) % gallery.length);
+    setIdx(current => (current + direction + gallery.length) % gallery.length);
+  };
+
+  // Observe the gesture without cancelling native vertical scroll or pinch-to-zoom.
+  const galleryGestures = {
+    onTouchStart(event: TouchEvent<HTMLElement>) {
+      const touch = event.touches[0];
+      const single = event.touches.length === 1 && (window.visualViewport?.scale ?? 1) <= 1.01;
+      touchOrigin.current = single ? {x: touch.clientX, y: touch.clientY} : null;
+      dragged.current = !single;
+    },
+    onTouchMove(event: TouchEvent<HTMLElement>) {
+      if (event.touches.length !== 1) { touchOrigin.current = null; dragged.current = true; return; }
+      const start = touchOrigin.current;
+      const touch = event.touches[0];
+      if (start && Math.max(Math.abs(touch.clientX - start.x), Math.abs(touch.clientY - start.y)) > 8) dragged.current = true;
+    },
+    onTouchEnd(event: TouchEvent<HTMLElement>) {
+      const start = touchOrigin.current;
+      touchOrigin.current = null;
+      if (!start || event.touches.length || (window.visualViewport?.scale ?? 1) > 1.01) return;
+      const touch = event.changedTouches[0];
+      const dx = touch.clientX - start.x;
+      const dy = touch.clientY - start.y;
+      if (Math.abs(dx) >= 32 && Math.abs(dx) > 1.35 * Math.abs(dy)) {
+        dragged.current = true;
+        moveImage(dx < 0 ? 1 : -1);
+      }
+    },
+    onTouchCancel() { touchOrigin.current = null; dragged.current = true; },
+    onClickCapture(event: MouseEvent<HTMLElement>) {
+      if (dragged.current && event.detail) { event.preventDefault(); event.stopPropagation(); }
+      dragged.current = false;
+    },
+    onPointerDown(event: {pointerType: string}) { if (event.pointerType === 'mouse') dragged.current = false; },
   };
 
   const addToBag = (goToCart = false) => {
@@ -333,7 +373,7 @@ export function ProductDetailClient({
       compare_at_price_amount: hasCompareAt ? compareAt : null,
     };
     const next = existingIndex >= 0
-      ? current.map((item: { id: string; qty: number }) => item.id === id ? { ...item, qty: item.qty + qty } : item)
+      ? current.map((item: { id: string; qty: number }) => item.id === id ? { ...item, ...nextItem, qty: item.qty + qty } : item)
       : [...current, nextItem];
     window.localStorage.setItem(CART_KEY, JSON.stringify(next));
     window.localStorage.setItem(COUNT_KEY, String(next.reduce((sum: number, item: { qty: number }) => sum + item.qty, 0)));
@@ -381,6 +421,7 @@ export function ProductDetailClient({
         <div className="col-span-12 lg:min-w-0 lg:flex-1 lg:self-start flex justify-center">
           <button
             ref={mainMediaRef}
+            {...galleryGestures}
             type="button"
             onClick={() => main && setLightboxOpen(true)}
             onKeyDown={(event) => {
@@ -409,7 +450,7 @@ export function ProductDetailClient({
         {tail ? <p className="editorial-italic text-[var(--bone-dim)] text-[12px] mt-1 leading-relaxed line-clamp-1">{tail}</p> : null}
         {reviewSummary.count > 0 ? <ReviewAnchor average={reviewSummary.average} count={reviewSummary.count} /> : null}
 
-        <div className="mt-2">{activeConfig ? <SalePrice regular={regular} sale={sale} currency={currency} variant="pdp" testidPrefix="pdp-price" discountPercent={optionDiscountPercent(activeConfig)} /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
+        <div className="mt-2">{activeConfig ? <SalePrice regular={regular} sale={sale} previous={selectedPreviousPrice(activeConfig,size)} currency={currency} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
@@ -559,13 +600,21 @@ export function ProductDetailClient({
     {complete.length ? <section className="container-feya py-12"><div className="flex items-end justify-between mb-6"><div><div className="eyebrow-gold mb-3">Complete the look</div><h2 className="display-section text-bone" style={{ fontSize: 'clamp(24px,2.6vw,32px)' }}>Same world.</h2></div><Link href="/shop" className="btn-ghost">View all <ArrowUpRight size={13} /></Link></div><div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">{complete.map((item, i) => <ProductCard key={item.canonical_product_id || i} product={item} index={i} />)}</div></section> : null}
 
     {lightboxOpen ? <div
+      {...galleryGestures}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          moveImage(event.key === 'ArrowLeft' ? -1 : 1);
+        }
+      }}
       role="dialog"
       aria-modal="true"
       aria-label={`Image viewer: ${shortHead}`}
       className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4"
       onClick={(event) => { if (event.target === event.currentTarget) setLightboxOpen(false); }}>
-      <button ref={lightboxCloseRef} type="button" aria-label="Close image viewer" className="absolute right-5 top-5 h-10 w-10 rounded-full border border-white/20 bg-black/40 text-white text-xl" onClick={() => setLightboxOpen(false)}>×</button>
-      {main ? <img src={String(main)} alt={activeImage?.alt || shortHead} className="max-h-[90vh] max-w-full object-contain" /> : null}
+      <button ref={lightboxCloseRef} type="button" aria-label="Close image viewer" className="absolute z-10 right-5 top-5 h-10 w-10 rounded-full border border-white/20 bg-black/40 text-white text-xl" onClick={() => setLightboxOpen(false)}>×</button>
+      {gallery.length > 1 ? <span aria-live="polite" className="pointer-events-none absolute bottom-4 rounded-full bg-black/70 px-3 py-1 text-xs text-white">{idx + 1} / {gallery.length}</span> : null}
+      {main ? <img draggable={false} src={String(main)} alt={activeImage?.alt || shortHead} className="max-h-[90vh] max-w-full object-contain" /> : null}
     </div> : null}
   </div>;
 }

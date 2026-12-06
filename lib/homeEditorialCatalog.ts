@@ -12,6 +12,7 @@ export type HomeEditorialPiece = {
   href: string;
   image: string;
   alt: string;
+  previous?: number | null;
   regular: number | null;
   sale: number | null;
   currency: string;
@@ -141,6 +142,7 @@ function projectPiece(product: StorefrontProduct): HomeEditorialPiece | null {
     href: `/shop/${productSlug(product)}`,
     image: localCardPhotos.get(product.primary_image_url) ?? product.primary_image_url,
     alt: product.primary_image_alt || title,
+    previous: product.previous_card_price_amount,
     regular: compareAt != null && Number.isFinite(compareAt) && compareAt > display ? compareAt : display,
     sale: display,
     currency: product.currency || 'EUR',

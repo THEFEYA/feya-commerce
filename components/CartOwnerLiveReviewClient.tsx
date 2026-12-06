@@ -123,8 +123,6 @@ export function CartOwnerLiveReviewClient(){
   // Do not guess remote-zone charges from a country name alone.
   const illustrativeTotal=totals.illustrative_before_tax_minor
     +visualExtras.made_to_measure_minor+visualExtras.gift_card_minor+visualExtras.gift_box_minor;
-  const regularBeforeSale=items.reduce((n,item)=>n+Math.round((item.compare_at_unit_price_amount??item.price)*100)*item.qty,0);
-  const saleSavings=Math.max(0,regularBeforeSale-totals.merchandise_subtotal_minor);
   const addressRegions=ownerCartAddressRegions(form.country);
   const guaranteeLanguage=euGuaranteeLanguages[form.country] || 'en';
   const usesPostalCode=checkoutUsesPostalCode(form.country);
@@ -174,6 +172,12 @@ export function CartOwnerLiveReviewClient(){
   const colourRecovery=checkoutActive && !quoteLoading ? quote?.colour_recovery : undefined;
   const serverAmounts=checkoutActive&&quote?.ok?quote.amounts??null:null;
   const quotedLines=new Map(quote?.ok ? quote.lines?.map(line=>[line.line_id,line] as const) : []);
+  const regularBeforeSale=items.reduce((sum,item)=>{
+    const line=quotedLines.get(item.id);
+    const prior=line ? line.compare_at_unit_minor ?? line.unit_minor : Math.round((item.compare_at_unit_price_amount ?? item.price)*100);
+    return sum+prior*item.qty;
+  },0);
+  const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? totals.merchandise_subtotal_minor));
   const canPay=checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading;
 
   useEffect(()=>{
@@ -595,6 +599,9 @@ export function CartOwnerLiveReviewClient(){
             {serverAmounts.extras_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
               <span>Finishing touches</span><span className="text-[#f7f3ec]">{currency(serverAmounts.extras_minor)}</span>
             </div>}
+            {saleSavings>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
+              <span>Included sale savings</span><span className="text-[#e4c87d]">−{currency(saleSavings)}</span>
+            </div>}
             {quote?.lines?.some(line=>line.price_changed)&&<p className="rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[12px] leading-5 text-amber-100" role="status">
               A price in your bag was updated to the current product price.
             </p>}
@@ -620,6 +627,7 @@ export function CartOwnerLiveReviewClient(){
             {visualExtras.gift_box_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
               <span>Gift box</span><span className="text-[#f7f3ec]">{currency(visualExtras.gift_box_minor)}</span>
             </div>}
+
             {saleSavings>0&&<>
               <div className="flex justify-between gap-3 text-[var(--bone-dim)]">
                 <span>Original merchandise value</span><s>{currency(regularBeforeSale)}</s>

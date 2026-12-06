@@ -12,6 +12,9 @@ export type StorefrontMedia = {
 export type StorefrontConfiguration = {
   configuration_id?: string | null;
   configuration_price_id?: string | null;
+  regular_size_eur_minor?: Record<string,number>;
+  previous_unit_price_amount?: number | null;
+  prior_size_eur_minor?: Record<string,number>;
   published_size_eur_minor?: Record<string,number>;
   published_etsy_observed_sizes?: string[];
   source_price_row_id?: string | null;
@@ -112,6 +115,9 @@ export type StorefrontProduct = {
   has_russian_public_label?: boolean | null;
   needs_price_review?: boolean | null;
   needs_label_review?: boolean | null;
+  storefront_sale_applied?: boolean;
+  previous_card_price_amount?: number | null;
+  card_compare_at_price_amount?: number | null;
   full_set_display_price_amount?: number | null;
   component_sum_display_price_amount?: number | null;
   full_set_savings_amount?: number | null;
