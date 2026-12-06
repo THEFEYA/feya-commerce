@@ -43,11 +43,11 @@
     },
     {
       "path": "lib/storefront.ts",
-      "sha256": "5ffff61f926441aadb2d2232ea4b6bd921bdf90738915078ef61a563ec64bf04"
+      "sha256": "c2215ced0724445d2747f5875252bb218c284400f9c116e2f6feb3afc55fdb35"
     },
     {
       "path": "components/ProductDetailClient.tsx",
-      "sha256": "2275649d40f804c673823d896202f727fb9464b00ad67f804c5097ba7754d6b1"
+      "sha256": "495408e647d11dc3ecea164b12d4d555482aacf6974281712cd352ca76fc86d8"
     }
   ],
   "summary": {

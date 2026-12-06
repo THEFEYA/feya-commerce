@@ -34,6 +34,10 @@ test('Phase 12 foundational v2 pins exact current Wave A source blobs',()=>{
       assert.ok(migration.includes("('/collections','subhub','app/collections/page.tsx','56ef6b8ebf4cab67168a59456f878e372b4bb5cf'"));
       const currentFreeze=JSON.parse(readFileSync('config/product-os-ui-freeze.json','utf8'));
       assert.equal(sha,currentFreeze.files[file],'Current collection directory route binding');
+    }else if(path==='/size-guide'){
+      assert.ok(migration.includes('3f86f3dcedda894d51c11a52cba4d1fc19f1180a'));
+      const current=JSON.parse(readFileSync('config/product-os-ui-freeze.json','utf8'));
+      assert.equal(sha,current.files[file]);
     }else if(path==='/returns'){
       // This 2026-10-01 immutable migration must retain its ORIGINAL historical
       // source blob. Current EU-rights policy gets a separate immutable paid

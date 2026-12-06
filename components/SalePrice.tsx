@@ -1,24 +1,40 @@
-import { formatPrice, SALE_PERCENT } from '@/lib/storefront';
+import {formatPrice} from '@/lib/storefront';
 
-export function SalePrice({ regular, sale, currency = 'EUR', variant = 'card', testidPrefix = 'price', discountPercent = null }: { regular?: number | null; sale?: number | null; currency?: string; variant?: 'card' | 'pdp' | 'cart'; testidPrefix?: string; discountPercent?: number | null }) {
-  const showSale = sale != null && regular != null && sale < regular;
-  const computedPercent = showSale && regular ? Math.round((1 - Number(sale) / Number(regular)) * 100) : 0;
-  const visiblePercent = Number(discountPercent || SALE_PERCENT || computedPercent || 0);
+type PriceProps = {
+  regular?: number | null;
+  previous?: number | null;
+  sale?: number | null;
+  currency?: string;
+  variant?: 'card' | 'pdp' | 'cart';
+  testidPrefix?: string;
+  discountPercent?: number | null;
+};
+
+export function SalePrice({regular, previous, sale, currency = 'EUR', variant = 'card', testidPrefix = 'price'}: PriceProps) {
+  const amount = sale ?? regular;
+  const hasSale = amount != null && Math.max(regular ?? 0, previous ?? 0) > amount;
   const sizes = {
-    card: { sale: 'text-[19px] sm:text-[22px] lg:text-[24px]', strike: 'text-[12px] sm:text-[13px]' },
-    pdp: { sale: 'text-[38px] lg:text-[42px]', strike: 'text-[16px]' },
-    cart: { sale: 'text-[24px]', strike: 'text-[13px]' },
+    card: ['text-[16px] sm:text-[17px] lg:text-[19px]', 'text-[11px] sm:text-[12px]'],
+    pdp: ['text-[32px] lg:text-[38px]', 'text-[16px]'],
+    cart: ['text-[24px]', 'text-[13px]'],
   }[variant];
+  const currentClass = 'font-price text-gold-grad tabular-nums ' + sizes[0];
+  if (!hasSale || amount == null) return <span className={currentClass} data-testid={testidPrefix+'-regular'}>{formatPrice(amount,currency)}</span>;
 
-  if (!showSale) {
-    return <span className={`font-price text-gold-grad tabular-nums ${sizes.sale}`} data-testid={`${testidPrefix}-regular`}>{formatPrice(regular, currency)}</span>;
-  }
-
-  return (
-    <span className={`inline-flex items-baseline ${variant === 'card' ? 'flex-wrap gap-x-2 gap-y-0.5 sm:gap-x-2.5' : 'gap-2.5'}`} data-testid={`${testidPrefix}-sale-wrapper`}>
-      <span className={`font-price text-gold-grad tabular-nums ${sizes.sale}`} data-testid={`${testidPrefix}-sale`}>{formatPrice(sale, currency)}</span>
-      <span className={`font-price-strike text-[var(--smoke)] tabular-nums line-through ${sizes.strike}`} data-testid={`${testidPrefix}-was`}>{formatPrice(regular, currency)}</span>
-      {visiblePercent > 0 ? <span className="text-[10px] tracking-[0.16em] uppercase text-[var(--gold)]" data-testid={`${testidPrefix}-sale-note`}>({`−${visiblePercent}%`})</span> : null}
-    </span>
-  );
+  const reference = (was: number | null | undefined, mode = '') => {
+    if (was == null || was <= amount) return null;
+    const percent = Math.round((1 - amount / was) * 100);
+    return <span className={`items-baseline gap-1.5 ${mode || 'inline-flex'}`}>
+      <del className={`font-price-strike text-[var(--smoke)] tabular-nums line-through ${sizes[1]}`} data-testid={testidPrefix+'-was'}>
+        <span className="sr-only">Previous price </span>{formatPrice(was,currency)}
+      </del>
+      {variant !== 'card' && percent > 0 && <span className="text-xs text-[var(--gold)]" data-testid={testidPrefix+'-sale-note'}>(−{percent}%)</span>}
+    </span>;
+  };
+  return <span className="inline-flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5" data-testid={testidPrefix+'-sale-wrapper'}>
+    <span className={currentClass} data-testid={testidPrefix+'-sale'}><span className="sr-only">Current price </span>{formatPrice(amount,currency)}</span>
+    {previous != null && previous !== regular
+      ? <>{reference(regular,'price-reference-low inline-flex')}{reference(previous,'price-reference-recent hidden')}</>
+      : reference(regular)}
+  </span>;
 }

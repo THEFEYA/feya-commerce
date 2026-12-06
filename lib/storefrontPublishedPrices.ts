@@ -269,3 +269,11 @@ export function applyPublishedProductPrices(product: StorefrontProduct): Storefr
     full_set_savings_amount:savings / 100,
     full_set_savings_percent:separate ? Math.round(10000 * savings / separate) / 100 : null};
 }
+
+export function publishedCardConfiguration(productId: string) {
+  return published.get(productId)?.release.cardConfigurationId;
+}
+
+export function publishedSeparateConfigurations(productId: string) {
+  return published.get(productId)?.release.separateConfigurationIds;
+}

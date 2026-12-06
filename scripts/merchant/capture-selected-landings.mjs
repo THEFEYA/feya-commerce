@@ -1,3 +1,4 @@
+import {storefrontSaleMinor} from '../../lib/storefrontSaleMath.ts';
 // Read current public selected landings. No Google, database or checkout writes.
 import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
@@ -21,7 +22,8 @@ for(const candidate of candidates.bindings){
   const p=inspectPublicPage(html,candidate.base_url,pin,capture.deployment_id,candidate.landing_url_example);
   assert.equal(p.selected_configuration.id,candidate.configuration_id);
   const amount=publishedRegularEurMinor(candidate.canonical_product_id,candidate.configuration_id,p.selected_landing.selection.size);
-  assert.equal(p.selected_configuration.unit_minor,amount??candidate.unit_minor);
+  const base=amount??candidate.unit_minor;
+  assert.equal(p.selected_configuration.unit_minor,p.storefront_sale_applied?storefrontSaleMinor(base):base);
   assert.equal(p.selected_landing.image_url,candidate.photo_url);
   selected.push(p);
 }

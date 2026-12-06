@@ -1,4 +1,5 @@
 import 'server-only';
+import {applyStorefrontProductSale} from './storefrontSalePricing.ts';
 import {applyPublishedProductPrices} from './storefrontPublishedPrices.ts';
 
 import { getSupabaseServiceRoleClient } from '@/lib/supabaseAdmin';
@@ -67,5 +68,5 @@ export async function readApprovedStorefrontProductDetailV1(slug: string): Promi
 
   const withReviewedAlt = applyReviewedGalleryImageAlts(applyReviewedPrimaryImageAlt(product, row.source_draft_id), row.source_draft_id);
   const corrected = applyReviewedBonanzaColors(restoreSourceProvenPurchaseOptions(applyOwnerReviewedStorefrontCorrections(withReviewedAlt as Record<string, unknown>) as StorefrontProduct));
-  return applyPublishedProductPrices(corrected);
+  return applyStorefrontProductSale(applyPublishedProductPrices(corrected));
 }

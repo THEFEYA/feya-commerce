@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
+import {SalePrice} from '@/components/SalePrice';
 import { formatPrice } from '@/lib/storefront';
 import type { HomeEditorialPiece } from '@/lib/homeEditorialCatalog';
 import s from './homeEditorial.module.css';
@@ -33,7 +34,7 @@ export function EditorialPiece({ piece, angled = false }: { piece: HomeEditorial
       </div>
       <div className={s.pieceCaption}>
         <span className={s.pieceTitle}>{(angled && armorCaptions[piece.id]) || piece.title}</span>
-        {price != null && <span className={s.cost}>{formatPrice(price, piece.currency)}</span>}
+        {price != null && <span className={s.cost}><SalePrice sale={price} regular={piece.regular} previous={piece.previous} currency={piece.currency} /></span>}
         {!angled && piece.colors.length > 0 && <span className={s.swatches} aria-label={piece.colors.join(', ')}>
           {piece.colors.slice(0, 3).map(color => <FeyaColorSwatch key={color} color={color} size={11} />)}
         </span>}

@@ -1,7 +1,8 @@
 import type {StorefrontProduct} from '../types.ts';
 import {productColorChoices} from '../bonanzaColorChoices.ts';
 import {verifiedColorPriceRows} from '../bonanzaColorPriceExceptions.ts';
-import {optionCompareAtPrice, sortedOptions} from '../storefront.ts';
+import {selectedCompareAtPrice} from '../storefrontSizePrice.ts';
+import {sortedOptions} from '../storefront.ts';
 import {configurationIdentity, priceCartLine, type CartLineInput} from './catalogLinePricing.ts';
 import {CheckoutPricingError} from './pricing.ts';
 
@@ -44,7 +45,7 @@ export function priceCartLineForQuote(product: StorefrontProduct, line: CartLine
         // In a genuine pair both partners use the same approved palette; their final choices are independent.
         const priced = priceCartLine(product, {...line, configuration_id, color: label, color_code: code,
           paired_selection: pair ? {women: {...pair.women, color: code}, men: {...pair.men, color: code}} : null});
-        const compare = optionCompareAtPrice(option);
+        const compare = selectedCompareAtPrice(option,line.size);
         choices.push({code, label, configuration_id, config: priced.option_label, unit_minor: priced.unit_minor,
           compare_at_minor: compare != null && Math.round(compare * 100) > priced.unit_minor ? Math.round(compare * 100) : null});
       } catch (candidateError) {

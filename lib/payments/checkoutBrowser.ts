@@ -15,7 +15,7 @@ export type QuoteResult = {
   colour_recovery?: CartColourRecovery;
   amounts?: {merchandise_minor: number; extras_minor: number; shipping_minor: number; remote_minor: number;
     handling_minor: number; total_minor: number};
-  lines?: {line_id: string; unit_minor: number; line_minor: number; price_changed: boolean}[];
+  lines?: {line_id: string; unit_minor: number; compare_at_unit_minor?: number; line_minor: number; price_changed: boolean}[];
 };
 export type StartResult = {
   ok: boolean; code?: string; message?: string; field?: string | null;

@@ -11,5 +11,5 @@ test('checkout prices use only the governed uncached PDP reader and operation-lo
   assert.match(checkout,/const lines = await priceLines\(request\.lines, priceCartLineForQuote\)/);
   assert.match(checkout,/const lines = await priceLines\(request\.lines\)/);
   assert.doesNotMatch(detail,/'use cache'|unstable_cache/);
-  assert.match(detail,/return applyPublishedProductPrices\(corrected\)/);
+  assert.match(detail,/return applyStorefrontProductSale\(applyPublishedProductPrices\(corrected\)\)/);
 });

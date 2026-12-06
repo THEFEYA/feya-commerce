@@ -1,6 +1,6 @@
 import type {StorefrontConfiguration, StorefrontProduct} from '@/lib/types';
 import {colorOptions, getMedia, optionLabel, productTitle, sortedOptions} from '../storefront.ts';
-import {selectedOptionPrice} from '../storefrontSizePrice.ts';
+import {selectedOptionPrice, selectedCompareAtPrice} from '../storefrontSizePrice.ts';
 import {CHECKOUT_PRICING_V1, CheckoutPricingError, type PricedLine} from './pricing.ts';
 import {isSourceConfirmedPairedSet, PAIRED_SET_SIZES, type PairedSetSelection} from './pairedSetSelection.ts';
 import {verifiedColorChoice} from './bonanzaColorAuthority.ts';
@@ -94,6 +94,7 @@ export function priceCartLine(product: StorefrontProduct, line: CartLineInput): 
     ? product.primary_image_url
     : (media[0]?.url && String(media[0].url).startsWith('https://') ? String(media[0].url) : null);
 
+  const compare = selectedCompareAtPrice(option, line.size);
   return {
     line_id: line.id,
     canonical_product_id: productId,
@@ -109,6 +110,7 @@ export function priceCartLine(product: StorefrontProduct, line: CartLineInput): 
     ...(paired ? {paired_selection: line.paired_selection} : {}),
     quantity: line.quantity,
     unit_minor: unit,
+    ...(compare != null && compare > price ? {compare_at_unit_minor: Math.round(compare * 100)} : {}),
     line_minor: unit * line.quantity,
     image,
     price_changed: line.client_unit_minor != null && line.client_unit_minor !== unit,

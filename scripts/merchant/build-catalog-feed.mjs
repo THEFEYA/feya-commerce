@@ -13,6 +13,13 @@ import {publishedRegularEurMinor,publishedPriceNeedsSize,publishedPriceContractV
 import {CHECKOUT_PRICING_V1,isRemoteDestination} from '../../lib/payments/pricing.ts';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '../../lib/payments/checkoutPolicyEvidence.ts';
 
+import {storefrontSaleMinor} from '../../lib/storefrontSaleMath.ts';
+
+function saleFields(regular) {
+  const sale = storefrontSaleMinor(regular);
+  const eur = cents => (cents / 100).toFixed(2) + ' EUR';
+  return {price: eur(regular), sale_price: eur(sale)};
+}
 const DIR=new URL('../../docs/merchant/catalog-us-20261105/',import.meta.url);
 const SIZES=['XS','S','M','L','XL','XXL','XXXL'];
 export const UNSPECIFIED_GENDER_POLICY='https://support.google.com/merchants/answer/13889434?hl=en';
@@ -129,7 +136,9 @@ export function buildCatalog({capture,facets,qa,confirmations,bindings,pilot}){
       assert.equal(link.searchParams.get('configuration'),conf.id);
       assert.equal(p.selected_size_landing.image_url,image.image_url);
     }
-    const amountForSize=size=>release ? publishedRegularEurMinor(p.canonical_product_id,conf.id,size) : conf.unit_minor;
+    const regularForSize=size=>release ? publishedRegularEurMinor(p.canonical_product_id,conf.id,size)
+      : p.storefront_sale_applied ? conf.regular_unit_minor : conf.unit_minor;
+    const amountForSize=size=>p.storefront_sale_applied ? storefrontSaleMinor(regularForSize(size)) : regularForSize(size);
     if(landing){
       const binding=PDP_LANDING_MEDIA_BINDINGS.find(b=>b.productId===p.canonical_product_id&&b.configurationId===conf?.id);
       assert.ok(binding,'unreviewed selected configuration');
@@ -201,7 +210,7 @@ export function buildCatalog({capture,facets,qa,confirmations,bindings,pilot}){
       // transport changes to Google's structured fields for the AI-assisted copy.
       for(const old of prior){
         assert.equal(old.title,p.title);assert.equal(old.description,p.description);
-        const price=(amountForSize(old.size)/100).toFixed(2)+' EUR';
+        const price=(regularForSize(old.size)/100).toFixed(2)+' EUR';
         if(!release)assert.equal(old.price,price);
         assert.equal(old.gender,gender);
         assert.equal(old.color,p.color);assert.equal(old.image_link,image.image_url);
@@ -223,7 +232,7 @@ export function buildCatalog({capture,facets,qa,confirmations,bindings,pilot}){
       assert.ok(productType,'selected component needs an accurate product type');
       rows.push({id:conf.id+(paired?'-W'+womenSize+'-M'+menSize:'-'+size),item_group_id:conf.id,title,description,
         link:(selectedUrl||p.url+'?')+(selectedUrl?'&':'')+'utm_source=google&utm_medium=organic_shopping&utm_campaign=mc_us_free_listings_catalog',
-        image_link:image.image_url,additional_image_link:'',availability:'in_stock',price:(amountForSize(size)/100).toFixed(2)+' EUR',
+        image_link:image.image_url,additional_image_link:'',availability:'in_stock',price:(regularForSize(size)/100).toFixed(2)+' EUR',
         condition:'new',brand:'TheFEYA',identifier_exists:'no',
         google_product_category:'Apparel & Accessories > Costumes & Accessories > Costumes',
         product_type:'Costumes > '+productType,color:p.color.replace(/\s*\+\s*/g,'/'),size,size_system:'US',gender,
@@ -373,8 +382,8 @@ export function buildFiles(data){
     const productId=productByConfiguration.get(row.item_group_id);
     assert.ok(productId,'feed offer has no reviewed product identity');
     const amount=publishedRegularEurMinor(productId,row.item_group_id,row.size);
-    if(amount===null)return row;
-    const priced={...row,price:(amount/100).toFixed(2)+' EUR'};
+    const regular = amount ?? Math.round(Number.parseFloat(row.price) * 100);
+    const priced={...row,...saleFields(regular)};
     if(publishedPriceNeedsSize(productId,row.item_group_id)||ontarioSuspenders.has(row.item_group_id)){
       const link=new URL(row.link);
       link.searchParams.set('configuration',row.item_group_id);
@@ -406,14 +415,14 @@ export function buildFiles(data){
     assert.ok(Number.isInteger(price)&&price>0,'missing independent configuration price');
     const countries=offer.countries.filter(country=>{
       assert.ok(country==='AU'||country==='SG','unreviewed international destination');
-      return price>=(country==='AU'?66000:31000);
+      return storefrontSaleMinor(price)>=(country==='AU'?66000:31000);
     });
     if(!countries.length)continue;
     const link=new URL(page.url);
     link.search=new URLSearchParams({configuration:offer.configurationId,color:offer.color.toLowerCase(),
       size:offer.size,utm_source:'google',utm_medium:'organic_shopping',utm_campaign:'mc_international_free_listings'}).toString();
     liveRows.push({...parent,id:offer.configurationId+'-'+offer.size,item_group_id:offer.configurationId,
-      title:offer.title,description:offer.description,price:(price/100).toFixed(2)+' EUR',color:offer.color,
+      title:offer.title,description:offer.description,...saleFields(price),color:offer.color,
       product_type:offer.productType,link:link.href,image_link:offer.imageUrl,additional_image_link:'',
       custom_label_0:'international_single_items_20261123'});
     deliveryByGroup.set(offer.configurationId,offerDelivery(productionDays[offer.productId],countries));

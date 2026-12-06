@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import {useSearchParams} from 'next/navigation';
-import { ArrowUpRight, Check, ChevronDown, Info, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Columns2, Square, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { ProductCard } from '@/components/ProductCard';
@@ -488,6 +488,14 @@ export function ShopClient({
   const [sort, setSort] = useState(initial.sort);
   const syncCollectionUrl = embedded && catalogPath.startsWith('/collections/');
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
+  const [columns, setColumns] = useState<1 | 2>(2);
+  useEffect(() => {
+    try { setColumns(localStorage.getItem('feya.catalog.columns') === '1' ? 1 : 2); } catch { /* Storage is optional. */ }
+  }, []);
+  const selectColumns = (value: 1 | 2) => {
+    setColumns(value);
+    try { localStorage.setItem('feya.catalog.columns', String(value)); } catch { /* The selection still applies to this page. */ }
+  };
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -718,20 +726,15 @@ export function ShopClient({
         </h1>
         <p className="mt-2 text-[14px] leading-6 text-[#aaa2a0]">{filtered.length} {filtered.length === 1 ? 'piece' : 'pieces'} from the full catalog, made to order.</p>
       </section> : null}
-      {!embedded && !activeChips.length ? <section className="container-feya border-b border-white/[0.08] py-10 lg:py-14">
-        <div className="mb-3 text-[10px] uppercase tracking-[0.18em] text-[#aaa2a0]">TheFEYA catalog</div>
-        <h1 className="visual-display text-[clamp(48px,6vw,88px)] font-medium leading-[.92] tracking-[-.045em] text-[#f7f3ec]">
-          Find your piece.
-        </h1>
-        <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <p className="max-w-2xl flex-[1_1_23rem] text-[15px] leading-6 text-[#aaa2a0]">
-            Filter by audience, style or piece, or explore looks our studio has put together.
-          </p>
-          <Link href="/collections" prefetch={false}
-            className="ml-auto inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-[#b99458] bg-[#211b16] px-5 text-xs font-medium text-[#ecd2a2] shadow-[inset_0_1px_0_#fff3d414,0_4px_14px_#0005] transition-colors hover:border-[#edcf96] hover:bg-[#30251b] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-            Explore curated collections <ArrowUpRight size={14} aria-hidden="true"/>
+      {!embedded && !activeChips.length ? <section data-catalog-intro className="container-feya border-b border-white/[0.08]">
+        <div className="catalog-kicker">TheFEYA catalog</div>
+        <div className="catalog-intro-heading">
+          <h1 className="visual-display font-medium text-[#f7f3ec]">Find your piece.</h1>
+          <Link href="/collections" prefetch={false} aria-label="Explore curated collections" className="catalog-collections-link">
+            Explore collections <ArrowUpRight size={14} aria-hidden="true"/>
           </Link>
         </div>
+        <p>Filter by audience, style or piece.</p>
       </section> : null}
 
       {syncCollectionUrl && <CollectionCatalogScope/>}
@@ -755,8 +758,8 @@ export function ShopClient({
                 <SlidersHorizontal size={13} /> Filters{activeCount ? ` · ${activeCount}` : ''}
               </button>
 
-              <div className="relative shrink-0">
-                <button onClick={() => setSortOpen((value) => !value)} className="chip flex items-center gap-2">
+              <div data-catalog-sort className="relative shrink-0">
+                <button aria-expanded={sortOpen} onClick={() => setSortOpen((value) => !value)} className="chip flex items-center gap-2">
                   <SlidersHorizontal size={13} /> {sort}
                 </button>
                 {sortOpen ? (
@@ -779,6 +782,10 @@ export function ShopClient({
                     ))}
                   </div>
                 ) : null}
+              </div>
+              <div className="catalog-layout" role="group" aria-label="Catalog layout">
+                <button type="button" aria-label="Two products per row" aria-pressed={columns === 2} onClick={() => selectColumns(2)}><Columns2 size={16} aria-hidden="true"/></button>
+                <button type="button" aria-label="One product per row" aria-pressed={columns === 1} onClick={() => selectColumns(1)}><Square size={15} aria-hidden="true"/></button>
               </div>
             </div>
           </div>
@@ -821,8 +828,8 @@ export function ShopClient({
             </button> : null}
           </div> : null}
 
-          <div className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
-            {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
+          <div data-product-grid data-columns={columns} className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+            {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} oneColumn={columns === 1} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
           </div>
 
           {navigation ? (

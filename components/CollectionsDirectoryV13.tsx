@@ -27,7 +27,7 @@ function ProductExample({product, onHome}: {product: StorefrontProduct; onHome: 
     </span>
     <span className={styles.caption}>
       <span className={styles.productName} title={title}>{title}</span>
-      {price != null && <span className={styles.price}><SalePrice regular={previous != null && previous > price ? previous : price}
+      {price != null && <span className={styles.price}><SalePrice previous={product.previous_card_price_amount} regular={previous != null && previous > price ? previous : price}
         sale={price} currency={product.currency || 'EUR'} testidPrefix={`directory-price-${slug}`}/></span>}
     </span>
   </Link>;

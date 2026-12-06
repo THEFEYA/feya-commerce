@@ -48,7 +48,7 @@ test('only the default Shop hints the distinct photos of the first mobile row', 
   assert.ok(page.includes('imageSizes={props.sizes}'));
   assert.ok(page.includes('media="(max-width: 639px)"'));
   assert.ok(page.includes('sizes: storefrontCardImageSizes'));
-  assert.ok(card.includes("storefrontCardImageSizes as cardSizes"));
+  assert.ok(card.includes("const cardSizes = oneColumn ? storefrontSingleCardImageSizes : storefrontCardImageSizes"));
   assert.match(card, /src=\{primary\}[^>]*sizes=\{cardSizes\}/);
 });
 

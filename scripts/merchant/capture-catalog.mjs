@@ -8,7 +8,8 @@ import assert from 'node:assert/strict';
 import {sortedOptions,optionKey,isFullSetOption,colorOptions,getMedia} from '../../lib/storefront.ts';
 import {pdpOfferJsonLd} from '../../lib/storefrontOfferJsonLd.ts';
 import {publishedRegularEurMinor,publishedPriceContractVersion,publishedPriceNeedsSize} from '../../lib/storefrontPublishedPrices.ts';
-import {selectedOptionPrice} from '../../lib/storefrontSizePrice.ts';
+import {storefrontSaleMinor} from '../../lib/storefrontSaleMath.ts';
+import {selectedOptionPrice,selectedPreviousPrice} from '../../lib/storefrontSizePrice.ts';
 import {priceCartLine,PDP_SIZES} from '../../lib/payments/catalogLinePricing.ts';
 import {isSourceConfirmedPairedSet} from '../../lib/payments/pairedSetSelection.ts';
 import {resolvePdpLandingSelection} from '../../lib/pdpLandingSelection.ts';
@@ -123,7 +124,7 @@ export function inspectPublicPage(html,url,pin,deploymentId,landingUrl=null){
           quantity:1,wearer:null,made_to_measure:false,client_unit_minor:null,
         });
         const amount=currentRelease ? publishedRegularEurMinor(product.canonical_product_id,optionKey(selected),size) : Math.round(Number(expected.price)*100);
-        assert.equal(line.unit_minor,amount);
+        assert.equal(line.unit_minor,currentRelease && product.storefront_sale_applied ? storefrontSaleMinor(amount) : amount);
         sizeQuotes.push({size,unit_minor:line.unit_minor,line_minor:line.line_minor});
       }catch(error){reasons.push('CHECKOUT_PARITY_REQUIRED:'+String(error.code||error.message));break;}
     }
@@ -143,6 +144,7 @@ export function inspectPublicPage(html,url,pin,deploymentId,landingUrl=null){
     }
   }
   return{
+    ...(product.storefront_sale_applied ? {storefront_sale_applied:true} : {}),
     canonical_product_id:product.canonical_product_id,etsy_tail:product.product_slug.match(/-(\d+)$/)?.[1],
     slug:product.product_slug,url,canonical,robots,observed_at:new Date().toISOString(),
     approved_content_sha256:pin.content_sha256,html_sha256:sha(html),
@@ -152,6 +154,7 @@ export function inspectPublicPage(html,url,pin,deploymentId,landingUrl=null){
       full_set:isFullSetOption(selected),component_code:selected.component_code,
       configuration_color:selected.configuration_color||null,
       ...(currentRelease?{price_contract_version:contract}:{}),
+      ...(product.storefront_sale_applied ? {regular_unit_minor:Math.round(selectedPreviousPrice(selected,referenceSize)*100)} : {}),
       unit_minor:Math.round(selectedOptionPrice(selected,referenceSize)*100)}:null,
     // Keep the complete source gallery for configuration-specific photo review.
     // Tail4348580005's Both Shoulders photo is #7; limiting evidence to the
