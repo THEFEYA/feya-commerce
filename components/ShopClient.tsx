@@ -27,6 +27,7 @@ import {
   catalogPageHref,
   filterShopProducts,
   parseShopNavigation,
+  isDiscoveryHubPath,
   isShopTrackingParam,
   shopPageHref,
   type ShopFilters,
@@ -487,7 +488,7 @@ export function ShopClient({
   const [search, setSearch] = useState(initial.search);
   const [sort, setSort] = useState(initial.sort);
   const syncCollectionUrl = embedded && catalogPath.startsWith('/collections/');
-  const syncEmbeddedUrl = syncCollectionUrl || (embedded && (catalogPath === '/events-performance' || catalogPath === '/style'));
+  const syncEmbeddedUrl = syncCollectionUrl || (embedded && isDiscoveryHubPath(catalogPath));
   const [look,setLook]=useState<CollectionSavedLook|undefined>(syncCollectionUrl?initial.look:undefined);
   const [columns, setColumns] = useState<1 | 2>(2);
   useEffect(() => {

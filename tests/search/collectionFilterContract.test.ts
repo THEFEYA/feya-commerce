@@ -18,7 +18,7 @@ test('embedded ShopClient preserves membership scope and only filters the suppli
   assert.match(source,/filterShopProducts\(products, deferredFilters\)/);
   assert.ok(source.includes("embedded && catalogPath.startsWith('/collections/')"));
   assert.ok(source.includes('useSearchParams().toString()'));
-  assert.ok(source.includes("const syncEmbeddedUrl = syncCollectionUrl || (embedded && (catalogPath === '/events-performance' || catalogPath === '/style'))"));
+  assert.ok(source.includes("const syncEmbeddedUrl = syncCollectionUrl || (embedded && isDiscoveryHubPath(catalogPath))"));
   assert.ok(source.includes('window.history.replaceState(syncEmbeddedUrl ? null : window.history.state'));
   assert.ok(source.includes('onNavigate={restoreCollectionFilters}'));
   assert.ok(source.includes("if (navigation || (embedded&&!syncEmbeddedUrl) || typeof window==='undefined') return;"));
