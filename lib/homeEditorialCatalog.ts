@@ -1,4 +1,5 @@
 import { COLLECTION_DISCOVERY_PATHS } from '../config/collectionDiscoveryPaths.ts';
+import { HOME_COSTUME_PIECES } from '../config/collectionDirectoryEdits.ts';
 import { productAvailableBaseColors } from './bonanzaColorChoices.ts';
 import { CARNIVAL_PRODUCTS } from './carnivalLook.ts';
 import { defaultShopFilters, shopPageHref } from './shopCatalogNavigation.ts';
@@ -92,7 +93,11 @@ const menProductIds = [
 ];
 
 export function homeEditorialProductIds(): string[] {
-  return [...new Set([...eventSelections.flatMap((selection) => selection.productIds), ...menProductIds])];
+  return [...new Set([
+    ...eventSelections.flatMap(selection => selection.productIds),
+    ...menProductIds,
+    ...HOME_COSTUME_PIECES.collections.flatMap(collection => collection.productIds),
+  ])];
 }
 
 // These optimized first-party copies belong to exact versioned catalog photos.
@@ -135,7 +140,7 @@ function projectPiece(product: StorefrontProduct): HomeEditorialPiece | null {
 
 /** Project only merchandise from the current request's approved catalog scope. */
 export function buildHomeEditorialCatalog(products: readonly StorefrontProduct[]) {
-  const byId = new Map(products.map((product) => [product.canonical_product_id, product]));
+  const byId = new Map(products.filter(product => product.primary_image_url).map(product => [product.canonical_product_id, product]));
   function picks(ids: readonly string[], count: number): HomeEditorialPiece[] {
     const pieces: HomeEditorialPiece[] = [];
     for (const id of ids) {
@@ -150,5 +155,5 @@ export function buildHomeEditorialCatalog(products: readonly StorefrontProduct[]
     ...event,
     pieces: picks(productIds, 2),
   }));
-  return { events, men: picks(menProductIds, 4) };
+  return { events, men: picks(menProductIds, 4), productIndex: byId };
 }

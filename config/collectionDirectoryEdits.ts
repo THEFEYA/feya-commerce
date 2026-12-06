@@ -346,10 +346,18 @@ function section(id: string, label: string, slugs: string[], feature?: string) {
   return {id, label, collections, feature};
 }
 
+const homePieceSlugs = ["shoulder-armor", "festival-skirts", "rave-tops", "bodysuits", "mens-chest-harnesses"];
+const costumePieces = section("pieces", "Costume Pieces", [...homePieceSlugs, "costume-masks", "costume-headpieces"], "shoulder-armor");
+
+export const HOME_COSTUME_PIECES = {
+  ...costumePieces,
+  collections: costumePieces.collections.filter(collection => homePieceSlugs.includes(collection.slug)),
+};
+
 export const DIRECTORY_SECTIONS = [
   section("festivals", "Festivals & Rave", ["festival-outfits", "rave-outfits", "mens-rave-outfits", "burning-man-outfits", "edc-outfits"], "festival-outfits"),
   section("stage", "Stage & Carnival", ["performance-costumes", "showgirl-costumes", "go-go-dancer-outfits", "carnival-costumes"]),
   section("fantasy", "Fantasy & Sci-Fi", ["cosplay-costumes", "cyberpunk-outfits"]),
-  section("pieces", "Costume Pieces", ["shoulder-armor", "festival-skirts", "rave-tops", "bodysuits", "mens-chest-harnesses", "costume-masks", "costume-headpieces"], "shoulder-armor"),
+  costumePieces,
 ];
 export const DIRECTORY_BY_PATH = new Map(DIRECTORY_SECTIONS.flatMap(group => group.collections.map(collection => [collection.href, collection] as const)));

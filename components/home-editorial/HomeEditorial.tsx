@@ -1,5 +1,6 @@
 import Image from 'next/image';
 import { Check } from 'lucide-react';
+import { HomeCostumePieces } from '@/components/CollectionsDirectoryV13';
 import { HOME_EDITORIAL_LINKS, HOME_MEN_PERSONAS, HOME_MEN_STYLES, type buildHomeEditorialCatalog } from '@/lib/homeEditorialCatalog';
 import { CollectionButton, EditorialPiece } from './EditorialPieces';
 import { OccasionSelector } from './OccasionSelector';
@@ -46,7 +47,7 @@ function FeatureTiles() {
 }
 
 export function HomeEditorial({ catalog }: { catalog: ReturnType<typeof buildHomeEditorialCatalog> }) {
-  return (
+  return <>
     <div className={s.editorial}>
       <section aria-labelledby="home-occasions-heading">
         <h2 className={s.heading} id="home-occasions-heading">Events &amp; Performance</h2>
@@ -77,5 +78,6 @@ export function HomeEditorial({ catalog }: { catalog: ReturnType<typeof buildHom
         </div>
       </section>
     </div>
-  );
+    <HomeCostumePieces productIndex={catalog.productIndex} />
+  </>;
 }
