@@ -46,7 +46,8 @@ const eventSelections: EventSelection[] = [
   {
     key: 'showgirl', label: 'Showgirl', group: 'Performance', href: COLLECTION_DISCOVERY_PATHS.showgirl,
     productIds: [
-      '40384eea-fd82-40f4-98e7-804383c42796', // Gold body harness and skirt
+      CARNIVAL_PRODUCTS.redHeadpiece,
+      CARNIVAL_PRODUCTS.prideFeathers,
       CARNIVAL_PRODUCTS.redStageWomen,
       CARNIVAL_PRODUCTS.showgirl,
       'e247cf0a-cea9-4570-ab68-c8a5505a7845', // Silver chrome showgirl costume
@@ -57,6 +58,7 @@ const eventSelections: EventSelection[] = [
     href: shopPageHref(1, { ...defaultShopFilters(), dance: ['Pole Dancer'] }),
     productIds: [
       '17de9c7b-53d0-4a7d-90d0-3e79f26e3489', // Silver pole dance set
+      'b28d72d8-330b-400f-b595-124edc3f78f3', // Metallic Silver Skirt Outfit for Stage
       '56ac8372-da2a-444d-8b8e-4dc196520bf7', // Gold pole dance costume
       'fdd42158-087b-4190-9eb8-fda7f7460258', // Silver futuristic dance set
       '4a4d2214-fc12-41a9-8ce3-f39272a8e22d', // Silver stage costume
@@ -65,7 +67,8 @@ const eventSelections: EventSelection[] = [
   {
     key: 'carnival', label: 'Carnival', group: 'Events', href: COLLECTION_DISCOVERY_PATHS.carnival,
     productIds: [
-      CARNIVAL_PRODUCTS.redHeadpiece, CARNIVAL_PRODUCTS.prideFeathers,
+      'd0625355-308f-4edd-9c28-e358491c12a3', // Silver Festival Skirt and Top Set for Stage
+      CARNIVAL_PRODUCTS.desertGoddess,
       CARNIVAL_PRODUCTS.goldBurlesque, CARNIVAL_PRODUCTS.goldFringe,
     ],
   },
@@ -73,6 +76,8 @@ const eventSelections: EventSelection[] = [
     key: 'halloween', label: 'Halloween', group: 'Events',
     href: shopPageHref(1, { ...defaultShopFilters(), event: ['Halloween'] }),
     productIds: [
+      '2a39f8ec-b5c3-403c-8f1a-7e10bb0ab829', // Black Bodysuit Halloween Costume
+      '32b1e29b-d709-4e00-a95c-6ad0b4c92704', // Black Goth Costume for Halloween
       '83ea907b-a523-47cf-834f-5a1b16b80339', // Black horns and spine
       '9d6047ad-406d-4279-a10b-2918e111d587', // Red demon with tail
       '1dbf149a-739c-4afa-ba59-3b5f99acfb77', // Black witch bodysuit
@@ -103,6 +108,11 @@ export function homeEditorialProductIds(): string[] {
 // These optimized first-party copies belong to exact versioned catalog photos.
 // A new photo in the catalog automatically takes precedence on the storefront.
 const localCardPhotos = new Map<string, string>([
+  ['https://i.etsystatic.com/54033853/r/il/502378/6297577802/il_fullxfull.6297577802_80jm.jpg', '/assets/home-editorial/pieces/6297577802_80jm.webp'],
+  ['https://i.etsystatic.com/54033853/r/il/8f9829/7264540585/il_fullxfull.7264540585_odu3.jpg', '/assets/home-editorial/pieces/7264540585_odu3.webp'],
+  ['https://i.etsystatic.com/54033853/r/il/c8de9f/7053864298/il_fullxfull.7053864298_gc8d.jpg', '/assets/home-editorial/pieces/7053864298_gc8d.webp'],
+  ['https://i.etsystatic.com/54033853/r/il/79f8e1/6608682031/il_fullxfull.6608682031_kcyt.jpg', '/assets/home-editorial/pieces/6608682031_kcyt.webp'],
+  ['https://i.etsystatic.com/54033853/r/il/91be0d/6570762992/il_fullxfull.6570762992_qrjs.jpg', '/assets/home-editorial/pieces/6570762992_qrjs.webp'],
   ['https://i.etsystatic.com/54033853/r/il/70fe6d/6783812454/il_fullxfull.6783812454_owe3.jpg', '/assets/home-editorial/pieces/6783812454_owe3.webp'],
   ['https://i.etsystatic.com/54033853/r/il/71126f/6628915919/il_fullxfull.6628915919_1smg.jpg', '/assets/home-editorial/pieces/6628915919_1smg.webp'],
   ['https://i.etsystatic.com/54033853/r/il/9d8723/6791230317/il_fullxfull.6791230317_hc55.jpg', '/assets/home-editorial/pieces/6791230317_hc55.webp'],

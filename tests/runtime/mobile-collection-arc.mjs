@@ -13,10 +13,13 @@ export async function verifyMobileCollectionArc(browser, homeUrl) {
     const arc = page.getByTestId('home-collection-arc');
     const port = arc.locator('[data-collection-scrollport]');
     await port.waitFor();
-    const pause = arc.getByRole('button', {name: 'Pause collection rotation'});
-    if (await pause.isVisible()) await pause.click();
     await arc.evaluate(el => el.scrollIntoView({block: 'center', behavior: 'instant'}));
     const front = arc.locator('[data-front="true"]');
+    assert.equal(await arc.getByRole('button', {name: /collection rotation/i}).count(), 0);
+    const first = await front.getAttribute('data-collection');
+    await page.waitForFunction(old => document.querySelector('[data-front="true"][data-collection]')?.getAttribute('data-collection') !== old, first, {timeout: 5500});
+    // Keep timed advances out of the finger-travel measurements below.
+    await page.emulateMedia({reducedMotion: 'reduce'});
     const railX = () => port.evaluate(el => el.scrollLeft);
     async function atRest() {
       let last = await railX();

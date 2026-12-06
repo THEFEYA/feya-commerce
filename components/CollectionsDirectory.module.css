@@ -87,11 +87,17 @@
 }
 .homePieces .wide {
   background:
-    radial-gradient(ellipse at 29% 42%, rgba(143,102,70,.39), transparent 44%),
-    radial-gradient(ellipse at 63% 14%, rgba(134,127,129,.21), transparent 50%),
-    linear-gradient(112deg, #281e18, #211c1c 53%, #141215);
+    radial-gradient(ellipse 32% 66% at 24% 43%, #51382a94, transparent),
+    radial-gradient(ellipse 46% 65% at 68% 28%, #31262468, transparent),
+    linear-gradient(112deg, #1d1714, #151012 48%, #100e10 85%);
+  box-shadow: inset 0 -18px 32px -20px #080708, 0 .45rem 1.35rem -.9rem #000;
 }
 .homePieces .wide .sample { box-shadow: 0 .4rem .8rem -.45rem rgba(0,0,0,.8); }
+.homePieces .sectionTitle { display: flex; align-items: center; gap: clamp(10px, 1.8vw, 32px); }
+.homePieces .sectionTitle::after {
+  content: ''; flex: 1; height: 1px;
+  background: linear-gradient(90deg, #ae8a55a6, #a9885d18);
+}
 .sectionTitle, .questions h2 { font: 500 clamp(1.9rem, 2.9vw, 2.95rem)/1.09 var(--serif); color: #f2dfbe; letter-spacing: -.025em; }
 .sectionTitle { margin: 0 0 .7rem; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
@@ -200,6 +206,16 @@
   .questionGrid { grid-template-columns: minmax(0,1fr); gap: 0; }
   .questionColumn + .questionColumn { border-top: 0; }
   .questions h2 { margin-bottom: 1rem; }
+}
+@media (max-width: 650px) {
+  .homePieces > :global(.container-feya) { padding-inline: 14px; }
+  .homePieces .grid { grid-template-columns: minmax(0, 1fr); }
+  .homePieces .panel { display: flex; flex-direction: column; }
+  .homePieces .samples { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 12px 10px 10px; }
+  .homePieces .sample { display: flex; flex-direction: column; min-height: 0; }
+  .homePieces .samplePhoto { height: auto; aspect-ratio: 4 / 4.5; }
+  .homePieces .caption { min-height: 65px; padding: 7px 8px 9px; gap: 4px; justify-content: space-between; }
+  .homePieces .productName { font-size: 15px; line-height: 1.07; -webkit-line-clamp: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
   :is(.content, .homePieces) *, :is(.content, .homePieces) *::after, .index a, .index a::before, .index a svg { transition: none; }

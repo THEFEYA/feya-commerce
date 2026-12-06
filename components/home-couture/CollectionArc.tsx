@@ -9,13 +9,15 @@ import {AUTOPLAY_MS,offsetOf,projectOffset,rangeForWidth,indexOfPhase,easeArc,pr
 import s from './homeDesign.module.css';
 
 type Gesture={id:number;x:number;y:number;step:number;phase:number;dragging:boolean};
-export function CollectionArc({items,startId}:{items:CollectionTile[];startId:string}){
+export function CollectionArc({items,startId,autoAdvanceMs}:{items:CollectionTile[];startId:string;autoAdvanceMs?:number}){
  const count=items.length;
  const [phase,setPhase]=useState(()=>Math.max(0,items.findIndex(item=>item.id===startId)));
  const [hovered,setHovered]=useState<number|null>(null);
  const [range,setRange]=useState(3);
  const [over,setOver]=useState(false);
  const [playing,setPlaying]=useState(true);
+ const [keyboardFocus,setKeyboardFocus]=useState(false);
+ const pauseAfterInteraction=useCallback(()=>{if(autoAdvanceMs===undefined)setPlaying(false);},[autoAdvanceMs]);
  const [reduced,setReduced]=useState(false);
  const [ready,setReady]=useState(false);
  const [moving,setMoving]=useState(false);
@@ -72,7 +74,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
   const resize=()=>setRange(rangeForWidth(window.innerWidth));
   const motion=()=>{
    reducedRef.current=media.matches;setReduced(media.matches);
-   if(media.matches){setPlaying(false);if(frame.current!==null){stopFrame();settle(targetRef.current,false);}}
+   if(media.matches){pauseAfterInteraction();if(frame.current!==null){stopFrame();settle(targetRef.current,false);}}
   };
   const visibility=()=>{if(document.hidden&&frame.current!==null){stopFrame();settle(targetRef.current,false);}};
   // Keep the responsive server layout until the first client frame knows the viewport and motion setting.
@@ -91,21 +93,21 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
    document.removeEventListener('visibilitychange',visibility);
    media.removeEventListener('change',motion);
   };
- },[stopFrame,settle]);
+ },[stopFrame,settle,pauseAfterInteraction]);
 
  const go=useCallback((step:number,manual=true)=>{
   if(count<2)return;
   animateTo(targetRef.current+step,manual);
  },[count,animateTo]);
  useEffect(()=>{
-  if(range===1||!playing||over||reduced||dragging||count<2)return;
-  const timer=window.setInterval(()=>{if(!document.hidden&&!gesture.current&&frame.current===null)go(1,false);},AUTOPLAY_MS);
+  if(range===1||!ready||!playing||over||keyboardFocus||reduced||dragging||count<2)return;
+  const timer=window.setInterval(()=>{if(!document.hidden&&!gesture.current&&frame.current===null)go(1,false);},autoAdvanceMs??AUTOPLAY_MS);
   return()=>window.clearInterval(timer);
- },[range,playing,over,reduced,dragging,count,go]);
+ },[range,ready,playing,over,keyboardFocus,reduced,dragging,count,go,autoAdvanceMs]);
 
  function key(event:KeyboardEvent<HTMLDivElement>){
-  if(event.key==='ArrowRight'){event.preventDefault();setPlaying(false);go(1);}
-  else if(event.key==='ArrowLeft'){event.preventDefault();setPlaying(false);go(-1);}
+  if(event.key==='ArrowRight'){event.preventDefault();pauseAfterInteraction();go(1);}
+  else if(event.key==='ArrowLeft'){event.preventDefault();pauseAfterInteraction();go(-1);}
  }
  function down(event:PointerEvent<HTMLDivElement>){
   if(!event.isPrimary||event.button!==0||count<2)return;
@@ -123,7 +125,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
    stopFrame();g.phase=phaseRef.current;g.dragging=true;
    event.currentTarget.setPointerCapture(event.pointerId);
    suppressClick.current=true;
-   setHovered(null);setMoving(false);setDragging(true);setPlaying(false);
+   setHovered(null);setMoving(false);setDragging(true);pauseAfterInteraction();
   }
   // Sample the latest finger position once per paint, even on 120 Hz touchscreens.
   phaseRef.current=g.phase-dx/Math.max(1,g.step);
@@ -152,18 +154,18 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
  if(!count)return null;
  const nearest=indexOfPhase(phase,count);
  if(ready && range===1)return <MobileCollectionRail items={items} initialIndex={nearest}
-  reduced={reduced} playing={playing} setPlaying={setPlaying}/>;
+  reduced={reduced} playing={playing} setPlaying={setPlaying} autoAdvanceMs={autoAdvanceMs} pauseAfterInteraction={pauseAfterInteraction}/>;
 
  return <div ref={root} className={s.arc} data-testid="home-collection-arc" role="region" aria-roledescription="carousel" aria-label="Shop by collection"
   data-ready={ready?'true':'false'} data-dragging={dragging?'true':'false'} data-moving={moving?'true':'false'}
   onPointerEnter={event=>{if(event.pointerType==='mouse')setOver(true);}}
   onPointerLeave={()=>{setOver(false);setHovered(null);}}
-  onFocus={event=>{if(!root.current?.contains(event.relatedTarget as Node|null)&&event.target.matches(':focus-visible'))setPlaying(false);}}
-  onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node|null))setHovered(null);}}
+  onFocus={event=>{if(event.target.matches(':focus-visible')){if(autoAdvanceMs)setKeyboardFocus(true);else if(!root.current?.contains(event.relatedTarget as Node|null))setPlaying(false);}}}
+  onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node|null)){setHovered(null);setKeyboardFocus(false);}}}
   onKeyDown={key}>
   <ArcFloor/>
-  {!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
-  <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{setPlaying(false);go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
+  {autoAdvanceMs===undefined&&!reduced&&count>1?<button type="button" className={s.arcRotation} aria-label={playing?'Pause collection rotation':'Start collection rotation'} title={playing?'Pause rotation':'Start rotation'} onClick={()=>setPlaying(v=>!v)}>{playing?<Pause size={13}/>:<Play size={13}/>}</button>:null}
+  <button type="button" className={s.arcArrow+' '+s.arcPrev} aria-label="Previous collection" onClick={()=>{pauseAfterInteraction();go(-1);}}><ArrowLeft size={18} strokeWidth={1.4}/></button>
   <div className={s.arcTrack} onPointerDown={down} onPointerMove={move} onPointerUp={event=>finish(event)} onPointerCancel={event=>finish(event,true)}
    onLostPointerCapture={event=>{
     // Transferring implicit touch capture from the link fires a bubbling loss on that link.
@@ -203,7 +205,7 @@ export function CollectionArc({items,startId}:{items:CollectionTile[];startId:st
     </Link>;
    })}
   </div>
-  <button type="button" className={s.arcArrow+' '+s.arcNext} aria-label="Next collection" onClick={()=>{setPlaying(false);go(1);}}><ArrowRight size={18} strokeWidth={1.4}/></button>
+  <button type="button" className={s.arcArrow+' '+s.arcNext} aria-label="Next collection" onClick={()=>{pauseAfterInteraction();go(1);}}><ArrowRight size={18} strokeWidth={1.4}/></button>
   <span className="sr-only" aria-live="polite">{announce}</span>
  </div>;
 }

@@ -82,8 +82,28 @@
 .avatar img { object-fit: cover; object-position: 50% 20%; }
 .occasionSelection { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); min-width: 0; }
 .spotlight { position: relative; isolation: isolate; min-width: 0; background: #211715; }
-.wings { object-fit: cover; object-position: 52% 1%; }
+.spotlightArt { position: absolute; inset: 0; }
+.spotlight[data-occasion="pole"] {
+  --portrait-ratio: 1.16;
+  background: radial-gradient(ellipse at 68% 30%, #82776b, #463d35 51%, #191415 89%);
+}
+.spotlight[data-occasion="carnival"] {
+  --portrait-ratio: 1.16;
+  background: radial-gradient(ellipse at 65% 32%, #8d7161, #533c2a 45%, #221a16 80%);
+}
+.spotlight[data-occasion="halloween"] {
+  --portrait-ratio: 1;
+  background: radial-gradient(ellipse at 82% 35%, #704a75, #402b45 45%, #1d151f 85%);
+}
+.spotlight:not([data-occasion="showgirl"]) .spotlightArt {
+  left: auto; height: 100%; max-width: 100%; aspect-ratio: var(--portrait-ratio);
+  mask-image: linear-gradient(90deg, transparent, #000 24%);
+}
 .spotlight::after { position: absolute; z-index: 1; inset: 0; content: ''; pointer-events: none; background: linear-gradient(90deg, #181212 0%, #2117156e 14%, transparent 40%, transparent 82%, #1a1415eb 100%), linear-gradient(0deg,#120e10e8 0%, #1a111483 21%, transparent 55%); }
+.spotlight:not([data-occasion="showgirl"])::after {
+  background: linear-gradient(90deg, #181212, #18121222 25%, transparent 42%, transparent 88%, #181314ab),
+    linear-gradient(0deg, #100c0ca6, transparent 52%);
+}
 .spotlightCopy { position: absolute; z-index: 2; bottom: clamp(16px, 1.8vw, 31px); left: clamp(16px, 2vw, 34px); right: 12px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
 .spotlightCopy h3 { color: #fff4e6; text-shadow: 0 2px 12px #000b; }
 .eventPieces { display: grid; align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(6px, .7vw, 13px); padding: clamp(11px, 1.2vw, 20px); padding-left: 5px; }
@@ -181,7 +201,6 @@
   .occasions { border-radius: 14px; }
   .occasionSelection { display: block; }
   .spotlight { height: clamp(218px, 66vw, 330px); }
-  .wings { object-position: 52% 2%; }
   .eventPieces { padding: 10px; gap: 8px; }
   .eventPieces .pieceMedia { aspect-ratio: 4 / 4.4; flex: auto; }
   .pieceCaption { padding: 7px 8px 9px; }
