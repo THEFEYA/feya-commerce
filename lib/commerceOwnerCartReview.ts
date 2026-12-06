@@ -1,3 +1,4 @@
+import {acceptsDeliveryMethod, checkoutDeliveryCharges, type DeliveryMethod} from './payments/pricing.ts';
 import {DELIVERY_COUNTRIES} from './commerceDeliveryWorkspace.ts';
 import {parsePairedSetSelection, type PairedSetSelection} from './payments/pairedSetSelection.ts';
 import {customMeasurementLineMinor} from './commerceCustomMeasurementsPreview.ts';
@@ -148,9 +149,9 @@ export function parseOwnerCartStorage(raw:unknown):{
   return{items,invalid_count};
 }
 
-export type OwnerCartPreviewMethod='standard'|'express';
-export function ownerCartVisualTotals(items:readonly OwnerCartPreviewItem[],method:OwnerCartPreviewMethod){
-  if(!['standard','express'].includes(method))throw new Error('owner_cart_method_invalid');
+export type OwnerCartPreviewMethod=DeliveryMethod;
+export function ownerCartVisualTotals(items:readonly OwnerCartPreviewItem[],method:OwnerCartPreviewMethod,country=''){
+  if(!acceptsDeliveryMethod(method,country))throw new Error('owner_cart_method_invalid');
   if(!Array.isArray(items)||items.length>40)throw new Error('owner_cart_lines_invalid');
   let merchandise_subtotal_minor=0;
   const products=new Set<string>();
@@ -165,14 +166,13 @@ export function ownerCartVisualTotals(items:readonly OwnerCartPreviewItem[],meth
   if(!Number.isSafeInteger(merchandise_subtotal_minor)||merchandise_subtotal_minor>200_000_000)
     throw new Error('owner_cart_total_overflow');
   const distinct_listing_count=products.size;
-  const shipping_minor=items.length?(method==='express'?3500:1900):0;
-  const handling_minor=Math.max(0,distinct_listing_count-1)*500;
+  const {shipping:shipping_minor,handling:handling_minor}=checkoutDeliveryCharges(method,country,distinct_listing_count);
   const illustrative_before_tax_minor=merchandise_subtotal_minor+shipping_minor+handling_minor;
   return{
     contract_version:OWNER_CART_REVIEW_CONTRACT,
     merchandise_subtotal_minor,shipping_minor,handling_minor,
     distinct_listing_count,
-    show_handling_fee:distinct_listing_count>1,
+    show_handling_fee:handling_minor>0,
     illustrative_before_tax_minor,
     currency:'EUR' as const,
     taxes_minor:null,amount_due_minor:null,
@@ -215,7 +215,7 @@ export function ownerCartPreviewExtraEstimate(
 }
 
 export const OWNER_CART_COUNTRIES=DELIVERY_COUNTRIES.filter(
-  code=>code!=='UA'&&!isFeyaBlockedExportDestination(code)
+  code=>!isFeyaBlockedExportDestination(code)
 ).sort();
 
 // Only show a state/province control for the owner's explicitly requested

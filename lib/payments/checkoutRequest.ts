@@ -1,5 +1,5 @@
 import {OWNER_CART_COUNTRIES, ownerCartAddressRegions} from '../commerceOwnerCartReview.ts';
-import {CHECKOUT_PRICING_V1, type DeliveryMethod} from './pricing.ts';
+import {acceptsDeliveryMethod, CHECKOUT_PRICING_V1, type DeliveryMethod} from './pricing.ts';
 import type {CartLineInput} from './catalogLinePricing.ts';
 import {checkoutUsesPostalCode, type CheckoutAddress} from './checkoutAddress.ts';
 import {parsePairedSetSelection} from './pairedSetSelection.ts';
@@ -95,8 +95,8 @@ function parseLines(raw: unknown): CartLineInput[] {
   });
 }
 
-function parseMethod(v: unknown): DeliveryMethod {
-  if (v !== 'standard' && v !== 'express') throw new CheckoutRequestError('checkout_method_invalid', 'method');
+function parseMethod(v: unknown, country: string): DeliveryMethod {
+  if (!acceptsDeliveryMethod(v, country)) throw new CheckoutRequestError('checkout_method_invalid', 'method');
   return v;
 }
 
@@ -109,12 +109,13 @@ export function parseCheckoutQuoteRequest(raw: unknown): CheckoutQuoteRequestV1 
   if (!record(raw)) throw new CheckoutRequestError('checkout_request_invalid');
   const allowed = new Set(['lines', 'method', 'gift_card', 'gift_box', 'country']);
   if (Object.keys(raw).some(k => !allowed.has(k))) throw new CheckoutRequestError('checkout_request_invalid');
+  const country = raw.country == null || raw.country === '' ? '' : parseCountry(raw.country);
   return {
     lines: parseLines(raw.lines),
-    method: parseMethod(raw.method),
+    method: parseMethod(raw.method, country),
     gift_card: bool(raw.gift_card, 'gift_card'),
     gift_box: bool(raw.gift_box, 'gift_box'),
-    country: raw.country == null || raw.country === '' ? '' : parseCountry(raw.country),
+    country,
   };
 }
 
@@ -160,7 +161,7 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
   return {
     idempotency_key: raw.idempotency_key.toLowerCase(),
     lines: parseLines(raw.lines),
-    method: parseMethod(raw.method),
+    method: parseMethod(raw.method, country),
     gift_card: giftCard,
     gift_message: giftCard ? text(raw.gift_message, 'gift_message', 250, {multiline: true}) : null,
     gift_box: bool(raw.gift_box, 'gift_box'),
@@ -185,7 +186,7 @@ export const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
   checkout_custom_measurements_required: 'Choose custom measurements in your bag to continue with the Custom size.',
   checkout_line_quantity_invalid: 'Please check the quantities in your bag.',
   checkout_quantity_too_large: 'This order is too large for online checkout. Please contact us.',
-  checkout_method_invalid: 'Please choose Standard or Express delivery.',
+  checkout_method_invalid: 'Please choose an available delivery service for your destination.',
   checkout_country_unavailable: 'We cannot deliver to the selected country through online checkout yet.',
   checkout_region_required: 'Please choose your state, province or territory.',
   checkout_field_required: 'Please complete all required contact and delivery details.',

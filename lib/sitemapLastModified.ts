@@ -14,8 +14,8 @@ export const SITEMAP_RELEASE_DATES = {
   collectionDirectory: '2026-12-04',
   /** #348 changed the Our Story heading and editorial content. */
   about: '2026-12-05',
-  /** #354 published the revised delivery and payment page. */
-  shipping: '2026-12-05',
+  /** #364 published free domestic Nova Poshta delivery and the shipping country calendar. */
+  shipping: '2026-12-06',
   /** #356–358 published the new home sections and navigation. */
   home: '2026-12-06',
   /** #359 changed the displayed prices on the 207 PDPs and their collection cards. */

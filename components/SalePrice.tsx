@@ -23,7 +23,10 @@ export function SalePrice({regular, previous, sale, currency = 'EUR', variant = 
 
   const reference = (was: number | null | undefined, mode = '', showPercent = variant !== 'card', label = 'Previous price') => {
     if (was == null || was <= amount) return null;
-    const percent = Math.round((1 - amount / was) * 100);
+    const exact = (1 - amount / was) * 100;
+    const nearest = Math.round(exact);
+    const percent = variant === 'pdp' && Math.abs(amount - was * (1 - nearest / 100)) > .00501
+      ? Number(exact.toFixed(2)) : nearest;
     return <span className={`items-baseline gap-1.5 ${mode || 'inline-flex'}`}>
       <del className={`font-price-strike text-[var(--smoke)] tabular-nums line-through ${sizes[1]}`} data-testid={testidPrefix+'-was'}>
         <span className="sr-only">{label} </span>{formatPrice(was,currency)}
@@ -35,7 +38,7 @@ export function SalePrice({regular, previous, sale, currency = 'EUR', variant = 
     <span className={currentClass} data-testid={testidPrefix+'-sale'}><span className="sr-only">Current price </span>{formatPrice(amount,currency)}</span>
     {previous != null && previous !== regular
       ? <>
-        {reference(regular, 'price-reference-low inline-flex', variant === 'cart', 'Lowest price in the 30 days before the sale')}
+        {reference(regular, 'price-reference-low inline-flex', variant !== 'card', 'Lowest price in the 30 days before the sale')}
         {reference(previous,'price-reference-recent hidden')}
       </>
       : reference(regular)}

@@ -45,8 +45,7 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
     let touching = false;
     const schedule = () => {
       window.clearInterval(timer);
-      if (visible && !document.hidden && !motion.matches && !touching && !container.contains(document.activeElement)
-          && !(window.matchMedia('(hover: hover)').matches && container.matches(':hover')) && node.scrollWidth > node.clientWidth + 2) {
+      if (visible && !document.hidden && !motion.matches && !touching && !container.querySelector(':focus-visible') && node.scrollWidth > node.clientWidth + 2) {
         timer = window.setInterval(() => step(node, 1, true), interval);
       }
     };
@@ -57,8 +56,7 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
     seen.observe(node);
     container.addEventListener('focusin', schedule);
     container.addEventListener('focusout', focusOut);
-    container.addEventListener('pointerenter', schedule);
-    container.addEventListener('pointerleave', schedule);
+    container.addEventListener('click', schedule);
     node.addEventListener('touchstart', touchStart, {passive: true});
     node.addEventListener('touchend', touchEnd);
     node.addEventListener('touchcancel', touchEnd);
@@ -69,7 +67,7 @@ export function StorefrontCarousel({children, label, variant, count, interval = 
       window.clearInterval(timer);
       resize.disconnect(); seen.disconnect();
       container.removeEventListener('focusin', schedule); container.removeEventListener('focusout', focusOut);
-      container.removeEventListener('pointerenter', schedule); container.removeEventListener('pointerleave', schedule);
+      container.removeEventListener('click', schedule);
       node.removeEventListener('touchstart', touchStart); node.removeEventListener('touchend', touchEnd); node.removeEventListener('touchcancel', touchEnd);
       document.removeEventListener('visibilitychange', schedule); motion.removeEventListener('change', schedule);
     };

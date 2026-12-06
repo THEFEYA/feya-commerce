@@ -1,0 +1,15 @@
+.sliders { position: relative; height: 40px; touch-action: none; user-select: none; cursor: pointer; }
+.rail { position: absolute; inset: calc(50% - 1px) 10px auto; height: 2px; border-radius: 2px; background: #45413d; }
+.rail i { position: absolute; height: 100%; background: #c7a96c; }
+.sliders input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; background: transparent; appearance: none; pointer-events: none; }
+.sliders input::-webkit-slider-runnable-track { height: 20px; background: transparent; }
+.sliders input::-moz-range-track { height: 20px; background: transparent; }
+.sliders input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #e6d6ad; background: linear-gradient(135deg,#f3e7c8,#c5a666 75%,#9e804e); box-shadow: 0 2px 6px #0008; }
+.sliders input::-moz-range-thumb { box-sizing: border-box; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #e6d6ad; background: linear-gradient(135deg,#f3e7c8,#c5a666 75%,#9e804e); }
+.sliders input:focus-visible { z-index: 1; outline: none; }
+.sliders input:focus-visible::-webkit-slider-thumb { outline: 2px solid #e7c784; outline-offset: 3px; }
+.sliders input:focus-visible::-moz-range-thumb { outline: 2px solid #e7c784; outline-offset: 3px; }
+.fields { display: grid; align-items: center; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; color: var(--smoke); }
+.amount { width: 100%; min-width: 0; min-height: 36px; border: 1px solid #48433c; border-radius: 6px; padding: 3px 8px; background: #141317; color: #e7decd; font-size: 13px; font-variant-numeric: tabular-nums; }
+.amount:focus-visible { outline: 1px solid #d5b674; }
+@media (max-width: 639px) { .amount { font-size: 16px; } }

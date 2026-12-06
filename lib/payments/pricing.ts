@@ -4,6 +4,7 @@ import type {PairedSetSelection} from './pairedSetSelection.ts';
  * TheFEYA checkout pricing authority (server-side). Integer euro cents only.
  *
  * Sources of each number (owner decisions recorded in the repository):
+ *  - Domestic Ukraine: Nova Poshta, free shipping and handling (owner, 2026-12-06).
  *  - Standard €19 / Express €35 per order:            docs/payments/M2_OWNER_CONFIRMED_EUR_SHIPPING_20261008.md,
  *                                                       public /shipping (Shipping V13)
  *  - €5 per additional DISTINCT listing:               docs/payments/M2_CARRIER_EUR_HANDLING_POLICY_20261009.md
@@ -29,7 +30,8 @@ export const CHECKOUT_PRICING_V1 = {
   minTotalMinor: 100,
 } as const;
 
-export type DeliveryMethod = 'standard' | 'express';
+export type InternationalDeliveryMethod = 'standard' | 'express';
+export type DeliveryMethod = InternationalDeliveryMethod | 'nova_poshta';
 
 export type PricedLine = {
   line_id: string;
@@ -85,6 +87,20 @@ export function isRemoteDestination(country: string) {
   return CHECKOUT_PRICING_V1.remoteCountries.includes(country);
 }
 
+export function acceptsDeliveryMethod(method: unknown, country: string): method is DeliveryMethod {
+  return country === 'UA' ? method === 'nova_poshta' : method === 'standard' || method === 'express';
+}
+
+export function checkoutDeliveryCharges(method: DeliveryMethod, country: string, distinctListings: number) {
+  if (!acceptsDeliveryMethod(method, country)) throw new CheckoutPricingError('checkout_method_invalid');
+  if (method === 'nova_poshta' || distinctListings === 0) return {shipping: 0, remote: 0, handling: 0};
+  return {
+    shipping: CHECKOUT_PRICING_V1.shippingMinor[method],
+    remote: isRemoteDestination(country) ? CHECKOUT_PRICING_V1.remoteSurchargeMinor : 0,
+    handling: Math.max(0, distinctListings - 1) * CHECKOUT_PRICING_V1.extraListingHandlingMinor,
+  };
+}
+
 export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard: boolean; giftBox: boolean}): ExtraLine[] {
   const extras: ExtraLine[] = [];
   // Custom-size outfits must be paid for, and a couple may contain TWO
@@ -120,7 +136,6 @@ export function computeCheckoutAmounts(input: {
   const {lines, extras, method, country} = input;
   if (!Array.isArray(lines) || lines.length < 1 || lines.length > CHECKOUT_PRICING_V1.maxLines)
     throw new CheckoutPricingError('checkout_lines_invalid');
-  if (method !== 'standard' && method !== 'express') throw new CheckoutPricingError('checkout_method_invalid');
   let merchandise = 0, quantity = 0;
   const listings = new Set<string>();
   for (const line of lines) {
@@ -140,10 +155,7 @@ export function computeCheckoutAmounts(input: {
     if (extra.amount_minor !== extra.unit_minor * extra.quantity) throw new CheckoutPricingError('checkout_extra_invalid');
     extrasMinor += extra.amount_minor;
   }
-  const shipping = CHECKOUT_PRICING_V1.shippingMinor[method];
-  const remote = isRemoteDestination(country) ? CHECKOUT_PRICING_V1.remoteSurchargeMinor : 0;
-  // €5 for each additional DISTINCT listing — not per size/color/variant/unit.
-  const handling = Math.max(0, listings.size - 1) * CHECKOUT_PRICING_V1.extraListingHandlingMinor;
+  const {shipping, remote, handling} = checkoutDeliveryCharges(method, country, listings.size);
   const total = merchandise + extrasMinor + shipping + remote + handling;
   if (!Number.isSafeInteger(total) || total < CHECKOUT_PRICING_V1.minTotalMinor || total > CHECKOUT_PRICING_V1.maxTotalMinor)
     throw new CheckoutPricingError('checkout_total_out_of_range');

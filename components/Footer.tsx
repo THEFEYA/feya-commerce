@@ -70,7 +70,7 @@ export function Footer() {
         <div className="lg:col-span-8 grid grid-cols-[minmax(0,1fr)_minmax(9rem,1fr)] gap-x-4 gap-y-3 sm:grid-cols-3 sm:gap-10">
           {FOOTER_COLUMNS.map((column, index) => (
             <div key={column.title} className={index === 2 ? "col-span-2 min-w-0 sm:col-span-1" : "min-w-0"}>
-              <h2 className={`eyebrow-gold mb-1 text-[10.5px] leading-snug sm:mb-4 ${index < 2 ? 'min-h-[2.8em] sm:min-h-0' : ''}`}>{column.title}</h2>
+              <h2 className={`eyebrow-gold footer-column-title mb-1 leading-snug sm:mb-4 ${index < 2 ? 'min-h-[2.8em] sm:min-h-0' : ''}`}>{column.title}</h2>
               <div className={index === 2 ? "grid grid-cols-[minmax(0,1fr)_minmax(9rem,1fr)] gap-x-4 max-sm:!gap-y-0 sm:block sm:space-y-3" : "sm:space-y-3"}>
                 {column.links.filter(([,href])=>!isArchivedCollectionPath(href)).map(([label, href]) => {
                   const NavLink = href === '/about' ? AboutNavigationLink : Link;

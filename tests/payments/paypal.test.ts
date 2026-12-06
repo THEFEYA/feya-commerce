@@ -4,6 +4,7 @@ import {PayPalClient, PayPalApiError, PayPalNetworkError, payerActionUrl, resetP
 import {buildPayPalOrderRequest, normalizePayPalOrder, refundParentCaptureId, captureRelatedOrderId} from '../../lib/payments/paypalOrder.ts';
 import {buildCustomerSnapshot, buildTestSnapshot} from '../../lib/payments/orderSnapshot.ts';
 import {buildPayPalStandardForm, parseIpn} from '../../lib/payments/paypalStandard.ts';
+import {receiptDeliveryLabel} from '../../lib/payments/buyerOrderDetails.ts';
 import {parseCheckoutRequest} from '../../lib/payments/checkoutRequest.ts';
 import {priceCartLine} from '../../lib/payments/catalogLinePricing.ts';
 import {buildExtraLines, computeCheckoutAmounts} from '../../lib/payments/pricing.ts';
@@ -51,6 +52,22 @@ test('PayPal order: exact breakdown, items, payee = Seller Online, buyer address
   assert.equal(ctx.user_action, 'PAY_NOW');
   assert.equal(ctx.return_url, 'https://thefeya.com/checkout/return');
   assert.ok(!JSON.stringify(body).includes('card_number'));
+});
+
+test('Ukraine customer orders keep the Nova Poshta receipt and physical destination with free shipping', () => {
+  const {expected, snapshot} = customerOrder({
+    method: 'nova_poshta',
+    address: {country: 'UA', city: 'Kyiv', postal_code: '01001', line1: 'Nova Poshta branch 1'},
+  });
+  assert.ok(snapshot.delivery);
+  assert.equal(snapshot.delivery.method, 'nova_poshta');
+  assert.equal(receiptDeliveryLabel(snapshot.delivery.method), 'Nova Poshta');
+  const body = buildPayPalOrderRequest({expected, snapshot, returnUrl: 'https://x', cancelUrl: 'https://x'});
+  const unit = body.purchase_units[0] as Record<string, any>;
+  assert.equal(unit.shipping.address.country_code, 'UA');
+  assert.equal(unit.amount.value, unit.amount.breakdown.item_total.value);
+  assert.equal(unit.amount.breakdown.shipping, undefined);
+  assert.equal(unit.amount.breakdown.handling, undefined);
 });
 
 test('PayPal order refuses inconsistent totals', () => {
