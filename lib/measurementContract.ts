@@ -3,6 +3,8 @@ export const FEYA_MEASUREMENT_CONTRACT_VERSION='feya_measurement_event_v1' as co
 export const CART_FUNNEL_EVENTS=[
   'cart_quote_ready','cart_colour_blocked','cart_quote_failed','cart_payment_ready',
   'cart_start_failed','cart_total_changed','cart_provider_handoff',
+  'cart_guest_card_open','cart_guest_card_failed','cart_pay_later_open','cart_pay_later_failed',
+  'cart_google_pay_open','cart_google_pay_merchant_error','cart_google_pay_failed',
 ] as const;
 export type CartFunnelEvent=typeof CART_FUNNEL_EVENTS[number];
 

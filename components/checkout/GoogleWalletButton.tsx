@@ -2,11 +2,13 @@
 
 import {useEffect, useRef} from 'react';
 import {checkoutApi} from '@/lib/payments/checkoutBrowser';
-import {confirmGooglePayment, makeGoogleClient, walletError} from '@/lib/payments/googleWallet';
+import {confirmGooglePayment, googlePaymentRequest, googleSheetFailure, makeGoogleClient, walletError, type GoogleQuote} from '@/lib/payments/googleWallet';
 import type {GoogleConfig, GoogleSession} from '@/lib/payments/paypalWebSdk';
+import {trackCartStageOnce} from '@/lib/measurementClient';
+import type {CartFunnelEvent} from '@/lib/measurementContract';
 
 type Props = {
-  config: GoogleConfig; session: GoogleSession; clientId: string; total: number; enabled: boolean;
+  config: GoogleConfig; session: GoogleSession; clientId: string; quote: GoogleQuote; enabled: boolean;
   createOrder: () => Promise<string | undefined>; showReceipt: (id: string) => void; reset: (message?: string) => void;
 };
 
@@ -14,7 +16,9 @@ export function GoogleWalletButton(props: Props) {
   const host = useRef<HTMLDivElement>(null);
   const latest = useRef(props);
   useEffect(() => { latest.current = props; });
-  const {config, session, clientId, total} = props;
+  const {config, session, clientId, quote} = props;
+  const merchantRejected = useRef(false);
+  const reported = useRef(new Set<CartFunnelEvent>());
   useEffect(() => {
     let active = true;
     let open = false;
@@ -23,9 +27,10 @@ export function GoogleWalletButton(props: Props) {
     let captureStarted = false;
     const mount = host.current;
     async function setup() {
-      if (!config.merchantInfo?.merchantId || !config.allowedPaymentMethods.length) return;
-      const client = await makeGoogleClient(async data => {
-        if (!open || !active || latest.current.total !== total || (!order && !latest.current.enabled))
+      if (merchantRejected.current || !config.merchantInfo?.merchantId || !config.allowedPaymentMethods.length) return;
+      const request = googlePaymentRequest(config, quote);
+      const client = await makeGoogleClient(config.merchantInfo, async data => {
+        if (!open || !active || latest.current.quote.total_minor !== quote.total_minor || (!order && !latest.current.enabled))
           return walletError('Please review the current order total in your bag.');
         try {
           order ??= latest.current.createOrder();
@@ -38,11 +43,13 @@ export function GoogleWalletButton(props: Props) {
           captureStarted = true;
           const result = await checkoutApi.complete(id);
           if (!result.ok || result.status !== 'paid') {
+            trackCartStageOnce('cart_google_pay_failed', reported.current);
             latest.current.showReceipt(id);
             return walletError('Please check your payment status on TheFEYA.');
           }
           return {transactionState: 'SUCCESS'};
         } catch {
+          trackCartStageOnce('cart_google_pay_failed', reported.current);
           if (captureStarted && confirmedId) latest.current.showReceipt(confirmedId);
           return walletError('The payment could not be confirmed. Please review your payment method.');
         }
@@ -50,23 +57,31 @@ export function GoogleWalletButton(props: Props) {
       const ready = await client.isReadyToPay({apiVersion: config.apiVersion, apiVersionMinor: config.apiVersionMinor,
         allowedPaymentMethods: config.allowedPaymentMethods});
       if (!ready.result || !active || !mount) return;
-      const button = client.createButton({buttonSizeMode: 'fill', buttonColor: 'white', buttonType: 'plain', onClick: () => {
+      const button = client.createButton({buttonSizeMode: 'fill', buttonColor: 'black', buttonType: 'plain', buttonRadius: 6, onClick: () => {
         if (!latest.current.enabled || open) return;
         open = true; order = undefined; confirmedId = undefined; captureStarted = false;
-        void client.loadPaymentData({...config, transactionInfo: {currencyCode: 'EUR', countryCode: config.countryCode,
-          totalPriceStatus: 'FINAL', totalPrice: (total / 100).toFixed(2)}, callbackIntents: ['PAYMENT_AUTHORIZATION']})
+        trackCartStageOnce('cart_google_pay_open', reported.current);
+        void client.loadPaymentData(request)
           .then(() => { if (confirmedId) latest.current.showReceipt(confirmedId); })
-          .catch(async (err: {statusCode?: string}) => {
+          .catch(async err => {
             if (captureStarted && confirmedId) { latest.current.showReceipt(confirmedId); return; }
             const id = await order?.catch(() => undefined);
             if (id && !confirmedId) await checkoutApi.cancel(id).catch(() => undefined);
-            latest.current.reset(err?.statusCode === 'CANCELED' ? undefined : 'Google Pay could not open. You can continue with PayPal.');
+            const reason = googleSheetFailure(err);
+            if (reason === 'merchant') {
+              merchantRejected.current = true;
+              mount.replaceChildren();
+              trackCartStageOnce('cart_google_pay_merchant_error', reported.current);
+            } else if (reason === 'failed') {
+              trackCartStageOnce('cart_google_pay_failed', reported.current);
+            }
+            latest.current.reset(reason === 'cancelled' ? undefined : 'Google Pay is unavailable for this checkout. Choose another payment method.');
           }).finally(() => { open = false; });
       }});
       mount.replaceChildren(button);
     }
     void setup().catch(() => { /* Keep the hosted checkout if Google Pay is unavailable. */ });
     return () => { active = false; mount?.replaceChildren(); };
-  }, [config, session, clientId, total]);
-  return <div ref={host} data-testid="google-wallet" className="empty:hidden"/>;
+  }, [config, session, clientId, quote]);
+  return <div ref={host} data-testid="google-wallet" className="h-[45px] empty:hidden [&>div]:h-full"/>;
 }
