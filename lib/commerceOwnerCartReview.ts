@@ -1,4 +1,5 @@
 import {acceptsDeliveryMethod, checkoutDeliveryCharges, type DeliveryMethod} from './payments/pricing.ts';
+import {isGbPilotOffer} from './gbPilotDelivery.ts';
 import {DELIVERY_COUNTRIES} from './commerceDeliveryWorkspace.ts';
 import {parsePairedSetSelection, type PairedSetSelection} from './payments/pairedSetSelection.ts';
 import {customMeasurementLineMinor} from './commerceCustomMeasurementsPreview.ts';
@@ -48,6 +49,7 @@ export type OwnerCartPreviewItem={
   size:string;color:string;qty:number;price:number;currency:'EUR';
   configuration_id:string|null;
   color_code?: string|null;
+  gb_delivery_offer?: true;
   custom_measurements_selected?: boolean;
   paired_selection?: PairedSetSelection;
   // Display comparison only, never authoritative discount/checkout money.
@@ -132,6 +134,8 @@ export function parseOwnerCartStorage(raw:unknown):{
       image:safeImage(v.image),config:v.config.trim(),size:v.size.trim(),
       color:v.color.trim(),qty:v.qty,price:unitMinor/100,currency:'EUR',
       configuration_id:v.configuration_id??null,
+      ...(v.gb_delivery_offer === true && isGbPilotOffer('GB', v.configuration_id, v.size)
+        ? {gb_delivery_offer:true as const} : {}),
       ...(short(v.color_code,40)?{color_code:v.color_code.trim()}:{}),
       ...(typeof v.custom_measurements_selected==='boolean'
         ? {custom_measurements_selected:v.custom_measurements_selected}:{}),

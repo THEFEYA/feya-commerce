@@ -22,6 +22,15 @@ const line=(id=A,config=c1,extra:Record<string,unknown>={})=>({
   ...extra,
 });
 
+test('only items added from the exact reviewed GB offer can suggest a bag destination',()=>{
+  const config='0693fead-19f6-401e-beaf-6d0d95462e7f';
+  const gbLine=line(A,config,{gb_delivery_offer:true});
+  assert.equal(parseOwnerCartStorage([gbLine]).items[0].gb_delivery_offer,true);
+  for (const other of [line(),line(A,config),{...gbLine,size:'S'},{...gbLine,gb_delivery_offer:'GB'},line(A,c1,{gb_delivery_offer:true})]) {
+    assert.equal(parseOwnerCartStorage([other]).items[0].gb_delivery_offer,undefined);
+  }
+});
+
 test('real PDP local cart parser reads EXACT variant identity, no untrusted contact payload',()=>{
   const raw=line();
   const parsed=parseOwnerCartStorage([raw]);

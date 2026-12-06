@@ -38,7 +38,7 @@ import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices
 import { ProductCard } from '@/components/ProductCard';
 import {StorefrontCarousel} from '@/components/StorefrontCarousel';
 import { SalePrice } from '@/components/SalePrice';
-import {gbBagDestinationKey, gbStandardCheckoutMinor, isGbPilotOffer} from '@/lib/gbPilotDelivery';
+import {gbStandardCheckoutMinor, isGbPilotOffer} from '@/lib/gbPilotDelivery';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
 import { compareStorefrontBundle } from '@/lib/storefrontBundleComparison';
@@ -360,6 +360,7 @@ export function ProductDetailClient({
       mens_color_code: isCoupleSet ? menColorCode : null,
       qty,
       price: sale,
+      gb_delivery_offer: showGbDelivery || undefined,
       currency,
       price_contract_version: p.price_contract_version || null,
       price_confidence_status: selectedPriceConfidence(activeConfig,size) || p.price_confidence_status || null,
@@ -378,9 +379,6 @@ export function ProductDetailClient({
       : [...current, nextItem];
     window.localStorage.setItem(CART_KEY, JSON.stringify(next));
     window.localStorage.setItem(COUNT_KEY, String(next.reduce((sum: number, item: { qty: number }) => sum + item.qty, 0)));
-    if (showGbDelivery) {
-      try { window.sessionStorage.setItem(gbBagDestinationKey, 'GB'); } catch { /* The bag still offers its country selector. */ }
-    }
     window.dispatchEvent(new Event('storage'));
     trackEcommerceEvent('add_to_cart',{
       canonical_product_id:p.canonical_product_id,
