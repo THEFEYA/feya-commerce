@@ -13,7 +13,7 @@ import {PayPalApiError, PayPalNetworkError, payerActionUrl, type PayPalClient} f
 import {buildPayPalStandardForm} from './paypalStandard.ts';
 import {buildExtraLines, computeCheckoutAmounts, CheckoutPricingError, isRemoteDestination, type PricedLine} from './pricing.ts';
 import {
-  checkoutOrigin, clientIpHash, loadProviderRuntime, paymentsKillSwitch, paypalClientFor, PAYPAL_IPN_URL, sha256,
+  applePayRegistered, checkoutOrigin, clientIpHash, loadProviderRuntime, paymentsKillSwitch, paypalClientFor, PAYPAL_IPN_URL, sha256,
 } from './runtime.ts';
 import {paymentsStore, PaymentsStoreError, type StoredOrder} from './store.ts';
 import {isPaidCommerceReleaseApproved} from './commerceRelease.ts';
@@ -121,6 +121,7 @@ export async function createProviderSession(input: {
   if (!runtime.payee_email) throw new CheckoutFlowError('payments_not_active', 423);
   const expected = expectedFrom(input.order, runtime.payee_email);
   if (runtime.engine === 'paypal_standard') {
+    if (input.snapshot.wallet) throw new CheckoutFlowError('payments_not_active', 423);
     return {kind: 'form' as const, form: buildPayPalStandardForm({
       expected, snapshot: input.snapshot, environment: runtime.environment,
       notifyUrl: PAYPAL_IPN_URL, returnUrl: input.returnUrl, cancelUrl: input.cancelUrl,
@@ -129,24 +130,28 @@ export async function createProviderSession(input: {
   const client = paypalClientFor(runtime);
   if (!client) throw new CheckoutFlowError('payments_not_active', 423);
   if (input.order.provider_order_id) {
+    if (input.snapshot.wallet) return {kind: input.snapshot.wallet, provider_order_id: input.order.provider_order_id};
     // Replay (double click / network retry): reuse the same PayPal order.
     try {
       const existing = await client.getOrder(input.order.provider_order_id);
       const url = payerActionUrl(existing);
-      if (url && existing.status !== 'COMPLETED') return {kind: 'redirect' as const, url};
+      if (url && existing.status !== 'COMPLETED') return {kind: 'redirect' as const, url, provider_order_id: input.order.provider_order_id};
     } catch (error) { mapCreateError(error); }
   }
   const payload = buildPayPalOrderRequest({expected, snapshot: input.snapshot, returnUrl: input.returnUrl, cancelUrl: input.cancelUrl});
   let created: Record<string, unknown>;
   try {
-    created = await client.createOrder(payload, 'feya-order-' + input.order.order_id);
+    // The device wallet supplies its token later via PayPal confirmOrder.
+    const body = input.snapshot.wallet ? {intent: payload.intent, purchase_units: payload.purchase_units} : payload;
+    created = await client.createOrder(body, 'feya-order-' + input.order.order_id);
   } catch (error) { mapCreateError(error); }
   const providerOrderId = typeof created!.id === 'string' ? created!.id : '';
   const url = payerActionUrl(created!);
-  if (!providerOrderId || !url) throw new CheckoutFlowError('provider_rejected', 502);
+  if (!providerOrderId || (!input.snapshot.wallet && !url)) throw new CheckoutFlowError('provider_rejected', 502);
   const attached = await paymentsStore.attachProviderOrder(input.order.order_id, providerOrderId);
   if (!attached.ok) throw new CheckoutFlowError('checkout_unavailable', 409);
-  return {kind: 'redirect' as const, url};
+  if (input.snapshot.wallet) return {kind: input.snapshot.wallet, provider_order_id: providerOrderId};
+  return {kind: 'redirect' as const, url: url!, provider_order_id: providerOrderId};
 }
 
 /** Buyer submits the bag + delivery details: create the order, then the PayPal session. */
@@ -159,6 +164,9 @@ export async function startCheckout(raw: unknown, ctx: {headers: Headers; origin
   const snapshot = buildCustomerSnapshot({request, lines, extras, amounts});
   const runtime = await loadProviderRuntime();
   if (!runtime.active) throw new CheckoutFlowError('payments_not_active', 423);
+  if (request.wallet && runtime.engine !== 'paypal_checkout') throw new CheckoutFlowError('payments_not_active', 423);
+  if (request.wallet === 'apple_pay' && (!applePayRegistered(runtime.config_version) || ctx.origin !== 'https://thefeya.com'))
+    throw new CheckoutFlowError('payments_not_active', 423);
 
   // Opaque receipt token: the buyer can view ONLY this order with it.
   const accessToken = randomBytes(24).toString('base64url');
@@ -241,6 +249,17 @@ export async function completeProviderOrder(providerOrderId: string, source: 'ca
 
   let body: Record<string, unknown>;
   try {
+    const wallet = stored.snapshot.wallet;
+    if (wallet === 'google_pay' || wallet === 'apple_pay') {
+      const current = await paypal.getOrder(providerOrderId);
+      const source = current.payment_source as {google_pay?: {card?: {authentication_result?: {liability_shift?: string}}}; apple_pay?: object} | undefined;
+      if (current.status !== 'APPROVED' && current.status !== 'COMPLETED') {
+        return {status: 'not_approved', order_number: stored.order_number, kind: stored.kind, outcome: 'not_approved'};
+      }
+      if (!source?.[wallet]) throw new CheckoutFlowError('provider_rejected');
+      const auth = source.google_pay?.card?.authentication_result;
+      if (auth && !['POSSIBLE', 'YES'].includes(auth.liability_shift ?? '')) throw new CheckoutFlowError('provider_rejected');
+    }
     body = await paypal.captureOrder(providerOrderId, 'feya-capture-' + stored.order_id);
   } catch (error) {
     if (error instanceof PayPalApiError && error.hasIssue('ORDER_ALREADY_CAPTURED')) {

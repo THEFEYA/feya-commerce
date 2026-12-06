@@ -73,7 +73,7 @@ test('bag emits GA4 begin_checkout once, from server-confirmed EUR merchandise v
 });
 
 test('begin_checkout fires inside pay() before the PayPal hand-off and can never block it', () => {
-  const pay = cart.slice(cart.indexOf('async function pay(){'), cart.indexOf('const change=('));
+  const pay = cart.slice(cart.indexOf('async function pay('), cart.indexOf('const change=('));
   const track = pay.indexOf("trackMeasurementEvent('begin_checkout'");
   const start = pay.indexOf('checkoutApi.start(request)');
   assert.ok(track > 0 && start > track, 'event is sent before checkout start');

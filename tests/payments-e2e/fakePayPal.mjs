@@ -20,6 +20,7 @@ export function createFakePayPal({accounts = ['payments@seller-online.example'],
     };
     return {
       id: o.id, status: o.status, purchase_units: [unit],
+      ...(o.confirmedSource ? {payment_source: o.confirmedSource} : {}),
       links: [{rel: 'self', href: `https://api-m.paypal.com/v2/checkout/orders/${o.id}`, method: 'GET'},
         ...(o.status === 'PAYER_ACTION_REQUIRED' || o.status === 'APPROVED' ? [{rel: 'payer-action', href: `https://www.paypal.com/checkoutnow?token=${o.id}`, method: 'GET'}] : [])],
     };

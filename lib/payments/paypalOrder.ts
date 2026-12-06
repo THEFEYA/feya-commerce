@@ -98,7 +98,8 @@ export function buildPayPalOrderRequest(input: {
     experience_context: {
       brand_name: 'TheFEYA',
       locale: 'en-US',
-      landing_page: 'NO_PREFERENCE',
+      // Ask PayPal to offer guest card entry first on buyer orders when eligible.
+      landing_page: snapshot.kind === 'customer' ? 'GUEST_CHECKOUT' : 'NO_PREFERENCE',
       shipping_preference: physical ? 'SET_PROVIDED_ADDRESS' : 'NO_SHIPPING',
       user_action: 'PAY_NOW',
       payment_method_preference: 'IMMEDIATE_PAYMENT_REQUIRED',
