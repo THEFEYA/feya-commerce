@@ -1,5 +1,6 @@
 'use client';
 import {useEffect, useRef, useState, type MouseEvent, type RefObject} from 'react';
+import {createPortal} from 'react-dom';
 import {ChevronDown, ChevronUp} from 'lucide-react';
 import styles from './CatalogScrollControl.module.css';
 
@@ -51,7 +52,7 @@ export function CatalogScrollControl({grid, count, batchSize}: {
   if (!direction || count < batchSize) return null;
   const label = direction === 'up' ? 'Back to top' : 'End of loaded products';
   const Icon = direction === 'up' ? ChevronUp : ChevronDown;
-  return <button type="button" className={styles.jump} data-catalog-jump aria-label={label} onClick={jump}>
+  return createPortal(<button type="button" className={styles.jump} data-catalog-jump aria-label={label} onClick={jump}>
     <Icon size={20} strokeWidth={1.6} aria-hidden="true"/><span aria-hidden="true">{label}</span>
-  </button>;
+  </button>, document.body);
 }
