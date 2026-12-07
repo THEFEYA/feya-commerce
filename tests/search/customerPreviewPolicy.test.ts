@@ -43,6 +43,9 @@ test('route uses the isolated SDK and remote user verification; legacy admin and
  const ui=readFileSync('components/customer/CustomerAccountPreview.tsx','utf8');
  assert.match(ui,/Design preview · email sign-in is not enabled yet/);
  assert.match(ui,/disabled=\{!configured\|\|checking\|\|busy\}/);
- assert.match(ui,/<SavedPiecesList\/>/);
+ assert.match(ui,/<SavedPiecesList accountLayout\/>/);
+ assert.doesNotMatch(ui,/href="#(?:saved-looks|orders|atelier)"/);
+ assert.match(ui,/carnival-hero-cutout-v1\.webp/);
+ assert.match(ui,/Continue shopping/);
  assert.match(ui,/Order linking is not enabled/);
 });

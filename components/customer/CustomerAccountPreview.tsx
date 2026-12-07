@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {useEffect,useState,type FormEvent} from 'react';
-import {ArrowRight,ArrowUpRight,Heart,PackageCheck,ShieldCheck,MessageCircle,LogOut,Ruler} from 'lucide-react';
+import {ArrowRight,ArrowUpRight,Heart,PackageCheck,ShieldCheck,MessageCircle,LogOut} from 'lucide-react';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 import {CustomerSavedLooks} from './CustomerSavedLooks';
 import s from './CustomerAccountPreview.module.css';
@@ -46,65 +46,75 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
   catch{setMessage(errors.session_unavailable);}finally{setBusy(false);}
  }
 
+
  return <div data-testid="customer-account-review" className={s.account}>
-  <header className={s.heading}>
-   <div><p className={s.kicker}>TheFEYA / Client atelier</p><h1>My account<span> Your private wardrobe.</span></h1></div>
-   <Link href="/shop" className={s.textLink}>Continue exploring <ArrowUpRight size={17} aria-hidden="true"/></Link>
-  </header>
   <div className={s.hero}>
-   <div className={s.editorial}>
-    <Image src="/editorial/about/about-stage-trio-v2.webp" alt="TheFEYA stage looks in gold, black and silver" width={1536} height={1024} sizes="(max-width: 760px) 90vw, (max-width: 1200px) 50vw, 680px" className={s.portrait}/>
-    <div className={s.editorialCopy}>
-     <p className={s.kicker}>Designed for your next moment</p>
-     <p className={s.editorialTitle}>Make it<br/><em>your own.</em></p>
-     <p>Collect the pieces that feel like you.</p>
+   <div className={s.editorial} aria-hidden="true">
+    <svg className={s.lightArt} viewBox="0 0 640 440" preserveAspectRatio="xMidYMid slice" focusable="false">
+     <defs>
+      <linearGradient id="account-halo" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#c08a4d" stopOpacity=".04"/><stop offset=".46" stopColor="#e4b571" stopOpacity=".52"/><stop offset=".72" stopColor="#fff0cb"/><stop offset="1" stopColor="#be8b54" stopOpacity=".04"/></linearGradient>
+      <linearGradient id="account-ribbon" x1="0" y1="0" x2="1" y2=".6"><stop stopColor="#967046" stopOpacity=".04"/><stop offset=".38" stopColor="#b48b60" stopOpacity=".24"/><stop offset=".65" stopColor="#f4d0a1" stopOpacity=".45"/><stop offset="1" stopColor="#513a2b" stopOpacity="0"/></linearGradient>
+      <radialGradient id="account-flare"><stop stopColor="#fff0c8" stopOpacity=".7"/><stop offset=".2" stopColor="#e9b878" stopOpacity=".24"/><stop offset="1" stopColor="#b18450" stopOpacity="0"/></radialGradient>
+      <filter id="account-bloom"><feGaussianBlur stdDeviation="7"/></filter>
+     </defs>
+     <ellipse cx="355" cy="214" rx="238" ry="176" transform="rotate(-32 355 214)" stroke="url(#account-halo)" fill="none" strokeWidth="13" opacity=".5" filter="url(#account-bloom)"/>
+     <ellipse cx="355" cy="214" rx="238" ry="176" transform="rotate(-32 355 214)" stroke="url(#account-halo)" fill="none" strokeWidth="1.8"/>
+     <path d="M-65 385C115 290 237 426 402 350C504 303 576 171 690 150L690 205C577 226 548 378 409 399C227 426 116 340-65 438Z" fill="url(#account-ribbon)"/>
+     <path d="M-65 385C115 290 237 426 402 350C504 303 576 171 690 150" fill="none" stroke="url(#account-halo)" strokeWidth="9" filter="url(#account-bloom)"/>
+     <path d="M-65 385C115 290 237 426 402 350C504 303 576 171 690 150" fill="none" stroke="url(#account-halo)" strokeWidth="1.5"/>
+     <circle cx="142" cy="142" r="63" fill="url(#account-flare)"/>
+    </svg>
+    <div className={s.editorialSignature}>
+     <Image src="/thefeya-approved-logo-transparent.webp" alt="" width={144} height={48} className={s.signatureLogo} unoptimized/>
+     <p>Your private<br/>wardrobe</p>
+    </div>
+    <div className={s.portraitFrame}>
+     <Image src="/editorial/home-couture/carnival-hero-cutout-v1.webp" alt="" width={731} height={960} sizes="(max-width: 700px) 140px, (max-width: 1024px) 33vw, 355px" fetchPriority="high" className={s.portrait}/>
     </div>
    </div>
    <section id="account-access" className={s.access} aria-labelledby="account-signin-title">
-    <p className={s.kicker}>{checking?'Secure access':customer?'Your profile':'Private access'}</p>
-    <h2 id="account-signin-title">{checking?'Checking your account':customer?'Welcome back.':step==='email'?'Welcome to TheFEYA.':'Check your email.'}</h2>
+    <div className={s.accessHeading}>
+     <h1>My account</h1>
+     <Link href="/shop" className={s.outline}>Continue shopping <ArrowUpRight size={17} aria-hidden="true"/></Link>
+    </div>
+    <h2 id="account-signin-title">{checking?'Checking your account…':customer?'Welcome back':step==='email'?'Sign in or create an account':'Check your email'}</h2>
     {checking?<p role="status" className={s.description}>Checking your secure session…</p>:customer?<div>
      <p className={s.emailIdentity}>{customer.email}</p>
      <p className={s.description}>Your email is verified. Order linking is not enabled in this preview.</p>
-     <button type="button" disabled={busy} onClick={logout} className={s.outline}><LogOut size={17} aria-hidden="true"/> Sign out</button>
+     <button type="button" disabled={busy} onClick={logout} className={s.outline+' '+s.signOut}><LogOut size={18} aria-hidden="true"/> Sign out</button>
     </div>:<>
-     <p className={s.description}>{step==='email'?'Sign in or create an account with a one-time email code. No password needed.':'Enter the six-digit code sent to your email address.'}</p>
+     <p className={s.description}>{step==='email'?'Enter your email for a one-time sign-in code. No password needed.':'Enter the six-digit code sent to your email address.'}</p>
      {!configured&&<p role="status" className={s.previewNote}>Design preview · email sign-in is not enabled yet.</p>}
      <form onSubmit={submit} className={s.form}>
       <label htmlFor="account-email">Email address</label>
-      <input id="account-email" type="email" autoComplete="email" required maxLength={254} className={s.field} disabled={!configured||checking||busy||step==='code'} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
-      {step==='code'&&<><label htmlFor="account-code">Verification code</label><input id="account-code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required className={s.field} disabled={busy} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,''))}/></>}
-      <button type="submit" disabled={!configured||checking||busy} className={s.primary}>{busy?'Please wait…':step==='email'?'Continue with email':'Verify and sign in'} <ArrowRight size={17} aria-hidden="true"/></button>
+      <input id="account-email" name="email" type="email" autoComplete="email" spellCheck={false} required maxLength={254} className={s.field} disabled={!configured||checking||busy||step==='code'} value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/>
+      {step==='code'&&<><label htmlFor="account-code">Verification code</label><input id="account-code" name="code" autoComplete="one-time-code" inputMode="numeric" spellCheck={false} pattern="[0-9]{6}" maxLength={6} required className={s.field} disabled={busy} value={code} onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,''))}/></>}
+      <button type="submit" disabled={!configured||checking||busy} className={s.primary}>{busy?'Please wait…':step==='email'?'Send sign-in code':'Verify and sign in'} <ArrowRight size={19} aria-hidden="true"/></button>
       {step==='code'&&<button type="button" disabled={busy} onClick={()=>{setStep('email');setCode('');setMessage('');}} className={s.changeEmail}>Change email or request another code</button>}
+      {message&&<p role="status" className={s.notice}>{message}</p>}
      </form>
-     <p className={s.privacy}><ShieldCheck size={17} aria-hidden="true"/> <span>Sign-in is separate from marketing consent. <Link href="/privacy">Privacy policy</Link>.</span></p>
-     <Link href="/shop" className={s.guestLink}>You can always shop as a guest <ArrowUpRight size={14} aria-hidden="true"/></Link>
+     <p className={s.privacy}><ShieldCheck size={19} aria-hidden="true"/> <span>Guest checkout is always available. <Link href="/privacy">Privacy policy</Link>.</span></p>
     </>}
-    {message&&<p role="status" className={s.notice}>{message}</p>}
+    {(customer||checking)&&message&&<p role="status" className={s.notice}>{message}</p>}
    </section>
   </div>
-  <nav aria-label="Account sections" className={s.navigation}>
-   <a href="#saved-looks"><Heart aria-hidden="true" size={18}/> <span>Saved looks</span><ArrowUpRight aria-hidden="true" size={14}/></a>
-   <a href="#orders"><PackageCheck aria-hidden="true" size={18}/> <span>Orders & delivery</span><ArrowUpRight aria-hidden="true" size={14}/></a>
-   <a href="#atelier"><MessageCircle aria-hidden="true" size={18}/> <span>Atelier support</span><ArrowUpRight aria-hidden="true" size={14}/></a>
-  </nav>
-  <section id="saved-looks" className={s.wardrobe} aria-labelledby="saved-looks-title">
-   <div className={s.sectionHeading}><div><p className={s.kicker}>01 / Your collection</p><h2 id="saved-looks-title">Saved looks</h2></div><Link href="/shop" className={s.textLink}>Discover pieces <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-   <div className={s.savedContent}>{checking?<p role="status" className={s.description}>Checking your account…</p>:customer&&savedLooksEnabled?<CustomerSavedLooks key={customer.email}/>:<SavedPiecesList/>}</div>
-  </section>
-  <div className={s.serviceGrid}>
-   <section id="orders" className={s.service} aria-labelledby="orders-title">
-    <div className={s.serviceTop}><p className={s.kicker}>02 / Your order</p><PackageCheck aria-hidden="true" size={24}/></div>
-    <h2 id="orders-title">Orders & delivery</h2>
-    <p className={s.description}>Already placed an order? Open the private order link from checkout to review your order details, or contact the atelier with your order number.</p>
-    <Link href="/contact" className={s.outline}>Get order support <ArrowUpRight size={15} aria-hidden="true"/></Link>
+  <div className={s.accountBody}>
+   <section id="saved-looks" className={s.wardrobe} aria-labelledby="saved-looks-title">
+    <div className={s.sectionHeading}><h2 id="saved-looks-title"><Heart size={30} strokeWidth={1.4} aria-hidden="true"/> Saved looks</h2><Link href="/shop" className={s.outline}>Explore collection <ArrowUpRight size={17} aria-hidden="true"/></Link></div>
+    <div className={s.savedContent}>{checking?<p role="status" className={s.description}>Checking your account…</p>:customer&&savedLooksEnabled?<CustomerSavedLooks key={customer.email}/>:<SavedPiecesList accountLayout/>}</div>
    </section>
-   <section id="atelier" className={s.service} aria-labelledby="atelier-title">
-    <div className={s.serviceTop}><p className={s.kicker}>03 / Made for you</p><Ruler aria-hidden="true" size={24}/></div>
-    <h2 id="atelier-title">Atelier support</h2>
-    <p className={s.description}>Planning a performance, finding your fit or working towards an event date? Tell us about your next look.</p>
-    <div className={s.serviceActions}><Link href="/size-guide" className={s.outline}>Size guide <ArrowUpRight size={15} aria-hidden="true"/></Link><Link href="/contact" className={s.textLink}>Contact us <ArrowUpRight size={15} aria-hidden="true"/></Link></div>
-   </section>
+   <aside className={s.services} aria-label="Order and atelier assistance">
+    <section id="orders" className={s.service} aria-labelledby="orders-title">
+     <PackageCheck className={s.serviceIcon} size={34} strokeWidth={1.3} aria-hidden="true"/>
+     <div className={s.serviceCopy}><h2 id="orders-title">Orders & delivery</h2><p className={s.description}>Use the private link from checkout to review your order. Need help with delivery?</p>
+     <Link href="/contact" className={s.outline}>Order support <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+    </section>
+    <section id="atelier" className={s.service} aria-labelledby="atelier-title">
+     <MessageCircle className={s.serviceIcon} size={34} strokeWidth={1.3} aria-hidden="true"/>
+     <div className={s.serviceCopy}><h2 id="atelier-title">Atelier support</h2><p className={s.description}>Questions about fit, custom designs or your event date?</p>
+     <div className={s.serviceActions}><Link href="/size-guide" className={s.outline}>Size guide <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/contact" className={s.textLink}>Contact us <ArrowUpRight size={16} aria-hidden="true"/></Link></div></div>
+    </section>
+   </aside>
   </div>
  </div>;
 }
