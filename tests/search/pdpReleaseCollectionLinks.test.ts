@@ -16,18 +16,19 @@ test('legacy links always stay; release collections fill up to the cap, most spe
     {...link('cyberpunk-outfits','Cyberpunk Outfits'),memberCount:35},
   ];
   const merged=mergeProductCollectionLinks(legacy,release);
-  assert.equal(PDP_COLLECTION_LINK_LIMIT,6);
-  assert.equal(merged.length,6);
+  assert.equal(PDP_COLLECTION_LINK_LIMIT,4);
+  assert.equal(merged.length,4);
   assert.ok(legacy.every(l=>merged.some(m=>m.href===l.href)),'legacy kept');
-  assert.ok(!merged.some(m=>m.slug==='cosplay-costumes'),'least specific dropped at the cap');
+  assert.deepEqual(merged.filter(m=>!legacy.some(l=>l.href===m.href)).map(m=>m.slug).sort(),['go-go-dancer-outfits','showgirl-costumes'],'most specific first');
   assert.deepEqual(merged.map(m=>m.title),[...merged.map(m=>m.title)].sort((a,b)=>a.localeCompare(b,'en')));
   assert.equal(new Set(merged.map(m=>m.href)).size,merged.length,'no duplicates');
   assert.ok(merged.every(m=>!('memberCount' in m)));
 });
 
-test('a PDP already at the cap keeps exactly its legacy links',()=>{
+test('a PDP already at or above the cap keeps exactly its legacy links (never removed, nothing added)',()=>{
   const legacy=['a','b','c','d','e','f'].map(s=>link(s,s.toUpperCase()));
   assert.deepEqual(mergeProductCollectionLinks(legacy,[{...link('g','G'),memberCount:1}]).map(m=>m.slug),['a','b','c','d','e','f']);
+  assert.deepEqual(mergeProductCollectionLinks(legacy.slice(0,4),[{...link('g','G'),memberCount:1}]).map(m=>m.slug),['a','b','c','d']);
 });
 
 test('presentation keeps Complete the look and breadcrumb on phase-D links; page file untouched',()=>{

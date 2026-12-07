@@ -1,8 +1,9 @@
 /** Pure rule for the PDP "Explore related collections" list (no server imports; unit-tested). */
 export type CollectionLink={href:string;slug:string;title:string;seoPageId:string;membershipSnapshotId:string};
 
-/** At most this many collection links on a PDP: the previous maximum, so the compact mobile block never grows taller. */
-export const PDP_COLLECTION_LINK_LIMIT=6;
+/** New release links only fill a PDP up to 4 collection links (legacy links are never removed).
+ * Measured 2026-12-07 at 390 px: 6 links = 5 rows (+80 px); 4 links keeps the compact block within about one extra row. */
+export const PDP_COLLECTION_LINK_LIMIT=4;
 
 /** Legacy (phase-D) links always stay; release-only links are added most-specific first up to the cap; display stays alphabetical. */
 export function mergeProductCollectionLinks<T extends CollectionLink>(
