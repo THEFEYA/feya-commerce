@@ -1,5 +1,6 @@
 'use client';
 
+import {ROMANIAN_TERMS_URL, romanianProductUrl} from '@/lib/romanianMarketInfo';
 import Link from 'next/link';
 import Image from 'next/image';
 import {CartSavedColourPicker} from './CartSavedColourPicker';
@@ -635,6 +636,17 @@ export function CartOwnerLiveReviewClient(){
                   {' '}<Link className="underline underline-offset-4" href="/returns">returns</Link> and
                   {' '}<Link className="underline underline-offset-4" href="/shipping">shipping policy</Link>.</span>
               </label>
+              {form.country === 'RO' && <details lang="ro" className="text-[13px] leading-6 text-[var(--bone-dim)]">
+                <summary className="w-fit cursor-pointer underline underline-offset-4">Comanda și condițiile în limba română</summary>
+                <div className="mt-2 space-y-2">
+                  <a href={ROMANIAN_TERMS_URL} hrefLang="ro" target="_blank" rel="noopener" className="underline underline-offset-4">Citiți sau descărcați condițiile de vânzare, livrare și retur</a>
+                  <ul>{items.map(item => <li key={item.id}>
+                    {item.slug ? <a href={romanianProductUrl(item.slug, item.configuration_id)} target="_blank" rel="noopener" className="underline underline-offset-4">{item.title}</a> : item.title}
+                    {' · '}{item.config}{' · '}{item.size}{' · '}{item.color}{' · Cantitate: '}{item.qty}
+                  </li>)}</ul>
+                  {serverAmounts && quote?.local_total && <p>Total cu livrare: {formatMinor(quote.local_total.total_minor, 'RON', 'ro-RO')}. Suma de plată: {formatMinor(serverAmounts.total_minor, paymentCurrency, 'ro-RO')}.</p>}
+                </div>
+              </details>}
               {euGuaranteeCountries.has(form.country)&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-6">
                 <a className={guaranteeLinkStyle} hrefLang={guaranteeLanguage}
                   href={`https://europa.eu/youreurope/business/images/content/eu-legal-guarantee-notice-and-garan-label/Legal-guarantee-harmonised-notice_${guaranteeLanguage}.jpg`}

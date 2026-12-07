@@ -152,3 +152,6 @@ vite.config.ts.timestamp-*
 /public/merchant/thefeya-gulf.tsv
 /public/merchant/thefeya-se.tsv
 /public/merchant/thefeya-ro.tsv
+
+/public/ro/produse/
+/public/ro/conditii-*.html

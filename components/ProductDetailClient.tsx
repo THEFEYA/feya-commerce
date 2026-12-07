@@ -29,6 +29,7 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { CouplePartnerColorSelector } from '@/components/CouplePartnerColorSelector';
 import { coupleColorSelection, couplePairLabel } from '@/lib/bonanzaCoupleColorChoices';
 import { verifiedColorPriceRows } from '@/lib/bonanzaColorPriceExceptions';
+import {romanianProductUrl} from '@/lib/romanianMarketInfo';
 import type {PdpLandingSelection} from '@/lib/pdpLandingSelection';
 import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
 import {
@@ -479,7 +480,7 @@ export function ProductDetailClient({
           {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
           {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
-        {romanianUnitMinor !== null && <p className="mt-1 text-[16px] font-medium text-[var(--bone)]" data-testid="ro-local-unit-price">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR</p>}
+        {romanianUnitMinor !== null && <p className="mt-1 text-[16px] font-medium text-[var(--bone)]" data-testid="ro-local-unit-price">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR{' · '}<a href={romanianProductUrl(slug, activeConfig?.configuration_id)} lang="ro" hrefLang="ro" target="_blank" rel="noopener" className="text-sm underline underline-offset-4">Fișa produsului în română</a></p>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
           <button

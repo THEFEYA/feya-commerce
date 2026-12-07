@@ -1,0 +1,11 @@
+{
+  "version": "thefeya-sale-policy-20261207-v9",
+  "sources": {
+    "terms": "77d40db08762f0457bb08adb278186db090bbd88",
+    "returns": "7c7c687985e54112e8bdfec3bd1e6aeee1351669",
+    "shipping": "8bdc9146804ce34184f8121081980e7fc2ec08d2",
+    "privacy": "2b91f9c1cd7290e840fff91567e9cd7640ef36fb"
+  },
+  "textSha256": "c2c1882457e8aba32cc3e877efb14100bc8b2563e1644eedc47052666913dcb2",
+  "romanianTextSha256": "df90edf36692c343e341562fe3674dac23108d88c22b8f70e44610d8f851bddf"
+}
