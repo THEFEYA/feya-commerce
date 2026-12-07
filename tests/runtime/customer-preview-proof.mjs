@@ -35,7 +35,7 @@ function setSection(config,name,values){
   return '['+name+']\n'+s.trimEnd()+'\n\n';
  });
 }
-async function check(name,fn){try{await fn();report.checks.push({name,status:'pass'});console.log('PASS '+name);}catch{report.checks.push({name,status:'fail'});console.error('FAIL '+name);throw Error('Customer proof failed: '+name);}}
+async function check(name,fn){try{await fn();report.checks.push({name,status:'pass'});console.log('PASS '+name);}catch(e){const line=String(e?.stack||'').split('\n').find(x=>/customer-(?:app|preview)-proof\.mjs:\d+:\d+/.test(x))?.match(/customer-(?:app|preview)-proof\.mjs:\d+:\d+/)?.[0]||null;const detail={name:typeof e?.name==='string'?e.name:'Error',line,...(typeof e?.actual==='number'?{actual:e.actual}:{}),...(typeof e?.expected==='number'?{expected:e.expected}:{})};report.checks.push({name,status:'fail',detail});console.error('FAIL '+name+' '+JSON.stringify(detail));throw Error('Customer proof failed: '+name);}}
 async function countUsers(){return (await db.query('select count(*)::int as n from auth.users')).rows[0].n;}
 function success(result,label){assert.equal(Boolean(result.error),false,label);return result.data;}
 async function mailCode(mail,email){
