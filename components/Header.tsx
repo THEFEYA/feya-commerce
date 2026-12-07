@@ -33,11 +33,13 @@ function navIsActive(pathname: string, href: string, code: string) {
 function MegaLeaf({
   item,
   onNavigate,
+  onMobileNavigate,
   onPreview,
   nested = false,
 }: {
   item: StorefrontNavigationItem;
   onNavigate?: () => void;
+  onMobileNavigate?: (href: string) => void;
   onPreview?: (label: string) => void;
   nested?: boolean;
 }) {
@@ -51,6 +53,8 @@ function MegaLeaf({
         <Link
           href={item.href}
           onClick={onNavigate}
+          scroll={onMobileNavigate && !item.href.includes('#') ? false : undefined}
+          onNavigate={onMobileNavigate ? () => onMobileNavigate(item.href!) : undefined}
           onMouseEnter={() => onPreview?.(item.label)}
           onFocus={() => onPreview?.(item.label)}
           className={`${rowClass} text-[#C8C2B5] hover:text-white`}
@@ -66,7 +70,7 @@ function MegaLeaf({
       {item.children?.length ? (
         <div>
           {item.children.filter((child) => child.enabled).map((child) => (
-            <MegaLeaf key={child.code} item={child} onNavigate={onNavigate} onPreview={onPreview} nested />
+            <MegaLeaf key={child.code} item={child} onNavigate={onNavigate} onMobileNavigate={onMobileNavigate} onPreview={onPreview} nested />
           ))}
         </div>
       ) : null}
@@ -176,6 +180,13 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
   }, [mobileOpen]);
 
   const primaryNavigation = useMemo(() => publicPrimaryNavigation(), []);
+
+  const navigateFromMobile = (href: string) => {
+    setMobileOpen(false);
+    // Avoid the automatic scroll-to-first-content aligning a new heading
+    // underneath the fixed header. Preserve native hash navigation.
+    if (!href.includes('#')) window.scrollTo({top:0,behavior:'instant'});
+  };
 
   const cancelScheduledClose = () => {
     if (closeTimerRef.current) {
@@ -558,7 +569,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             if (!hasPanel) {
               const NavLink = item.href === '/about' ? AboutNavigationLink : Link;
               return (
-                <NavLink key={item.code} href={item.href} onClick={() => setMobileOpen(false)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
+                <NavLink key={item.code} href={item.href} scroll={!item.href.includes('#') ? false : undefined} onNavigate={() => navigateFromMobile(item.href)} className="flex min-h-11 items-center border-b border-white/10 py-2 text-[12px] uppercase tracking-[0.24em] text-[#D8D6D3]">
                   <span className="feya-navigation-gold text-[14px]">{item.label}</span>
                 </NavLink>
               );
@@ -571,7 +582,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             return (
               <div key={item.code} className="border-b border-white/10">
                 <div className={branches.mobileParent}>
-                  <Link href={item.href} onClick={() => setMobileOpen(false)}
+                  <Link href={item.href} scroll={!item.href.includes('#') ? false : undefined} onNavigate={() => navigateFromMobile(item.href)}
                     className={branches.mobileParentLink}>
                     <span className="feya-navigation-gold">{item.label}</span>
                     <ArrowUpRight size={12} aria-hidden="true" className={branches.parentDestination}/>
@@ -589,14 +600,6 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                 </div>
 
                 <div id={mobilePanelId} className={expanded ? 'pb-1' : 'hidden'}>
-                  <Link
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className={branches.mobileOverview}
-                  >
-                    {item.code === 'shop' ? 'All products' : 'View all'}
-                    <ArrowUpRight size={12} aria-hidden="true"/>
-                  </Link>
                   {mobileGroups.map((group) => (
                     <div key={group.code} className="border-t border-white/[0.06] py-1">
                       {group.code === 'styles' ? null : group.code === 'shop_all' ? (
@@ -604,7 +607,8 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                       ) : group.href ? (
                         <Link
                           href={group.href}
-                          onClick={() => setMobileOpen(false)}
+                          scroll={!group.href.includes('#') ? false : undefined}
+                          onNavigate={() => navigateFromMobile(group.href!)}
                           className={`${branches.heading} feya-navigation-gold inline-flex min-h-11 items-center`}
                         >
                           {group.code === 'performance_roles' ? 'Stage & Performance' : group.label}
@@ -614,7 +618,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                       )}
                       <div className={item.code === 'shop' ? branches.family : 'mt-2 pl-3'}>
                         {group.items.filter(child => child.enabled && child.href !== item.href && (group.code !== 'performance_roles' || child.href !== group.href)).map((child) => (
-                          <MegaLeaf key={child.code} item={child} onNavigate={() => setMobileOpen(false)} />
+                          <MegaLeaf key={child.code} item={child} onMobileNavigate={navigateFromMobile} />
                         ))}
                       </div>
                     </div>

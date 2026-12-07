@@ -323,7 +323,7 @@ function CatalogFilterPanel({
       </FilterSection>
 
       <FilterSection title="Color" activeCount={filters.color.length} defaultOpen>
-        <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+        <div data-color-filter-grid className="grid grid-cols-2 gap-x-3 gap-y-3">
           {COLORS.map((value) => (
             <button
               key={value}

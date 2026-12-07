@@ -152,6 +152,7 @@
 :is(.content, .homePieces) :is(a, summary):focus-visible { outline: 2px solid #f1cc86; outline-offset: -2px; }
 @media (max-width: 1023px) {
   .directory { --header-space: 2.3125rem; }
+  .directory:not(.homePieces) { --header-space: 4.25rem; }
 }
 @media (min-width: 600px) and (max-width: 1159px) {
   .grid { grid-template-columns: minmax(0,1fr); }

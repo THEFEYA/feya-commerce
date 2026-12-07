@@ -116,6 +116,9 @@ textarea.field { min-height:80px; resize:vertical; }
   .channel + .channel { padding-inline-start:0; border-inline-start:0; }
   .channel { display:flex; flex-direction:column; }
   .contactActions { justify-content:flex-start; }
+  .social { flex-wrap:nowrap; max-width:100%; gap:8px; }
+  .social > div { flex-wrap:nowrap; gap:5px; }
+  .social a { width:44px; height:44px; flex:none; }
   .formActions { align-items:flex-start; }
 }
 @media (prefers-reduced-motion:reduce) { .outlineButton { transition:none; } }
