@@ -1167,6 +1167,34 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         await mobile.waitForFunction(()=>document.querySelector('h1')?.getBoundingClientRect().top>=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect().bottom-1);
         report.v13_mobile_finishing={top_clearance:true,unique_parent_links:true,colors:[4,4,2],social_one_row:true};
         await mobile.close();
+        const guide=await context.newPage();
+        for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:760}]){
+          await guide.setViewportSize(viewport);
+          assert.equal((await guide.goto(base+'/size-guide')).status(),200);
+          await guide.getByRole('heading',{name:'Size Guide',exact:true}).waitFor();
+          const proof=await guide.evaluate(()=>{
+            const page=document.querySelector('[data-testid="size-guide-page"]');
+            const header=page.querySelector('[data-testid="site-header"]').getBoundingClientRect();
+            const title=page.querySelector('h1').getBoundingClientRect();
+            const cards=[...page.querySelectorAll('[data-measurement]')];
+            const visibleTables=[...page.querySelectorAll('table')].filter(n=>n.getClientRects().length);
+            return {titleClear:title.top>=header.bottom-1,overflow:document.documentElement.scrollWidth>innerWidth+1,
+              figures:cards.map(n=>({kind:n.dataset.measurement,svg:!!n.querySelector('svg'),width:n.getBoundingClientRect().width})),
+              tables:visibleTables.map(n=>({columns:n.rows[0].cells.length,rows:n.rows.length,overflow:n.scrollWidth>n.clientWidth+1})),
+              text:page.innerText};
+          });
+          assert.equal(proof.titleClear,true,JSON.stringify(proof));
+          assert.equal(proof.overflow,false);
+          assert.deepEqual(proof.figures.map(x=>x.kind),['bust','waist','hips','height']);
+          assert.ok(proof.figures.every(x=>x.svg&&x.width>0));
+          assert.deepEqual(proof.tables.map(x=>x.columns),viewport.width<768?[4,4]:[8,7]);
+          assert.ok(proof.tables.every(x=>!x.overflow));
+          assert.match(proof.text,/78–82/);
+          assert.match(proof.text,/114–118/);
+          assert.match(proof.text,/Height is measured separately/);
+        }
+        report.size_guide_responsive={desktop:true,mobile:true,narrow_mobile:true,diagrams:4,charts:2};
+        await guide.close();
       }finally{
         await context.close();
         await stop();

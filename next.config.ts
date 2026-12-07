@@ -22,7 +22,7 @@ const v13Navigation=process.env.VERCEL==='1'
   &&process.env.VERCEL_PROJECT_ID==='prj_ePIymo4sUG33wrRjHBxWrSlaxPID'
   &&(process.env.VERCEL_ENV==='production'
     ||(process.env.VERCEL_ENV==='preview'
-      &&['storefront/campaign-and-catalog-navigation','storefront/navigation-polish-20261206','storefront/contact-compact-20261207','storefront/mobile-finishing-20261207','work/v13-public-presentation-release-20261012','work/v13-public-hubs-release-20261012','work/paired-set-buyer-checkout-20261026','work/approved-color-ux-recovery-20261106','work/social-links-product-actions-20261106', 'work/collections-directory-route-boundary-20261106', 'release/approved-collections-navigation-20261204', 'perf/approved-mobile-image-delivery-20261205'].includes(process.env.VERCEL_GIT_COMMIT_REF||'')
+      &&['storefront/campaign-and-catalog-navigation','storefront/navigation-polish-20261206','storefront/contact-compact-20261207','storefront/mobile-finishing-20261207','storefront/size-guide-20261207','work/v13-public-presentation-release-20261012','work/v13-public-hubs-release-20261012','work/paired-set-buyer-checkout-20261026','work/approved-color-ux-recovery-20261106','work/social-links-product-actions-20261106', 'work/collections-directory-route-boundary-20261106', 'release/approved-collections-navigation-20261204', 'perf/approved-mobile-image-delivery-20261205'].includes(process.env.VERCEL_GIT_COMMIT_REF||'')
       &&process.env.FEYA_OWNER_PREVIEW_DISABLED!=='true'));
 
 const nextConfig: NextConfig = {

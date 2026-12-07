@@ -1,9 +1,14 @@
 export const instant = false;
 
 import type {Metadata} from 'next';
+import Link from 'next/link';
+import {ArrowUpRight,Ruler,Scissors} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
+import {MeasureFigure,type Measure} from './MeasureFigure';
+import {WOMEN,MEN,SIZE_CHART_SOURCE,cmRange,inchRange,type ChartRow} from './sizeChart';
+import s from './sizeGuide.module.css';
 
 export async function generateMetadata():Promise<Metadata>{
   return{
@@ -14,50 +19,81 @@ export async function generateMetadata():Promise<Metadata>{
   };
 }
 
-const measures=[
-  ['Chest / bust','Measure around the fullest part of the chest, keeping the tape level and comfortably close to the body.'],
-  ['Waist','Measure around the natural waist without pulling the tape tight.'],
-  ['Hips','Measure around the fullest part of the hips and seat with the tape level.'],
-  ['Height','Measure your full standing height without shoes.'],
+const measures:readonly {kind:Measure;title:string;body:string}[]=[
+  {kind:'bust',title:'Bust / Chest',body:'Measure around the fullest part of the bust or chest. Keep the tape level and comfortably close to your body.'},
+  {kind:'waist',title:'Waist',body:'Measure around your natural waist, usually the narrowest part of your torso above the navel.'},
+  {kind:'hips',title:'Hips',body:'Measure around the fullest part of both hips and the seat, keeping the tape level.'},
+  {kind:'height',title:'Height',body:'Stand straight and measure from the floor to the top of your head, without shoes.'},
 ];
+const dimensions=['chest','waist','hips'] as const;
+
+function RangeValue({value}:{value:ChartRow['chest']}){
+  return <><span className={s.cm}>{cmRange(value)}</span><span className={s.inches}>{inchRange(value)}″</span></>;
+}
+function SizeChart({kind,rows}:{kind:'women'|'men';rows:readonly ChartRow[]}){
+  const female=kind==='women';
+  const heading=female?"Women's size chart":"Men's size chart";
+  return <section className={s.chartPanel} aria-labelledby={kind+'-chart-title'} data-size-chart={kind}>
+    <div className={s.chartHeading}>
+      <h2 id={kind+'-chart-title'}><span aria-hidden="true">{female?'♀':'♂'}</span> {heading}</h2>
+      <span className={s.unit}>Body measurements · cm / in</span>
+    </div>
+    <table className={s.desktopTable} aria-label={heading+' in centimeters and inches'}>
+      <thead><tr><th scope="col">Measurement</th>{rows.map(row=><th key={row.size} scope="col">{row.size}</th>)}</tr></thead>
+      <tbody>
+        {dimensions.map(key=><tr key={key}><th scope="row">{key==='chest'?(female?'Bust':'Chest'):key==='waist'?'Waist':'Hips'}</th>
+          {rows.map(row=><td key={row.size}><RangeValue value={row[key]}/></td>)}
+        </tr>)}
+        <tr className={s.region}><th scope="row">EU</th>{rows.map(row=><td key={row.size}>{row.eu}</td>)}</tr>
+        {female&&<tr className={s.region}><th scope="row">UK</th>{rows.map(row=><td key={row.size}>{row.uk}</td>)}</tr>}
+        <tr className={s.region}><th scope="row">US</th>{rows.map(row=><td key={row.size}>{row.us}</td>)}</tr>
+      </tbody>
+    </table>
+    <table className={s.mobileTable} aria-label={heading+' in centimeters and inches'}>
+      <thead><tr><th scope="col">Size</th><th scope="col">{female?'Bust':'Chest'}</th><th scope="col">Waist</th><th scope="col">Hips</th></tr></thead>
+      <tbody>{rows.map(row=><tr key={row.size}>
+        <th scope="row"><span className={s.sizeCode}>{row.size}</span><small>EU {row.eu} · US {row.us}{female&&<><br/>UK {row.uk}</>}</small></th>
+        {dimensions.map(key=><td key={key}><RangeValue value={row[key]}/></td>)}
+      </tr>)}</tbody>
+    </table>
+  </section>;
+}
 
 export default function SizeGuidePage(){
-  return <main className="visual-commerce-shell relative min-h-screen">
+  return <main className={`visual-commerce-shell relative min-h-screen ${s.page}`} data-testid="size-guide-page">
     <Header/>
-    <section className="container-feya pt-36 pb-14 lg:pt-44 lg:pb-20">
-      <div className="max-w-4xl">
-        <div className="eyebrow-gold mb-5">Fit · Measurements · Made to order</div>
-        <h1 className="visual-display text-[clamp(48px,6vw,86px)] font-medium leading-[.94] tracking-[-.045em] text-[#f7f3ec]">Costume Measurements & Size Guide</h1>
-        <p className="mt-6 max-w-3xl text-[16px] leading-7 text-[#aaa2a0]">
-          Use this guide to prepare the body measurements most often needed for costume sizing. Start with the size options on the product page; when measurements are requested, send accurate body measurements rather than changing them to create extra ease yourself.
-        </p>
-      </div>
-    </section>
+    <div className={s.content}>
+      <section className={s.hero} aria-labelledby="size-guide-title">
+        <div className={s.heroRibbon} aria-hidden="true"/>
+        <div className="container-feya">
+          <div className={s.kicker}>Fit · Measurements · Made to order</div>
+          <h1 id="size-guide-title">Size Guide</h1>
+          <p>Use a soft tape measure and take your actual body measurements. Please do not add extra ease.</p>
+        </div>
+      </section>
+      <div className={`container-feya ${s.sections}`}>
+        <section aria-labelledby="how-to-measure">
+          <h2 id="how-to-measure" className={s.heading}>How to measure</h2>
+          <div className={s.measureGrid}>
+            {measures.map(({kind,title,body})=><article key={kind} className={s.measureCard} data-measurement={kind}>
+              <div className={s.figure}><MeasureFigure kind={kind}/></div>
+              <div className={s.measureCopy}><h3>{title}</h3><p>{body}</p></div>
+            </article>)}
+          </div>
+        </section>
 
-    <section className="container-feya pb-16 lg:pb-24">
-      <div className="grid gap-4 md:grid-cols-2">
-        {measures.map(([title,body])=><article key={title} className="rounded-xl border border-[rgba(216,214,211,.14)] bg-[rgba(255,255,255,.025)] p-6 lg:p-7">
-          <h2 className="text-bone text-xl">{title}</h2>
-          <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">{body}</p>
-        </article>)}
-      </div>
+        <div className={s.chartStack} data-testid="size-chart-tables">
+          <SizeChart kind="women" rows={WOMEN}/>
+          <SizeChart kind="men" rows={MEN}/>
+          <p className={s.chartNote}>Height is measured separately; it is not assigned to a standard size. Available sizes depend on the design. <a href={SIZE_CHART_SOURCE} target="_blank" rel="noopener noreferrer">View reference chart <ArrowUpRight size={12} aria-hidden="true"/></a></p>
+        </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        <article className="rounded-xl border border-[rgba(216,214,211,.14)] bg-[rgba(255,255,255,.025)] p-6 lg:p-7">
-          <h2 className="text-bone text-xl">Adjustability varies by design</h2>
-          <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">
-            Many TheFEYA pieces use straps or adjustable elements, but adjustability is not a universal collection-level promise. Use the individual product description and configuration as the source for the specific design.
-          </p>
-        </article>
-        <article className="rounded-xl border border-[rgba(216,214,211,.14)] bg-[rgba(255,255,255,.025)] p-6 lg:p-7">
-          <h2 className="text-bone text-xl">Non-standard fit requests</h2>
-          <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">
-            If you need a non-standard size or another fit adjustment, contact TheFEYA before ordering so the studio can confirm whether the change is possible for that design. Personalized or made-to-measure work may follow different return rules.
-          </p>
-        </article>
+        <section className={s.notes} aria-label="Fit and custom measurements">
+          <article className={s.note}><Ruler size={27} strokeWidth={1.4} aria-hidden="true"/><div><h2>Fit notes</h2><p>Use the size options and chart on the product page first. Adjustability varies by design; check the description and selected configuration.</p></div></article>
+          <article className={s.note}><Scissors size={27} strokeWidth={1.4} aria-hidden="true"/><div><h2>Custom measurements</h2><p>For a non-standard fit, send your measurements before ordering so we can confirm the options for that piece. Personalized work may follow different <Link href="/returns">return rules</Link>.</p><Link className={s.contactLink} href="/contact">Contact the studio <ArrowUpRight size={13} aria-hidden="true"/></Link></div></article>
+        </section>
       </div>
-
-    </section>
+    </div>
     <Footer/>
   </main>;
 }
