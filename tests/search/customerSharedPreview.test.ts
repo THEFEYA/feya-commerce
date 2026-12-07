@@ -15,7 +15,8 @@ test('trusted deployment Host and exact browser Origin; forwarded headers never 
  const host=new URL(cfg.origin).host;
  assert.equal(sharedRequestTrusted(new Headers({host,origin:cfg.origin,'sec-fetch-site':'same-origin'}),cfg,true),true);
  assert.equal(sharedRequestTrusted(new Headers({host}),cfg,false),true);
- for(const headers of [{host},{host,origin:'http://'+host},{host,origin:'https://evil.example'},{host,origin:cfg.origin,'sec-fetch-site':'cross-site'},{host:'evil.example','x-forwarded-host':host,origin:cfg.origin}])assert.equal(sharedRequestTrusted(new Headers(headers as Record<string,string>),cfg,true),false);
+ const rejected:Record<string,string>[]=[{host},{host,origin:'http://'+host},{host,origin:'https://evil.example'},{host,origin:cfg.origin,'sec-fetch-site':'cross-site'},{host:'evil.example','x-forwarded-host':host,origin:cfg.origin}];
+ for(const headers of rejected)assert.equal(sharedRequestTrusted(new Headers(headers),cfg,true),false);
 });
 test('Gmail transport sends only fixed endpoints and valid MIME; no redirects, refuses broad returned scope',async()=>{
  const cfg=sharedCustomerPreviewConfig(env)!;
