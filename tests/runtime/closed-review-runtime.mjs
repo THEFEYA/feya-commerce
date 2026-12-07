@@ -1180,7 +1180,9 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
             const title=page.querySelector('h1').getBoundingClientRect();
             const cards=[...page.querySelectorAll('[data-measurement]')];
             const visibleTables=[...page.querySelectorAll('table')].filter(n=>n.getClientRects().length);
-            return {titleClear:title.top>=header.bottom-1,overflow:document.documentElement.scrollWidth>innerWidth+1,
+            const heroImage=page.querySelector('img[src*="hero-v3.webp"]');
+            const sizingLink=page.querySelector('#site-footer a[href="/size-guide"]');
+            return {heroPosition:getComputedStyle(heroImage).objectPosition,footerSizeLink:!!sizingLink&&sizingLink.getClientRects().length>0,titleClear:title.top>=header.bottom-1,overflow:document.documentElement.scrollWidth>innerWidth+1,
               figures:cards.map(n=>({kind:n.dataset.measurement,art:!!n.querySelector('[data-measure-art] img'),width:n.getBoundingClientRect().width,top:n.getBoundingClientRect().top})),
               icons:[...page.querySelectorAll('[data-size-chart] h2 svg')].map(n=>n.getBoundingClientRect().width),
               tables:visibleTables.map(n=>({columns:n.rows[0].cells.length,rows:n.rows.length,overflow:n.scrollWidth>n.clientWidth+1})),
@@ -1188,6 +1190,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
           });
           assert.equal(proof.titleClear,true,JSON.stringify(proof));
           assert.equal(proof.overflow,false);
+          assert.match(proof.heroPosition,/100%$|bottom$/);
+          assert.equal(proof.footerSizeLink,true);
           assert.deepEqual(proof.figures.map(x=>x.kind),['bust','waist','hips','height']);
           assert.ok(proof.figures.every(x=>x.art&&x.width>0));
           assert.ok(proof.icons.length===2&&proof.icons.every(x=>x>=32));

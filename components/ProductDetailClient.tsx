@@ -29,6 +29,7 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { CouplePartnerColorSelector } from '@/components/CouplePartnerColorSelector';
 import { coupleColorSelection, couplePairLabel } from '@/lib/bonanzaCoupleColorChoices';
 import { verifiedColorPriceRows } from '@/lib/bonanzaColorPriceExceptions';
+import {romanianProductUrl} from '@/lib/romanianMarketInfo';
 import type {PdpLandingSelection} from '@/lib/pdpLandingSelection';
 import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
 import {
@@ -105,6 +106,7 @@ type ProductDetailProps = {
   previewMode?: boolean;
   embedded?: boolean;
   marketCurrency?: PaymentCurrency;
+  romanianPrices?: boolean;
   initialLandingSelection?: PdpLandingSelection|null;
 };
 
@@ -134,6 +136,7 @@ export function ProductDetailClient({
   embedded = false,
   initialLandingSelection = null,
   marketCurrency = 'EUR',
+  romanianPrices = false,
 }: ProductDetailProps) {
   const gallery = useMemo(() => resolvePdpLandingMedia(p,initialLandingSelection).gallery, [p,initialLandingSelection]);
   const options = useMemo(() => sortedOptions(p), [p]);
@@ -180,6 +183,7 @@ export function ProductDetailClient({
   const basePrevious = selectedPreviousPrice(activeConfig,priceSize);
   const campaignBase = basePrevious == null ? null : marketAmount(basePrevious, marketCurrency);
   const currency = marketCurrency;
+  const deliveryMarket = currency === 'SEK' ? 'SE' : romanianPrices ? 'RO' : undefined;
   const colors = colorOptions(p);
   const reviewedColors = productColorChoices(p);
   const audience = String(activeConfig?.configuration_audience || '').toLowerCase();
@@ -204,6 +208,9 @@ export function ProductDetailClient({
   const customOutfits=customMeasurementRequiredCount(sizingSelection);
   const customFeeMinor = customOutfits * fromEurMinor(CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR, currency);
   const unitWithFitMinor = Math.round(sale * 100) + customFeeMinor;
+  const romanianUnitMinor = romanianPrices && activeConfig
+    ? fromEurMinor(Math.round(display * 100), 'RON') + customOutfits * fromEurMinor(CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR, 'RON')
+    : null;
   const unitWithFit = unitWithFitMinor / 100;
   const total = unitWithFitMinor * qty / 100;
   const showGbDelivery = currency === 'EUR' && initialLandingSelection?.deliveryCountry === 'GB' && !!activeConfig;
@@ -372,7 +379,8 @@ export function ProductDetailClient({
       price: display,
       gb_delivery_offer: showGbDelivery || undefined,
       currency: 'EUR',
-      ...(currency === 'CHF' ? {ch_delivery_offer: true} : {}),
+      ch_delivery_offer: currency === 'CHF' || undefined,
+      delivery_market: deliveryMarket,
       price_contract_version: p.price_contract_version || null,
       price_confidence_status: selectedPriceConfidence(activeConfig,priceSize) || p.price_confidence_status || null,
       label_confidence_status: activeConfig?.needs_label_review ? 'needs_review' : activeConfig?.public_label ? 'approved' : null,
@@ -401,7 +409,8 @@ export function ProductDetailClient({
     },{currency,value:sale*qty});
     setAdded(true);
     if (goToCart) {
-      window.location.href = currency === 'CHF' ? '/cart?ship_to=CH' : showGbDelivery ? '/cart?ship_to=GB' : '/cart';
+      const destination = deliveryMarket ?? (currency === 'CHF' ? 'CH' : showGbDelivery ? 'GB' : null);
+      window.location.href = destination ? '/cart?ship_to=' + destination : '/cart';
       return;
     }
     setTimeout(() => setAdded(false), 1300);
@@ -471,6 +480,7 @@ export function ProductDetailClient({
           {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
           {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
+        {romanianUnitMinor !== null && <p className="mt-1 text-[16px] font-medium text-[var(--bone)]" data-testid="ro-local-unit-price">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR{' · '}<a href={romanianProductUrl(slug, activeConfig?.configuration_id)} lang="ro" hrefLang="ro" target="_blank" rel="noopener" className="text-sm underline underline-offset-4">Fișa produsului în română</a></p>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>
           <button

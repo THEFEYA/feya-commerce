@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {writeRomanianInformation} from './build-romanian-information.mjs';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -24,7 +25,8 @@ const gulfExcludedGroups = new Set([
   '9cf4b355-2c03-4c05-b5ba-2ca8c49ab572',
   'dc3b0fea-fc8e-4154-852e-dbdbcc3f6fbf',
 ]);
-const ontario = ['K*','L*','M*','N*','P*'];
+// Ontario (K/L/M/N/P) and British Columbia (V), per Canada Post.
+const canadaPostalAreas = ['K*','L*','M*','N*','P*','V*'];
 // ACCC expressly excludes braces and headwear from the textile care-labelling standard.
 // Garment sets that happen to include either item do not inherit that exemption.
 const auAccessoryTypes = new Set(['Clothing Accessories > Suspenders','Costume Accessories > Headwear']);
@@ -38,11 +40,11 @@ function rates(country, handling, postcode, currency = 'EUR') {
   });
 }
 
-function swissPrice(value) {
+function feedPrice(value, currency) {
   if (!value) return '';
   assert.match(value, /^\d+\.\d{2} EUR$/);
   const cents = Number(value.slice(0, -4).replace('.', ''));
-  return (fromEurMinor(cents, 'CHF') / 100).toFixed(2) + ' CHF';
+  return (fromEurMinor(cents, currency) / 100).toFixed(2) + ' ' + currency;
 }
 
 function format(headers, rows) {
@@ -58,7 +60,7 @@ export function buildMarketFiles() {
   const byPage = new Map(products.map(p => [p.url, p]));
   const days = JSON.parse(readFileSync(production, 'utf8'));
   const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [], swiss = [];
-  const expansion = [], gulf = [];
+  const expansion = [], gulf = [], sweden = [], romania = [];
   for (const line of lines) {
     const cells = line.split('\t');
     assert.equal(cells.length, headers.length, 'incomplete catalogue row');
@@ -75,7 +77,7 @@ export function buildMarketFiles() {
     // Keep the accepted, US-labelled source and its local account shipping service.
     international.push({...offer,
       [delivery]: ['US::::::', ...countries.flatMap(c => rates(c, handling))].join(','),
-      [regional]: ontario.flatMap(postcode => rates('CA', handling, postcode)).join(','),
+      [regional]: canadaPostalAreas.flatMap(postcode => rates('CA', handling, postcode)).join(','),
     });
     const query = link.searchParams;
     query.set('configuration', offer.item_group_id);
@@ -108,11 +110,13 @@ export function buildMarketFiles() {
     if (!gulfExcludedGroups.has(offer.item_group_id)) {
       gulf.push(newOffer(gulfMarkets, 'mc_gulf_free_listings'));
     }
-    const swissLink = new URL(euLink);
-    swissLink.searchParams.set('ship_to', 'CH');
-    swissLink.searchParams.set('utm_campaign', 'mc_ch_free_listings');
-    swiss.push({...offer, link: swissLink.href, price: swissPrice(offer.price), sale_price: swissPrice(offer.sale_price),
-      [delivery]: rates('CH', handling, undefined, 'CHF').join(',')});
+    for (const [country, currency, rows] of [['CH', 'CHF', swiss], ['SE', 'SEK', sweden], ['RO', 'EUR', romania]]) {
+      const marketLink = new URL(euLink);
+      marketLink.searchParams.set('ship_to', country);
+      marketLink.searchParams.set('utm_campaign', 'mc_' + country.toLowerCase() + '_free_listings');
+      rows.push({...offer, link: marketLink.href, price: feedPrice(offer.price, currency),
+        sale_price: feedPrice(offer.sale_price, currency), [delivery]: rates(country, handling, undefined, currency).join(',')});
+    }
   }
   assert.equal(pages.size, byPage.size, 'market exports must cover the entire approved catalogue');
   assert.equal(allIds.size, international.length);
@@ -120,6 +124,8 @@ export function buildMarketFiles() {
     uk: format(regionalHeaders, uk),
     europe: format(regionalHeaders, europe),
     swiss: format(regionalHeaders, swiss),
+    sweden: format(regionalHeaders, sweden),
+    romania: format(regionalHeaders, romania),
     expansion: format(regionalHeaders, expansion),
     gulf: format(regionalHeaders, gulf),
     international: format(headers, international),
@@ -130,11 +136,14 @@ export function buildMarketFiles() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const files = buildMarketFiles();
+  writeRomanianInformation(files.romania);
   const out = new URL('../../public/merchant/', import.meta.url);
   mkdirSync(out, {recursive:true});
   writeFileSync(new URL('thefeya-gb.tsv',out), files.uk);
   writeFileSync(new URL('thefeya-eu.tsv',out), files.europe);
   writeFileSync(new URL('thefeya-ch.tsv',out), files.swiss);
+  writeFileSync(new URL('thefeya-se.tsv',out), files.sweden);
+  writeFileSync(new URL('thefeya-ro.tsv',out), files.romania);
   writeFileSync(new URL('thefeya-it-jp.tsv',out), files.expansion);
   writeFileSync(new URL('thefeya-gulf.tsv',out), files.gulf);
   writeFileSync(new URL('thefeya-catalog.tsv',out), files.international);

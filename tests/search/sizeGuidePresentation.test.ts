@@ -51,3 +51,11 @@ test('Size guide has four diagrams and accessible responsive tables without addi
   assert.match(css,/\.desktopTable \{ display:none; \}/);
   assert.match(css,/\.mobileTable \{ display:table; \}/);
 });
+
+test('Size Guide release keeps the hero bottom-aligned and existing shared footer link',()=>{
+  const css=readFileSync('app/size-guide/sizeGuide.module.css','utf8');
+  const footer=readFileSync('components/Footer.tsx','utf8');
+  assert.match(css,/\.heroRibbon img \{ object-fit:cover; object-position:center bottom; \}/);
+  assert.match(css,/object-position:76% bottom; transform:scale\(1\.22\); transform-origin:76% 100%/);
+  assert.match(footer,/\['Measurements & sizing', '\/size-guide'\]/);
+});

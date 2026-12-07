@@ -18,7 +18,7 @@
 .heroContent:global(.container-feya) { position:relative; z-index:1; max-width:1376px; width:100%; }
 .heroCopy { width:68%; max-width:820px; margin-inline-start:0; }
 .heroRibbon { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
-.heroRibbon img { object-fit:cover; object-position:center 49%; }
+.heroRibbon img { object-fit:cover; object-position:center bottom; }
 .heroRibbon::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,#0b0a081f 0%,#100e0c80 22%,#100e0c88 47%,#100e0c1a 72%,transparent),linear-gradient(0deg,#0f0d0b40,transparent 65%); }
 .kicker { display:inline-flex; align-items:center; gap:9px; color:var(--guide-gold); font:600 11px/1.5 Manrope,sans-serif; text-transform:uppercase; letter-spacing:.19em; }
 .kicker::before,.kicker::after { content:''; width:25px; height:1px; background:linear-gradient(90deg,transparent,#c6a46a99); }
@@ -92,7 +92,7 @@
   .content { padding-top:64px; }
   .hero { min-height:224px; padding-block:20px 19px; }
   .heroCopy { width:100%; max-width:460px; margin-inline:auto; }
-  .heroRibbon img { object-position:67% center; }
+  .heroRibbon img { object-position:76% bottom; transform:scale(1.22); transform-origin:76% 100%; }
   .heroRibbon::after { background:linear-gradient(90deg,#100e0cd9,#100e0ca8 64%,#100e0c66),linear-gradient(0deg,#100e0c55,transparent); }
   .hero p { font-size:14px; max-width:340px; }
   .kicker { font-size:9.5px; letter-spacing:.13em; gap:7px; }

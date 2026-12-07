@@ -1,6 +1,7 @@
 // @ts-nocheck
 export const instant = true;
 
+import {landingCurrency} from '@/lib/payments/marketMoney';
 import type { Metadata } from 'next';
 import { cache, Suspense } from 'react';
 import { notFound } from 'next/navigation';
@@ -219,7 +220,7 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
   // Await request-specific choices inside the existing Suspense boundary; the
   // cached product/copy authority and base canonical URL remain query-independent.
   const query = await searchParams || {};
-  const marketCurrency = query.ship_to === 'CH' ? 'CHF' : 'EUR';
+  const marketCurrency = landingCurrency(query.ship_to);
   const landing=resolvePdpLandingSelection(product,query);
   const landingMedia=resolvePdpLandingMedia(product,landing.selection);
   const initialLandingSelection=landingMedia.status==='invalid'?null:landing.selection;
@@ -245,7 +246,7 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
     <Header />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
-    <ProductDetailClient key={landingKey} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} marketCurrency={marketCurrency} />
+    <ProductDetailClient key={landingKey} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} marketCurrency={marketCurrency} romanianPrices={query.ship_to === 'RO'} />
     {productCollections.length ? <CollectionRelatedLinks compact links={productCollections.map(collection => ({
       href: `/collections/${collection.slug}`, anchor: collection.title,
     }))}/> : null}

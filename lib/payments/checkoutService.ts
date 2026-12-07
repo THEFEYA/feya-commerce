@@ -11,13 +11,13 @@ import {buildCustomerSnapshot, checkoutRequestFingerprint, sha256Hex, canonicalJ
 import {buildPayPalOrderRequest, matchesPayPalOrder, normalizePayPalOrder, type ExpectedPayment} from './paypalOrder.ts';
 import {PayPalApiError, PayPalNetworkError, payerActionUrl, type PayPalClient} from './paypalRest.ts';
 import {buildPayPalStandardForm} from './paypalStandard.ts';
-import {buildExtraLines, computeCheckoutAmounts, CheckoutPricingError, isRemoteDestination, type PricedLine} from './pricing.ts';
+import {buildExtraLines, checkoutDeliveryCharges, computeCheckoutAmounts, CheckoutPricingError, isRemoteDestination, type PricedLine} from './pricing.ts';
 import {
   applePayRegistered, checkoutOrigin, clientIpHash, loadProviderRuntime, paymentsKillSwitch, paypalClientFor, PAYPAL_IPN_URL, sha256,
 } from './runtime.ts';
 import {paymentsStore, PaymentsStoreError, type StoredOrder} from './store.ts';
 import {isPaidCommerceReleaseApproved} from './commerceRelease.ts';
-import {fromEurMinor, MARKET_PRICE_VERSION, type PaymentCurrency} from './marketMoney.ts';
+import {fromEurMinor, MARKET_PRICE_VERSION, type LocalPriceTotal, type PaymentCurrency} from './marketMoney.ts';
 
 export class CheckoutFlowError extends Error {
   readonly status: number;
@@ -81,13 +81,22 @@ async function priceCheckout(request: {lines: CartLineInput[]; method: CheckoutR
   });
   const extras = buildExtraLines(lines, {giftCard: request.gift_card, giftBox: request.gift_box}, currency);
   const amounts = computeCheckoutAmounts({lines, extras, method: request.method, country, currency});
-  return {catalog, lines, extras, amounts};
+  const display = country === 'RO' ? 'RON' : country === 'SE' && currency !== 'SEK' ? 'SEK' : null;
+  let localTotal: LocalPriceTotal | null = null;
+  if (display) {
+    const goods = catalog.reduce((sum, item) => sum + fromEurMinor(item.unit_minor, display) * item.quantity, 0);
+    const options = buildExtraLines(catalog, {giftCard: request.gift_card, giftBox: request.gift_box}, display);
+    const delivery = checkoutDeliveryCharges(request.method, country, amounts.distinct_listing_count, display);
+    localTotal = {currency: display, total_minor: goods + options.reduce((sum, item) => sum + item.amount_minor, 0)
+      + delivery.shipping + delivery.remote + delivery.handling};
+  }
+  return {catalog, lines, extras, amounts, localTotal};
 }
 
 /** Server-confirmed totals for the bag (no personal data). */
 export async function quoteCheckout(raw: unknown) {
   const request = parseCheckoutQuoteRequest(raw);
-  const {catalog, lines, extras, amounts} = await priceCheckout(request, request.country, priceCartLineForQuote);
+  const {catalog, lines, extras, amounts, localTotal} = await priceCheckout(request, request.country, priceCartLineForQuote);
   const state = await publicCheckoutState();
   return {
     checkout_active: state.active,
@@ -95,7 +104,7 @@ export async function quoteCheckout(raw: unknown) {
     lines: lines.map((l,i) => ({line_id: l.line_id, title: l.title, option_label: l.option_label, quantity: l.quantity,
       catalog_unit_minor: catalog[i].unit_minor, catalog_compare_at_unit_minor: catalog[i].compare_at_unit_minor,
       unit_minor: l.unit_minor, compare_at_unit_minor: l.compare_at_unit_minor, line_minor: l.line_minor, price_changed: l.price_changed})),
-    extras, amounts,
+    extras, amounts, ...(localTotal ? {local_total: localTotal} : {}),
     remote_destination: request.country ? isRemoteDestination(request.country) : false,
     country_selected: Boolean(request.country),
   };
@@ -177,10 +186,11 @@ export async function createProviderSession(input: {
 export async function startCheckout(raw: unknown, ctx: {headers: Headers; origin: string | null}) {
   if (paymentsKillSwitch() || !isPaidCommerceReleaseApproved()) throw new CheckoutFlowError('payments_not_active', 423);
   const request: CheckoutRequestV1 = parseCheckoutRequest(raw);
-  const {lines, extras, amounts} = await priceCheckout(request, request.address.country);
+  const {lines, extras, amounts, localTotal} = await priceCheckout(request, request.address.country);
   const quoteMatches = !request.confirmed_quote || (request.confirmed_quote.version === MARKET_PRICE_VERSION &&
     request.confirmed_quote.total_minor === amounts.total_minor);
   const snapshot = buildCustomerSnapshot({request, lines, extras, amounts});
+  if (localTotal) snapshot.local_total = localTotal;
   const runtime = await loadProviderRuntime();
   if (!runtime.active) throw new CheckoutFlowError('payments_not_active', 423);
   if (request.wallet && runtime.engine !== 'paypal_checkout') throw new CheckoutFlowError('payments_not_active', 423);

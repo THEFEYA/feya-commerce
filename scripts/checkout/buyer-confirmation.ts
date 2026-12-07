@@ -15,6 +15,7 @@ const editions = new Map([
   ['thefeya-sale-policy-20261123-v5', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261123-v5/', import.meta.url)],
   ['thefeya-sale-policy-20261205-v6', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261205-v6/', import.meta.url)],
   ['thefeya-sale-policy-20261206-v7', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261206-v7/', import.meta.url)],
+  ['thefeya-sale-policy-20261207-v9', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261207-v9/', import.meta.url)],
   ['thefeya-sale-policy-20261206-v8', new URL('../../docs/checkout-confirmations/thefeya-sale-policy-20261206-v8/', import.meta.url)],
 ]);
 
@@ -34,7 +35,14 @@ function acceptedPolicies(snapshot: OrderSnapshotV1) {
   if (createHash('sha256').update(bytes).digest('hex') !== manifest.textSha256) {
     throw new Error('The archived policy text failed its integrity check.');
   }
-  return { version: manifest.version as string, text: bytes.toString('utf8').trimEnd() };
+  let romanian = '';
+  if (agreement.romanian_terms) {
+    if (agreement.romanian_terms !== '/ro/conditii-20261207.html' || snapshot.address?.country !== 'RO') throw new Error('Unrecognised Romanian terms edition.');
+    const translated = readFileSync(new URL('../../public/ro/conditii-20261207.txt', import.meta.url));
+    if (createHash('sha256').update(translated).digest('hex') !== manifest.romanianTextSha256) throw new Error('Romanian policy text differs from the accepted edition.');
+    romanian = translated.toString('utf8').trimEnd();
+  }
+  return { version: manifest.version as string, text: bytes.toString('utf8').trimEnd(), romanian };
 }
 
 function validateMinor(cents: number) {
@@ -100,11 +108,22 @@ export function buyerConfirmation(order: PaidOrder, { sample = false } = {}) {
   if (a.remote_minor) lines.push('Remote delivery         ' + money(a.remote_minor));
   if (a.handling_minor) lines.push('Additional packaging    ' + money(a.handling_minor));
   lines.push('Tax collected at checkout    ' + money(a.tax_minor), (s.currency === 'EUR' ? 'Total paid in euros          ' : 'Total paid in ' + s.currency + '          ') + money(total),
+    ...(s.local_total ? ['Local price shown at checkout    ' + formatMinor(s.local_total.total_minor, s.local_total.currency)] : []),
     '', 'Delivery after dispatch', delivery.window);
   if (s.note) lines.push('', 'Your order note', s.note);
   if (s.gift_message) lines.push('', 'Your gift message', s.gift_message);
   lines.push('', s.disclosure, 'Studio and order enquiries    manager.feya@gmail.com',
     '', 'Terms supplied with your order', policy.version, '', policy.text, '');
+  if (policy.romanian) {
+    lines.push('Confirmarea comenzii ' + order.order_number, 'Produse comandate');
+    for (const line of s.lines) {
+      lines.push(line.title + ' · ' + line.option_label + ' · ' + line.size + ' · ' + line.color +
+        ' · Cantitate: ' + line.quantity + ' · ' + formatMinor(line.line_minor, s.currency, 'ro-RO'));
+    }
+    lines.push('Livrare: ' + delivery.label, 'Total achitat: ' + formatMinor(total, s.currency, 'ro-RO'));
+    if (s.local_total?.currency === 'RON') lines.push('Total afișat în lei: ' + formatMinor(s.local_total.total_minor, 'RON', 'ro-RO'));
+    lines.push('', policy.romanian, '');
+  }
   return { to: buyer.email, filename: 'TheFEYA-' + order.order_number + '.txt', text: lines.join('\n') };
 }
 

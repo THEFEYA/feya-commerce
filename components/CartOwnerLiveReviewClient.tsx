@@ -1,5 +1,6 @@
 'use client';
 
+import {ROMANIAN_TERMS_URL, romanianProductUrl} from '@/lib/romanianMarketInfo';
 import Link from 'next/link';
 import Image from 'next/image';
 import {CartSavedColourPicker} from './CartSavedColourPicker';
@@ -25,7 +26,7 @@ import {
 } from '@/lib/payments/checkoutBrowser';
 import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient';
 import {checkoutUsesPostalCode, checkoutPostalCodeValid, saudiShortAddressValid} from '@/lib/payments/checkoutAddress';
-import {formatMinor, fromEurMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
+import {formatMinor, fromEurMinor, isPaymentCurrency, paymentCurrenciesFor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
 import {StorefrontSelect} from './StorefrontSelect';
 import {PayPalBuyerMethods} from './checkout/PayPalBuyerMethods';
@@ -75,8 +76,11 @@ export function CartOwnerLiveReviewClient(){
   const [storageIssue,setStorageIssue]=useState('');
   const [internationalMethod,setMethod]=useState<InternationalDeliveryMethod>('standard');
   const [form,setForm]=useState<ContactForm>(blank);
-  const [preferredCurrency, setPreferredCurrency] = useState<'EUR' | 'USD'>('EUR');
-  const paymentCurrency: PaymentCurrency = form.country === 'CH' ? 'CHF' : preferredCurrency;
+  const [currencyChoices, setCurrencyChoices] = useState<Partial<Record<string, PaymentCurrency>>>({});
+  const availableCurrencies = paymentCurrenciesFor(form.country);
+  const preferenceKey = form.country === 'SE' || form.country === 'CA' ? form.country : 'default';
+  const preferred = currencyChoices[preferenceKey] ?? (form.country === 'CA' ? currencyChoices.default : undefined);
+  const paymentCurrency = preferred && availableCurrencies.includes(preferred) ? preferred : availableCurrencies[0];
   const currency = (minor:number) => formatMinor(minor, paymentCurrency);
   const fromCatalog = (minor:number) => fromEurMinor(minor, paymentCurrency);
   const domestic=form.country==='UA';
@@ -129,11 +133,19 @@ export function CartOwnerLiveReviewClient(){
     };
     const initialItems = sync();
     const market = new URLSearchParams(window.location.search).get('ship_to');
-    const offerCountry = market === 'GB' || market === 'CH' ? market :
+    const offerCountry = market === 'GB' || market === 'CH' || market === 'SE' || market === 'RO' ? market :
+      initialItems.findLast(item => item.delivery_market)?.delivery_market ?? (
       initialItems.some(item => item.ch_delivery_offer) ? 'CH' :
-      initialItems.length && initialItems.every(item => item.gb_delivery_offer) ? 'GB' : '';
+      initialItems.length && initialItems.every(item => item.gb_delivery_offer) ? 'GB' : '');
     if (offerCountry) setForm(current => current.country ? current : {...current, country:offerCountry});
-    try { if (window.localStorage.getItem('feya_checkout_currency') === 'USD') setPreferredCurrency('USD'); } catch { /* optional preference */ }
+    try {
+      const saved: Partial<Record<string, PaymentCurrency>> = {};
+      for (const key of ['default','CA','SE']) {
+        const value = window.localStorage.getItem(key === 'default' ? 'feya_checkout_currency' : 'feya_checkout_currency_' + key);
+        if (isPaymentCurrency(value) && paymentCurrenciesFor(key).includes(value)) saved[key] = value;
+      }
+      setCurrencyChoices(saved);
+    } catch { /* optional preference */ }
     window.addEventListener('storage',sync);
     return()=>window.removeEventListener('storage',sync);
   },[]);
@@ -624,6 +636,17 @@ export function CartOwnerLiveReviewClient(){
                   {' '}<Link className="underline underline-offset-4" href="/returns">returns</Link> and
                   {' '}<Link className="underline underline-offset-4" href="/shipping">shipping policy</Link>.</span>
               </label>
+              {form.country === 'RO' && <details lang="ro" className="text-[13px] leading-6 text-[var(--bone-dim)]">
+                <summary className="w-fit cursor-pointer underline underline-offset-4">Comanda și condițiile în limba română</summary>
+                <div className="mt-2 space-y-2">
+                  <a href={ROMANIAN_TERMS_URL} hrefLang="ro" target="_blank" rel="noopener" className="underline underline-offset-4">Citiți sau descărcați condițiile de vânzare, livrare și retur</a>
+                  <ul>{items.map(item => <li key={item.id}>
+                    {item.slug ? <a href={romanianProductUrl(item.slug, item.configuration_id)} target="_blank" rel="noopener" className="underline underline-offset-4">{item.title}</a> : item.title}
+                    {' · '}{item.config}{' · '}{item.size}{' · '}{item.color}{' · Cantitate: '}{item.qty}
+                  </li>)}</ul>
+                  {serverAmounts && quote?.local_total && <p>Total cu livrare: {formatMinor(quote.local_total.total_minor, 'RON', 'ro-RO')}. Suma de plată: {formatMinor(serverAmounts.total_minor, paymentCurrency, 'ro-RO')}.</p>}
+                </div>
+              </details>}
               {euGuaranteeCountries.has(form.country)&&<div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] leading-6">
                 <a className={guaranteeLinkStyle} hrefLang={guaranteeLanguage}
                   href={`https://europa.eu/youreurope/business/images/content/eu-legal-guarantee-notice-and-garan-label/Legal-guarantee-harmonised-notice_${guaranteeLanguage}.jpg`}
@@ -730,6 +753,9 @@ export function CartOwnerLiveReviewClient(){
                   {serverAmounts?currency(serverAmounts.total_minor):quoteLoading?'…':'—'}
                 </strong>
               </div>
+              {serverAmounts && quote?.local_total && <p className="mt-1 text-[15px] text-[var(--bone)]" data-testid="local-price-total">
+                Local total · {formatMinor(quote.local_total.total_minor, quote.local_total.currency)} · Charged in {paymentCurrency}
+              </p>}
               <p className="mt-2 text-[11px] leading-5 text-[var(--bone-dim)]">
                 {!linesOrderable&&items.length>0
                   ?'One of the pieces in your bag needs to be selected again on its product page before payment.'
@@ -740,15 +766,17 @@ export function CartOwnerLiveReviewClient(){
                   :'Select your destination country to confirm delivery charges.'}
               </p>
             </div>
-            {checkoutActive && form.country && form.country !== 'CH' && <label className="mt-2 inline-flex items-center gap-2 text-[12px] text-[var(--bone-dim)]">Pay in
-              <select aria-label="Payment currency" value={preferredCurrency} disabled={paying}
+            {checkoutActive && form.country && availableCurrencies.length > 1 && <label className="mt-2 inline-flex items-center gap-2 text-[12px] text-[var(--bone-dim)]">Pay in
+              <select aria-label="Payment currency" value={paymentCurrency} disabled={paying}
                 className="rounded border border-white/20 bg-[#141418] px-2 py-1 text-bone"
                 onChange={event => {
-                  const value = event.target.value === 'USD' ? 'USD' : 'EUR';
-                  setPreferredCurrency(value);
-                  try { window.localStorage.setItem('feya_checkout_currency',value); } catch { /* optional preference */ }
+                  const value = event.target.value;
+                  if (!isPaymentCurrency(value) || !availableCurrencies.includes(value)) return;
+                  setCurrencyChoices(previous => ({...previous, [preferenceKey]:value}));
+                  const key = preferenceKey === 'default' ? 'feya_checkout_currency' : 'feya_checkout_currency_' + preferenceKey;
+                  try { window.localStorage.setItem(key,value); } catch { /* optional preference */ }
                 }}>
-                <option value="EUR">EUR</option><option value="USD">USD</option>
+                {availableCurrencies.map(code => <option key={code} value={code}>{code}</option>)}
               </select>
             </label>}
             <section aria-label="Payment methods" className="mt-5 rounded-xl border border-[#bdafa0] bg-[#e6e0d6] p-3 sm:p-4">

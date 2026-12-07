@@ -4,7 +4,7 @@
  */
 import type {CartColourRecovery} from './cartColourRecovery';
 import type {BuyerOrderReceipt} from './buyerOrderDetails';
-import type {PaymentCurrency} from './marketMoney';
+import type {PaymentCurrency, LocalPriceTotal} from './marketMoney';
 
 export const CHECKOUT_PENDING_KEY = 'feya_checkout_pending_v1';
 export const CHECKOUT_RECEIPTS_KEY = 'feya_checkout_receipts_v1';
@@ -15,6 +15,7 @@ export type QuoteResult = {
   checkout_active?: boolean; country_selected?: boolean;
   colour_recovery?: CartColourRecovery;
   price_book?: string;
+  local_total?: LocalPriceTotal;
   amounts?: {currency?: PaymentCurrency; merchandise_minor: number; extras_minor: number; shipping_minor: number; remote_minor: number;
     handling_minor: number; total_minor: number};
   lines?: {line_id: string; unit_minor: number; compare_at_unit_minor?: number; catalog_unit_minor?: number;

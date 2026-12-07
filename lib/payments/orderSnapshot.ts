@@ -1,5 +1,6 @@
+import {ROMANIAN_TERMS_URL} from '../romanianMarketInfo.ts';
 import {createHash} from 'node:crypto';
-import {MARKET_PRICE_VERSION, type PaymentCurrency} from './marketMoney.ts';
+import {MARKET_PRICE_VERSION, type LocalPriceTotal, type PaymentCurrency} from './marketMoney.ts';
 import {colorChoiceLabel} from '../bonanzaColorChoices.ts';
 import {CHECKOUT_POLICY_BUNDLE_V1, SHIPPING_TRANSIT_BUSINESS_DAYS} from './checkoutPolicyEvidence.ts';
 import type {CheckoutAddress, CheckoutBuyer, CheckoutRequestV1, CheckoutWallet} from './checkoutRequest.ts';
@@ -24,6 +25,7 @@ export type OrderSnapshotV1 = {
   pricing_contract: string;
   currency: PaymentCurrency;
   market_price_version?: string;
+  local_total?: LocalPriceTotal;
   lines: OrderSnapshotLine[];
   extras: ExtraLine[];
   amounts: CheckoutAmounts;
@@ -36,6 +38,7 @@ export type OrderSnapshotV1 = {
   accepted_terms: boolean;
   policies: {
     terms:string;shipping:string;returns:string;privacy:string;
+    romanian_terms?:string;
     accepted_bundle_version?:string;
     accepted_at?:string;
     source_blob_sha1?:Record<string,string>;
@@ -86,6 +89,7 @@ export function buildCustomerSnapshot(input: {
     accepted_terms: true,
     policies: {
       terms: '/terms', shipping: '/shipping', returns: '/returns', privacy: '/privacy',
+      ...(request.address.country === 'RO' ? {romanian_terms:ROMANIAN_TERMS_URL} : {}),
       accepted_bundle_version:CHECKOUT_POLICY_BUNDLE_V1.version,
       accepted_at:acceptedAt,
       source_blob_sha1:Object.fromEntries(Object.entries(CHECKOUT_POLICY_BUNDLE_V1.sources).map(

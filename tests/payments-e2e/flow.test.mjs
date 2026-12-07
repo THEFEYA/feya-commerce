@@ -144,6 +144,8 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
 });
 
 for (const market of [
+  {currency: 'SEK', country: 'SE', region: '', city: 'Stockholm', postal_code: '111 20', unit: 148652, shipping: 21348, gift: 11236},
+  {currency: 'CAD', country: 'CA', region: 'BC', city: 'Vancouver', postal_code: 'V6B 1A1', unit: 20390, shipping: 2928, gift: 1541},
   {currency: 'CHF', country: 'CH', region: '', city: 'Bern', postal_code: '3000', unit: 12202, shipping: 1752, gift: 922},
   {currency: 'USD', country: 'US', region: 'CA', city: 'Los Angeles', postal_code: '90001', unit: 14290, shipping: 2052, gift: 1080},
 ]) {
@@ -187,6 +189,29 @@ for (const market of [
     assert.equal((await paymentsStore.recordRefund({...refund, currency})).ok, true);
   });
 }
+
+test('Romanian indicative total includes all units and extras and stays separate from the billed currency', async () => {
+  const local = {currency: 'RON', total_minor: 2 * 70775 + 10164 + 5350};
+  for (const currency of ['EUR', 'USD']) {
+    const body = validCheckoutBody({idempotency_key: crypto.randomUUID(), currency, lines: [lineA({quantity: 2})],
+      gift_card: true, gift_message: 'For the stage',
+      address: {country: 'RO', region: '', city: 'București', postal_code: '010011', line1: '12 Strada Mare', line2: ''}});
+    const input = {lines: body.lines, country: 'RO', currency, gift_card: true, gift_box: false, method: 'standard'};
+    const quote = await checkout.quoteCheckout(input);
+    assert.deepEqual(quote.local_total, local);
+    assert.equal(quote.amounts.currency, currency);
+    const started = await checkout.startCheckout({...body, confirmed_quote: {version: quote.price_book, total_minor: quote.amounts.total_minor}}, ctx());
+    const providerId = started.session.provider_order_id;
+    const provider = paypal.order(providerId);
+    assert.equal(provider.unit.amount.currency_code, currency);
+    assert.equal(provider.unit.amount.value, (quote.amounts.total_minor / 100).toFixed(2));
+    assert.deepEqual((await paymentsStore.getOrder({providerOrderId: providerId})).snapshot.local_total, local);
+    await checkout.cancelProviderOrder(providerId);
+    for (const invalid of ['RON', 'SEK', 'CAD']) {
+      await assert.rejects(checkout.quoteCheckout({...input, currency: invalid}), /checkout_currency_unsupported/);
+    }
+  }
+});
 
 test('Google Pay keeps the seller mapping, reuses the order and verifies approval and bank authentication before capture', async () => {
   const body = validCheckoutBody({wallet: 'google_pay', idempotency_key: 'abcc3098-b1e3-46e6-860e-22584be49bcc'});
