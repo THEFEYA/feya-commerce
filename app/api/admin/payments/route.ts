@@ -4,7 +4,9 @@ import {json, resolveOwner, sameOrigin} from '@/lib/payments/access';
 import {BodyError, readLimitedJson} from '@/lib/payments/http';
 import {providerStatusForPanel} from '@/lib/payments/installation';
 import {PAYMENTS_STATE_TAG} from '@/lib/payments/publicState';
-import {PAYMENTS_SITE_ORIGIN} from '@/lib/payments/runtime';
+import {PAYMENTS_SITE_ORIGIN, loadProviderRuntime, paymentsKillSwitch, paypalClientFor} from '@/lib/payments/runtime';
+import {PayPalApiError, PayPalNetworkError} from '@/lib/payments/paypalRest';
+import {checkSwissOrder} from '@/lib/payments/swissOrderCheck';
 import {paymentsStore} from '@/lib/payments/store';
 import {isPaidCommerceReleaseApproved} from '@/lib/payments/commerceRelease';
 import {readOwnerSearchGateState} from '@/lib/payments/ownerLaunchReadServer';
@@ -36,6 +38,29 @@ export async function POST(request: NextRequest) {
   try { body = await readLimitedJson(request, 2_000) as Record<string, unknown>; }
   catch (error) { return json({ok: false, code: 'invalid_request'}, error instanceof BodyError ? error.status : 400); }
   try {
+    if (body.action === 'check_swiss_order') {
+      const runtime = await loadProviderRuntime();
+      const client = paypalClientFor(runtime);
+      if (!runtime.active || paymentsKillSwitch() || runtime.environment !== 'live' ||
+          runtime.engine !== 'paypal_checkout' || !client || !runtime.payee_email) {
+        return json({ok: false, code: 'live_payee_unavailable'}, 409);
+      }
+      try {
+        const verified = await checkSwissOrder(client, {
+          payee_email: runtime.payee_email,
+          payee_merchant_id: runtime.payee_merchant_id,
+          config_version: runtime.config_version,
+        });
+        return verified ? json({ok: true, stage: 'unpaid_order_verified'}) :
+          json({ok: false, code: 'order_not_verified'}, 502);
+      } catch (error) {
+        if (error instanceof PayPalApiError) {
+          return json({ok: false, code: 'paypal_rejected', reason: error.info.issues[0] || error.info.name}, 502);
+        }
+        if (error instanceof PayPalNetworkError) return json({ok: false, code: 'provider_unavailable'}, 503);
+        throw error;
+      }
+    }
     if (body.action === 'mint_technician_link') {
       const days = typeof body.ttl_days === 'number' && Number.isInteger(body.ttl_days) ? Math.min(30, Math.max(1, body.ttl_days)) : 14;
       const label = typeof body.label === 'string' ? body.label.slice(0, 120) : 'Seller Online';
