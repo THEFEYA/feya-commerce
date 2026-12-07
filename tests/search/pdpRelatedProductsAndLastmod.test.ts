@@ -57,7 +57,9 @@ test('sitemap lastmod is a documented release date per page type, never an opera
   assert.equal(sitemapLastModified('/collections/rave-outfits'), '2026-12-06');
   assert.equal(sitemapLastModified('/'), '2026-12-07');
   assert.equal(sitemapLastModified('/collections'), '2026-12-06');
-  assert.equal(sitemapLastModified('/about'), '2026-12-05');
+  assert.equal(sitemapLastModified('/about'), '2026-12-07');
+  assert.equal(sitemapLastModified('/collections/go-go-dancer-outfits'), '2026-12-07');
+  assert.equal(sitemapLastModified('/collections/cosplay-costumes'), '2026-12-07');
   assert.equal(sitemapLastModified('/shipping'), '2026-12-07');
   assert.equal(sitemapLastModified('/size-guide'), '2026-12-07');
   assert.equal(sitemapLastModified('/contact'), '2026-12-07');

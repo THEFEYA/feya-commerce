@@ -12,8 +12,10 @@ export const SITEMAP_RELEASE_DATES = {
   storefrontBaseline: '2026-11-23',
   /** #336 directory, #359 updated the product prices also displayed in the directory. */
   collectionDirectory: '2026-12-06',
-  /** #348 changed the Our Story heading and editorial content. */
-  about: '2026-12-05',
+  /** #348 editorial content; #387 added verified Organization structured data. */
+  about: '2026-12-07',
+  /** #386 and editorial collection release: canonical and structured data. */
+  editorialCollections: '2026-12-07',
   /** #364 shipping calendar and 7 Dec destination and currency information (#378, #380–383). */
   shipping: '2026-12-07',
   /** #356–358 home sections and the 7 Dec approved navigation/home refinements (78c016268b86). */
@@ -29,6 +31,7 @@ export const SITEMAP_RELEASE_DATES = {
 
 /** The documented last content release for a sitemap path, or undefined when none is documented. */
 export function sitemapLastModified(path: string): string | undefined {
+  if (path === '/collections/go-go-dancer-outfits' || path === '/collections/cosplay-costumes') return SITEMAP_RELEASE_DATES.editorialCollections;
   if (path.startsWith('/shop/') || path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.cataloguePrices;
   if (path === '/') return SITEMAP_RELEASE_DATES.home;
   if (path === '/collections') return SITEMAP_RELEASE_DATES.collectionDirectory;
