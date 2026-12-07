@@ -134,9 +134,9 @@ test('Swedish SEK and Romanian EUR feeds select the exact priced variant and des
 test('IE, HU, MX and NZ keep all 1,576 exact variants, national delivery and per-offer publishing state', () => {
   const files = buildMarketFiles();
   const original = byId(files.uk);
-  for (const [country, currency, rate, shipping] of [
-    ['IE','EUR',10000,['19.00','35.00']], ['HU','HUF',3696500,['7023.00','12938.00']],
-    ['MX','MXN',213902,['834.21','1176.46']], ['NZ','NZD',20117,['78.45','110.64']],
+  for (const [country, currency, rate, shipping, expectedEligible] of [
+    ['IE','EUR',10000,['19.00','35.00'],1576], ['HU','HUF',3696500,['7023.00','12938.00'],1576],
+    ['MX','MXN',213902,['834.21','1176.46'],0], ['NZ','NZD',20117,['78.45','110.64'],1],
   ]) {
     const rows = byId(files.countryFiles[country]);
     assert.deepEqual([...rows.keys()], [...original.keys()]);
@@ -159,11 +159,12 @@ test('IE, HU, MX and NZ keep all 1,576 exact variants, national delivery and per
       const shippingColumn = Object.keys(row).find(key=>key.startsWith('shipping(country:service:'));
       const fees = row[shippingColumn].split(',').map(value=>value.split(':').slice(0,3));
       assert.deepEqual(fees, shipping.map((amount,index)=>[country, index ? 'Express':'Standard', amount+' '+currency]));
-      const eligible = country==='NZ' && gb.item_group_id==='8adcff72-3599-429b-873d-48887f46b096';
+      const eligible = country === 'IE' || country === 'HU'
+        || (country === 'NZ' && gb.item_group_id === '8adcff72-3599-429b-873d-48887f46b096');
       assert.equal(row.excluded_destination, eligible?'Shopping_ads':'Shopping_ads,Free_listings');
       if (eligible) distribution++;
     }
     assert.equal(seen.size,207);
-    assert.equal(distribution,country==='NZ'?1:0);
+    assert.equal(distribution,expectedEligible);
   }
 });

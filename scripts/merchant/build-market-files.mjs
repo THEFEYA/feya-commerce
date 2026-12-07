@@ -19,8 +19,6 @@ const expansionMarkets = ['IT', 'JP'];
 const gulfMarkets = ['KW', 'AE', 'SA'];
 const newMarkets = {IE:'EUR', HU:'HUF', MX:'MXN', NZ:'NZD'};
 
-// An excluded row remains available to process and validate without distributing it.
-const pendingLocalInformation = new Set(['IE', 'HU', 'MX']);
 // Standalone horned crown, sold by itself as a hair ornament (NZ country-of-origin Schedule).
 const nzHairOrnament = '8adcff72-3599-429b-873d-48887f46b096';
 const gulfExcludedGroups = new Set([
@@ -128,8 +126,9 @@ export function buildMarketFiles() {
       const marketLink = new URL(euLink);
       marketLink.searchParams.set('ship_to', country);
       marketLink.searchParams.set('utm_campaign', 'mc_' + country.toLowerCase() + '_free_listings');
+      const excludeFreeListings = country === 'MX' || (country === 'NZ' && offer.item_group_id !== nzHairOrnament);
       rows.push({...offer, link: marketLink.href,
-        excluded_destination: pendingLocalInformation.has(country) || (country === 'NZ' && offer.item_group_id !== nzHairOrnament) ? 'Shopping_ads,Free_listings' : offer.excluded_destination,
+        excluded_destination: excludeFreeListings ? 'Shopping_ads,Free_listings' : offer.excluded_destination,
         price: feedPrice(offer.price, currency),
         sale_price: feedPrice(offer.sale_price, currency), [delivery]: rates(country, handling, undefined, currency).join(',')});
     }
