@@ -32,7 +32,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
       {label: "Gold and silver skirt sets", href: "/collections/festival-outfits?piece=Skirt&color=Gold%2CSilver#catalog"},
       {label: "Holographic festival looks", href: "/collections/festival-outfits?color=Holographic&color_mode=available#catalog"},
       {label: "Desert festival warrior armor", href: "/collections/festival-outfits?persona=Warrior#catalog"},
-      {label: "Matching festival looks", href: "/collections/matching-couple-outfits"},
+      {label: "Matching festival looks", href: "/collections/festival-outfits?audience=Couples#catalog"},
     ],
   },
   "rave-outfits": {
@@ -83,7 +83,7 @@ const approvedArt: Readonly<Record<string, DirectoryArt>> = {
     looks: [
       {label: "Female warrior armor", href: "/collections/burning-man-outfits?persona=Warrior&audience=Women#catalog"},
       {label: "Futuristic and glam costumes", href: "/collections/burning-man-outfits?style=Glam%2CFuturistic#catalog"},
-      {label: "Couple costumes", href: "/collections/matching-couple-outfits"},
+      {label: "Couple costumes", href: "/collections/burning-man-outfits?audience=Couples#catalog"},
       {label: "Men’s desert armor outfits", href: "/collections/burning-man-outfits?persona=Warrior&audience=Men#catalog"},
     ],
   },
