@@ -10,14 +10,17 @@
 export const SITEMAP_RELEASE_DATES = {
   /** #258 restored crawler <head> metadata on every prerendered storefront page; #250 synchronized published offers. */
   storefrontBaseline: '2026-11-23',
-  /** #336 published the directory of 18 collections and 65 curated selections. */
-  collectionDirectory: '2026-12-04',
+  /** #336 directory, #359 updated the product prices also displayed in the directory. */
+  collectionDirectory: '2026-12-06',
   /** #348 changed the Our Story heading and editorial content. */
   about: '2026-12-05',
-  /** #364 published free domestic Nova Poshta delivery and the shipping country calendar. */
-  shipping: '2026-12-06',
-  /** #356–358 published the new home sections and navigation. */
-  home: '2026-12-06',
+  /** #364 shipping calendar and 7 Dec destination and currency information (#378, #380–383). */
+  shipping: '2026-12-07',
+  /** #356–358 home sections and the 7 Dec approved navigation/home refinements (78c016268b86). */
+  home: '2026-12-07',
+  /** 7 Dec public contact redesign (c4b07ff3321a) and size-guide release (#379). */
+  contact: '2026-12-07',
+  sizeGuide: '2026-12-07',
   /** #359 changed the displayed prices on the 207 PDPs and their collection cards. */
   cataloguePrices: '2026-12-06',
 } as const;
@@ -29,6 +32,8 @@ export function sitemapLastModified(path: string): string | undefined {
   if (path === '/collections') return SITEMAP_RELEASE_DATES.collectionDirectory;
   if (path === '/about') return SITEMAP_RELEASE_DATES.about;
   if (path === '/shipping') return SITEMAP_RELEASE_DATES.shipping;
-  if (/^\/(care|contact|returns|size-guide)$/.test(path)) return SITEMAP_RELEASE_DATES.storefrontBaseline;
+  if (path === '/contact') return SITEMAP_RELEASE_DATES.contact;
+  if (path === '/size-guide') return SITEMAP_RELEASE_DATES.sizeGuide;
+  if (/^\/(care|returns)$/.test(path)) return SITEMAP_RELEASE_DATES.storefrontBaseline;
   return undefined;
 }
