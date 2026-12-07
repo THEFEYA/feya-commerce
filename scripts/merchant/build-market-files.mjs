@@ -19,19 +19,8 @@ const expansionMarkets = ['IT', 'JP'];
 const gulfMarkets = ['KW', 'AE', 'SA'];
 const newMarkets = {IE:'EUR', HU:'HUF', MX:'MXN', NZ:'NZD'};
 
-// These sold configurations have leather straps and metal hardware in the
-// original listings and the approved product records. Each has seven sizes.
-const leatherAccessoryGroups = new Set([
-  '9cf4b355-2c03-4c05-b5ba-2ca8c49ab572', // Brown suspenders, listing 1855580162
-  '66058dbc-f8ed-4189-ba0e-464204df96df', // Brown suspenders, listing 1867996009
-  '4b56be10-1771-4a5c-9daa-6ae70e8650f0', // Brown chest harness, listing 1871310023
-]);
-const limitedFreeListings = new Map([
-  ['IE', leatherAccessoryGroups],
-  ['HU', leatherAccessoryGroups],
-  ['MX', new Set()],
-  ['NZ', new Set(['8adcff72-3599-429b-873d-48887f46b096'])], // Standalone horned hair ornament
-]);
+// Standalone horned crown, sold by itself as a hair ornament (NZ country-of-origin Schedule).
+const nzHairOrnament = '8adcff72-3599-429b-873d-48887f46b096';
 const gulfExcludedGroups = new Set([
   // Identical country restriction applies in HK/SG. Same five groups, verified 2026-12-07.
   '0f849f66-1594-4689-b86c-fb4e6aca62c3',
@@ -137,10 +126,9 @@ export function buildMarketFiles() {
       const marketLink = new URL(euLink);
       marketLink.searchParams.set('ship_to', country);
       marketLink.searchParams.set('utm_campaign', 'mc_' + country.toLowerCase() + '_free_listings');
-      const allowedGroups = limitedFreeListings.get(country);
+      const excludeFreeListings = country === 'MX' || (country === 'NZ' && offer.item_group_id !== nzHairOrnament);
       rows.push({...offer, link: marketLink.href,
-        excluded_destination: allowedGroups && !allowedGroups.has(offer.item_group_id)
-          ? 'Shopping_ads,Free_listings' : offer.excluded_destination,
+        excluded_destination: excludeFreeListings ? 'Shopping_ads,Free_listings' : offer.excluded_destination,
         price: feedPrice(offer.price, currency),
         sale_price: feedPrice(offer.sale_price, currency), [delivery]: rates(country, handling, undefined, currency).join(',')});
     }
