@@ -11,10 +11,9 @@ import pg from 'pg';
 import {createClient} from '@supabase/supabase-js';
 import {chromium} from 'playwright';
 import {verifiedPreviewCustomer} from '../../lib/customer/customerPreviewPolicy.ts';
-import {verifyCustomerApplication} from './customer-app-proof.mjs';
 
 const out=resolve('customer-review-results');
-const report={contract:'feya_customer_preview_proof_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'ephemeral_loopback',checks:[],limitations:['Hosted SMTP, hosted deployment access and real order linking remain separate gates. Enabled application proof uses actual local Auth and a synthetic read-only commerce catalog.','Browser screenshots exercise the real disabled review state with synthetic data; not final owner approval.']};
+const report={contract:'feya_customer_preview_proof_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'ephemeral_loopback',checks:[],limitations:['Legacy separate-provider reference only: local provider plus disabled layout. Historical enabled-browser HTTP 403 remains recorded; shared-project enabled proof is the candidate workflow.','Browser screenshots exercise the real disabled review state with synthetic data; not final owner approval.']};
 const cleanEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!(/^(SUPABASE_|NEXT_PUBLIC_|FEYA_|OPENAI_|GOOGLE_|VERCEL_|MAILPIT_|SMTP_)/.test(k))));
 const emails=['first@example.test','second@example.test'];
 const denied='denied@example.test';
@@ -175,9 +174,10 @@ try{
  const session=await fetch(base+'/api/customer/session');assert.equal(session.status,200);assert.deepEqual(await session.json(),{ok:true,enabled:false,customer:null});
  const saved=await fetch(base+'/api/customer/saved-looks');assert.equal(saved.status,404);
  report.disabled_route_proof=true;
- server.kill('SIGTERM');await delay(1000);server=undefined;
- await verifyCustomerApplication({cleanEnv,api,anon,db,browser,mail,mailCode,runBuild,check});
- report.enabled_application_proof=true;
+ // Historical isolated-provider enabled browser experiment failed at HTTP 403 (47943697057).
+ // It is retained in customer-app-proof.mjs, but no longer the selected architecture.
+ // Shared-project enabled browser proof is now the separate candidate workflow.
+ report.legacy_enabled_application_proof='superseded_not_retested';
 }catch(e){console.error(String(e.message).slice(0,200));process.exitCode=1;}
 finally{
  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));

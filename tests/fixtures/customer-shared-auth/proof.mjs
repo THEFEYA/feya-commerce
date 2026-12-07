@@ -13,9 +13,10 @@ import {Auth} from '@auth/core';
 import {SupabaseAdapter} from '@auth/supabase-adapter';
 import {createClient} from '@supabase/supabase-js';
 import {proveOtp} from './otp-proof.mjs';
+import {proveSharedApplication} from './shared-app-proof.mjs';
 
 const out=resolve('customer-shared-auth-results');
-const report={contract:'feya_shared_auth_candidate_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'authjs_email_link_candidate',checks:[],limitations:['Actual library Web Request/Response handler and local database; no Next.js or browser E2E.','Mail capture in memory; no hosted delivery.','Email-link proof retained as reference; six-digit OTP service also tested in process, not through Next.js.','OTP prototype adds persistent rate limits and keyed session digests; no production schema exposure or release.']};
+const report={contract:'feya_shared_auth_candidate_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'authjs_email_link_candidate',checks:[],limitations:['Real library, local database, actual Next and HTTPS Chromium proof; synthetic catalog and Gmail capture.','Mail capture in memory through local-only transport; no hosted delivery.','Email-link reference plus six-digit OTP service and actual preview route proof.','OTP prototype adds persistent rate limits and keyed session digests; no production schema exposure or release.']};
 const cleanEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!(/^(SUPABASE_|NEXT_PUBLIC_|FEYA_|AUTH_|OPENAI_|GOOGLE_|VERCEL_|MAILPIT_|SMTP_)/.test(k))));
 const base='https://customer-preview.example.test',path='/api/customer/auth';
 const SESSION='__Secure-feya-customer-session-v2',CSRF='__Secure-feya-customer-csrf-v2',CALLBACK='__Secure-feya-customer-callback-v2';
@@ -190,6 +191,7 @@ try{
   assert.equal((await db.query('select count(*)::int n from public.feya_pay_orders_v1')).rows[0].n,1);
  });
  await proveOtp({db,adapter,trusted,guest,check,report});
+ await proveSharedApplication({cleanEnv,api,anon,service,db,check,report});
  report.passed=true;
 }catch(e){console.error(String(e.message).startsWith('Proof failed:')?e.message:'Candidate setup/runtime failed (details withheld to avoid credentials)');process.exitCode=1;}
 finally{
