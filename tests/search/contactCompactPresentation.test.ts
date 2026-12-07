@@ -27,7 +27,7 @@ test('Topic picker uses approved product dropdown styling, keyboard navigation a
   for(const name of ['feya-config-trigger','feya-config-menu','feya-config-option','role="listbox"','role="option"','aria-selected','aria-activedescendant','ArrowDown','ArrowUp','Home','End','Escape','pointerdown'])assert.ok(form.includes(name),name);
   assert.doesNotMatch(form,/<select\b|btn-chrome/);
   assert.match(form,/window\.location\.assign\(studioEnquiryMailto\(topic,orderNumber,message\)\)/);
-  assert.match(form,/topic\.order&&<label/);
+  assert.match(form,/topic\?\.order&&<label/);
   assert.match(form,/\/returns#withdrawal-notice/);
   assert.match(form,/takeSupportOrderNumber\(\)/);
   for(const topic of STUDIO_TOPICS){
@@ -51,17 +51,26 @@ test('compact maps retain explicit consent and exact locations; newsletter remai
   assert.doesNotMatch(news,/fetch\(/);
 });
 
-test('contact topics are neutral, grouped, and the menu stays opaque in normal document flow',()=>{
+test('contact topics are neutral, grouped, and the menu stays opaque without expanding the form',()=>{
   const css=read('components/ContactCompact.module.css');
   const topics=STUDIO_TOPICS.map(topic=>topic.label);
   assert.deepEqual(topics,['Product details & sizing','Custom design request','Wholesale & group orders','Press or collaboration','Other question','Order questions','Order status & tracking','Change or cancel my order','Damaged or faulty item','Return or exchange']);
   assert.equal(STUDIO_TOPICS.filter(topic=>!topic.order).length,5);
   assert.equal(STUDIO_TOPICS.filter(topic=>topic.order).length,5);
   const picker=css.match(/\.topicRoot \.topicList\s*\{([^}]+)\}/)?.[1]||'';
-  assert.match(picker,/position:relative/);
+  assert.match(picker,/position:absolute/);
   assert.match(picker,/background:linear-gradient\(145deg,#1b191c,#111115\)/);
   assert.match(picker,/backdrop-filter:none/);
-  assert.doesNotMatch(picker,/position:absolute/);
+  assert.match(picker,/inset:100% 0 auto/);
+  assert.match(css,/\.topicOption \+ \.topicOption::before/);
+  const form=read('components/OwnerContactFormPreview.tsx');
+  assert.match(form,/useState<StudioTopic \| null>\(null\)/);
+  assert.match(form,/Select a topic \(optional\)/);
+  assert.match(form,/\/> Send/);
+  assert.doesNotMatch(form,/Open email draft/);
+  const noTopic=new URL(studioEnquiryMailto(null,'FEYA-123456','Hello'));
+  assert.equal(noTopic.searchParams.get('subject'),'TheFEYA · General enquiry');
+  assert.equal(noTopic.searchParams.get('body'),'Hello');
   assert.match(css,/\.mapFrame \{[^}]*min-height:clamp\(210px,16vw,245px\)/);
   assert.match(css,/\.mapWrap \{[^}]*align-self:stretch/);
 });

@@ -10,6 +10,9 @@ test('the studio email draft keeps user text in the body and only attaches order
   assert.equal(draft.searchParams.get('subject'),'TheFEYA · Damaged or faulty item');
   assert.equal(draft.searchParams.get('body'),'Order number: feya-123456\n\n'+text);
   assert.deepEqual([...draft.searchParams.keys()],['subject','body']);
+  const optional=new URL(studioEnquiryMailto(null,'FEYA-123456',text));
+  assert.equal(optional.searchParams.get('subject'),'TheFEYA · General enquiry');
+  assert.equal(optional.searchParams.get('body'),text);
   const general=new URL(studioEnquiryMailto(STUDIO_TOPICS[0],'FEYA-123456',text));
   assert.equal(general.searchParams.get('body'),text);
   assert.doesNotMatch(general.searchParams.get('subject')!,/FEYA-123456/);

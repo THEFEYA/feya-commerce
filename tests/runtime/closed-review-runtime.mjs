@@ -1062,7 +1062,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.deepEqual(pageErrors,[]);
         report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
         // Contact is compiled in the same V13 environment. Verify both
-        // layouts, the in-flow opaque listbox, and order-help handoff.
+        // layouts, the opaque overlay with stable card height, and order-help handoff.
         const contact=await context.newPage();
         const contactErrors=[];
         contact.on('pageerror',error=>contactErrors.push(error.message));
@@ -1077,17 +1077,22 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
           await contact.getByRole('heading',{name:'Ask us a question',exact:true}).waitFor();
           const trigger=contact.getByRole('button',{name:/What can we help with/});
           const locations=contact.getByRole('region',{name:'Where we work'});
+          assert.match(await trigger.innerText(),/Select a topic \(optional\)/);
+          assert.equal(await contact.getByRole('button',{name:'Send',exact:true}).count(),1);
+          const before=await contact.locator('#order-help').evaluate(node=>node.getBoundingClientRect().height);
           await trigger.click();
           const options=contact.getByRole('listbox');
           await options.waitFor();
-          assert.equal(await options.getByRole('option').count(),10);
+          await contact.waitForFunction(()=>Boolean(document.querySelector('[role="listbox"]')?.style.maxHeight));
+          assert.equal(await options.getByRole('option').count(),11);
           const layout=await options.evaluate(node=>{
             const style=getComputedStyle(node), box=node.getBoundingClientRect();
             const location=document.querySelector('[aria-label="Where we work"]').getBoundingClientRect();
             const form=node.closest('#order-help').getBoundingClientRect();
-            return {position:style.position,background:style.backgroundImage,backdrop:style.backdropFilter,listBottom:box.bottom,locationTop:location.top,formBottom:form.bottom,overflow:document.documentElement.scrollWidth>innerWidth+1};
+            return {position:style.position,background:style.backgroundImage,backdrop:style.backdropFilter,listBottom:box.bottom,locationTop:location.top,formBottom:form.bottom,formHeight:form.height,overflow:document.documentElement.scrollWidth>innerWidth+1};
           });
-          assert.equal(layout.position,'relative',JSON.stringify(layout));
+          assert.equal(layout.position,'absolute',JSON.stringify(layout));
+          assert.ok(Math.abs(layout.formHeight-before)<=1,JSON.stringify({before,layout}));
           assert.ok(layout.listBottom<=layout.formBottom+1&&layout.formBottom<=layout.locationTop+1,JSON.stringify(layout));
           assert.equal(layout.overflow,false,JSON.stringify(layout));
           assert.equal(layout.backdrop,'none');
@@ -1096,6 +1101,9 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
           assert.equal(await trigger.getAttribute('aria-expanded'),'false');
           assert.match(await trigger.innerText(),/Wholesale/);
           assert.equal(await contact.getByRole('textbox',{name:'Order number (optional)'}).count(),0);
+          await trigger.click();await options.waitFor();
+          await options.getByRole('option',{name:'No topic',exact:true}).click();
+          assert.match(await trigger.innerText(),/Select a topic/);
           await trigger.focus();await contact.keyboard.press('ArrowDown');
           await options.waitFor();await contact.keyboard.press('End');await contact.keyboard.press('Enter');
           await contact.getByRole('textbox',{name:'Order number (optional)'}).waitFor();

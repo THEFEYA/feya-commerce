@@ -39,9 +39,9 @@ export function takeSupportOrderNumber(): string {
   }
 }
 
-export function studioEnquiryMailto(topic: StudioTopic, orderNumber: string, message: string): string {
-  const number = topic.order ? orderNumber.trim() : '';
-  const subject = 'TheFEYA · ' + topic.label;
+export function studioEnquiryMailto(topic: StudioTopic | null, orderNumber: string, message: string): string {
+  const number = topic?.order ? orderNumber.trim() : '';
+  const subject = topic ? 'TheFEYA · ' + topic.label : 'TheFEYA · General enquiry';
   const text = [number && 'Order number: ' + number, message.trim()].filter(Boolean).join('\n\n');
   return 'mailto:' + STUDIO_EMAIL + '?subject=' + encodeURIComponent(subject)
     + '&body=' + encodeURIComponent(text);
