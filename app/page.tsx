@@ -23,6 +23,7 @@ import { CoutureTop, coutureShellClass, coutureContentClass } from '@/components
 import { HomeEditorial } from '@/components/home-editorial/HomeEditorial';
 import { HomeCatalogRail } from '@/components/home-editorial/HomeCatalogRail';
 import { buildHomeEditorialCatalog } from '@/lib/homeEditorialCatalog';
+import { HomeBrandJsonLd } from '@/components/OrganizationJsonLd';
 
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -66,7 +67,7 @@ function TileMedia({
 }
 
 export default function HomePage() {
-  return <Suspense fallback={<HomeBodyFallback />}><HomeBody /></Suspense>;
+  return <><HomeBrandJsonLd /><Suspense fallback={<HomeBodyFallback />}><HomeBody /></Suspense></>;
 }
 
 function HomeBodyFallback() {
