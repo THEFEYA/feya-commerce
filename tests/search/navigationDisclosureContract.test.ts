@@ -30,11 +30,13 @@ test('mega-menu and mobile drawer links stay in rendered markup while disclosure
   assert.doesNotMatch(header,/\{mobileOpen && \(/);
 });
 
-test('mobile navigation has accordion disclosure, View-all destination and focus trap',()=>{
+test('mobile navigation has one direct destination per parent, accordion disclosure and focus trap',()=>{
   const header=readFileSync('components/Header.tsx','utf8');
   assert.match(header,/aria-controls=\{mobilePanelId\}/);
-  assert.match(header,/All products/);
-  assert.match(header,/View all/);
+  const mobile=header.slice(header.indexOf('id="mobile-site-navigation"'));
+  assert.doesNotMatch(mobile,/mobileOverview|View all|All products/);
+  assert.match(mobile,/onNavigate=\{\(\) => navigateFromMobile\(item.href\)\}/);
+  assert.match(header,/window.scrollTo\(\{top:0,behavior:'instant'\}\)/);
   assert.match(header,/className=\{branches.mobileParentLink\}/);
   assert.match(header,/className=\{branches.mobileDisclosure\}/);
   assert.match(header,/aria-label=\{`Expand or collapse \$\{item.label\}`\}/);

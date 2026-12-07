@@ -419,3 +419,30 @@
   [data-testid="site-header"] :is([aria-label="Bag"],[aria-label="Search"],[aria-label="Close search"],[aria-controls="mobile-site-navigation"]) svg { width: 19px; height: 19px; stroke-width: 1.65; }
   .catalog-toolbar:has(.catalog-toolbar-selection:empty) .catalog-result-count { justify-self: end; }
 }
+
+/* Mobile finishing: reserve a real top-of-page gap beneath the fixed header.
+ * Only catalogue intros and collection breadcrumbs participate; editorial
+ * photography, home, product pages and all desktop offsets stay unchanged. */
+@media (max-width:1023px) {
+  .owner-visual-v2-root [data-storefront-hub-intro],
+  .owner-visual-v2-root [data-testid="shop-page"]:not(.visual-commerce-embedded) > section[data-catalog-intro],
+  .owner-visual-v2-root [data-testid="shop-page"]:not(.visual-commerce-embedded) > section[data-testid="shop-filtered-hero"] {
+    padding-top:76px!important;
+  }
+  .owner-visual-v2-root main[data-editorial-collection] > :is(section,div).container-feya:has(> nav[aria-label="Breadcrumb"]) {
+    padding-top:76px!important;
+  }
+  dialog[aria-label="Catalog filters"] [data-color-filter-grid] {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:10px 6px;
+  }
+  dialog[aria-label="Catalog filters"] [data-color-filter-grid] > button {
+    min-width:0; min-height:50px;
+  }
+  dialog[aria-label="Catalog filters"] [data-color-filter-grid] > button > span:last-child {
+    letter-spacing:.04em;
+  }
+  dialog[aria-label="Catalog filters"] [data-color-filter-grid] > button:nth-child(9):nth-last-child(2) {
+    grid-column:2;
+  }
+}

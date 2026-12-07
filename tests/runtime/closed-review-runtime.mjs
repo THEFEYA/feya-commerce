@@ -1123,6 +1123,50 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.deepEqual(contactErrors,[]);
         report.v13_contact_compact={desktop:true,mobile:true,listbox:true,no_overlap:true,order_handoff:true,consent_gated_maps:true};
         await contact.close();
+        // Exercise mobile navigation with the real fixed header after a
+        // scrolled page, not just a fresh document at scrollY=0.
+        const mobile=await context.newPage();
+        await mobile.setViewportSize({width:390,height:844});
+        await mobile.route('**/*',route=>{
+          if(route.request().resourceType()==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800"/>'});
+          return route.continue();
+        });
+        await mobile.goto(base+'/contact');
+        await mobile.getByRole('heading',{name:'Ask us a question',exact:true}).waitFor();
+        const social=await mobile.locator('[aria-label="Contact and social media"] a').evaluateAll(nodes=>nodes.map(node=>({y:node.getBoundingClientRect().top,w:node.getBoundingClientRect().width,h:node.getBoundingClientRect().height})));
+        assert.equal(social.length,3);
+        assert.ok(social.every(x=>Math.abs(x.y-social[0].y)<1&&x.w>=44&&x.h>=44),JSON.stringify(social));
+        for(const [label,href] of [['Events & Performance','/events-performance'],['Style','/style'],['Shop','/shop']]){
+          await mobile.evaluate(()=>window.scrollTo(0,Math.min(500,document.documentElement.scrollHeight-innerHeight)));
+          await mobile.getByRole('button',{name:'Menu',exact:true}).click();
+          const drawer=mobile.getByRole('dialog',{name:'Site navigation'});
+          await drawer.waitFor();
+          const disclosure=drawer.getByRole('button',{name:'Expand or collapse '+label,exact:true});
+          if(await disclosure.getAttribute('aria-expanded')!=='true')await disclosure.click();
+          assert.equal(await drawer.locator('a[href="'+href+'"]').count(),1,label+' duplicate destination');
+          assert.equal(await drawer.getByRole('link',{name:'View all',exact:true}).count(),0);
+          assert.equal(await disclosure.evaluate(node=>getComputedStyle(node).borderInlineStartWidth),'0px');
+          await drawer.getByRole('link',{name:label,exact:true}).click();
+          await mobile.waitForURL('**'+href);
+          await mobile.getByRole('heading',{level:1}).waitFor();
+          await mobile.waitForFunction(()=>window.scrollY<=1&&document.querySelector('h1')?.getBoundingClientRect().top>=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect().bottom-1);
+        }
+        await mobile.getByRole('button',{name:/^Filters/}).click();
+        const filters=mobile.getByRole('dialog',{name:'Catalog filters'});
+        const swatches=filters.locator('[data-color-filter-grid] > button');
+        await swatches.first().waitFor();
+        const colors=await swatches.evaluateAll(nodes=>{
+          const rows=new Map();
+          for(const node of nodes){const y=Math.round(node.getBoundingClientRect().top);rows.set(y,(rows.get(y)||0)+1);}
+          return [...rows.values()];
+        });
+        assert.deepEqual(colors,[4,4,2]);
+        await filters.getByRole('button',{name:'Close filters'}).click();
+        await mobile.goto(base+'/collections');
+        await mobile.getByRole('heading',{level:1}).waitFor();
+        await mobile.waitForFunction(()=>document.querySelector('h1')?.getBoundingClientRect().top>=document.querySelector('[data-testid="site-header"]')?.getBoundingClientRect().bottom-1);
+        report.v13_mobile_finishing={top_clearance:true,unique_parent_links:true,colors:[4,4,2],social_one_row:true};
+        await mobile.close();
       }finally{
         await context.close();
         await stop();
