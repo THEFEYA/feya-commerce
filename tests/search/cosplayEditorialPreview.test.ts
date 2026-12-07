@@ -37,10 +37,12 @@ test('Cosplay is the existing event scope; four real query presets use AND acros
  assert.equal(buildCosplayEditorialPreview([...products.filter(x=>x.canonical_product_id!=='silver0'),products.find(x=>x.canonical_product_id==='silver1')!]),null,'duplicate ID cannot meet minimum');
 });
 
-test('public discovery is noindex and seeded on direct page-one filter URLs, not a released SEO owner',()=>{
+test('cosplay root canonical uses active release authority; filtered views stay noindex',()=>{
  const page=readFileSync(new URL('../../app/collections/cosplay-costumes/page.tsx',import.meta.url),'utf8');
- assert.ok(page.includes('robots:{index:false,follow:false}'));
- assert.ok(page.includes("canonical:'/shop?event=Cosplay'"));
+ assert.ok(page.includes('catalogPageHref(navigation.page,navigation.filters,COSPLAY_PREVIEW_PATH)'));
+ assert.ok(page.includes('alternates:{canonical:path}'));
+ assert.ok(page.includes('path===COSPLAY_PREVIEW_PATH?await releaseRobotsForPath(path):{index:false,follow:true}'));
+ assert.ok(!page.includes("canonical:'/shop?event=Cosplay'"));
  assert.ok(!page.includes("process.env.VERCEL_ENV!=='preview'"));
  assert.ok(page.includes('initialNavigation={navigation.page===1?navigation:undefined}'));
  assert.ok(page.includes('catalogPath={COSPLAY_PREVIEW_PATH}'));
