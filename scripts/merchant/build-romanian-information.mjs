@@ -4,7 +4,7 @@ import {fromEurMinor, formatMinor} from '../../lib/payments/marketMoney.ts';
 import {ROMANIAN_TERMS_EDITION, ROMANIAN_TERMS_URL} from '../../lib/romanianMarketInfo.ts';
 
 const colorNames = {gold:'auriu',silver:'argintiu',black:'negru',brown:'maro',white:'alb',red:'roșu',pink:'roz',blue:'albastru',holographic:'holografic'};
-const style = 'body{margin:0 auto;max-width:48rem;padding:2rem max(1.2rem,4vw);color:#24201d;background:#fffdfa;font:1rem/1.6 system-ui,sans-serif}h1,h2{line-height:1.2}h1{font-family:Georgia,serif}h2{font-size:1.25rem;margin-top:2rem}a{color:#594523;text-underline-offset:.18em}header,footer{border-bottom:1px solid #d5ccc0;padding:.6rem 0}footer{margin-top:2rem;border-top:1px solid #d5ccc0;border-bottom:0}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #e8dfd4}th:last-child,td:last-child{text-align:right}section{scroll-margin:1rem}@media print{body{padding:0;background:white}nav,.online{display:none}tr{break-inside:avoid}h2{break-after:avoid}}';
+const style = 'body{margin:0 auto;max-width:48rem;padding:2rem max(1.2rem,4vw);color:#24201d;background:#fffdfa;font:1rem/1.6 system-ui,sans-serif}h1,h2{line-height:1.2}h1{font-family:Georgia,serif}h2{font-size:1.25rem;margin-top:2rem}a{overflow-wrap:anywhere;color:#594523;text-underline-offset:.18em}header,footer{border-bottom:1px solid #d5ccc0;padding:.6rem 0}footer{margin-top:2rem;border-top:1px solid #d5ccc0;border-bottom:0}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:.4rem;border-bottom:1px solid #e8dfd4}th:last-child,td:last-child{text-align:right}section{scroll-margin:1rem}@media print{body{padding:0;background:white}nav,.online{display:none}tr{break-inside:avoid}h2{break-after:avoid}}';
 const escape = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 
 function document(title, body) {
@@ -49,6 +49,7 @@ export function writeRomanianInformation(feed, out = new URL('../../public/ro/',
       const first = rows[0];
       const serviceField = Object.keys(first).find(key => key.startsWith('shipping(country:service:'));
       const days = first[serviceField].split(',')[0].split(':');
+      const [heading, ...sentences] = descriptions[id].split('. ');
       const productUrl = new URL(first.link);
       for (const key of ['utm_source','utm_medium','utm_campaign']) productUrl.searchParams.delete(key);
       const table = rows.map(row => {
@@ -59,8 +60,8 @@ export function writeRomanianInformation(feed, out = new URL('../../public/ro/',
           '</td><td>' + escape(formatMinor(fromEurMinor(minor,'RON'),'RON','ro-RO')) +
           '</td><td>' + escape(formatMinor(minor,'EUR','ro-RO')) + '</td></tr>';
       }).join('');
-      sections.push('<section id="v-' + escape(id) + '"><h2>' + escape(descriptions[id].split('. ')[0].replace(/\.$/,'')) +
-        '</h2><p>' + escape(descriptions[id].split('. ').slice(1).join('. ')) + '</p><p>Realizat manual de TheFEYA în Ucraina. Timp de producție pentru această variantă: ' +
+      sections.push('<section id="v-' + escape(id) + '"><h2>' + escape(heading.replace(/\.$/,'')) +
+        '</h2>' + (sentences.length ? '<p>' + escape(sentences.join('. ')) + '</p>' : '') + '<p>Realizat manual de TheFEYA în Ucraina. Timp de producție pentru această variantă: ' +
         escape(days[3]) + '–' + escape(days[4]) + ' zile lucrătoare.</p><table><thead><tr><th scope="col">Mărime</th><th scope="col">Culoare</th><th scope="col">Preț în lei</th><th scope="col">Preț în euro</th></tr></thead><tbody>' +
         table + '</tbody></table><p class="online"><a href="' + escape(productUrl.href) + '">Vedeți modelul și alegeți varianta în magazin</a></p></section>');
     }
