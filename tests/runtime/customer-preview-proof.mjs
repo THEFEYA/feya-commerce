@@ -155,6 +155,10 @@ try{
     await page.getByTestId('account-local-empty').waitFor();
     await page.evaluate(async()=>{await document.fonts.ready;await Promise.allSettled([...document.querySelectorAll('[data-testid="customer-account-review"] img')].map(img=>img.decode()));});
     assert.equal(await root.locator('h1').count(),1);
+    assert.equal(await root.locator('ellipse').count(),0);
+    assert.equal(await root.locator('[data-testid="account-local-empty"] a').count(),4);
+    assert.equal(await root.locator('[data-testid="account-local-empty"] img').count(),3);
+    assert.equal(await root.getByRole('link',{name:'Continue shopping'}).count(),1);
     assert.equal(await root.locator('a[href="#saved-looks"],a[href="#orders"],a[href="#atelier"]').count(),0);
     assert.equal(await root.getByRole('button',{name:'Send sign-in code'}).isDisabled(),true);
     const layout=await root.evaluate(el=>({width:el.getBoundingClientRect().width,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,heroHeight:el.firstElementChild.getBoundingClientRect().height,images:[...el.querySelectorAll('img')].map(img=>({loaded:img.complete&&img.naturalWidth>0})),controls:[...el.querySelectorAll('button[type="submit"],a')].filter(n=>n.getBoundingClientRect().height>=44).length}));

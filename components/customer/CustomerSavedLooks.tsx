@@ -4,6 +4,7 @@ import {useEffect,useRef,useState} from 'react';
 import {Heart,RefreshCw,Trash2,ArrowRight} from 'lucide-react';
 import {SAVED_PIECES_KEY,SAVED_PIECES_EVENT,parseSavedPieces} from '@/lib/savedPieces';
 import type {CustomerSavedLook,SavedLooksCommand} from '@/lib/customer/savedLooksContract';
+import {AccountWardrobeEmpty} from './AccountWardrobeEmpty';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 const API='/api/customer/saved-looks';
 type Result={ok?:boolean;items?:CustomerSavedLook[];code?:string;ignored?:number};
@@ -41,7 +42,7 @@ export function CustomerSavedLooks(){
   {localCount>0&&<button type="button" onClick={importLocal} disabled={busy} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#d4b26a]/35 px-4 py-2 text-sm text-[#e1c68e] disabled:opacity-50"><Heart size={16}/> Import {localCount} browser {localCount===1?'piece':'pieces'}</button>}
   {busy&&items===null&&<p role="status" className="mt-4 text-sm text-[var(--bone-dim)]">Loading saved looks…</p>}
   {notice&&<p role="status" className="mt-4 text-sm leading-6 text-[#e1c68e]">{notice}</p>}
-  {items?.length===0&&<p className="mt-5 text-sm text-[var(--bone-dim)]">Nothing saved to your account yet. Save a piece in the shop, then import it here.</p>}
+  {items?.length===0&&<div className="mt-4"><AccountWardrobeEmpty/></div>}
   {!!items?.length&&<div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{items.map(({id,piece})=><article key={id} className="overflow-hidden rounded-xl border border-[#d4b26a]/20 bg-[#0f0e10]">
     {piece?<Link href={'/shop/'+piece.slug} className="block">
       {piece.image&&(

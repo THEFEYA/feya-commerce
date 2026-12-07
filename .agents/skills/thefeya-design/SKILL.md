@@ -3,7 +3,7 @@ name: thefeya-design
 description: Design and review TheFEYA customer-facing and management interfaces using the approved couture storefront, owner's concrete feedback, responsive layout, real content and verified UI states. Use on all TheFEYA visual work.
 ---
 
-# TheFEYA Design Skill v1.0 — 2026-12-07
+# TheFEYA Design Skill v1.1 — 2026-12-07
 
 ## Start with the actual approved work, not a template
 - Read CURRENT in Library /TheFEYA Website/Customer Experience and Retention/CURRENT.md before account work; other work uses its relevant project passport. Read exact main/target preview before editing.
@@ -21,3 +21,6 @@ description: Design and review TheFEYA customer-facing and management interfaces
 - Vercel Web Interface Guidelines: https://github.com/vercel-labs/web-interface-guidelines
 - Installed Vercel React Best Practices and Verification: use for component quality and end-to-end evidence.
 - Brand and user instructions take priority over generic reference aesthetics. No paid dependency or third-party access by default.
+
+## Owner-approved design workflow (7 December, 21:42 CET)
+For significant visual work, first present generated or rendered visual concepts and let owner select a direction or combine sections. Record exact selected references and implement the chosen composition in real code immediately after approval; do not generate another concept in response to an instruction to implement. Small fixes may use existing approved references. Keep design and functional plan moving in parallel. Do not copy unintended changes in concept headers/logos or fake controls/data. Account V5 uses the selected top (unified split panel, no duplicate logo, no closed halo, two full-width actions) and selected bottom (large wardrobe with 3 genuinely linked inspiration tiles, stacked separate support cards). Preserve exact approved real global header. No fake saved looks. Use actual existing editorial assets, not invented products. 

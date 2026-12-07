@@ -47,5 +47,9 @@ test('route uses the isolated SDK and remote user verification; legacy admin and
  assert.doesNotMatch(ui,/href="#(?:saved-looks|orders|atelier)"/);
  assert.match(ui,/carnival-hero-cutout-v1\.webp/);
  assert.match(ui,/Continue shopping/);
+ assert.doesNotMatch(ui,/<ellipse|signatureLogo|thefeya-approved-logo-transparent/);
+ const empty=readFileSync('components/customer/AccountWardrobeEmpty.tsx','utf8');
+ assert.match(empty,/Explore for inspiration/);
+ assert.doesNotMatch(empty,/localStorage|fetch\(/);
  assert.match(ui,/Order linking is not enabled/);
 });

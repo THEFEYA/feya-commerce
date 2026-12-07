@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {Heart,Trash2} from 'lucide-react';
+import {AccountWardrobeEmpty} from '@/components/customer/AccountWardrobeEmpty';
 import {SAVED_PIECES_KEY,SAVED_PIECES_EVENT,parseSavedPieces,toggleSavedPiece,type SavedPiece} from '@/lib/savedPieces';
 
 function useSavedPieces(){
@@ -55,7 +56,7 @@ export function SavedPiecesList({accountLayout=false}:{accountLayout?:boolean}={
     <p className="mt-3 text-[14px] leading-6 text-[var(--bone-dim)]">Saved on this browser only. Clearing browser data removes this list. Open a piece to see its current price and options.</p></>}
     {error?<p role="status" className="mt-4 text-[13px] text-[#e9bd95]">{error}</p>:null}
     {!ready?<p role="status" className="mt-5 text-[14px]">Loading saved pieces…</p>
-      :items.length===0?(accountLayout?<div data-testid="account-local-empty"><Heart size={36} strokeWidth={1.3} aria-hidden="true"/><div><p className="text-base font-medium text-[#f7f3ec]">Your wardrobe is waiting.</p><p className="text-[14px] text-[var(--bone-dim)]">Save a piece in the shop to find it here. Saved in this browser.</p></div></div>:<p className="mt-5 text-[14px] text-[var(--bone-dim)]">No saved pieces yet. Use Save on a product page to keep it here.</p>)
+      :items.length===0?(accountLayout?<AccountWardrobeEmpty local/>:<p className="mt-5 text-[14px] text-[var(--bone-dim)]">No saved pieces yet. Use Save on a product page to keep it here.</p>)
       :<>{accountLayout&&<p className="text-[14px] leading-6 text-[var(--bone-dim)]">Saved in this browser. Open a piece for its current price and options.</p>}<div data-testid={accountLayout?"account-local-grid":undefined} className={accountLayout?"mt-4 grid":"mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3"}>
         {items.map(piece=><article key={piece.id} className="overflow-hidden rounded-xl border border-white/15 bg-white/[.025]">
           <Link href={'/shop/'+piece.slug} className="block">
