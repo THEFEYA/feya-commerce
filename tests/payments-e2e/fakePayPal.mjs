@@ -48,7 +48,7 @@ export function createFakePayPal({accounts = ['payments@seller-online.example'],
       const unit = payload.purchase_units[0];
       const payee = String(unit.payee?.email_address || accounts[0]).toLowerCase();
       if (!accounts.includes(payee)) return unprocessable('PAYEE_ACCOUNT_INVALID');
-      if (!['EUR','CHF','USD'].includes(unit.amount.currency_code)) return unprocessable('CURRENCY_NOT_SUPPORTED');
+      if (!['EUR','CHF','USD','SEK','CAD'].includes(unit.amount.currency_code)) return unprocessable('CURRENCY_NOT_SUPPORTED');
       const b = unit.amount.breakdown;
       if (b) {
         const amounts = [...Object.values(b), ...(unit.items || []).map(item => item.unit_amount)];

@@ -1,5 +1,5 @@
 import type {PairedSetSelection} from './pairedSetSelection.ts';
-import {fromEurMinor, type PaymentCurrency} from './marketMoney.ts';
+import {fromEurMinor, type DisplayCurrency, type PaymentCurrency} from './marketMoney.ts';
 
 /**
  * TheFEYA checkout pricing authority (server-side). Integer euro cents only.
@@ -92,7 +92,7 @@ export function acceptsDeliveryMethod(method: unknown, country: string): method 
   return country === 'UA' ? method === 'nova_poshta' : method === 'standard' || method === 'express';
 }
 
-export function checkoutDeliveryCharges(method: DeliveryMethod, country: string, distinctListings: number, currency: PaymentCurrency = 'EUR') {
+export function checkoutDeliveryCharges(method: DeliveryMethod, country: string, distinctListings: number, currency: DisplayCurrency = 'EUR') {
   if (!acceptsDeliveryMethod(method, country)) throw new CheckoutPricingError('checkout_method_invalid');
   if (method === 'nova_poshta' || distinctListings === 0) return {shipping: 0, remote: 0, handling: 0};
   return {
@@ -102,7 +102,7 @@ export function checkoutDeliveryCharges(method: DeliveryMethod, country: string,
   };
 }
 
-export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard: boolean; giftBox: boolean}, currency: PaymentCurrency = 'EUR'): ExtraLine[] {
+export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard: boolean; giftBox: boolean}, currency: DisplayCurrency = 'EUR'): ExtraLine[] {
   const extras: ExtraLine[] = [];
   // Custom-size outfits must be paid for, and a couple may contain TWO
   // separately customized outfits in one single priced merchandise bundle.
@@ -162,7 +162,9 @@ export function computeCheckoutAmounts(input: {
   const currency = input.currency ?? 'EUR';
   const {shipping, remote, handling} = checkoutDeliveryCharges(method, country, listings.size, currency);
   const total = merchandise + extrasMinor + shipping + remote + handling;
-  if (!Number.isSafeInteger(total) || total < CHECKOUT_PRICING_V1.minTotalMinor || total > CHECKOUT_PRICING_V1.maxTotalMinor)
+  const limitCurrency = currency === 'SEK' || currency === 'CAD' ? currency : 'EUR';
+  if (!Number.isSafeInteger(total) || total < fromEurMinor(CHECKOUT_PRICING_V1.minTotalMinor, limitCurrency)
+      || total > fromEurMinor(CHECKOUT_PRICING_V1.maxTotalMinor, limitCurrency))
     throw new CheckoutPricingError('checkout_total_out_of_range');
   return {
     currency, merchandise_minor: merchandise, extras_minor: extrasMinor,

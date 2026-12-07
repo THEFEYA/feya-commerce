@@ -41,7 +41,7 @@ export function pdpJsxHash(source: string) {
     const visit: ts.Visitor = node => {
       if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(file) === 'ProductDetailClient') {
         const attributes = node.attributes.properties.filter(
-          p => !ts.isJsxAttribute(p) || !['draft','previewMode','initialLandingSelection','marketCurrency','key'].includes(p.name.getText(file)),
+          p => !ts.isJsxAttribute(p) || !['draft','previewMode','initialLandingSelection','marketCurrency','romanianPrices','key'].includes(p.name.getText(file)),
         );
         return ts.factory.updateJsxSelfClosingElement(
           node,
@@ -94,7 +94,9 @@ test('variant landing initialization preserves the complete approved client JSX 
   const afterPrice='        {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">';
   assert.equal(source.split(afterPrice).length,2);
   assert.doesNotMatch(source,/Price history|Lowest price displayed|storefront-price-history/);
-  assert.equal(pdpJsxHash(source.replace(afterPrice,originalDisclosure+'\n'+afterPrice).replace(control,'')),baseline.normalized_jsx_sha256);
+  const romanianPrice = "        {romanianUnitMinor !== null && <p className=\"mt-1 text-[16px] font-medium text-[var(--bone)]\" data-testid=\"ro-local-unit-price\">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR</p>}\n";
+  assert.ok(source.includes(romanianPrice));
+  assert.equal(pdpJsxHash(source.replace(romanianPrice,'').replace(afterPrice,originalDisclosure+'\n'+afterPrice).replace(control,'')),baseline.normalized_jsx_sha256);
 });
 
 test('hybrid PDP keeps the purchase reminder sweep while approved SEO copy is projected', () => {

@@ -3,7 +3,7 @@ import {acceptsDeliveryMethod, CHECKOUT_PRICING_V1, type DeliveryMethod} from '.
 import type {CartLineInput} from './catalogLinePricing.ts';
 import {checkoutUsesPostalCode, checkoutPostalCodeValid, saudiShortAddressValid, type CheckoutAddress} from './checkoutAddress.ts';
 import {parsePairedSetSelection} from './pairedSetSelection.ts';
-import {isPaymentCurrency, type PaymentCurrency} from './marketMoney.ts';
+import {isPaymentCurrency, paymentCurrenciesFor, type PaymentCurrency} from './marketMoney.ts';
 
 export type {CheckoutAddress} from './checkoutAddress.ts';
 
@@ -111,8 +111,10 @@ function parseCountry(v: unknown): string {
 }
 
 function selectedCurrency(value: unknown, country: string): PaymentCurrency {
+  const choices = paymentCurrenciesFor(country);
+  // Old clients omit currency and quoted EUR outside Switzerland.
   const currency = value ?? (country === 'CH' ? 'CHF' : 'EUR');
-  if (!isPaymentCurrency(currency) || (country === 'CH') !== (currency === 'CHF')) {
+  if (!isPaymentCurrency(currency) || !choices.includes(currency)) {
     throw new CheckoutRequestError('checkout_currency_unsupported', 'currency');
   }
   return currency;
