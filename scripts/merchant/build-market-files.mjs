@@ -11,6 +11,7 @@ const capture = new URL('catalog-us-20261105/source_live_readback.json', directo
 const production = new URL('catalog-us-20261105/production-business-days-20261123.json', directory);
 const delivery = 'shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
 const regional = delivery.replace('country:service', 'country:postal_code:service');
+const europeanMarkets = ['DE', 'FR', 'NL', 'AT'];
 const ontario = ['K*','L*','M*','N*','P*'];
 // ACCC expressly excludes braces and headwear from the textile care-labelling standard.
 // Garment sets that happen to include either item do not inherit that exemption.
@@ -32,12 +33,12 @@ function format(headers, rows) {
 export function buildMarketFiles() {
   const [header, ...lines] = readFileSync(source, 'utf8').trimEnd().split('\n');
   const headers = header.split('\t');
-  const ukHeaders = headers.filter(key => key !== regional);
+  const regionalHeaders = headers.filter(key => key !== regional);
   assert.ok(headers.includes(delivery) && headers.includes(regional));
   const products = JSON.parse(readFileSync(capture, 'utf8')).products;
   const byPage = new Map(products.map(p => [p.url, p]));
   const days = JSON.parse(readFileSync(production, 'utf8'));
-  const allIds = new Set(), pages = new Set(), international = [], uk = [];
+  const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [];
   for (const line of lines) {
     const cells = line.split('\t');
     assert.equal(cells.length, headers.length, 'incomplete catalogue row');
@@ -68,10 +69,25 @@ export function buildMarketFiles() {
     query.set('utm_source','google'); query.set('utm_medium','organic_shopping');
     query.set('utm_campaign','mc_gb_free_listings');
     uk.push({...offer, link:link.href, [delivery]:rates('GB', handling).join(',')});
+
+    const euLink = new URL(link);
+    euLink.searchParams.delete('ship_to');
+    euLink.searchParams.set('utm_campaign', 'mc_eu_free_listings');
+    europe.push({
+      ...offer,
+      link: euLink.href,
+      [delivery]: europeanMarkets.flatMap(country => rates(country, handling)).join(','),
+    });
   }
   assert.equal(pages.size, byPage.size, 'market exports must cover the entire approved catalogue');
   assert.equal(allIds.size, international.length);
-  return {uk:format(ukHeaders, uk), international:format(headers, international), pages:pages.size, offers:allIds.size};
+  return {
+    uk: format(regionalHeaders, uk),
+    europe: format(regionalHeaders, europe),
+    international: format(headers, international),
+    pages: pages.size,
+    offers: allIds.size,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
@@ -79,6 +95,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   const out = new URL('../../public/merchant/', import.meta.url);
   mkdirSync(out, {recursive:true});
   writeFileSync(new URL('thefeya-gb.tsv',out), files.uk);
+  writeFileSync(new URL('thefeya-eu.tsv',out), files.europe);
   writeFileSync(new URL('thefeya-catalog.tsv',out), files.international);
   console.log('Merchant exports: ' + files.pages + ' product pages, ' + files.offers + ' offers per primary file.');
 }
