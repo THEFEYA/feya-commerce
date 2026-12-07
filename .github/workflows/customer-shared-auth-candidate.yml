@@ -1,0 +1,46 @@
+name: Customer same-project auth candidate
+on:
+  pull_request:
+    paths:
+      - 'supabase/customer-shared/**'
+      - 'tests/fixtures/customer-shared-auth/**'
+      - '.github/workflows/customer-shared-auth-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: customer-shared-auth-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    if: github.event.pull_request.head.ref == 'customer/f1-isolated-auth-20261207' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: npm ci --no-audit --no-fund --silent
+      - name: Resolve pinned candidate dependencies only in isolated fixture
+        working-directory: tests/fixtures/customer-shared-auth
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+      - name: Actual library, same-project Data API, independent identities and sessions
+        run: node tests/fixtures/customer-shared-auth/proof.mjs
+      - name: Non-secret proof and candidate lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-shared-auth-candidate
+          path: |
+            customer-shared-auth-results/report.json
+            tests/fixtures/customer-shared-auth/package-lock.json
+          retention-days: 7

@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "date": "2026-12-08",
   "status": "candidate_not_applied",
   "project": "ysnizcgzhdwdfdkjkhud",
@@ -21,6 +21,12 @@
       "purpose": "candidate private customer data namespace",
       "authority": "not yet deployed",
       "exposure": "not an exposed Data API schema"
+    },
+    {
+      "name": "next_auth",
+      "purpose": "Auth.js library candidate identity and database sessions; not a live authority",
+      "authority": "test only",
+      "exposure": "local CI only; hosted exposure requires separate review"
     }
   ],
   "objects": [
@@ -57,6 +63,30 @@
       "name": "public.feya_customer_shared_saved_apply_v1",
       "purpose": "atomic merge/remove, never trust browser ownership",
       "access": "service_role EXECUTE only"
+    },
+    {
+      "name": "next_auth.users",
+      "purpose": "verified independent identity",
+      "access": "existing server service_role only; no legacy user grants",
+      "state": "candidate_not_applied"
+    },
+    {
+      "name": "next_auth.sessions",
+      "purpose": "opaque Auth.js database sessions",
+      "access": "existing server service_role only; no legacy user grants",
+      "state": "candidate_not_applied"
+    },
+    {
+      "name": "next_auth.accounts",
+      "purpose": "adapter compatibility; OAuth not enabled",
+      "access": "existing server service_role only; no legacy user grants",
+      "state": "candidate_not_applied"
+    },
+    {
+      "name": "next_auth.verification_tokens",
+      "purpose": "one-use email link verification",
+      "access": "existing server service_role only; no legacy user grants",
+      "state": "candidate_not_applied"
     }
   ],
   "constraints": [
@@ -67,7 +97,9 @@
     "Do not run old supabase/customer-auth bootstrap in commerce",
     "No automatic link by email",
     "No copy of orders/payment truth",
-    "No schema apply without migration, security proof, exact approval and rollback"
+    "No schema apply without migration, security proof, exact approval and rollback",
+    "Auth.js candidate uses email links only in CI; no change to six-digit OTP UI without review",
+    "Do not expose next_auth in hosted API until reviewed; no JWT bridge or legacy authenticated policy"
   ],
   "future": [
     "auth session authority (independent reviewed provider or library)",
@@ -79,7 +111,10 @@
   "source_paths": [
     "supabase/customer-shared/customer_data_prototype_v1.sql",
     "tests/search-db/customer-shared-boundary.test.mjs",
-    "docs/customer/F1_SHARED_PROJECT_ADR_20261208.md"
+    "docs/customer/F1_SHARED_PROJECT_ADR_20261208.md",
+    "supabase/customer-shared/authjs_candidate_schema_v1.sql",
+    "tests/fixtures/customer-shared-auth/proof.mjs",
+    "docs/customer/F1_SHARED_AUTH_CANDIDATE_20261208.md"
   ],
   "migration_strategy": "stable customer UUID, explicit provider rebind, export/import only private domain after consistency/rollback proof; never clone entire commerce DB"
 }
