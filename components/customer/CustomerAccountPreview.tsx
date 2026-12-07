@@ -50,19 +50,8 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
 
  return <div data-testid="customer-account-review" className={s.account}>
   <div className={s.hero}>
+   <div className={s.lightArt} data-testid="account-light-art" aria-hidden="true"/>
    <div className={s.editorial} aria-hidden="true">
-    <svg className={s.lightArt} viewBox="0 0 720 440" preserveAspectRatio="xMidYMid slice" focusable="false">
-     <defs>
-      <linearGradient id="account-satin" x1="0" y1="0" x2=".95" y2="1"><stop stopColor="#0d0b0c" stopOpacity=".1"/><stop offset=".43" stopColor="#60452e" stopOpacity=".62"/><stop offset=".67" stopColor="#a87b46" stopOpacity=".34"/><stop offset="1" stopColor="#191310" stopOpacity="0"/></linearGradient>
-      <linearGradient id="account-edge" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#a47746" stopOpacity=".08"/><stop offset=".32" stopColor="#d7a765" stopOpacity=".7"/><stop offset=".58" stopColor="#f4d49b" stopOpacity=".66"/><stop offset="1" stopColor="#c49559" stopOpacity=".12"/></linearGradient>
-      <filter id="account-soft"><feGaussianBlur stdDeviation="11"/></filter>
-     </defs>
-     <path d="M-70 274C118 280 169 444 357 414C507 390 521 176 751 60L751 135C582 199 584 408 370 449C199 478 76 331-70 348Z" fill="url(#account-satin)"/>
-     <path d="M-70 274C118 280 169 444 357 414C507 390 521 176 751 60" fill="none" stroke="url(#account-edge)" strokeWidth="9" filter="url(#account-soft)" opacity=".55"/>
-     <path d="M-70 274C118 280 169 444 357 414C507 390 521 176 751 60" fill="none" stroke="url(#account-edge)" strokeWidth="1.5"/>
-     <path d="M-30 460C170 398 317 395 489 244C579 165 624 82 669-28L707-28C664 107 589 210 500 267C301 451 177 445-30 490Z" fill="url(#account-satin)" opacity=".76"/>
-     <path d="M-30 460C170 398 317 395 489 244C579 165 624 82 669-28" fill="none" stroke="url(#account-edge)" strokeWidth="1.4"/>
-    </svg>
     <div className={s.editorialSignature}><p>Your private<br/>wardrobe</p><span/></div>
     <div className={s.portraitFrame}>
      <Image src="/editorial/home-couture/carnival-hero-cutout-v1.webp" alt="" width={731} height={960} sizes="(max-width: 760px) 190px, (max-width: 1100px) 36vw, 460px" fetchPriority="high" className={s.portrait}/>

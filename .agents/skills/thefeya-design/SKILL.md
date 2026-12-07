@@ -3,7 +3,7 @@ name: thefeya-design
 description: Design and review TheFEYA customer-facing and management interfaces using the approved couture storefront, owner's concrete feedback, responsive layout, real content and verified UI states. Use on all TheFEYA visual work.
 ---
 
-# TheFEYA Design Skill v1.1 — 2026-12-07
+# TheFEYA Design Skill v1.2 — 2026-12-07
 
 ## Start with the actual approved work, not a template
 - Read CURRENT in Library /TheFEYA Website/Customer Experience and Retention/CURRENT.md before account work; other work uses its relevant project passport. Read exact main/target preview before editing.
@@ -24,3 +24,6 @@ description: Design and review TheFEYA customer-facing and management interfaces
 
 ## Owner-approved design workflow (7 December, 21:42 CET)
 For significant visual work, first present generated or rendered visual concepts and let owner select a direction or combine sections. Record exact selected references and implement the chosen composition in real code immediately after approval; do not generate another concept in response to an instruction to implement. Small fixes may use existing approved references. Keep design and functional plan moving in parallel. Do not copy unintended changes in concept headers/logos or fake controls/data. Account V5 uses the selected top (unified split panel, no duplicate logo, no closed halo, two full-width actions) and selected bottom (large wardrobe with 3 genuinely linked inspiration tiles, stacked separate support cards). Preserve exact approved real global header. No fake saved looks. Use actual existing editorial assets, not invented products. 
+
+## Owner correction — satin lighting (2026-12-07)
+The selected V5 reference is not equivalent to broad flat polygon ribbons. Build continuous curved light folds with feathered gold edge, multiple soft bloom widths, dark fold shadows, localized radial illumination and transparent fade into the form. Never clip them at the image/form column boundary. Keep the approved portrait unchanged, avoid closed halos, duplicated logos or uniform bright stripe fills. Compare a real browser render against the selected reference before saying visual fidelity is achieved. A locally rendered isolated component is not a deployed page screenshot. Preserve exact selected layout, feature flags, lower cards and global header.
