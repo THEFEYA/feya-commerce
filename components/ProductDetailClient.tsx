@@ -38,6 +38,7 @@ import { productColorChoices, colorChoiceLabel } from '@/lib/bonanzaColorChoices
 import { ProductCard } from '@/components/ProductCard';
 import {StorefrontCarousel} from '@/components/StorefrontCarousel';
 import { SalePrice } from '@/components/SalePrice';
+import {marketAmount, fromEurMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {gbStandardCheckoutMinor} from '@/lib/gbDelivery';
 import { resolveThefeyaRightPdpPanel } from '@/lib/thefeyaSeoDoctrine';
 import { trackEcommerceEvent } from '@/lib/measurementClient';
@@ -103,6 +104,7 @@ type ProductDetailProps = {
   draft?: SeoDraftPreview | null;
   previewMode?: boolean;
   embedded?: boolean;
+  marketCurrency?: PaymentCurrency;
   initialLandingSelection?: PdpLandingSelection|null;
 };
 
@@ -131,6 +133,7 @@ export function ProductDetailClient({
   previewMode = false,
   embedded = false,
   initialLandingSelection = null,
+  marketCurrency = 'EUR',
 }: ProductDetailProps) {
   const gallery = useMemo(() => resolvePdpLandingMedia(p,initialLandingSelection).gallery, [p,initialLandingSelection]);
   const options = useMemo(() => sortedOptions(p), [p]);
@@ -172,10 +175,11 @@ export function ProductDetailClient({
   const display = selectedOptionPrice(activeConfig,priceSize) ?? p.full_set_display_price_amount ?? p.max_price ?? p.min_price ?? 0;
   const compareAt = selectedCompareAtPrice(activeConfig,priceSize);
   const hasCompareAt = compareAt != null && display != null && compareAt > display;
-  const regular = compareAt ?? display;
-  const sale = display;
-  const campaignBase = selectedPreviousPrice(activeConfig,priceSize);
-  const currency = activeConfig?.currency || p.currency || 'EUR';
+  const regular = marketAmount(compareAt ?? display, marketCurrency);
+  const sale = marketAmount(display, marketCurrency);
+  const basePrevious = selectedPreviousPrice(activeConfig,priceSize);
+  const campaignBase = basePrevious == null ? null : marketAmount(basePrevious, marketCurrency);
+  const currency = marketCurrency;
   const colors = colorOptions(p);
   const reviewedColors = productColorChoices(p);
   const audience = String(activeConfig?.configuration_audience || '').toLowerCase();
@@ -198,7 +202,7 @@ export function ProductDetailClient({
     mens_size:isCoupleSet?menSize:null,
   };
   const customOutfits=customMeasurementRequiredCount(sizingSelection);
-  const customFeeMinor = customOutfits * CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR;
+  const customFeeMinor = customOutfits * fromEurMinor(CUSTOM_MEASUREMENTS_PREVIEW_EUR_MINOR, currency);
   const unitWithFitMinor = Math.round(sale * 100) + customFeeMinor;
   const unitWithFit = unitWithFitMinor / 100;
   const total = unitWithFitMinor * qty / 100;
@@ -243,9 +247,12 @@ export function ProductDetailClient({
     canonical_product_id: p.canonical_product_id,
   }), [p.canonical_product_id]);
 
-  const comparison = useMemo(() => compareStorefrontBundle({
-    offer: sellableOffer, options, selected: activeConfig, size, womenSize, menSize,
-  }), [sellableOffer, options, activeConfig, size, womenSize, menSize]);
+  const comparison = useMemo(() => {
+    const base = compareStorefrontBundle({offer: sellableOffer, options, selected: activeConfig, size, womenSize, menSize});
+    if (!base || currency === 'EUR') return base;
+    const separateTotal = marketAmount(base.separateTotal, currency);
+    return {...base, separateTotal, savings: separateTotal - marketAmount(base.separateTotal - base.savings, currency)};
+  }, [sellableOffer, options, activeConfig, size, womenSize, menSize, currency]);
 
   useEffect(() => {
     const thumb = thumbnailRefs.current[idx];
@@ -362,9 +369,10 @@ export function ProductDetailClient({
       womens_color_code: isCoupleSet ? womenColorCode : null,
       mens_color_code: isCoupleSet ? menColorCode : null,
       qty,
-      price: sale,
+      price: display,
       gb_delivery_offer: showGbDelivery || undefined,
-      currency,
+      currency: 'EUR',
+      ...(currency === 'CHF' ? {ch_delivery_offer: true} : {}),
       price_contract_version: p.price_contract_version || null,
       price_confidence_status: selectedPriceConfidence(activeConfig,priceSize) || p.price_confidence_status || null,
       label_confidence_status: activeConfig?.needs_label_review ? 'needs_review' : activeConfig?.public_label ? 'approved' : null,
@@ -374,7 +382,7 @@ export function ProductDetailClient({
       is_bundle: activeConfig?.is_bundle || false,
       configuration_id: activeConfig?.configuration_id || activeConfig?.configuration_price_id || activeConfig?.source_price_row_id || null,
       public_label: activeConfig?.public_label || activeConfigLabel,
-      unit_price_amount: sale,
+      unit_price_amount: display,
       compare_at_price_amount: hasCompareAt ? compareAt : null,
     };
     const next = existingIndex >= 0
@@ -393,7 +401,7 @@ export function ProductDetailClient({
     },{currency,value:sale*qty});
     setAdded(true);
     if (goToCart) {
-      window.location.href = showGbDelivery ? '/cart?ship_to=GB' : '/cart';
+      window.location.href = currency === 'CHF' ? '/cart?ship_to=CH' : showGbDelivery ? '/cart?ship_to=GB' : '/cart';
       return;
     }
     setTimeout(() => setAdded(false), 1300);

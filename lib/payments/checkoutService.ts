@@ -8,7 +8,7 @@ import {
   CheckoutRequestError, parseCheckoutQuoteRequest, parseCheckoutRequest, type CheckoutRequestV1,
 } from './checkoutRequest.ts';
 import {buildCustomerSnapshot, checkoutRequestFingerprint, sha256Hex, canonicalJson, type OrderSnapshotV1} from './orderSnapshot.ts';
-import {buildPayPalOrderRequest, normalizePayPalOrder, type ExpectedPayment} from './paypalOrder.ts';
+import {buildPayPalOrderRequest, matchesPayPalOrder, normalizePayPalOrder, type ExpectedPayment} from './paypalOrder.ts';
 import {PayPalApiError, PayPalNetworkError, payerActionUrl, type PayPalClient} from './paypalRest.ts';
 import {buildPayPalStandardForm} from './paypalStandard.ts';
 import {buildExtraLines, computeCheckoutAmounts, CheckoutPricingError, isRemoteDestination, type PricedLine} from './pricing.ts';
@@ -17,6 +17,7 @@ import {
 } from './runtime.ts';
 import {paymentsStore, PaymentsStoreError, type StoredOrder} from './store.ts';
 import {isPaidCommerceReleaseApproved} from './commerceRelease.ts';
+import {fromEurMinor, MARKET_PRICE_VERSION, type PaymentCurrency} from './marketMoney.ts';
 
 export class CheckoutFlowError extends Error {
   readonly status: number;
@@ -69,16 +70,30 @@ export async function publicCheckoutState(): Promise<{active: boolean; engine: s
   }
 }
 
+async function priceCheckout(request: {lines: CartLineInput[]; method: CheckoutRequestV1['method']; gift_card: boolean; gift_box: boolean;
+  currency?: PaymentCurrency}, country: string, priceLine = priceCartLine) {
+  const currency = request.currency ?? 'EUR';
+  const catalog = await priceLines(request.lines, priceLine);
+  const lines = catalog.map(line => {
+    const unit = fromEurMinor(line.unit_minor, currency);
+    return {...line, unit_minor: unit, line_minor: unit * line.quantity,
+      ...(line.compare_at_unit_minor != null ? {compare_at_unit_minor: fromEurMinor(line.compare_at_unit_minor, currency)} : {})};
+  });
+  const extras = buildExtraLines(lines, {giftCard: request.gift_card, giftBox: request.gift_box}, currency);
+  const amounts = computeCheckoutAmounts({lines, extras, method: request.method, country, currency});
+  return {catalog, lines, extras, amounts};
+}
+
 /** Server-confirmed totals for the bag (no personal data). */
 export async function quoteCheckout(raw: unknown) {
   const request = parseCheckoutQuoteRequest(raw);
-  const lines = await priceLines(request.lines, priceCartLineForQuote);
-  const extras = buildExtraLines(lines, {giftCard: request.gift_card, giftBox: request.gift_box});
-  const amounts = computeCheckoutAmounts({lines, extras, method: request.method, country: request.country});
+  const {catalog, lines, extras, amounts} = await priceCheckout(request, request.country, priceCartLineForQuote);
   const state = await publicCheckoutState();
   return {
     checkout_active: state.active,
-    lines: lines.map(l => ({line_id: l.line_id, title: l.title, option_label: l.option_label, quantity: l.quantity,
+    price_book: MARKET_PRICE_VERSION,
+    lines: lines.map((l,i) => ({line_id: l.line_id, title: l.title, option_label: l.option_label, quantity: l.quantity,
+      catalog_unit_minor: catalog[i].unit_minor, catalog_compare_at_unit_minor: catalog[i].compare_at_unit_minor,
       unit_minor: l.unit_minor, compare_at_unit_minor: l.compare_at_unit_minor, line_minor: l.line_minor, price_changed: l.price_changed})),
     extras, amounts,
     remote_destination: request.country ? isRemoteDestination(request.country) : false,
@@ -148,6 +163,10 @@ export async function createProviderSession(input: {
   const providerOrderId = typeof created!.id === 'string' ? created!.id : '';
   const url = payerActionUrl(created!);
   if (!providerOrderId || (!input.snapshot.wallet && !url)) throw new CheckoutFlowError('provider_rejected', 502);
+  if (input.snapshot.currency !== 'EUR' && !matchesPayPalOrder(await client.getOrder(providerOrderId), providerOrderId,
+      input.snapshot.currency, expected, {email: runtime.payee_email, merchant: runtime.payee_merchant_id})) {
+    throw new CheckoutFlowError('provider_rejected', 502);
+  }
   const attached = await paymentsStore.attachProviderOrder(input.order.order_id, providerOrderId);
   if (!attached.ok) throw new CheckoutFlowError('checkout_unavailable', 409);
   if (input.snapshot.wallet) return {kind: input.snapshot.wallet, provider_order_id: providerOrderId};
@@ -158,9 +177,9 @@ export async function createProviderSession(input: {
 export async function startCheckout(raw: unknown, ctx: {headers: Headers; origin: string | null}) {
   if (paymentsKillSwitch() || !isPaidCommerceReleaseApproved()) throw new CheckoutFlowError('payments_not_active', 423);
   const request: CheckoutRequestV1 = parseCheckoutRequest(raw);
-  const lines = await priceLines(request.lines);
-  const extras = buildExtraLines(lines, {giftCard: request.gift_card, giftBox: request.gift_box});
-  const amounts = computeCheckoutAmounts({lines, extras, method: request.method, country: request.address.country});
+  const {lines, extras, amounts} = await priceCheckout(request, request.address.country);
+  const quoteMatches = !request.confirmed_quote || (request.confirmed_quote.version === MARKET_PRICE_VERSION &&
+    request.confirmed_quote.total_minor === amounts.total_minor);
   const snapshot = buildCustomerSnapshot({request, lines, extras, amounts});
   const runtime = await loadProviderRuntime();
   if (!runtime.active) throw new CheckoutFlowError('payments_not_active', 423);
@@ -173,6 +192,7 @@ export async function startCheckout(raw: unknown, ctx: {headers: Headers; origin
   const stored = await paymentsStore.createOrder({
     idempotency_key: request.idempotency_key,
     request_sha256: checkoutRequestFingerprint(request),
+    quote_matches: quoteMatches,
     kind: 'customer',
     engine: runtime.engine,
     environment: runtime.environment,
@@ -224,6 +244,7 @@ export async function startCheckout(raw: unknown, ctx: {headers: Headers; origin
     // A replayed request keeps the receipt token issued with the first response.
     access_token: stored.replayed ? null : accessToken,
     total_minor: order.total_minor,
+    currency: orderSnapshot.currency,
     replayed: stored.replayed === true,
     session,
   };
@@ -250,8 +271,13 @@ export async function completeProviderOrder(providerOrderId: string, source: 'ca
   let body: Record<string, unknown>;
   try {
     const wallet = stored.snapshot.wallet;
+    const marketOrder = stored.currency === 'EUR' ? null : await paypal.getOrder(providerOrderId);
+    if (marketOrder && !matchesPayPalOrder(marketOrder, providerOrderId, stored.currency, stored,
+        {email: stored.expected_payee_email, merchant: stored.expected_payee_merchant_id})) {
+      throw new CheckoutFlowError('provider_rejected', 422);
+    }
     if (wallet === 'google_pay' || wallet === 'apple_pay') {
-      const current = await paypal.getOrder(providerOrderId);
+      const current = marketOrder ?? await paypal.getOrder(providerOrderId);
       const source = current.payment_source as {google_pay?: {card?: {authentication_result?: {liability_shift?: string}}}; apple_pay?: object} | undefined;
       if (current.status !== 'APPROVED' && current.status !== 'COMPLETED') {
         return {status: 'not_approved', order_number: stored.order_number, kind: stored.kind, outcome: 'not_approved'};

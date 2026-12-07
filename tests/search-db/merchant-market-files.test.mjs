@@ -56,3 +56,27 @@ test('European free listings retain each exact variant and quote both delivery s
     assert.deepEqual(row, {...original, link: expectedUrl.href, [shipping]: expectedShipping});
   }
 });
+
+test('all Swiss offers preserve variant, photograph and retail rounding through to the CHF landing', () => {
+  const files = buildMarketFiles(), uk = byId(files.uk), swiss = byId(files.swiss);
+  assert.deepEqual([...swiss.keys()], [...uk.keys()]);
+  const shipping = Object.keys(uk.values().next().value).find(name => name.startsWith('shipping(country:service:'));
+  const chPrice = value => {
+    if (!value) return '';
+    assert.match(value, /^\d+\.\d{2} EUR$/);
+    const cents = Number(value.replace(' EUR','').replace('.',''));
+    return (Math.floor((cents * 9223 + 5000) / 10000) / 100).toFixed(2) + ' CHF';
+  };
+  for (const [id, row] of swiss) {
+    const original = uk.get(id), link = new URL(original.link);
+    link.searchParams.set('utm_campaign', 'mc_ch_free_listings');
+    link.searchParams.delete('ship_to');
+    link.searchParams.set('ship_to', 'CH');
+    const actualLink = new URL(row.link);
+    actualLink.searchParams.sort();
+    link.searchParams.sort();
+    assert.equal(actualLink.href, link.href);
+    const expectedShipping = original[shipping].replaceAll('GB:', 'CH:').replace('19.00 EUR','17.52 CHF').replace('35.00 EUR','32.28 CHF');
+    assert.deepEqual(row, {...original, link: row.link, [shipping]: expectedShipping, price: chPrice(original.price), sale_price: chPrice(original.sale_price)});
+  }
+});

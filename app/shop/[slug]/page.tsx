@@ -218,7 +218,9 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
   const jsonLd = productJsonLd(product, slug, approvedCopy);
   // Await request-specific choices inside the existing Suspense boundary; the
   // cached product/copy authority and base canonical URL remain query-independent.
-  const landing=resolvePdpLandingSelection(product,await searchParams||{});
+  const query = await searchParams || {};
+  const marketCurrency = query.ship_to === 'CH' ? 'CHF' : 'EUR';
+  const landing=resolvePdpLandingSelection(product,query);
   const landingMedia=resolvePdpLandingMedia(product,landing.selection);
   const initialLandingSelection=landingMedia.status==='invalid'?null:landing.selection;
   if(landingMedia.status==='bound'){
@@ -227,10 +229,10 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
     jsonLd.image=[landingMedia.imageUrl,...productImages(product).filter(url=>url!==landingMedia.imageUrl)];
   }
   const landingKey=initialLandingSelection?JSON.stringify(initialLandingSelection):product.canonical_product_id;
-  // The Offer mirrors exactly the configuration and EUR price this page
+  // The Offer mirrors exactly the configuration and currency-specific price this page
   // preselects and the checkout charges; choose-first pages get a price range.
   const offers = purchasable && landing.status!=='invalid' && landingMedia.status!=='invalid'
-    ? pdpOfferJsonLd(product, canonicalProductUrl(slug), initialLandingSelection) : null;
+    ? pdpOfferJsonLd(product, canonicalProductUrl(slug), initialLandingSelection, marketCurrency) : null;
   if (offers) jsonLd.offers = offers;
   const breadcrumbLd = productBreadcrumbJsonLd(product, slug, approvedCopy, breadcrumbCollection ?? null);
   const productCollections = cachedProductCollections ?? await readProductLandingLinks(String(product.canonical_product_id || ''));
@@ -243,7 +245,7 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
     <Header />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
-    <ProductDetailClient key={landingKey} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} />
+    <ProductDetailClient key={landingKey} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} marketCurrency={marketCurrency} />
     {productCollections.length ? <CollectionRelatedLinks compact links={productCollections.map(collection => ({
       href: `/collections/${collection.slug}`, anchor: collection.title,
     }))}/> : null}

@@ -3,8 +3,8 @@ import {PAIRED_SET_SIZES} from '@/lib/payments/pairedSetSelection';
 import {requiresPaidCustomMeasurements, type OwnerCartPreviewItem} from '@/lib/commerceOwnerCartReview';
 import {StorefrontSelect} from './StorefrontSelect';
 
-export function CartFitChoice({item, selected, toggle, apply, editing, setEditing}: {
-  item: OwnerCartPreviewItem; selected: boolean; toggle: () => void;
+export function CartFitChoice({item, selected, toggle, apply, editing, setEditing, feeLabel}: {
+  feeLabel: string; item: OwnerCartPreviewItem; selected: boolean; toggle: () => void;
   editing: boolean; setEditing: (value: boolean) => void;
   apply: (size: string, menSize: string | null) => Promise<boolean>;
 }) {
@@ -36,7 +36,7 @@ export function CartFitChoice({item, selected, toggle, apply, editing, setEditin
       <span className="min-w-0 flex-1 truncate" title={item.title}>{item.title}{required ? ' · Custom' : ''}</span>
     </label>
     {editing && <div id={panel} className="mb-2 rounded-md border border-white/15 p-3 text-[13px]">
-      <p className="mb-2">Choose a standard size to remove the €15 fitting fee for that outfit.</p>
+      <p className="mb-2">Choose a standard size to remove the {feeLabel} fitting fee for that outfit.</p>
       {original === 'Custom' && <StorefrontSelect label={pair ? "Women's size" : 'Standard size'} value={size} options={options} onChange={setSize}/>}
       {pair?.men.size === 'Custom' && <StorefrontSelect label="Men’s size" value={men} options={options} onChange={setMen}/>}
       <div className="mt-2 flex gap-4">

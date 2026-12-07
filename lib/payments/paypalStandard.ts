@@ -27,7 +27,7 @@ export function buildPayPalStandardForm(input: {
     cmd: '_xclick',
     charset: 'utf-8',
     business: expected.payee_email,
-    currency_code: 'EUR',
+    currency_code: snapshot.currency,
     amount: minorToDecimal(expected.total_minor),
     item_name: snapshot.kind === 'test' ? `Seller Online connection test ${expected.order_number}` : `TheFEYA order ${expected.order_number}`,
     item_number: expected.order_number,

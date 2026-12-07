@@ -1,22 +1,24 @@
+import {formatMinor, fromEurMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {colorChoiceStyle} from '@/lib/bonanzaColorChoices';
 import type {OwnerCartPreviewItem} from '@/lib/commerceOwnerCartReview';
 import type {CartColourChoice, CartColourRecovery} from '@/lib/payments/cartColourRecovery';
 
 type Props = {
+  currency: PaymentCurrency;
   item: OwnerCartPreviewItem;
   recovery: CartColourRecovery;
   onChoose: (choice: CartColourChoice, menChoice?: CartColourChoice) => void;
 };
 
 const control = 'min-h-11 max-w-full rounded-lg border border-white/25 bg-[#141418] px-3 text-[13px] text-[#f7f3ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d4b26a]';
-const money = new Intl.NumberFormat('en-IE', {style: 'currency', currency: 'EUR'});
 
-export function CartSavedColourPicker({item, recovery, onChoose}: Props) {
+
+export function CartSavedColourPicker({item, recovery, onChoose, currency}: Props) {
   const {choices} = recovery;
   const pair = item.paired_selection;
   function caption(choice: CartColourChoice) {
     return choice.unit_minor === Math.round(item.price * 100) ? choice.label :
-      choice.label + ' · ' + money.format(choice.unit_minor / 100) + ' each';
+      choice.label + ' · ' + formatMinor(fromEurMinor(choice.unit_minor, currency), currency) + ' each';
   }
   return <div id="saved-bag-colour" className="mt-3 min-w-0 scroll-mt-24 rounded-lg border border-[#d4b26a]/40 p-3">
     <p role="status" className="text-[13px] leading-5 text-[#f7f3ec]">

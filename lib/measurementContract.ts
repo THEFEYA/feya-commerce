@@ -1,3 +1,4 @@
+import type {PaymentCurrency} from './payments/marketMoney.ts';
 export const FEYA_MEASUREMENT_CONTRACT_VERSION='feya_measurement_event_v1' as const;
 
 export const CART_FUNNEL_EVENTS=[
@@ -165,12 +166,13 @@ export function buildBeginCheckoutMeasurement(
   items:readonly {id:string;canonical_product_id:string;configuration_id:string|null;qty:number}[],
   quote:{
     ok:boolean;
-    amounts?:{merchandise_minor:number};
+    amounts?:{merchandise_minor:number;currency?:PaymentCurrency};
     lines?:readonly {line_id:string;unit_minor:number;line_minor:number}[];
   }|null,
-):{currency:'EUR';value:number;items:FeyaMeasurementItem[]}|null{
+):{currency:PaymentCurrency;value:number;items:FeyaMeasurementItem[]}|null{
   if(!quote?.ok||!quote.amounts||!quote.lines||!items.length
     ||quote.lines.length!==items.length)return null;
+  const currency = quote.amounts.currency ?? 'EUR';
   const merchandiseMinor=quote.amounts.merchandise_minor;
   if(!Number.isSafeInteger(merchandiseMinor)||merchandiseMinor<0)return null;
   const quotedById=new Map(quote.lines.map(line=>[line.line_id,line]));
@@ -191,11 +193,11 @@ export function buildBeginCheckoutMeasurement(
     measured.push({
       canonical_product_id:item.canonical_product_id,
       sku_id:item.configuration_id,quantity:item.qty,
-      item_price:line.unit_minor/100,item_value:line.line_minor/100,currency:'EUR',
+      item_price:line.unit_minor/100,item_value:line.line_minor/100,currency,
     });
   }
   if(totalMinor!==merchandiseMinor)return null;
-  return{currency:'EUR',value:merchandiseMinor/100,items:measured};
+  return{currency,value:merchandiseMinor/100,items:measured};
 }
 
 export function ga4EventParameters(event:FeyaMeasurementEnvelope){

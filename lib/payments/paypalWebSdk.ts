@@ -1,3 +1,4 @@
+import type {PaymentCurrency} from './marketMoney.ts';
 /** Only the public PayPal Web SDK is loaded in the buyer's browser. */
 export type HostedOrder = {kind: 'redirect'; url: string; provider_order_id: string};
 export type PaymentCallbacks = {
@@ -30,7 +31,7 @@ export type GoogleSession = {
   confirmOrder: (data: {orderId: string; paymentMethodData: object}) => Promise<{status: string}>;
 };
 export type PayPalWebSdk = {
-  findEligibleMethods: (options: {currencyCode: 'EUR'; amount: string}) => Promise<EligibleMethods>;
+  findEligibleMethods: (options: {currencyCode: PaymentCurrency; amount: string}) => Promise<EligibleMethods>;
   createPayPalGuestOneTimePaymentSession: (callbacks: PaymentCallbacks) => PaymentSession | Promise<PaymentSession>;
   createPayLaterOneTimePaymentSession: (callbacks: PaymentCallbacks) => PaymentSession;
   createGooglePayOneTimePaymentSession: () => GoogleSession;

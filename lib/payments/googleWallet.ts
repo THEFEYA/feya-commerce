@@ -1,4 +1,5 @@
 import {loadPaymentScript, type GoogleConfig, type GoogleSession} from './paypalWebSdk.ts';
+import type {PaymentCurrency} from './marketMoney.ts';
 import type {QuoteResult} from './checkoutBrowser.ts';
 
 export type GoogleQuote = NonNullable<QuoteResult['amounts']>;
@@ -21,7 +22,7 @@ export function googlePaymentRequest(config: GoogleConfig, quote: GoogleQuote) {
     merchantInfo: config.merchantInfo, allowedPaymentMethods: config.allowedPaymentMethods,
     callbackIntents: ['PAYMENT_AUTHORIZATION'],
     transactionInfo: {
-      countryCode: config.countryCode, currencyCode: 'EUR', totalPriceStatus: 'FINAL',
+      countryCode: config.countryCode, currencyCode: quote.currency ?? 'EUR', totalPriceStatus: 'FINAL',
       totalPrice: (quote.total_minor / 100).toFixed(2), totalPriceLabel: 'Total to pay',
       checkoutOption: 'COMPLETE_IMMEDIATE_PURCHASE',
       displayItems: entries.filter(([, cents]) => cents > 0).map(([label, cents]) =>
@@ -63,15 +64,16 @@ export const walletError = (message: string): WalletResponse => ({
   transactionState: 'ERROR', error: {intent: 'PAYMENT_AUTHORIZATION', reason: 'PAYMENT_DATA_INVALID', message},
 });
 
-export async function confirmGooglePayment(session: GoogleSession, clientId: string, orderId: string, data: object) {
+export async function confirmGooglePayment(session: GoogleSession, clientId: string, orderId: string, data: object, currency: PaymentCurrency = 'EUR') {
   const confirmation = await session.confirmOrder({orderId, paymentMethodData: data});
   if (confirmation.status === 'APPROVED') return;
   if (confirmation.status !== 'PAYER_ACTION_REQUIRED') throw new Error('google_pay_not_approved');
   // PayPal documents initiatePayerAction on its v5 Google Pay component. Only
   // load it for a bank challenge, in a separate namespace from the v6 SDK.
-  await loadPaymentScript('https://www.paypal.com/sdk/js?components=googlepay&currency=EUR&client-id='
-    + encodeURIComponent(clientId), 'feyaPayPalSca');
-  const sca = (window as WalletGlobals).feyaPayPalSca;
+  const namespace = `feyaPayPalSca${currency}` as const;
+  await loadPaymentScript('https://www.paypal.com/sdk/js?components=googlepay&currency=' + currency + '&client-id='
+    + encodeURIComponent(clientId), namespace);
+  const sca = (window as Window & Partial<Record<typeof namespace, WalletGlobals['feyaPayPalSca']>>)[namespace];
   if (!sca) throw new Error('google_pay_challenge_unavailable');
   await sca.Googlepay().initiatePayerAction({orderId});
 }

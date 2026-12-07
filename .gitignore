@@ -147,3 +147,4 @@ vite.config.ts.timestamp-*
 /public/merchant/thefeya-gb.tsv
 /public/merchant/thefeya-catalog.tsv
 /public/merchant/thefeya-eu.tsv
+/public/merchant/thefeya-ch.tsv

@@ -2,6 +2,7 @@
 
 import {useCallback, useEffect, useState} from 'react';
 import {Check, Copy, Link2, Loader2, Power, RefreshCw} from 'lucide-react';
+import {formatMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {shippingPostalCode, type CheckoutAddress} from '@/lib/payments/checkoutAddress';
 import {ownerLaunchSummary, type OwnerSearchGateState} from '@/lib/payments/ownerLaunchSummary';
 
@@ -22,7 +23,7 @@ type Snapshot = {
   amounts?: {merchandise_minor: number; extras_minor: number; shipping_minor: number; remote_minor: number; handling_minor: number; total_minor: number};
 };
 type Order = {
-  order_id: string; order_number: string; kind: string; status: string; environment: string; total_minor: number;
+  order_id: string; order_number: string; kind: string; status: string; environment: string; currency: PaymentCurrency; total_minor: number;
   refunded_minor: number; review_reason: string | null; buyer_name: string | null; buyer_email: string | null;
   country_code: string | null; snapshot: Snapshot; provider_order_id: string | null; capture_id: string | null;
   created_at: string; paid_at: string | null;
@@ -41,7 +42,7 @@ const ACTION_RU: Record<string, string> = {
   order_paid: 'Заказ оплачен', payment_mismatch: 'Платёж не совпал с заказом', duplicate_payment: 'Повторный платёж по заказу',
   order_refund: 'Возврат', order_reversal: 'Оспаривание платежа', grant_minted: 'Создана ссылка доступа', grant_revoked: 'Ссылка отозвана',
 };
-const money = (minor: number) => new Intl.NumberFormat('ru-RU', {style: 'currency', currency: 'EUR'}).format(minor / 100);
+
 const date = (value: string | null) => value ? new Date(value).toLocaleString('ru-RU', {dateStyle: 'short', timeStyle: 'short'}) : '—';
 const card = 'rounded-[16px] border border-[rgba(216,214,211,.14)] bg-[rgba(255,255,255,.025)] p-5 sm:p-6';
 
@@ -234,6 +235,7 @@ export function OwnerPaymentsConsoleClient() {
       {data.orders.length === 0 && <p className="mt-6 text-[13px] text-[var(--bone-dim)]">Заказов пока нет.</p>}
       <div className="mt-4 divide-y divide-white/[.07]">
         {data.orders.map(o => {
+          const money = (minor:number) => formatMinor(minor, o.currency ?? 'EUR', 'ru-RU');
           const snap = o.snapshot || {};
           const expanded = open === o.order_id;
           return <div key={o.order_id} className="py-3">

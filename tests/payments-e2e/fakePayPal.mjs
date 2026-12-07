@@ -48,9 +48,11 @@ export function createFakePayPal({accounts = ['payments@seller-online.example'],
       const unit = payload.purchase_units[0];
       const payee = String(unit.payee?.email_address || accounts[0]).toLowerCase();
       if (!accounts.includes(payee)) return unprocessable('PAYEE_ACCOUNT_INVALID');
-      if (unit.amount.currency_code !== 'EUR') return unprocessable('CURRENCY_NOT_SUPPORTED');
+      if (!['EUR','CHF','USD'].includes(unit.amount.currency_code)) return unprocessable('CURRENCY_NOT_SUPPORTED');
       const b = unit.amount.breakdown;
       if (b) {
+        const amounts = [...Object.values(b), ...(unit.items || []).map(item => item.unit_amount)];
+        if (amounts.some(amount => amount.currency_code !== unit.amount.currency_code)) return unprocessable('CURRENCY_MISMATCH');
         const sum = ['item_total', 'shipping', 'handling', 'tax_total', 'insurance'].reduce((n, k) => n + (b[k] ? money(b[k].value) : 0), 0)
           - ['shipping_discount', 'discount'].reduce((n, k) => n + (b[k] ? money(b[k].value) : 0), 0);
         if (sum !== money(unit.amount.value)) return unprocessable('AMOUNT_MISMATCH');
@@ -76,7 +78,7 @@ export function createFakePayPal({accounts = ['payments@seller-online.example'],
       if (state.declineNext) { state.declineNext = false; return unprocessable('INSTRUMENT_DECLINED'); }
       const amount = state.nextCaptureOverride?.amount ?? o.unit.amount.value;
       o.capture = {id: id('CAP'), status: state.nextCaptureOverride?.status ?? 'COMPLETED',
-        amount: {currency_code: 'EUR', value: amount}, invoice_id: o.unit.invoice_id, custom_id: o.unit.custom_id, final_capture: true};
+        amount: {currency_code: state.nextCaptureOverride?.currency ?? o.unit.amount.currency_code, value: amount}, invoice_id: o.unit.invoice_id, custom_id: o.unit.custom_id, final_capture: true};
       state.nextCaptureOverride = null;
       o.status = 'COMPLETED';
       if (requestId) state.captureRequestIds.set(requestId, o.id);

@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {MARKET_PRICE_VERSION, type PaymentCurrency} from './marketMoney.ts';
 import {colorChoiceLabel} from '../bonanzaColorChoices.ts';
 import {CHECKOUT_POLICY_BUNDLE_V1, SHIPPING_TRANSIT_BUSINESS_DAYS} from './checkoutPolicyEvidence.ts';
 import type {CheckoutAddress, CheckoutBuyer, CheckoutRequestV1, CheckoutWallet} from './checkoutRequest.ts';
@@ -21,7 +22,8 @@ export type OrderSnapshotV1 = {
   kind: 'customer' | 'test';
   wallet?: CheckoutWallet;
   pricing_contract: string;
-  currency: 'EUR';
+  currency: PaymentCurrency;
+  market_price_version?: string;
   lines: OrderSnapshotLine[];
   extras: ExtraLine[];
   amounts: CheckoutAmounts;
@@ -56,7 +58,8 @@ export function buildCustomerSnapshot(input: {
     kind: 'customer',
     ...(request.wallet ? {wallet: request.wallet} : {}),
     pricing_contract: CHECKOUT_PRICING_V1.contract,
-    currency: 'EUR',
+    currency: amounts.currency,
+    ...(amounts.currency !== 'EUR' ? {market_price_version: MARKET_PRICE_VERSION} : {}),
     // The existing buyer-receipt RPC exposes only the top-level color/size
     // fields, not the nested pair object. Preserve the exact independently
     // verified pair object AND show both people in receipts/owner order views
