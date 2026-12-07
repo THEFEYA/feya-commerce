@@ -25,8 +25,12 @@ const gulfExcludedGroups = new Set([
   '9cf4b355-2c03-4c05-b5ba-2ca8c49ab572',
   'dc3b0fea-fc8e-4154-852e-dbdbcc3f6fbf',
 ]);
-// Ontario (K/L/M/N/P) and British Columbia (V), per Canada Post.
-const canadaPostalAreas = ['K*','L*','M*','N*','P*','V*'];
+const canadaPostalAreas = ['K*','L*','M*','N*','P*','V*']; // Ontario and British Columbia
+// Standalone suspenders are listed in Schedule II, item 3 of Canada's Textile Labelling Regulations.
+const additionalCanadaPostalAreas = [
+  'A*', 'B*', 'C*', 'E*', // Newfoundland and Labrador, Nova Scotia, PEI, New Brunswick
+  'R*', 'S*', 'T*', // Manitoba, Saskatchewan, Alberta
+];
 // ACCC expressly excludes braces and headwear from the textile care-labelling standard.
 // Garment sets that happen to include either item do not inherit that exemption.
 const auAccessoryTypes = new Set(['Clothing Accessories > Suspenders','Costume Accessories > Headwear']);
@@ -74,10 +78,12 @@ export function buildMarketFiles() {
     assert.ok(Array.isArray(handling) && handling.length === 2);
     const countries = ['HK','SG'];
     if (auAccessoryTypes.has(offer.product_type)) countries.push('AU');
+    const caAreas = offer.product_type === 'Clothing Accessories > Suspenders'
+      ? [...canadaPostalAreas, ...additionalCanadaPostalAreas] : canadaPostalAreas;
     // Keep the accepted, US-labelled source and its local account shipping service.
     international.push({...offer,
       [delivery]: ['US::::::', ...countries.flatMap(c => rates(c, handling))].join(','),
-      [regional]: canadaPostalAreas.flatMap(postcode => rates('CA', handling, postcode)).join(','),
+      [regional]: caAreas.flatMap(postcode => rates('CA', handling, postcode)).join(','),
     });
     const query = link.searchParams;
     query.set('configuration', offer.item_group_id);
