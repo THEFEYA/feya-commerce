@@ -25,11 +25,13 @@ ChatGPT/Codex отвечает за Merchant Center, международные 
 | 4 | **Search Release v24** (`3dc56134…`, hash `5d47e95d…`): + Go-Go Dancer, + гид Burning Man, + ссылка «Burning Man outfit guide» на коллекции Burning Man | БД | RETIRED (заменён v25) | новая версия = копия v23 (`0a65fe61…`) + фикстура |
 | 5 | Crawl-фикстура → v24 | #391 | заменено #392 | revert |
 | 6 | Разрешён конфликт #390 (Codex: CollectionPage / ItemList для Go-Go и Cosplay) с main. Сохранены правила lastmod из #389 | merge `40c27b8` → #390 | live | revert #390 |
-| 7 | **Search Release v25** (`4b70bace…`, hash `65ca7736…`): + Cosplay (52 товара). Sitemap 233 → 234 | БД | ACTIVE | новая версия = копия v24 (`3dc56134…`) + фикстура |
-| 8 | Crawl-фикстура → v25 | #392 | live | revert, если откатывается v25 |
+| 7 | **Search Release v25** (`4b70bace…`, hash `65ca7736…`): + Cosplay (52 товара). Sitemap 233 → 234 | БД | RETIRED (заменён v26) | новая версия = копия v24 (`3dc56134…`) + фикстура |
+| 8 | Crawl-фикстура → v25 | #392 | заменено фикстурой v26 | — |
 | 9 | 301 со старых адресов Shopify (8 языковых главных, 4 страницы политик, 9 из 14 `/products/*`). 5 снятых с продажи взрослых товаров оставлены 404. Один бренд в title у Care и Size Guide | #393, `config/legacyRedirects.ts` | live | revert #393 (вернёт freeze-пин Size Guide и пин Care в тесте Phase 12) |
-| 10 | Карточки товаров ссылаются на коллекции из ACTIVE релиза (не больше 6 ссылок, прежние ссылки сохраняются; «Complete the look» и хлебные крошки не меняются) | #394 | в работе | revert #394 |
-| 11 | Cosplay: title/description «Original … Handmade to Order … not replicas»; H1 без изменений | #395, затем Search Release v26 | в работе | revert #395 + новая версия = копия v25 |
+| 10 | Карточки товаров дополнительно ссылаются на одну новую коллекцию из ACTIVE релиза: самую узкую, не больше 4 ссылок всего; прежние ссылки сохраняются; «Complete the look» и хлебные крошки не меняются. На 390 px худший случай — +1 строка (107 → 141 px). Около 125 новых внутренних ссылок | #394 | live | revert #394 |
+| 11 | Cosplay: title «Original Cosplay Costumes, Handmade to Order \| TheFEYA», description «… not replicas of characters»; H1 без изменений | #395 | live | revert #395 |
+| 11a | **Search Release v26** (`eacbabd5…`, hash `3f1149a5…`): регистровая версия 4 для Cosplay, изменены только title/description. 238 / 235, sitemap 234 | БД | ACTIVE | новая версия = копия v25 (`4b70bace…`) + фикстура |
+| 11b | Crawl-фикстура → v26 | PR этой записи | live после merge | revert вместе с откатом v26 |
 | 12 | Bing Webmaster Tools: сайт импортирован из GSC, sitemap отправлен, 100 URL отправлены | внешнее | готово | — |
 | 13 | IndexNow (HTTP 200): Go-Go, гид, Burning Man, `/`, `/about`, Cosplay | внешнее | готово | — |
 | 14 | GSC «запросить индексирование»: ранги 24–34 очереди и Go-Go; Cosplay и гид — 08.12 (дневная квота) | внешнее | частично | — |

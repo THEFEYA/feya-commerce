@@ -69,7 +69,16 @@ test('Production crawler checks active v23 and retains historical fixtures',()=>
   assert.deepEqual(v25.utilityNoindexPaths,v24.utilityNoindexPaths);
   assert.deepEqual(v25.retiredRedirects,v24.retiredRedirects);
   assert.deepEqual(v25.filterNoindexPaths,v24.filterNoindexPaths);
-  assert.match(crawler,/search-v25-production-crawl\.json/);
+  const v26=JSON.parse(readFileSync('tests/runtime/fixtures/search-v26-production-crawl.json','utf8'));
+  assert.equal(v26.contract,'search_release_v26_active_production_crawl_v1');
+  assert.equal(v26.release.version,26);
+  assert.equal(v26.release.id,'eacbabd5-1fdf-5b45-97c7-b484c6065be9');
+  assert.equal(v26.release.supersedes.id,v25.release.id);
+  assert.deepEqual(v26.indexCandidates,v25.indexCandidates);
+  assert.deepEqual(v26.utilityNoindexPaths,v25.utilityNoindexPaths);
+  assert.deepEqual(v26.retiredRedirects,v25.retiredRedirects);
+  assert.deepEqual(v26.filterNoindexPaths,v25.filterNoindexPaths);
+  assert.match(crawler,/search-v26-production-crawl\.json/);
   assert.match(crawler,/plan\.indexCandidates/);
   assert.match(crawler,/manifest\.indexCandidates\.map\(path=>normalizeUrl\(path\)\)/);
   assert.match(crawler,/releaseActive/);

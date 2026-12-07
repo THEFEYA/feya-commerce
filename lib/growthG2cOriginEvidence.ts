@@ -204,7 +204,12 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
       release?.version===25 && indexPaths.length===235 && productPaths.length===0 &&
       shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23,...PAGES_V24,...PAGES_V25].every(path=>indexPaths.includes(path)) &&
       release.id==='4b70bace-357c-505b-a9c6-7d02f09543dd' &&
-      release.hash==='65ca7736416bcdabe625497d39a17b6f3e53ee4ec2004d40a59aa608aa4c64f2');
+      release.hash==='65ca7736416bcdabe625497d39a17b6f3e53ee4ec2004d40a59aa608aa4c64f2') ||
+    (manifest?.contract==='search_release_v26_active_production_crawl_v1' &&
+      release?.version===26 && indexPaths.length===235 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23,...PAGES_V24,...PAGES_V25].every(path=>indexPaths.includes(path)) &&
+      release.id==='eacbabd5-1fdf-5b45-97c7-b484c6065be9' &&
+      release.hash==='3f1149a56aec31f8c6571f8f906771022ce7bcc43a7391ae4fba301476e99f72');
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
