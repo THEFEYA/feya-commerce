@@ -1,7 +1,6 @@
-import {
-  ArrowUpRight,Mail,MessageCircle,Phone,
-  MapPinned,Send,
-} from 'lucide-react';
+import Image from 'next/image';
+import Link from 'next/link';
+import {ArrowUpRight,Mail,MessageCircle,Phone,MapPinned,Send,HeartHandshake} from 'lucide-react';
 import {SocialProfileLinks} from '@/components/SocialProfileLinks';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
@@ -10,96 +9,98 @@ import {OwnerLocationMapPreview} from '@/components/OwnerLocationMapPreview';
 import {OwnerContactFormPreview} from '@/components/OwnerContactFormPreview';
 import {STUDIO_EMAIL} from '@/lib/studioEnquiry';
 import {OwnerNewsletterSignupPreview} from '@/components/OwnerNewsletterSignupPreview';
+import s from './ContactCompact.module.css';
 
 const supportPhone='+380636556288';
 
 export function ContactExperienceV13Public(){
-  return <main data-testid="owner-contact-preview" className="visual-commerce-shell relative min-h-screen">
+  return <main data-testid="owner-contact-preview" className={`visual-commerce-shell relative min-h-screen ${s.page}`}>
     <Header/>
-    <section className="container-feya pt-20 pb-7 sm:pt-24 lg:pt-24 lg:pb-9">
-      <div className="max-w-4xl">
-        <p className="eyebrow-gold mb-4">TheFEYA · Get in touch</p>
-        <h1 className="visual-display text-[clamp(34px,4vw,54px)] leading-[1.04] tracking-[-.035em] text-[#f7f3ec]">Contact</h1>
-        <p className="mt-4 text-[15px] leading-7 text-[var(--bone-dim)]">
-          Questions about a design, your size or your order? We would love to hear from you.
-        </p>
-      </div>
+    <section className={`container-feya ${s.intro}`}>
+      <p className="eyebrow-gold">TheFEYA · Get in touch</p>
+      <h1>Contact</h1>
+      <p>Questions about a design, your size or your order? We would love to hear from you.</p>
     </section>
 
-    <section className="container-feya pb-10 lg:pb-14" aria-label="Contact TheFEYA">
-      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)] lg:items-stretch">
-        <div className="rounded-[18px] border border-[rgba(216,214,211,.16)] bg-[radial-gradient(ellipse_at_top_left,rgba(212,178,106,.055),rgba(255,255,255,.018)_60%)] p-6 sm:p-8">
-          <p className="eyebrow-gold">TheFEYA support</p>
-          <h2 className="mt-3 text-[clamp(23px,2.7vw,31px)] font-medium text-[#f7f3ec]">We are here to help.</h2>
-          <p className="mt-3 text-[14px] leading-6 text-[var(--bone-dim)]">Our studio can help you choose a design, confirm details or answer a question about an existing order.</p>
-
-          <div className="mt-8 space-y-6">
-            <div>
-              <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.16em] text-[#d9b873]"><Mail size={18} aria-hidden="true"/> Email the studio</p>
-              <div className="mt-2 flex min-w-0 items-center gap-1">
-                <a href={`mailto:${STUDIO_EMAIL}`} className="min-w-0 break-all text-[15px] text-[#f7f3ec] underline decoration-[rgba(212,178,106,.35)] underline-offset-4 hover:text-[#e3cb93] sm:text-[16px]">{STUDIO_EMAIL}</a>
+    <section className={`container-feya ${s.supportSection}`} aria-label="Contact TheFEYA">
+      <div className={s.supportGrid}>
+        <article className={`${s.panel} ${s.supportPanel}`}>
+          <div className={s.panelHeading}>
+            <span className={s.iconFrame}><HeartHandshake size={22} strokeWidth={1.5} aria-hidden="true"/></span>
+            <div><p className="eyebrow-gold">TheFEYA support</p><h2>We are here to help</h2></div>
+          </div>
+          <p className={s.supportIntro}>Let’s find the right design, fit or answer for your order.</p>
+          <div className={s.channels}>
+            <div className={s.channel}>
+              <p className={s.channelLabel}><Mail size={15} aria-hidden="true"/> Email the studio</p>
+              <div className={s.channelValue}>
+                <a href={`mailto:${STUDIO_EMAIL}`}>{STUDIO_EMAIL}</a>
                 <CopySupportEmailButton email={STUDIO_EMAIL}/>
               </div>
             </div>
-            <div>
-              <p className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[.16em] text-[#d9b873]"><Phone size={18} aria-hidden="true"/> Phone & messaging</p>
-              <div className="mt-2 flex items-center gap-1">
-                <a href={`tel:${supportPhone}`} className="text-[16px] text-[#f7f3ec] hover:text-[#e3cb93]">+380 63 655 62 88</a>
+            <div className={s.channel}>
+              <p className={s.channelLabel}><Phone size={15} aria-hidden="true"/> Phone & messaging</p>
+              <div className={s.channelValue}>
+                <a href={`tel:${supportPhone}`}>+380 63 655 62 88</a>
                 <CopySupportEmailButton email={supportPhone} label="phone number"/>
               </div>
-              <a href="https://wa.me/380636556288" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-[rgba(212,178,106,.30)] bg-[rgba(212,178,106,.065)] px-5 text-[13px] font-medium text-[#f7f3ec] hover:border-[#d4b26a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d4b26a]">
-                <MessageCircle size={18} aria-hidden="true"/> WhatsApp <ArrowUpRight size={15} aria-hidden="true"/>
-              </a>
             </div>
           </div>
-          <div className="mt-4 border-t border-white/[.10] pt-4" aria-label="Contact and social media">
-          <div className="mt-1">
-            <span className="text-[11px] uppercase tracking-[.16em] text-[#aaa39a]">Follow TheFEYA</span>
-            <div className="mt-3"><SocialProfileLinks/></div>
+          <div className={s.contactActions}>
+            <a href="https://wa.me/380636556288" target="_blank" rel="noopener noreferrer" className={s.outlineButton}>
+              <MessageCircle size={16} aria-hidden="true"/> WhatsApp <ArrowUpRight size={13} aria-hidden="true"/>
+            </a>
+            <div className={s.social} aria-label="Contact and social media">
+              <span>Follow TheFEYA</span>
+              <SocialProfileLinks compact/>
+            </div>
           </div>
-          </div>
-        </div>
+          <Link href="/about" className={s.atelier}>
+            <Image src="/editorial/about/showroom.webp" alt="TheFEYA showroom rails with gold and silver costumes" fill sizes="(max-width: 700px) 90vw, (max-width: 1023px) 85vw, 600px" loading="lazy"/>
+            <span className={s.atelierShade}/>
+            <span className={s.atelierCopy}><span className="eyebrow-gold">Behind the designs</span><strong>Inside the atelier</strong><span>About TheFEYA <ArrowUpRight size={13} aria-hidden="true"/></span></span>
+          </Link>
+        </article>
 
-        <div id="order-help" className="scroll-mt-24 rounded-[18px] border border-[rgba(212,178,106,.24)] bg-[rgba(255,255,255,.027)] p-6 sm:p-8" aria-labelledby="contact-message-heading">
-          <div className="flex items-start gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#d4b26a]/20 bg-[#d4b26a]/[.075] text-[#d4b26a]"><Send size={24} strokeWidth={1.5} aria-hidden="true"/></div>
-            <div>
-              <p className="eyebrow-gold">Your message</p>
-              <h2 id="contact-message-heading" className="mt-2 text-[clamp(22px,2.4vw,29px)] font-medium text-[#f7f3ec]">Ask us a question.</h2>
-            </div>
+        <article id="order-help" className={`${s.panel} ${s.messagePanel}`} aria-labelledby="contact-message-heading">
+          <div className={s.panelHeading}>
+            <span className={s.iconFrame}><Send size={22} strokeWidth={1.5} aria-hidden="true"/></span>
+            <div><p className="eyebrow-gold">Your message</p><h2 id="contact-message-heading">Ask us a question</h2></div>
           </div>
           <OwnerContactFormPreview/>
-        </div>
-      </div>
-    </section>
-
-    <section className="container-feya pb-12 lg:pb-16" aria-label="Where we work">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div><p className="eyebrow-gold">Studio & logistics</p><h2 className="mt-2 text-[clamp(22px,2.7vw,31px)] font-medium text-[#f7f3ec]">Explore our locations</h2></div>
-        <p className="max-w-sm text-[12px] leading-5 text-[var(--bone-dim)]">View the studio reference and partner facility on Google Maps. Please contact us before planning a visit.</p>
-      </div>
-      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
-        <article className="rounded-[16px] border border-white/[.14] bg-white/[.016] p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-[#d4b26a]"><MapPinned size={22} aria-hidden="true"/><span className="text-[10px] uppercase tracking-[.16em]">Ukraine · showroom reference</span></div>
-          <h3 className="mt-3 text-[21px] text-[#f7f3ec]">Фея-Портупея</h3>
-          <p className="mt-1 text-[13px] text-[var(--bone-dim)]">Харківське шосе, 19, Київ, Україна</p>
-          <OwnerLocationMapPreview location="kyiv"/>
-          <p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Please contact TheFEYA before planning a visit. The current public listing and visiting hours still require confirmation.</p>
-        </article>
-        <article className="rounded-[16px] border border-white/[.14] bg-white/[.016] p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-[#d4b26a]"><MapPinned size={22} aria-hidden="true"/><span className="text-[10px] uppercase tracking-[.16em]">United States · partner warehouse</span></div>
-          <h3 className="mt-3 text-[21px] text-[#f7f3ec]">US fulfillment partner</h3>
-          <p className="mt-1 text-[13px] text-[var(--bone-dim)]">635 Somers Ave, Feasterville-Trevose, PA 19053, USA</p>
-          <OwnerLocationMapPreview location="us-warehouse"/>
-          <p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Partner fulfillment address, not a TheFEYA showroom. Any US-based dispatch depends on exact verified product availability.</p>
         </article>
       </div>
     </section>
 
-    <section className="container-feya pb-4 lg:pb-5" aria-labelledby="newsletter-title">
+    <section className={`container-feya ${s.locationsSection}`} aria-label="Where we work">
+      <div className={s.sectionHeading}>
+        <h2>Explore our locations</h2>
+      </div>
+      <div className={s.locationsGrid}>
+        <article className={`${s.location} ${s.kyiv}`}>
+          <div className={s.locationCopy}>
+            <p className={s.channelLabel}><MapPinned size={17} aria-hidden="true"/> Ukraine · showroom reference</p>
+            <h3>Feya Portupeya</h3>
+            <p className={s.address}>19 Kharkivske Highway, Kyiv, Ukraine</p>
+            <p className={s.muted}>Please contact TheFEYA before planning a visit. The current public listing and visiting hours still require confirmation.</p>
+          </div>
+          <OwnerLocationMapPreview location="kyiv" compact/>
+        </article>
+        <article className={`${s.location} ${s.us}`}>
+          <div className={s.locationCopy}>
+            <p className={s.channelLabel}><MapPinned size={17} aria-hidden="true"/> United States · partner warehouse</p>
+            <h3>US fulfillment partner</h3>
+            <p className={s.address}>635 Somers Ave, Feasterville-Trevose, PA 19053, USA</p>
+            <p className={s.muted}>Partner fulfillment address, not a TheFEYA showroom. Any US-based dispatch depends on exact verified product availability.</p>
+          </div>
+          <OwnerLocationMapPreview location="us-warehouse" compact/>
+        </article>
+      </div>
+    </section>
+
+    <section className={`container-feya ${s.newsletterSection}`} aria-labelledby="newsletter-title">
       <OwnerNewsletterSignupPreview/>
     </section>
-
     <Footer/>
   </main>;
 }
