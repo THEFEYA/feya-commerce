@@ -16,7 +16,7 @@ async function readJson(path:string) {
 }
 const base='runtime-results/';
 const paths={
-  manifest:'tests/runtime/fixtures/search-v24-production-crawl.json',
+  manifest:'tests/runtime/fixtures/search-v25-production-crawl.json',
   crawl:base+'phase12-production-origin-crawl.json',
   revision:base+'phase13-production-revision-gate.json',
   shop:base+'phase13-shop-origin-smoke.json',
