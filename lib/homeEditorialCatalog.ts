@@ -32,7 +32,7 @@ export const HOME_MEN_STYLES = ['Futuristic', 'Sci-Fi', 'Cyberpunk', 'Post-Apoca
 export const HOME_MEN_PERSONAS = ['Warrior', 'Robot', 'Alien'];
 
 export const HOME_EDITORIAL_LINKS = {
-  couples: shopPageHref(1, { ...defaultShopFilters(), audience: ['Couples'] }),
+  couples: '/collections/matching-couple-outfits',
   masks: '/collections/costume-masks',
   headpieces: '/collections/costume-headpieces',
   // Shop combines facet groups with AND. Three featured looks have no persona

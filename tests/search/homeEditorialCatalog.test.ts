@@ -34,7 +34,7 @@ test('homepage selects distinct, priced listings from the current corpus for fou
   const empty = buildHomeEditorialCatalog([]);
   assert.deepEqual(empty.men, []);
   assert.ok(empty.events.every(e => e.href && e.pieces.length === 0));
-  assert.equal(new URL(HOME_EDITORIAL_LINKS.couples, 'https://thefeya.com').searchParams.get('audience'), 'Couples');
+  assert.equal(HOME_EDITORIAL_LINKS.couples, '/collections/matching-couple-outfits');
 });
 
 test('live homepage renders the approved collection arc, occasions, paired looks and four-card armor band in order', () => {

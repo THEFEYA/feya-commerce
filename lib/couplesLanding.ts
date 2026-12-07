@@ -3,6 +3,8 @@ import {catalogPageHref,defaultShopFilters,filterShopProducts,type ShopFilters} 
 
 export const COUPLES_PATH='/collections/matching-couple-outfits';
 export const COUPLES_TITLE='Matching Couple Festival Outfits';
+// Search title follows the real demand ("couples rave outfits" ~1,000/mo US; "matching couple festival outfits" ~70).
+export const COUPLES_SEO_TITLE='Couples Rave & Festival Outfits';
 export const COUPLES_DESCRIPTION='Handmade matching outfits for two: gold and silver armor, harness and skirt sets for Burning Man, raves and festival stages. Order the couple set or one look.';
 export const COUPLES_INTRO='Handmade matching outfits for two, built from gold and silver armor, harnesses and skirt sets that are designed to be worn together at Burning Man, raves and festival stages. Order the couple set, or choose her look or his look alone where the listing offers it. Each design is made to order in the sizes you choose.';
 export const COUPLES_FAQ=[
@@ -37,7 +39,7 @@ export function buildCouplesLanding(all:StorefrontProduct[]){
   const art=photo(bySuffix(matches,spec.suffix)||matches.find(p=>p.primary_image_url));
   if(!matches.length||!art)return [];
   const href=catalogPageHref(1,filters,COUPLES_PATH)+'#catalog';
-  return [{key:spec.key,label:spec.label,sub:`${spec.color} · ${matches.length} pieces`,href,filter:href.split('?')[1]?.split('#')[0]||'',imageUrl:art.imageUrl,imageAlt:art.imageAlt,objectPosition:'50% 18%',hoverImageUrl:art.hoverImageUrl}];
+  return [{key:spec.key,label:spec.label,sub:`${spec.color} · ${matches.length} ${matches.length===1?'piece':'pieces'}`,href,filter:href.split('?')[1]?.split('#')[0]||'',imageUrl:art.imageUrl,imageAlt:art.imageAlt,objectPosition:'50% 18%',hoverImageUrl:art.hoverImageUrl}];
  });
  const portraitProduct=bySuffix(products,PORTRAIT)||products.find(p=>p.primary_image_url);
  const portrait=portraitProduct?.primary_image_url?{imageUrl:portraitProduct.primary_image_url,imageAlt:portraitProduct.primary_image_alt||portraitProduct.card_title||'',objectPosition:'50% 18%'}:null;

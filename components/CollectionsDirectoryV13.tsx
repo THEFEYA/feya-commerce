@@ -163,7 +163,7 @@ const questionColumns = [
   [
     {question: 'Which collection fits my event?', answer: <>Start with <a href="#festivals">Festivals &amp; Rave</a> for a dance weekend, <a href="#stage">Stage &amp; Carnival</a> for a show or parade, or <a href="#fantasy">Fantasy &amp; Sci-Fi</a> for cosplay. Looking for a single finishing touch? Head to <a href="#pieces">Costume Pieces</a>.</>},
     {question: 'Which pieces work for dancing?', answer: <>Start with <Link href="/collections/go-go-dancer-outfits" prefetch={false}>Go-Go Dancer Outfits</Link>. If your choreography includes overhead arm movements, look closely at the shoulders. For turns and floorwork, compare skirt lengths and any trailing details.</>},
-    {question: 'Where can we find matching outfits?', answer: <>Open Festival Outfits and choose <Link href="/collections/festival-outfits?audience=Couples#catalog" prefetch={false}>Matching Festival Looks</Link>. You’ll find coordinated looks for two, including gold and silver pieces with different silhouettes.</>},
+    {question: 'Where can we find matching outfits?', answer: <>Open <Link href="/collections/matching-couple-outfits" prefetch={false}>Matching Couple Festival Outfits</Link>. You’ll find coordinated looks for two, including gold and silver pieces with different silhouettes.</>},
     {question: 'Can I see every piece in one color?', answer: <>Choose a color to narrow the collection you’re browsing. To find, for example, a silver skirt, top and headpiece across the whole store, open <Link href="/shop?color=Silver" prefetch={false}>Shop all with Silver selected</Link>.</>},
   ],
   [

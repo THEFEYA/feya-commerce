@@ -15,7 +15,7 @@ import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
 import {getSiteUrl} from '@/lib/siteConfig';
 import {editorialCollectionJsonLd,jsonLdScript} from '@/lib/editorialCollectionJsonLd';
 import {catalogPageHref,filterShopProducts,parseShopNavigation,SHOP_PAGE_SIZE,shopNavigationNeedsNormalization,shopHrefWithTracking} from '@/lib/shopCatalogNavigation';
-import {COUPLES_PATH,COUPLES_TITLE,COUPLES_DESCRIPTION,COUPLES_INTRO,COUPLES_FAQ,buildCouplesLanding} from '@/lib/couplesLanding';
+import {COUPLES_PATH,COUPLES_TITLE,COUPLES_SEO_TITLE,COUPLES_DESCRIPTION,COUPLES_INTRO,COUPLES_FAQ,buildCouplesLanding} from '@/lib/couplesLanding';
 
 type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 
@@ -24,7 +24,7 @@ export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const path=navigation?catalogPageHref(navigation.page,navigation.filters,COUPLES_PATH):COUPLES_PATH;
  // Robots come only from the ACTIVE Search Release; until a release lists this
  // path the page is noindex. Filtered views are always noindex.
- return {title:COUPLES_TITLE,description:COUPLES_DESCRIPTION,alternates:{canonical:path},
+ return {title:COUPLES_SEO_TITLE,description:COUPLES_DESCRIPTION,alternates:{canonical:path},
    robots:navigation&&path===COUPLES_PATH?await releaseRobotsForPath(path):{index:false,follow:true}};
 }
 
