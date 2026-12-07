@@ -10,4 +10,5 @@ psql -q -X -v ON_ERROR_STOP=1 -d "$FEYA_PAYMENTS_TEST_DB" -f tests/payments-db/s
 psql -q -X -v ON_ERROR_STOP=1 -d "$FEYA_PAYMENTS_TEST_DB" -f supabase/migrations/20261021200000_payments_provider_checkout_v1.sql
 psql -q -X -v ON_ERROR_STOP=1 -d "$FEYA_PAYMENTS_TEST_DB" -f supabase/migrations/20261207104000_checkout_presentment_currency.sql
 psql -q -X -v ON_ERROR_STOP=1 -d "$FEYA_PAYMENTS_TEST_DB" -f supabase/migrations/20261207123000_checkout_sek_cad.sql
+psql -q -X -v ON_ERROR_STOP=1 -d "$FEYA_PAYMENTS_TEST_DB" -f supabase/migrations/20261207141500_checkout_mxn_huf_nzd.sql
 node --experimental-strip-types --no-warnings --import ./tests/payments-e2e/register.mjs --test --test-concurrency=1 tests/payments-e2e/flow.test.mjs

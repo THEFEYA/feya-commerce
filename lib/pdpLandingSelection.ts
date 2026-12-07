@@ -9,7 +9,7 @@ import {isSourceConfirmedPairedSet, PAIRED_SET_SIZES} from './payments/pairedSet
 export type PdpLandingQuery = Record<string,string|string[]|undefined>;
 export type PdpLandingSelection = {
   configurationId:string;
-  deliveryCountry?:'GB'|'CH'|'SE'|'RO';
+  deliveryCountry?:'GB'|'CH'|'SE'|'RO'|'HU'|'MX'|'NZ'|'IE';
   colorCode:string|null;
   size:string|null;
   womenColorCode:string|null;
@@ -78,7 +78,8 @@ export function resolvePdpLandingSelection(product:StorefrontProduct,query:PdpLa
       ||option.configuration_color!==colorChoiceLabel(color)))return invalid();
     selection.colorCode=color;selection.size=values.size||null;
   }
-  if (query.ship_to === 'GB' || query.ship_to === 'CH' || query.ship_to === 'SE' || query.ship_to === 'RO') selection.deliveryCountry = query.ship_to;
+  if (query.ship_to === 'GB' || query.ship_to === 'CH' || query.ship_to === 'SE' || query.ship_to === 'RO' ||
+      query.ship_to === 'HU' || query.ship_to === 'MX' || query.ship_to === 'NZ' || query.ship_to === 'IE') selection.deliveryCountry = query.ship_to;
   return {status:'selected',selection};
 }
 

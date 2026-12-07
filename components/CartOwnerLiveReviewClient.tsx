@@ -78,7 +78,7 @@ export function CartOwnerLiveReviewClient(){
   const [form,setForm]=useState<ContactForm>(blank);
   const [currencyChoices, setCurrencyChoices] = useState<Partial<Record<string, PaymentCurrency>>>({});
   const availableCurrencies = paymentCurrenciesFor(form.country);
-  const preferenceKey = form.country === 'SE' || form.country === 'CA' ? form.country : 'default';
+  const preferenceKey = ['SE','CA','HU','MX','NZ'].includes(form.country) ? form.country : 'default';
   const preferred = currencyChoices[preferenceKey] ?? (form.country === 'CA' ? currencyChoices.default : undefined);
   const paymentCurrency = preferred && availableCurrencies.includes(preferred) ? preferred : availableCurrencies[0];
   const currency = (minor:number) => formatMinor(minor, paymentCurrency);
@@ -133,14 +133,14 @@ export function CartOwnerLiveReviewClient(){
     };
     const initialItems = sync();
     const market = new URLSearchParams(window.location.search).get('ship_to');
-    const offerCountry = market === 'GB' || market === 'CH' || market === 'SE' || market === 'RO' ? market :
+    const offerCountry = market && ['GB','CH','SE','RO','HU','MX','NZ','IE'].includes(market) ? market :
       initialItems.findLast(item => item.delivery_market)?.delivery_market ?? (
       initialItems.some(item => item.ch_delivery_offer) ? 'CH' :
       initialItems.length && initialItems.every(item => item.gb_delivery_offer) ? 'GB' : '');
     if (offerCountry) setForm(current => current.country ? current : {...current, country:offerCountry});
     try {
       const saved: Partial<Record<string, PaymentCurrency>> = {};
-      for (const key of ['default','CA','SE']) {
+      for (const key of ['default','CA','SE','HU','MX','NZ']) {
         const value = window.localStorage.getItem(key === 'default' ? 'feya_checkout_currency' : 'feya_checkout_currency_' + key);
         if (isPaymentCurrency(value) && paymentCurrenciesFor(key).includes(value)) saved[key] = value;
       }
@@ -636,6 +636,8 @@ export function CartOwnerLiveReviewClient(){
                   {' '}<Link className="underline underline-offset-4" href="/returns">returns</Link> and
                   {' '}<Link className="underline underline-offset-4" href="/shipping">shipping policy</Link>.</span>
               </label>
+              {form.country === 'MX' && <a className="text-[13px] underline underline-offset-4" lang="es-MX" href="/mx/compra.html" target="_blank" rel="noopener">Pago, envío y devoluciones en México</a>}
+              {form.country === 'HU' && <a className="text-[13px] underline underline-offset-4" lang="hu" href="/hu/vasarlas.html" target="_blank" rel="noopener">Fizetés, szállítás és visszaküldés Magyarországon</a>}
               {form.country === 'RO' && <details lang="ro" className="text-[13px] leading-6 text-[var(--bone-dim)]">
                 <summary className="w-fit cursor-pointer underline underline-offset-4">Comanda și condițiile în limba română</summary>
                 <div className="mt-2 space-y-2">

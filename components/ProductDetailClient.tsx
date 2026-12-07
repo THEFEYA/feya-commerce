@@ -29,6 +29,7 @@ import { FeyaColorSwatch } from '@/components/FeyaColorSwatch';
 import { CouplePartnerColorSelector } from '@/components/CouplePartnerColorSelector';
 import { coupleColorSelection, couplePairLabel } from '@/lib/bonanzaCoupleColorChoices';
 import { verifiedColorPriceRows } from '@/lib/bonanzaColorPriceExceptions';
+import {regionalBuyerInformation} from '@/lib/marketBuyerInformation';
 import {romanianProductUrl} from '@/lib/romanianMarketInfo';
 import type {PdpLandingSelection} from '@/lib/pdpLandingSelection';
 import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
@@ -183,7 +184,11 @@ export function ProductDetailClient({
   const basePrevious = selectedPreviousPrice(activeConfig,priceSize);
   const campaignBase = basePrevious == null ? null : marketAmount(basePrevious, marketCurrency);
   const currency = marketCurrency;
-  const deliveryMarket = currency === 'SEK' ? 'SE' : romanianPrices ? 'RO' : undefined;
+  const target = initialLandingSelection?.deliveryCountry;
+  const deliveryMarket = currency === 'SEK' ? 'SE' : romanianPrices ? 'RO' : currency === 'HUF' ? 'HU'
+    : currency === 'MXN' ? 'MX' : currency === 'NZD' ? 'NZ' : target === 'IE' ? 'IE' : undefined;
+  const buyerInfo = activeConfig && (deliveryMarket === 'HU' || deliveryMarket === 'MX')
+    ? regionalBuyerInformation(deliveryMarket, activeConfig.public_label || '', Math.round(sale * 100), currency) : null;
   const colors = colorOptions(p);
   const reviewedColors = productColorChoices(p);
   const audience = String(activeConfig?.configuration_audience || '').toLowerCase();
@@ -480,6 +485,10 @@ export function ProductDetailClient({
           {activeConfig && customFeeMinor > 0 && !showGbDelivery && <span className="mr-1 text-[13px] text-[var(--bone-dim)]">Item</span>}
           {activeConfig ? <SalePrice regular={regular} sale={sale} previous={campaignBase} currency={currency} compact={customFeeMinor > 0 || showGbDelivery} variant="pdp" testidPrefix="pdp-price" /> : <span className="text-sm text-[var(--bone-dim)]">{pricedColors!==null ? 'Color requires a custom quote' : 'Select a configuration to see the price'}</span>}</div>
 
+        {buyerInfo && <details lang={buyerInfo.lang} className="mt-2 text-[13px] leading-6 text-[var(--bone-dim)]">
+          <summary className="w-fit cursor-pointer underline underline-offset-4">{buyerInfo.title}</summary>
+          <p>{buyerInfo.details}</p><a className="underline" href={buyerInfo.url}>{buyerInfo.terms}</a>
+        </details>}
         {romanianUnitMinor !== null && <p className="mt-1 text-[16px] font-medium text-[var(--bone)]" data-testid="ro-local-unit-price">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR{' · '}<a href={romanianProductUrl(slug, activeConfig?.configuration_id)} lang="ro" hrefLang="ro" target="_blank" rel="noopener" className="text-sm underline underline-offset-4">Fișa produsului în română</a></p>}
         {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">
           <div className="flex items-center justify-between mb-1.5"><div className="eyebrow text-[10px]">Configuration</div><div className="eyebrow-dim">{options.length || 1} options</div></div>

@@ -17,6 +17,12 @@ const europeanMarkets = ['DE', 'FR', 'NL', 'AT', 'PL', 'ES', 'PT', 'BE', 'FI', '
 // Separate destinations whose free-listings policy excludes adult-oriented offers.
 const expansionMarkets = ['IT', 'JP'];
 const gulfMarkets = ['KW', 'AE', 'SA'];
+const newMarkets = {IE:'EUR', HU:'HUF', MX:'MXN', NZ:'NZD'};
+
+// An excluded row remains available to process and validate without distributing it.
+const pendingLocalInformation = new Set(['IE', 'HU', 'MX']);
+// Standalone horned crown, sold by itself as a hair ornament (NZ country-of-origin Schedule).
+const nzHairOrnament = '8adcff72-3599-429b-873d-48887f46b096';
 const gulfExcludedGroups = new Set([
   // Identical country restriction applies in HK/SG. Same five groups, verified 2026-12-07.
   '0f849f66-1594-4689-b86c-fb4e6aca62c3',
@@ -65,6 +71,7 @@ export function buildMarketFiles() {
   const days = JSON.parse(readFileSync(production, 'utf8'));
   const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [], swiss = [];
   const expansion = [], gulf = [], sweden = [], romania = [];
+  const countryRows = Object.fromEntries(Object.keys(newMarkets).map(country => [country, []]));
   for (const line of lines) {
     const cells = line.split('\t');
     assert.equal(cells.length, headers.length, 'incomplete catalogue row');
@@ -116,11 +123,14 @@ export function buildMarketFiles() {
     if (!gulfExcludedGroups.has(offer.item_group_id)) {
       gulf.push(newOffer(gulfMarkets, 'mc_gulf_free_listings'));
     }
-    for (const [country, currency, rows] of [['CH', 'CHF', swiss], ['SE', 'SEK', sweden], ['RO', 'EUR', romania]]) {
+    for (const [country, currency, rows] of [['CH', 'CHF', swiss], ['SE', 'SEK', sweden], ['RO', 'EUR', romania],
+      ...Object.entries(newMarkets).map(([code, money]) => [code, money, countryRows[code]])]) {
       const marketLink = new URL(euLink);
       marketLink.searchParams.set('ship_to', country);
       marketLink.searchParams.set('utm_campaign', 'mc_' + country.toLowerCase() + '_free_listings');
-      rows.push({...offer, link: marketLink.href, price: feedPrice(offer.price, currency),
+      rows.push({...offer, link: marketLink.href,
+        excluded_destination: pendingLocalInformation.has(country) || (country === 'NZ' && offer.item_group_id !== nzHairOrnament) ? 'Shopping_ads,Free_listings' : offer.excluded_destination,
+        price: feedPrice(offer.price, currency),
         sale_price: feedPrice(offer.sale_price, currency), [delivery]: rates(country, handling, undefined, currency).join(',')});
     }
   }
@@ -135,6 +145,7 @@ export function buildMarketFiles() {
     expansion: format(regionalHeaders, expansion),
     gulf: format(regionalHeaders, gulf),
     international: format(headers, international),
+    countryFiles: Object.fromEntries(Object.entries(countryRows).map(([code, rows]) => [code, format(regionalHeaders, rows)])),
     pages: pages.size,
     offers: allIds.size,
   };
@@ -153,5 +164,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   writeFileSync(new URL('thefeya-it-jp.tsv',out), files.expansion);
   writeFileSync(new URL('thefeya-gulf.tsv',out), files.gulf);
   writeFileSync(new URL('thefeya-catalog.tsv',out), files.international);
+  for (const [country, contents] of Object.entries(files.countryFiles)) {
+    writeFileSync(new URL('thefeya-' + country.toLowerCase() + '.tsv', out), contents);
+  }
   console.log('Merchant exports: ' + files.pages + ' product pages, ' + files.offers + ' offers per primary file.');
 }

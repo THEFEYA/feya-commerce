@@ -81,9 +81,10 @@ async function priceCheckout(request: {lines: CartLineInput[]; method: CheckoutR
   });
   const extras = buildExtraLines(lines, {giftCard: request.gift_card, giftBox: request.gift_box}, currency);
   const amounts = computeCheckoutAmounts({lines, extras, method: request.method, country, currency});
-  const display = country === 'RO' ? 'RON' : country === 'SE' && currency !== 'SEK' ? 'SEK' : null;
+  const localCurrency: Partial<Record<string, LocalPriceTotal['currency']>> = {RO:'RON', SE:'SEK', HU:'HUF', MX:'MXN', NZ:'NZD'};
+  const display = localCurrency[country];
   let localTotal: LocalPriceTotal | null = null;
-  if (display) {
+  if (display && display !== currency) {
     const goods = catalog.reduce((sum, item) => sum + fromEurMinor(item.unit_minor, display) * item.quantity, 0);
     const options = buildExtraLines(catalog, {giftCard: request.gift_card, giftBox: request.gift_box}, display);
     const delivery = checkoutDeliveryCharges(request.method, country, amounts.distinct_listing_count, display);

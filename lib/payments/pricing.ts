@@ -162,7 +162,7 @@ export function computeCheckoutAmounts(input: {
   const currency = input.currency ?? 'EUR';
   const {shipping, remote, handling} = checkoutDeliveryCharges(method, country, listings.size, currency);
   const total = merchandise + extrasMinor + shipping + remote + handling;
-  const limitCurrency = currency === 'SEK' || currency === 'CAD' ? currency : 'EUR';
+  const limitCurrency = currency === 'USD' || currency === 'CHF' ? 'EUR' : currency;
   if (!Number.isSafeInteger(total) || total < fromEurMinor(CHECKOUT_PRICING_V1.minTotalMinor, limitCurrency)
       || total > fromEurMinor(CHECKOUT_PRICING_V1.maxTotalMinor, limitCurrency))
     throw new CheckoutPricingError('checkout_total_out_of_range');
@@ -175,9 +175,13 @@ export function computeCheckoutAmounts(input: {
   };
 }
 
-/** "12.34" — PayPal decimal string for EUR. */
-export function minorToDecimal(minor: number) {
+/** Provider amount in the accepted precision for this currency. */
+export function minorToDecimal(minor: number, currency: PaymentCurrency = 'EUR') {
   if (!Number.isSafeInteger(minor) || minor < 0) throw new CheckoutPricingError('money_invalid');
+  if (currency === 'HUF') {
+    if (minor % 100 !== 0) throw new CheckoutPricingError('money_invalid');
+    return String(minor / 100);
+  }
   const euros = Math.floor(minor / 100), cents = minor % 100;
   return `${euros}.${cents.toString().padStart(2, '0')}`;
 }

@@ -68,8 +68,10 @@ export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingS
   const landing=landingSelection?resolvePdpLandingSelection(product,pdpLandingParams(landingSelection)):null;
   if(landing&&landing.status!=='selected')return null;
   if(landing?.selection&&resolvePdpLandingMedia(product,landing.selection).status==='invalid')return null;
+  const countryForCurrency: Partial<Record<PaymentCurrency, string>> = {CHF:'CH', SEK:'SE', MXN:'MX', HUF:'HU', NZD:'NZ'};
+  const defaultMarket = countryForCurrency[currency];
   const offerUrl=landing?.selection
-    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : currency === 'CHF' || currency === 'SEK' ? url.split('?')[0] + '?ship_to=' + (currency === 'CHF' ? 'CH' : 'SE') : url;
+    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : defaultMarket ? url.split('?')[0] + '?ship_to=' + defaultMarket : url;
   const preselected = landing?.selection
     ? options.find((o,i)=>optionKey(o,i)===landing.selection!.configurationId)
     : pricedColors !== null ? photographedPriceRow : (full || (options.length === 1 ? options[0] : null));

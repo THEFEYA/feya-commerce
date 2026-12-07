@@ -12,6 +12,7 @@ run -f tests/payments-db/supabase_stub.sql
 run -f supabase/migrations/20261021200000_payments_provider_checkout_v1.sql
 run -f supabase/migrations/20261207104000_checkout_presentment_currency.sql
 run -f supabase/migrations/20261207123000_checkout_sek_cad.sql
+run -f supabase/migrations/20261207141500_checkout_mxn_huf_nzd.sql
 out=$(run -t -f tests/payments-db/payments_v1.test.sql 2>&1)
 echo "$out" | grep -E "ok - |FAILED|ERROR" | sed 's/^psql:[^ ]* NOTICE:  //'
 echo "$out" | grep -q "payments_v1: all assertions passed" || { echo "::error::payments_v1 SQL tests failed"; exit 1; }
@@ -26,6 +27,7 @@ run -f tests/payments-db/legacy_seed.sql
 run -f supabase/migrations/20261021200000_payments_provider_checkout_v1.sql
 run -f supabase/migrations/20261207104000_checkout_presentment_currency.sql
 run -f supabase/migrations/20261207123000_checkout_sek_cad.sql
+run -f supabase/migrations/20261207141500_checkout_mxn_huf_nzd.sql
 out=$(run -t -f tests/payments-db/payments_upgrade.test.sql 2>&1)
 echo "$out" | grep -E "ok - |FAILED|ERROR" | sed 's/^psql:[^ ]* NOTICE:  //'
 echo "$out" | grep -q "payments_upgrade: all assertions passed" || { echo "::error::payments upgrade SQL tests failed"; exit 1; }
