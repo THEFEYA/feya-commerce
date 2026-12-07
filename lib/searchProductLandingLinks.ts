@@ -7,6 +7,9 @@ import {DIRECTORY_BY_PATH} from '@/config/collectionDirectoryEdits';
 import {getSiteUrl} from '@/lib/siteConfig';
 import {mergeProductCollectionLinks} from './productCollectionLinkMerge.ts';
 
+/** Released editorial collections that are not in the collection directory config (title for the PDP link). */
+const EDITORIAL_LINK_TITLES=new Map<string,string>([['/collections/matching-couple-outfits','Matching Couple Outfits']]);
+
 const SOURCE_REVISION='feya-review-207-20260924|approved-seo-pack-current|phase-d-20260926';
 
 export type ProductLandingLink={
@@ -156,7 +159,7 @@ export async function readProductCollectionLinks(canonicalProductId:string,legac
       if(!showsCollectionProduct(path,canonicalProductId))return [];
       const slug=path.split('/').filter(Boolean).pop()||'';
       const candidate=getSearchLandingCandidate(slug);
-      const title=candidate?.searchStatus==='business_case_noindex'?candidate.title:DIRECTORY_BY_PATH.get(path)?.label;
+      const title=candidate?.searchStatus==='business_case_noindex'?candidate.title:(DIRECTORY_BY_PATH.get(path)?.label??EDITORIAL_LINK_TITLES.get(path));
       if(!title)return [];
       return [{href:path,slug,title,seoPageId:String(row.seo_page_id),membershipSnapshotId:String(row.membership_snapshot_id)}];
     });
