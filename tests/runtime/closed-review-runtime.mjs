@@ -1061,6 +1061,60 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.equal(await section.isVisible(),true);
         assert.deepEqual(pageErrors,[]);
         report.v13_pdp_hydration={mobile:true,desktop:true,server_sections:true,keyboard:true,hash_link:true,page_errors:pageErrors.length};
+        // Contact is compiled in the same V13 environment. Verify both
+        // layouts, the in-flow opaque listbox, and order-help handoff.
+        const contact=await context.newPage();
+        const contactErrors=[];
+        contact.on('pageerror',error=>contactErrors.push(error.message));
+        await contact.route('**/*',route=>{
+          const type=route.request().resourceType();
+          if(type==='image')return route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"/>'});
+          return route.continue();
+        });
+        for(const viewport of [{width:1440,height:900},{width:390,height:844}]){
+          await contact.setViewportSize(viewport);
+          assert.equal((await contact.goto(base+'/contact')).status(),200);
+          await contact.getByRole('heading',{name:'Ask us a question',exact:true}).waitFor();
+          const trigger=contact.getByRole('button',{name:/What can we help with/});
+          const locations=contact.getByRole('region',{name:'Where we work'});
+          await trigger.click();
+          const options=contact.getByRole('listbox');
+          await options.waitFor();
+          assert.equal(await options.getByRole('option').count(),10);
+          const layout=await options.evaluate(node=>{
+            const style=getComputedStyle(node), box=node.getBoundingClientRect();
+            const location=document.querySelector('[aria-label="Where we work"]').getBoundingClientRect();
+            const form=node.closest('#order-help').getBoundingClientRect();
+            return {position:style.position,background:style.backgroundImage,backdrop:style.backdropFilter,listBottom:box.bottom,locationTop:location.top,formBottom:form.bottom,overflow:document.documentElement.scrollWidth>innerWidth+1};
+          });
+          assert.equal(layout.position,'relative',JSON.stringify(layout));
+          assert.ok(layout.listBottom<=layout.formBottom+1&&layout.formBottom<=layout.locationTop+1,JSON.stringify(layout));
+          assert.equal(layout.overflow,false,JSON.stringify(layout));
+          assert.equal(layout.backdrop,'none');
+          assert.match(layout.background,/rgb\(27, 25, 28\)/);
+          await options.getByRole('option',{name:'Wholesale & group orders',exact:true}).click();
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          assert.match(await trigger.innerText(),/Wholesale/);
+          assert.equal(await contact.getByRole('textbox',{name:'Order number (optional)'}).count(),0);
+          await trigger.focus();await contact.keyboard.press('ArrowDown');
+          await options.waitFor();await contact.keyboard.press('End');await contact.keyboard.press('Enter');
+          await contact.getByRole('textbox',{name:'Order number (optional)'}).waitFor();
+          assert.match(await trigger.innerText(),/Return or exchange/);
+          await trigger.click();await options.waitFor();await contact.keyboard.press('Escape');
+          assert.equal(await trigger.getAttribute('aria-expanded'),'false');
+          assert.equal(await trigger.evaluate(node=>node===document.activeElement),true);
+          assert.equal(await locations.locator('iframe').count(),0);
+          assert.equal(await locations.getByRole('button',{name:'Load interactive map'}).count(),2);
+          assert.equal(await contact.getByRole('button',{name:'Copy email address'}).count(),1);
+          assert.equal(await contact.getByRole('button',{name:'Copy phone number'}).count(),1);
+        }
+        await contact.evaluate(()=>sessionStorage.setItem('thefeya:order-help','FEYA-123456'));
+        await contact.goto(base+'/contact#order-help');
+        await contact.waitForFunction(()=>document.querySelector('#studio-enquiry-fields input')?.value==='FEYA-123456');
+        assert.equal(await contact.evaluate(()=>sessionStorage.getItem('thefeya:order-help')),null);
+        assert.deepEqual(contactErrors,[]);
+        report.v13_contact_compact={desktop:true,mobile:true,listbox:true,no_overlap:true,order_handoff:true,consent_gated_maps:true};
+        await contact.close();
       }finally{
         await context.close();
         await stop();

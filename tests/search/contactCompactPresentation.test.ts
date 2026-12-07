@@ -14,6 +14,9 @@ test('Contact uses a responsive compact layout with unchanged copyable support d
   assert.match(page,/showroom\.webp/);
   assert.match(page,/We are here to help<\/h2>/);
   assert.match(page,/Ask us a question<\/h2>/);
+  assert.match(page,/<h3>Feya Portupeya<\/h3>/);
+  assert.match(page,/19 Kharkivske Highway, Kyiv, Ukraine/);
+  assert.doesNotMatch(page,/[\u0400-\u04ff]/);
   assert.match(css,/\.supportGrid,\.locationsGrid \{ display:grid; grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
   assert.match(css,/@media \(max-width:520px\)/);
   assert.match(css,/\.channels \{ grid-template-columns:minmax\(0,1fr\)/);
@@ -46,4 +49,19 @@ test('compact maps retain explicit consent and exact locations; newsletter remai
   assert.match(news,/button type="submit" disabled/);
   assert.match(news,/No email addresses are being collected or stored/);
   assert.doesNotMatch(news,/fetch\(/);
+});
+
+test('contact topics are neutral, grouped, and the menu stays opaque in normal document flow',()=>{
+  const css=read('components/ContactCompact.module.css');
+  const topics=STUDIO_TOPICS.map(topic=>topic.label);
+  assert.deepEqual(topics,['Product details & sizing','Custom design request','Wholesale & group orders','Press or collaboration','Other question','Order questions','Order status & tracking','Change or cancel my order','Damaged or faulty item','Return or exchange']);
+  assert.equal(STUDIO_TOPICS.filter(topic=>!topic.order).length,5);
+  assert.equal(STUDIO_TOPICS.filter(topic=>topic.order).length,5);
+  const picker=css.match(/\.topicRoot \.topicList\s*\{([^}]+)\}/)?.[1]||'';
+  assert.match(picker,/position:relative/);
+  assert.match(picker,/background:linear-gradient\(145deg,#1b191c,#111115\)/);
+  assert.match(picker,/backdrop-filter:none/);
+  assert.doesNotMatch(picker,/position:absolute/);
+  assert.match(css,/\.mapFrame \{[^}]*min-height:clamp\(210px,16vw,245px\)/);
+  assert.match(css,/\.mapWrap \{[^}]*align-self:stretch/);
 });

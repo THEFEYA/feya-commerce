@@ -80,8 +80,8 @@ export function ContactExperienceV13Public(){
         <article className={`${s.location} ${s.kyiv}`}>
           <div className={s.locationCopy}>
             <p className={s.channelLabel}><MapPinned size={17} aria-hidden="true"/> Ukraine · showroom reference</p>
-            <h3>Фея-Портупея</h3>
-            <p className={s.address}>Харківське шосе, 19, Київ, Україна</p>
+            <h3>Feya Portupeya</h3>
+            <p className={s.address}>19 Kharkivske Highway, Kyiv, Ukraine</p>
             <p className={s.muted}>Please contact TheFEYA before planning a visit. The current public listing and visiting hours still require confirmation.</p>
           </div>
           <OwnerLocationMapPreview location="kyiv" compact/>

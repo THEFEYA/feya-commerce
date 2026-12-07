@@ -31,10 +31,16 @@ function TopicPicker({topic,onChange}:{topic:StudioTopic;onChange:(topic:StudioT
   function move(index:number){
     const next=(index+STUDIO_TOPICS.length)%STUDIO_TOPICS.length;
     setActive(next);
-    list.current?.querySelector('[data-topic-index="'+next+'"]')?.scrollIntoView({block:'nearest'});
+    const node=list.current;
+    const option=node?.querySelector<HTMLElement>('[data-topic-index="'+next+'"]');
+    if(node&&option){
+      const bounds=node.getBoundingClientRect(), item=option.getBoundingClientRect();
+      if(item.top<bounds.top)node.scrollTop+=item.top-bounds.top-6;
+      else if(item.bottom>bounds.bottom)node.scrollTop+=item.bottom-bounds.bottom+6;
+    }
   }
   function key(event:KeyboardEvent<HTMLDivElement>){
-    if(event.key==='Tab'){setOpen(false);return;}
+    if(event.key==='Tab'){trigger.current?.focus({preventScroll:true});setOpen(false);return;}
     if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setOpen(false);trigger.current?.focus();return;}
     if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(active);return;}
     if(event.key==='ArrowDown'||event.key==='ArrowUp'||event.key==='Home'||event.key==='End'){
