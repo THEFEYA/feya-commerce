@@ -119,11 +119,11 @@ try{
   assert.equal(q.n,4);
   for(const role of ['anon','authenticated']){
    assert.equal((await db.query("select has_schema_privilege($1,'next_auth','usage') as visible",[role])).rows[0].visible,false);
-   await db.exec('set role '+role);
+   await db.query('set role '+role);
    await assert.rejects(()=>db.query('select * from next_auth.users'),/permission denied/i);
    await assert.rejects(()=>db.query('select * from next_auth.sessions'),/permission denied/i);
    await assert.rejects(()=>db.query('select * from next_auth.verification_tokens'),/permission denied/i);
-   await db.exec('reset role');
+   await db.query('reset role');
   }
   assert.equal(Boolean((await guest.schema('next_auth').from('users').select('id')).error),true);
   assert.equal(Boolean((await guest.rpc('feya_customer_shared_saved_read_v1',{p_issuer:issuer,p_subject:'arbitrary'})).error),true);
@@ -142,7 +142,7 @@ try{
   const stored=(await db.query('select token from next_auth.verification_tokens where identifier=$1',[email])).rows;
   assert.equal(stored.length,1);assert.notEqual(stored[0].token,raw,'Verification token stored in plaintext');
   const wrong=new URL(url);wrong.searchParams.set('token','invalid');
-  await call(new Map(),wrong.href);assert.equal(await session(new Map()),null);
+  const wrongJar=new Map();await call(wrongJar,wrong.href);assert.equal(await session(wrongJar),null);
   const response=await call(jar,url);assert.equal(new URL(response.headers.get('location'),base).origin,base);
   const sessionSet=response.headers.getSetCookie().find(s=>s.startsWith(SESSION+'='));
   assert.ok(sessionSet,'Session cookie missing');for(const pattern of [/;\s*HttpOnly/i,/;\s*Secure/i,/;\s*SameSite=Lax/i,/;\s*Path=\/api\/customer(?:;|$)/i])assert.match(sessionSet,pattern);

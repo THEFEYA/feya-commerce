@@ -27,10 +27,9 @@ jobs:
         with:
           version: 2.117.0
       - run: npm ci --no-audit --no-fund --silent
-      - name: Resolve pinned candidate dependencies only in isolated fixture
+      - name: Install locked candidate dependencies only in isolated fixture
         working-directory: tests/fixtures/customer-shared-auth
         run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
           npm ci --ignore-scripts --no-audit --no-fund
           npm audit --omit=dev --audit-level=high
       - name: Actual library, same-project Data API, independent identities and sessions
