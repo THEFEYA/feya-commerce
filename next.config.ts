@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {ARCHIVED_COLLECTIONS} from './config/collectionArchive.ts';
+import {LEGACY_REDIRECTS} from './config/legacyRedirects.ts';
 import {collectionPortraitSources as portraitSources} from './config/collectionPortraitSources.ts';
 
 // A replacement master selects its native Next image until matching mobile files exist.
@@ -48,6 +49,7 @@ const nextConfig: NextConfig = {
       ...ARCHIVED_COLLECTIONS.map(({path})=>({source:path,destination:'/collections',permanent:false})),
       { source: '/collections/burning-man-looks', destination: '/collections/burning-man-outfits', permanent: true },
       { source: '/collections/stage-outfits', destination: '/collections/performance-costumes', permanent: true },
+      ...LEGACY_REDIRECTS,
     ];
   },
   images: {

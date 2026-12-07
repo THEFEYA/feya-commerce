@@ -38,6 +38,11 @@ test('Phase 12 foundational v2 pins exact current Wave A source blobs',()=>{
       assert.ok(migration.includes('3f86f3dcedda894d51c11a52cba4d1fc19f1180a'));
       const current=JSON.parse(readFileSync('config/product-os-ui-freeze.json','utf8'));
       assert.equal(sha,current.files[file]);
+    }else if(path==='/care'){
+      // The October release keeps its reviewed source blob. 2026-12-07 removed only the duplicated
+      // brand suffix from the <title> (the root template already appends "| TheFEYA"); no copy change.
+      assert.ok(migration.includes('9a86d98c8a40279ede4a04605a630aaed9e08da5'));
+      assert.equal(sha,'8d3c50f40823ac2789ae79f179c696c90d642b95','Current Care page source (title suffix fix)');
     }else if(path==='/returns'){
       // This 2026-10-01 immutable migration must retain its ORIGINAL historical
       // source blob. Current EU-rights policy gets a separate immutable paid
