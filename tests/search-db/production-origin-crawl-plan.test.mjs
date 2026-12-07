@@ -6,7 +6,7 @@ const manifest=JSON.parse(await readFile(new URL('../runtime/fixtures/search-v27
 test('PR retains every landing and exactly 12 deterministic PDPs',()=>{
   const plan=buildProductionOriginCrawlPlan(manifest,'pull_request');
   assert.equal(plan.scope,'PR_BASELINE_SAMPLE');
-  assert.equal(plan.indexCandidates.length,40);
+  assert.equal(plan.indexCandidates.length,41);
   assert.deepEqual(plan.indexCandidates.filter(p=>!p.startsWith('/shop/')),manifest.indexCandidates.filter(p=>!p.startsWith('/shop/')));
   assert.equal(new Set(plan.indexCandidates.filter(p=>p.startsWith('/shop/'))).size,12);
   assert.equal(plan.indexConcurrency,2);
@@ -18,7 +18,7 @@ test('main and all non-PR invocations retain exact full release',()=>{
     const plan=buildProductionOriginCrawlPlan(manifest,event);
     assert.equal(plan.scope,'FULL_RELEASE');
     assert.deepEqual(plan.indexCandidates,manifest.indexCandidates);
-    assert.equal(plan.indexCandidates.length,235);
+    assert.equal(plan.indexCandidates.length,236);
     assert.equal(plan.maxAttempts,3);
     assert.equal(plan.indexConcurrency,3);
   }
