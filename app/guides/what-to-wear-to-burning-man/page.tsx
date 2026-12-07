@@ -4,13 +4,19 @@ import type {Metadata} from 'next';
 import Link from 'next/link';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
+import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
 
-export const metadata:Metadata={
-  title:{absolute:'What to Wear to Burning Man: Practical Costume Guide | TheFEYA'},
-  description:'Plan a Burning Man costume around official desert, dust, visibility and Leave No Trace guidance, then build the visual look with TheFEYA.',
-  alternates:{canonical:'/guides/what-to-wear-to-burning-man'},
-  robots:{index:false,follow:true},
-};
+const GUIDE_PATH='/guides/what-to-wear-to-burning-man';
+
+export async function generateMetadata():Promise<Metadata>{
+  return{
+    title:{absolute:'What to Wear to Burning Man: Practical Costume Guide | TheFEYA'},
+    description:'Plan a Burning Man costume around official desert, dust, visibility and Leave No Trace guidance, then build the visual look with TheFEYA.',
+    alternates:{canonical:GUIDE_PATH},
+    // Owner approval 2026-12-07 17:17 (#145): the ACTIVE Search Release alone grants indexation.
+    robots:await releaseRobotsForPath(GUIDE_PATH),
+  };
+}
 
 const OFFICIAL={
   preparation:'https://burningman.org/black-rock-city/preparation/',
@@ -78,7 +84,7 @@ export default function BurningManGuidePage(){
             Within the current TheFEYA Burning Man collection, futuristic, post-apocalyptic, desert, warrior and glam directions appear repeatedly in the approved Product DNA. Use those visual systems to choose the silhouette: a sculptural shoulder piece, coordinated skirt and top, headpiece, bodysuit or smaller accessories. The individual product page is always the authority for the exact components, materials and configurations available to order.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/collections/burning-man-looks" className="btn-chrome">Shop Burning Man looks</Link>
+            <Link href="/collections/burning-man-outfits" className="btn-chrome">Shop Burning Man looks</Link>
             <Link href="/collections/shoulder-armor" className="btn-ghost">Shoulder armor</Link>
             <Link href="/collections/costume-headpieces" className="btn-ghost">Headpieces</Link>
             <Link href="/collections/festival-skirts" className="btn-ghost">Festival skirts</Link>
