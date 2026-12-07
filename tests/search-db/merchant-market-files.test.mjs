@@ -134,6 +134,12 @@ test('Swedish SEK and Romanian EUR feeds select the exact priced variant and des
 test('IE, HU, MX and NZ keep all 1,576 exact variants, national delivery and per-offer publishing state', () => {
   const files = buildMarketFiles();
   const original = byId(files.uk);
+  const leatherGroups = new Set([
+    '9cf4b355-2c03-4c05-b5ba-2ca8c49ab572',
+    '66058dbc-f8ed-4189-ba0e-464204df96df',
+    '4b56be10-1771-4a5c-9daa-6ae70e8650f0',
+  ]);
+  const expectedDistribution = {IE: 21, HU: 21, MX: 0, NZ: 1};
   for (const [country, currency, rate, shipping] of [
     ['IE','EUR',10000,['19.00','35.00']], ['HU','HUF',3696500,['7023.00','12938.00']],
     ['MX','MXN',213902,['834.21','1176.46']], ['NZ','NZD',20117,['78.45','110.64']],
@@ -159,11 +165,12 @@ test('IE, HU, MX and NZ keep all 1,576 exact variants, national delivery and per
       const shippingColumn = Object.keys(row).find(key=>key.startsWith('shipping(country:service:'));
       const fees = row[shippingColumn].split(',').map(value=>value.split(':').slice(0,3));
       assert.deepEqual(fees, shipping.map((amount,index)=>[country, index ? 'Express':'Standard', amount+' '+currency]));
-      const eligible = country==='NZ' && gb.item_group_id==='8adcff72-3599-429b-873d-48887f46b096';
+      const eligible = ((country === 'IE' || country === 'HU') && leatherGroups.has(gb.item_group_id))
+        || (country === 'NZ' && gb.item_group_id === '8adcff72-3599-429b-873d-48887f46b096');
       assert.equal(row.excluded_destination, eligible?'Shopping_ads':'Shopping_ads,Free_listings');
       if (eligible) distribution++;
     }
     assert.equal(seen.size,207);
-    assert.equal(distribution,country==='NZ'?1:0);
+    assert.equal(distribution,expectedDistribution[country]);
   }
 });
