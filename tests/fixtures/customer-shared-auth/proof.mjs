@@ -12,9 +12,10 @@ import pg from 'pg';
 import {Auth} from '@auth/core';
 import {SupabaseAdapter} from '@auth/supabase-adapter';
 import {createClient} from '@supabase/supabase-js';
+import {proveOtp} from './otp-proof.mjs';
 
 const out=resolve('customer-shared-auth-results');
-const report={contract:'feya_shared_auth_candidate_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'authjs_email_link_candidate',checks:[],limitations:['Actual library Web Request/Response handler and local database; no Next.js or browser E2E.','Mail capture in memory; no hosted delivery.','Email-link candidate, not approved replacement for six-digit OTP.','No production schema exposure, rate-limit implementation, session-at-rest hardening or release.']};
+const report={contract:'feya_shared_auth_candidate_v1',commit:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),production_connected:false,external_email_sent:false,provider:'authjs_email_link_candidate',checks:[],limitations:['Actual library Web Request/Response handler and local database; no Next.js or browser E2E.','Mail capture in memory; no hosted delivery.','Email-link proof retained as reference; six-digit OTP service also tested in process, not through Next.js.','OTP prototype adds persistent rate limits and keyed session digests; no production schema exposure or release.']};
 const cleanEnv=Object.fromEntries(Object.entries(process.env).filter(([k])=>!(/^(SUPABASE_|NEXT_PUBLIC_|FEYA_|AUTH_|OPENAI_|GOOGLE_|VERCEL_|MAILPIT_|SMTP_)/.test(k))));
 const base='https://customer-preview.example.test',path='/api/customer/auth';
 const SESSION='__Secure-feya-customer-session-v2',CSRF='__Secure-feya-customer-csrf-v2',CALLBACK='__Secure-feya-customer-callback-v2';
@@ -53,7 +54,8 @@ try{
  for(const [name,source] of [
   ['20261208000000_legacy_fixture.sql',null],
   ['20261208000100_customer_data.sql','supabase/customer-shared/customer_data_prototype_v1.sql'],
-  ['20261208000200_authjs_candidate.sql','supabase/customer-shared/authjs_candidate_schema_v1.sql']
+  ['20261208000200_authjs_candidate.sql','supabase/customer-shared/authjs_candidate_schema_v1.sql'],
+  ['20261208000300_authjs_otp.sql','supabase/customer-shared/authjs_otp_prototype_v1.sql']
  ]){
   const contents=source?await readFile(source,'utf8'):"create table public.feya_pay_orders_v1(id uuid primary key);grant select on public.feya_pay_orders_v1 to authenticated;insert into public.feya_pay_orders_v1 values ('44444444-4444-4444-8444-444444444444');";
   await writeFile(join(work,'supabase/migrations',name),contents);
@@ -115,7 +117,7 @@ try{
  }
  const A=new Map(),B=new Map(),G=new Map();
  await check('Mixed database: auth tables closed to anon/authenticated; legacy grants unchanged',async()=>{
-  const q=(await db.query("select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='next_auth' and c.relkind='r' and c.relrowsecurity and c.relforcerowsecurity")).rows[0];
+  const q=(await db.query("select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='next_auth' and c.relkind='r' and c.relrowsecurity and c.relforcerowsecurity and c.relname in ('users','sessions','accounts','verification_tokens')")).rows[0];
   assert.equal(q.n,4);
   for(const role of ['anon','authenticated']){
    assert.equal((await db.query("select has_schema_privilege($1,'next_auth','usage') as visible",[role])).rows[0].visible,false);
@@ -187,6 +189,7 @@ try{
   assert.equal((await db.query('select count(*)::int n from auth.users')).rows[0].n,0);
   assert.equal((await db.query('select count(*)::int n from public.feya_pay_orders_v1')).rows[0].n,1);
  });
+ await proveOtp({db,adapter,trusted,guest,check,report});
  report.passed=true;
 }catch(e){console.error(String(e.message).startsWith('Proof failed:')?e.message:'Candidate setup/runtime failed (details withheld to avoid credentials)');process.exitCode=1;}
 finally{

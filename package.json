@@ -20,6 +20,8 @@
     "test:payments-db": "bash tests/payments-db/run.sh && bash tests/payments-e2e/run.sh"
   },
   "dependencies": {
+    "@auth/core": "0.41.3",
+    "@auth/supabase-adapter": "1.11.3",
     "@supabase/ssr": "0.10.3",
     "@supabase/supabase-js": "2.117.1",
     "lucide-react": "^0.451.0",

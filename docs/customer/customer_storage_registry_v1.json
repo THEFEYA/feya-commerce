@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "date": "2026-12-08",
   "status": "candidate_not_applied",
   "project": "ysnizcgzhdwdfdkjkhud",
@@ -87,6 +87,42 @@
       "purpose": "one-use email link verification",
       "access": "existing server service_role only; no legacy user grants",
       "state": "candidate_not_applied"
+    },
+    {
+      "name": "next_auth.otp_challenges",
+      "purpose": "latest one-time six-digit challenge, hashed token, attempts, recipient send window",
+      "access": "service_role only, RLS forced",
+      "state": "prototype_not_applied"
+    },
+    {
+      "name": "next_auth.otp_global_limit",
+      "purpose": "durable pilot send cap",
+      "access": "service_role only, RLS forced",
+      "state": "prototype_not_applied"
+    },
+    {
+      "name": "public.feya_customer_otp_reserve_v1",
+      "purpose": "atomic cooldown and quotas; invalidate previous challenge",
+      "access": "service_role EXECUTE only",
+      "state": "prototype_not_applied"
+    },
+    {
+      "name": "public.feya_customer_otp_store_v1",
+      "purpose": "persist Auth.js-produced token hash",
+      "access": "service_role EXECUTE only",
+      "state": "prototype_not_applied"
+    },
+    {
+      "name": "public.feya_customer_otp_consume_v1",
+      "purpose": "lock row, charge attempt and consume once",
+      "access": "service_role EXECUTE only",
+      "state": "prototype_not_applied"
+    },
+    {
+      "name": "public.feya_customer_otp_invalidate_v1",
+      "purpose": "clear failed delivery or abandoned challenge",
+      "access": "service_role EXECUTE only",
+      "state": "prototype_not_applied"
     }
   ],
   "constraints": [
@@ -98,8 +134,9 @@
     "No automatic link by email",
     "No copy of orders/payment truth",
     "No schema apply without migration, security proof, exact approval and rollback",
-    "Auth.js candidate uses email links only in CI; no change to six-digit OTP UI without review",
-    "Do not expose next_auth in hosted API until reviewed; no JWT bridge or legacy authenticated policy"
+    "Do not expose next_auth in hosted API until reviewed; no JWT bridge or legacy authenticated policy",
+    "Auth.js link proof retained as reference; six-digit OTP candidate uses documented token generation plus atomic database attempt limits; no exposed callback route",
+    "No live mail, auth flags, schema exposure or migration until exact app/browser proof and owner-approved pilot settings"
   ],
   "future": [
     "auth session authority (independent reviewed provider or library)",
@@ -114,7 +151,12 @@
     "docs/customer/F1_SHARED_PROJECT_ADR_20261208.md",
     "supabase/customer-shared/authjs_candidate_schema_v1.sql",
     "tests/fixtures/customer-shared-auth/proof.mjs",
-    "docs/customer/F1_SHARED_AUTH_CANDIDATE_20261208.md"
+    "docs/customer/F1_SHARED_AUTH_CANDIDATE_20261208.md",
+    "supabase/customer-shared/authjs_otp_prototype_v1.sql",
+    "lib/customer/sharedOtpFlow.ts",
+    "lib/customer/sharedOtpStore.ts",
+    "tests/fixtures/customer-shared-auth/otp-proof.mjs",
+    "docs/customer/F1_SHARED_OTP_IMPLEMENTATION_20261208.md"
   ],
   "migration_strategy": "stable customer UUID, explicit provider rebind, export/import only private domain after consistency/rollback proof; never clone entire commerce DB"
 }
