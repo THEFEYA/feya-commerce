@@ -2,6 +2,7 @@ export const instant = false;
 
 import type {Metadata} from 'next';
 import Link from 'next/link';
+import Image from 'next/image';
 import {ArrowUpRight,Ruler,Scissors} from 'lucide-react';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
@@ -33,7 +34,7 @@ function RangeValue({value}:{value:ChartRow['chest']}){
 function SizeChart({kind,rows}:{kind:'women'|'men';rows:readonly ChartRow[]}){
   const female=kind==='women';
   const heading=female?"Women's size chart":"Men's size chart";
-  return <section className={s.chartPanel} aria-labelledby={kind+'-chart-title'} data-size-chart={kind}>
+  return <section id={kind+'-chart'} className={s.chartPanel} aria-labelledby={kind+'-chart-title'} data-size-chart={kind}>
     <div className={s.chartHeading}>
       <h2 id={kind+'-chart-title'}><span aria-hidden="true">{female?'♀':'♂'}</span> {heading}</h2>
       <span className={s.unit}>Body measurements · cm / in</span>
@@ -64,11 +65,17 @@ export default function SizeGuidePage(){
     <Header/>
     <div className={s.content}>
       <section className={s.hero} aria-labelledby="size-guide-title">
-        <div className={s.heroRibbon} aria-hidden="true"/>
+        <div className={s.heroRibbon} aria-hidden="true">
+          <Image src="/editorial/size-guide/hero.webp" alt="" fill unoptimized priority sizes="100vw"/>
+        </div>
         <div className="container-feya">
           <div className={s.kicker}>Fit · Measurements · Made to order</div>
           <h1 id="size-guide-title">Size Guide</h1>
           <p>Use a soft tape measure and take your actual body measurements. Please do not add extra ease.</p>
+          <nav className={s.jumpLinks} aria-label="Size chart shortcuts">
+            <a href="#women-chart">Women’s chart <span aria-hidden="true">↓</span></a>
+            <a href="#men-chart">Men’s chart <span aria-hidden="true">↓</span></a>
+          </nav>
         </div>
       </section>
       <div className={`container-feya ${s.sections}`}>
