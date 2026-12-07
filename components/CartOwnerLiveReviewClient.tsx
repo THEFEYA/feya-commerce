@@ -24,7 +24,7 @@ import {
   type QuoteResult,
 } from '@/lib/payments/checkoutBrowser';
 import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient';
-import {checkoutUsesPostalCode} from '@/lib/payments/checkoutAddress';
+import {checkoutUsesPostalCode, checkoutPostalCodeValid, saudiShortAddressValid} from '@/lib/payments/checkoutAddress';
 import {formatMinor, fromEurMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
 import {StorefrontSelect} from './StorefrontSelect';
@@ -37,12 +37,12 @@ import {buildBeginCheckoutMeasurement,cartQuoteEvent,type CartFunnelEvent} from 
 
 type ContactForm={
   first_name:string;last_name:string;email:string;phone:string;
-  country:string;region:string;city:string;postal_code:string;
+  country:string;region:string;city:string;postal_code:string;short_address:string;
   address_line1:string;address_line2:string;order_comment:string;
 };
 const blank:ContactForm={
   first_name:'',last_name:'',email:'',phone:'',country:'',region:'',
-  city:'',postal_code:'',address_line1:'',address_line2:'',order_comment:'',
+  city:'',postal_code:'',short_address:'',address_line1:'',address_line2:'',order_comment:'',
 };
 const labels=new Intl.DisplayNames(['en'],{type:'region'});
 const euGuaranteeCountries=new Set('AT BE BG HR CY CZ DE DK EE ES FI FR GR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' '));
@@ -148,6 +148,7 @@ export function CartOwnerLiveReviewClient(){
   const illustrativeTotal=totals.illustrative_before_tax_minor
     +visualExtras.made_to_measure_minor+visualExtras.gift_card_minor+visualExtras.gift_box_minor;
   const addressRegions=ownerCartAddressRegions(form.country);
+  const regionLabel=({US:'State',CA:'Province / territory',JP:'Prefecture',AE:'Emirate'} as Record<string,string>)[form.country] || 'State / territory';
   const guaranteeLanguage=euGuaranteeLanguages[form.country] || 'en';
   const usesPostalCode=checkoutUsesPostalCode(form.country);
   const isHongKong=form.country==='HK';
@@ -156,7 +157,8 @@ export function CartOwnerLiveReviewClient(){
     /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())
     &&form.phone.trim()&&form.country
     &&(!addressRegions.length||form.region)
-    &&form.city.trim()&&(!usesPostalCode||form.postal_code.trim())&&form.address_line1.trim()
+    &&form.city.trim()&&checkoutPostalCodeValid(form.country,form.postal_code)&&form.address_line1.trim()
+    &&(form.country!=='SA'||saudiShortAddressValid(form.short_address))
   );
 
   const checkoutLines=useMemo(()=>items.map(item=>({
@@ -245,6 +247,7 @@ export function CartOwnerLiveReviewClient(){
       buyer:{first_name:form.first_name,last_name:form.last_name,email:form.email,phone:form.phone},
       address:{country:form.country,region:form.region,city:form.city,
         ...(usesPostalCode?{postal_code:form.postal_code}:{}),
+        ...(form.country==='SA'?{short_address:form.short_address}:{}),
         line1:form.address_line1,line2:form.address_line2},
       note:form.order_comment,accepted_terms:acceptedTerms,marketing_opt_in:marketingConsent,
     };
@@ -301,7 +304,7 @@ export function CartOwnerLiveReviewClient(){
   const change=(name:keyof ContactForm,value:string)=>{
     setForm(current=>({
       ...current,[name]:value,
-      ...(name==='country'?{region:''}:{}),
+      ...(name==='country'?{region:'',short_address:''}:{}),
       ...(name==='country'&&!checkoutUsesPostalCode(value)?{postal_code:''}:{}),
     }));
   };
@@ -573,8 +576,8 @@ export function CartOwnerLiveReviewClient(){
                 options={hydrated ? countryOptions : []}/>
             </div>
             {addressRegions.length>0&&<div className={labelStyle}>
-              <span><RequiredMark/>{form.country==='US'?'State':form.country==='CA'?'Province / territory':'State / territory'}</span>
-              <StorefrontSelect label={form.country==='US'?'State':form.country==='CA'?'Province / territory':'State / territory'}
+              <span><RequiredMark/>{regionLabel}</span>
+              <StorefrontSelect label={regionLabel}
                 required searchable autoComplete={checkoutActive?'shipping address-level1':'off'} placeholder="Select region"
                 value={form.region} onChange={value=>change('region',value)}
                 options={addressRegions.map(([code,name])=>({value:code,label:name}))}/>
@@ -586,7 +589,7 @@ export function CartOwnerLiveReviewClient(){
               </label>
               {usesPostalCode&&<label className={labelStyle}><span><RequiredMark/>ZIP / postal code</span>
                 <input className={fieldStyle} required autoComplete={checkoutActive?'shipping postal-code':'off'} maxLength={32}
-                  value={form.postal_code} onChange={e=>change('postal_code',e.target.value)} placeholder="Postal code"/>
+                  value={form.postal_code} onChange={e=>change('postal_code',e.target.value)} placeholder={form.country==='JP'?'123-4567':form.country==='SA'?'12345':'Postal code'}/>
               </label>}
               {isHongKong&&<div className={labelStyle}><span>Area (optional)</span>
                 <StorefrontSelect label="Area (optional)" autoComplete={checkoutActive?'shipping address-level1':'off'}
@@ -594,6 +597,10 @@ export function CartOwnerLiveReviewClient(){
                   options={[{value:'',label:'Select area'},{value:'Hong Kong',label:'Hong Kong Island'},{value:'Kowloon',label:'Kowloon'},{value:'New Territories',label:'New Territories'}]}/>
               </div>}
             </div>
+            {form.country==='SA'&&<label className={labelStyle}><span><RequiredMark/>Saudi National Short Address</span>
+              <input className={fieldStyle} required maxLength={8} autoCapitalize="characters" spellCheck={false}
+                value={form.short_address} onChange={e=>change('short_address',e.target.value.toUpperCase())} placeholder="ABCD1234"/>
+            </label>}
             <label className={labelStyle}><span><RequiredMark/>Street address</span>
               <input className={fieldStyle} required autoComplete={checkoutActive?'shipping address-line1':'off'} maxLength={250}
                 value={form.address_line1} onChange={e=>change('address_line1',e.target.value)}

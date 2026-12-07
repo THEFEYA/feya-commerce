@@ -80,3 +80,24 @@ test('all Swiss offers preserve variant, photograph and retail rounding through 
     assert.deepEqual(row, {...original, link: row.link, [shipping]: expectedShipping, price: chPrice(original.price), sale_price: chPrice(original.sale_price)});
   }
 });
+
+test('Italy and Japan include every offer and the Gulf file follows the account’s adult-content decisions', () => {
+  const files = buildMarketFiles(), baseline = byId(files.europe);
+  const shipping = Object.keys(baseline.values().next().value).find(name => name.startsWith('shipping(country:service:'));
+  for (const [file, countries, expectedOffers, expectedPages, campaign] of [
+    [files.expansion, ['IT','JP'], 1576, 207, 'mc_it_jp_free_listings'],
+    [files.gulf, ['KW','AE','SA'], 1541, 202, 'mc_gulf_free_listings'],
+  ]) {
+    const rows = byId(file);
+    assert.equal(rows.size, expectedOffers);
+    assert.equal(new Set([...rows.values()].map(row => new URL(row.link).pathname)).size, expectedPages);
+    for (const [id, row] of rows) {
+      const current = baseline.get(id);
+      const eu = current[shipping].split(',').filter(rate => rate.startsWith('DE:'));
+      const link = new URL(current.link);
+      link.searchParams.set('utm_campaign', campaign);
+      assert.deepEqual(row, {...current, link:link.href,
+        [shipping]:countries.flatMap(country => eu.map(rate => rate.replace(/^DE:/,country+':'))).join(',')});
+    }
+  }
+});

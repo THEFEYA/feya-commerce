@@ -1,7 +1,7 @@
 import {OWNER_CART_COUNTRIES, ownerCartAddressRegions} from '../commerceOwnerCartReview.ts';
 import {acceptsDeliveryMethod, CHECKOUT_PRICING_V1, type DeliveryMethod} from './pricing.ts';
 import type {CartLineInput} from './catalogLinePricing.ts';
-import {checkoutUsesPostalCode, type CheckoutAddress} from './checkoutAddress.ts';
+import {checkoutUsesPostalCode, checkoutPostalCodeValid, saudiShortAddressValid, type CheckoutAddress} from './checkoutAddress.ts';
 import {parsePairedSetSelection} from './pairedSetSelection.ts';
 import {isPaymentCurrency, type PaymentCurrency} from './marketMoney.ts';
 
@@ -179,6 +179,15 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
     line1: text(raw.address.line1, 'address.line1', 250, {required: true})!,
     line2: text(raw.address.line2, 'address.line2', 250),
   };
+  if (!checkoutPostalCodeValid(country, address.postal_code ?? ''))
+    throw new CheckoutRequestError('checkout_postal_invalid', 'address.postal_code');
+  if (country === 'SA') {
+    const short = text(raw.address.short_address, 'address.short_address', 8);
+    if (!short || !saudiShortAddressValid(short))
+      throw new CheckoutRequestError('checkout_short_address_required', 'address.short_address');
+    // Keep the SPL code in the address that reaches the carrier, PayPal and order receipt.
+    address.line2 = [short.toUpperCase(), address.line2].filter(Boolean).join(', ');
+  }
   const giftCard = bool(raw.gift_card, 'gift_card');
   return {
     idempotency_key: raw.idempotency_key.toLowerCase(),
@@ -213,7 +222,9 @@ export const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
   checkout_quantity_too_large: 'This order is too large for online checkout. Please contact us.',
   checkout_method_invalid: 'Please choose an available delivery service for your destination.',
   checkout_country_unavailable: 'We cannot deliver to the selected country through online checkout yet.',
-  checkout_region_required: 'Please choose your state, province or territory.',
+  checkout_region_required: 'Please choose your delivery region.',
+  checkout_postal_invalid: 'Please check the postal code for your delivery address.',
+  checkout_short_address_required: 'Enter the four letters and four numbers of your Saudi National Short Address.',
   checkout_field_required: 'Please complete all required contact and delivery details.',
   checkout_field_invalid: 'Some of the details contain characters we cannot accept.',
   checkout_email_invalid: 'Please enter a valid email address.',

@@ -115,3 +115,18 @@ test('Ukraine selects Nova Poshta only and +380 contacts work independently of d
     assert.throws(() => parseCheckoutQuoteRequest({...quote,country}), /checkout_method_invalid/);
   }
 });
+
+test('Japanese and Gulf addresses preserve the required last-mile delivery information', () => {
+  const parse = (address: Record<string, unknown>) =>
+    parseCheckoutRequest(validCheckoutBody({address: {line1:'Test building', city:'Test city', ...address}})).address;
+  assert.equal(parse({country:'JP', region:'Tokyo', postal_code:'100-0001'}).region, 'Tokyo');
+  assert.equal(parse({country:'JP', region:'Osaka', postal_code:'5300001'}).postal_code, '5300001');
+  assert.throws(() => parse({country:'JP', region:'Tokyo', postal_code:'12345'}), /checkout_postal_invalid/);
+  assert.throws(() => parse({country:'JP', postal_code:'1000001'}), /checkout_region_required/);
+  assert.equal(parse({country:'AE', region:'Dubai'}).postal_code, null);
+  assert.throws(() => parse({country:'AE', region:'Invalid'}), /checkout_region_required/);
+  assert.equal(parse({country:'SA', postal_code:'12345', short_address:'abcd1234', line2:'Unit 12'}).line2, 'ABCD1234, Unit 12');
+  assert.throws(() => parse({country:'SA', postal_code:'12345'}), /checkout_short_address_required/);
+  assert.throws(() => parse({country:'SA', postal_code:'12', short_address:'ABCD1234'}), /checkout_postal_invalid/);
+  assert.equal(parse({country:'IT', postal_code:'00100', line2:'Unit 12', short_address:'ABCD1234'}).line2, 'Unit 12');
+});
