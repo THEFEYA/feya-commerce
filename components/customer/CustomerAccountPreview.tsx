@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {useEffect,useState,type FormEvent} from 'react';
 import {ArrowRight,Heart,Mail,PackageCheck,ShieldCheck,UserRound,MessageCircle,LogOut} from 'lucide-react';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
+import {CustomerSavedLooks} from './CustomerSavedLooks';
 
 type Result={ok?:boolean;enabled?:boolean;customer?:{email:string}|null;code?:string};
 const API='/api/customer/session';
@@ -21,7 +22,7 @@ const errors:Record<string,string>={
 const panel='rounded-2xl border border-[#d4b26a]/20 bg-[#171518] p-5 sm:p-7';
 const field='w-full min-h-12 rounded-lg border border-[#d4b26a]/30 bg-[#0f0e10] px-4 py-3 text-[#f7f3ec] outline-none focus:border-[#d4b26a] disabled:opacity-55';
 const action='inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-[#d8b875] px-5 py-3 font-medium text-[#15100c] transition hover:bg-[#efd29b] disabled:opacity-45 disabled:cursor-not-allowed';
-export function CustomerAccountPreview({configured}:{configured:boolean}){
+export function CustomerAccountPreview({configured,savedLooksEnabled}:{configured:boolean;savedLooksEnabled:boolean}){
  const [email,setEmail]=useState(''),[code,setCode]=useState(''),[step,setStep]=useState<'email'|'code'>('email');
  const [customer,setCustomer]=useState<{email:string}|null>(null),[checking,setChecking]=useState(configured),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{
@@ -55,7 +56,7 @@ export function CustomerAccountPreview({configured}:{configured:boolean}){
    <section className={panel} aria-labelledby="account-signin-title">
     <div className="flex items-center gap-3 text-[#e1c68e]"><Mail size={21}/><span className="eyebrow-gold">Your access</span></div>
     <h2 id="account-signin-title" className="visual-display mt-3 text-[32px] leading-tight text-[#f7f3ec]">{customer?'Welcome back':'Sign in or create an account'}</h2>
-    {customer?<div className="mt-4"><p className="break-all text-sm text-[#e1c68e]">{customer.email}</p><p className="mt-2 text-sm leading-6 text-[var(--bone-dim)]">Your email is verified. Order linking and saved-look synchronization are not enabled in this first preview.</p><button disabled={busy} onClick={logout} className={action+' mt-5'}><LogOut size={16}/> Sign out</button></div>:<>
+    {customer?<div className="mt-4"><p className="break-all text-sm text-[#e1c68e]">{customer.email}</p><p className="mt-2 text-sm leading-6 text-[var(--bone-dim)]">Your email is verified. Order linking is not enabled in this preview.</p><button disabled={busy} onClick={logout} className={action+' mt-5'}><LogOut size={16}/> Sign out</button></div>:<>
      <p className="mt-2 text-sm leading-6 text-[var(--bone-dim)]">Use your email and a one-time code. No password to remember. You can always shop as a guest.</p>
      {!configured&&<p role="status" className="mt-4 rounded-lg border border-[#d4b26a]/25 bg-[#d4b26a]/5 p-3 text-xs leading-5 text-[#e1c68e]">Private design review. Email sign-in is disabled until the separate authentication service and email delivery are configured.</p>}
      <form onSubmit={submit} className="mt-5 grid gap-3">
@@ -84,6 +85,6 @@ export function CustomerAccountPreview({configured}:{configured:boolean}){
     </section>
    </div>
   </div>
-  <section className={panel+' mt-4'}><div className="flex items-center gap-2 text-[#e1c68e]"><Heart size={20}/><span className="eyebrow-gold">Saved looks</span></div><SavedPiecesList/><Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-[#e1c68e] underline underline-offset-4">Explore the collection <ArrowRight size={16}/></Link></section>
+  <section className={panel+' mt-4'}><div className="flex items-center gap-2 text-[#e1c68e]"><Heart size={20}/><span className="eyebrow-gold">Saved looks</span></div>{customer&&savedLooksEnabled?<CustomerSavedLooks key={customer.email}/>:<SavedPiecesList/>}<Link href="/shop" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm text-[#e1c68e] underline underline-offset-4">Explore the collection <ArrowRight size={16}/></Link></section>
  </div>;
 }

@@ -28,12 +28,14 @@ test('requests accept only exact commands, never caller supplied ids roles or re
 });
 test('route uses the isolated SDK and remote user verification; legacy admin and payment code is not an identity source',()=>{
  const route=readFileSync('app/api/customer/session/route.ts','utf8');
- assert.match(route,/createServerClient\(config\.origin,config\.key/);
- assert.match(route,/client\.auth\.getUser\(\)/);
+ const shared=readFileSync('lib/customer/customerPreviewAuthServer.ts','utf8');
+ assert.match(shared,/createServerClient\(config\.origin,config\.key/);
+ assert.match(shared,/client\.auth\.getUser\(\)/);
  assert.match(route,/client\.auth\.verifyOtp/);
  assert.match(route,/client\.auth\.signInWithOtp/);
  assert.match(route,/sameOrigin\(request\)/);
- assert.match(route,/httpOnly:true,secure:true,sameSite:'strict'/);
+ assert.match(shared,/httpOnly:true,secure:true,sameSite:'strict'/);
+ assert.doesNotMatch(shared,/getSupabaseAuthServerClient|supabaseAdmin|\.from\(|\.rpc\(|adminAccessDecision/);
  assert.doesNotMatch(route,/getSupabaseAuthServerClient|supabaseAdmin|\.from\(|\.rpc\(|adminAccessDecision/);
  const page=readFileSync('app/account/page.tsx','utf8');
  assert.match(page,/if\(isCustomerReviewPreview\(process\.env\)\)/);
@@ -41,5 +43,5 @@ test('route uses the isolated SDK and remote user verification; legacy admin and
  const ui=readFileSync('components/customer/CustomerAccountPreview.tsx','utf8');
  assert.match(ui,/Email sign-in is disabled until/);
  assert.match(ui,/<SavedPiecesList\/>/);
- assert.match(ui,/Order linking and saved-look synchronization are not enabled/);
+ assert.match(ui,/Order linking is not enabled/);
 });

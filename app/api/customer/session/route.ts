@@ -1,32 +1,17 @@
 import 'server-only';
-import {createServerClient} from '@supabase/ssr';
-import {cookies} from 'next/headers';
 import {connection,type NextRequest} from 'next/server';
 import {json,sameOrigin} from '@/lib/payments/access';
 import {BodyError,readLimitedJson} from '@/lib/payments/http';
-import {customerPreviewConfig,customerCommand,CUSTOMER_SESSION_COOKIE,ownsCustomerCookie,verifiedPreviewCustomer} from '@/lib/customer/customerPreviewPolicy';
+import {customerPreviewConfig,customerCommand,verifiedPreviewCustomer} from '@/lib/customer/customerPreviewPolicy';
+import {createCustomerPreviewClient,readCustomerPreviewIdentity} from '@/lib/customer/customerPreviewAuthServer';
 
-async function authClient(config:NonNullable<ReturnType<typeof customerPreviewConfig>>){
- const jar=await cookies();
- return createServerClient(config.origin,config.key,{
-  cookieOptions:{name:CUSTOMER_SESSION_COOKIE,path:'/api/customer',httpOnly:true,secure:true,sameSite:'strict'},
-  cookies:{
-   getAll:()=>jar.getAll().filter(c=>ownsCustomerCookie(c.name)),
-   setAll:items=>{for(const {name,value,options} of items){
-    if(ownsCustomerCookie(name))jar.set(name,value,{...options,domain:undefined,path:'/api/customer',httpOnly:true,secure:true,sameSite:'strict'});
-   }},
-  },
- });
-}
 export async function GET(){
  await connection();
  const config=customerPreviewConfig(process.env);
  if(!config)return json({ok:true,enabled:false,customer:null});
  try{
-  const client=await authClient(config);
-  const {data,error}=await client.auth.getUser();
-  if(error&&error.name!=='AuthSessionMissingError')return json({ok:false,code:'session_unavailable'},503);
-  const customer=verifiedPreviewCustomer(data.user,config.emails);
+  const client=await createCustomerPreviewClient(config);
+  const customer=await readCustomerPreviewIdentity(client,config);
   // Only a verified email is returned; never session tokens or internal identities.
   return json({ok:true,enabled:true,customer:customer?{email:customer.email}:null});
  }catch{return json({ok:false,code:'session_unavailable'},503);}
@@ -38,7 +23,7 @@ export async function POST(request:NextRequest){
  try{
   const command=customerCommand(await readLimitedJson(request,1024));
   if(!command)return json({ok:false,code:'invalid_request'},400);
-  const client=await authClient(config);
+  const client=await createCustomerPreviewClient(config);
   if(command.action==='logout'){
    const {error}=await client.auth.signOut({scope:'local'});
    if(error)return json({ok:false,code:'session_unavailable'},503);

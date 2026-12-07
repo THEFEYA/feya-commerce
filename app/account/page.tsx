@@ -7,6 +7,7 @@ import {Footer} from '@/components/Footer';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 import {CustomerAccountPreview} from '@/components/customer/CustomerAccountPreview';
 import {customerPreviewConfig,isCustomerReviewPreview} from '@/lib/customer/customerPreviewPolicy';
+import {isSavedLooksEnabled} from '@/lib/customer/savedLooksContract';
 
 export const metadata:Metadata={
   title:{absolute:'Account | TheFEYA'},
@@ -18,7 +19,7 @@ export const metadata:Metadata={
 export default function AccountPage(){
   if(isCustomerReviewPreview(process.env))return <main className="visual-commerce-shell relative min-h-screen">
     <Header/>
-    <section className="container-feya pt-32 pb-12 lg:pt-40 lg:pb-20"><CustomerAccountPreview configured={Boolean(customerPreviewConfig(process.env))}/></section>
+    <section className="container-feya pt-32 pb-12 lg:pt-40 lg:pb-20"><CustomerAccountPreview configured={Boolean(customerPreviewConfig(process.env))} savedLooksEnabled={isSavedLooksEnabled(process.env)}/></section>
     <Footer/>
   </main>;
   return <main className="visual-commerce-shell relative min-h-screen">

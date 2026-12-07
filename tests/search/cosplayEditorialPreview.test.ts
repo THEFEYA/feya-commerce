@@ -88,3 +88,16 @@ test('Cosplay-only owner banner and tile refinements retain original photos and 
  assert.match(css,/mask-image:linear-gradient\(90deg,transparent/);
  assert.ok(css.includes('height:138%!important'));
 });
+
+test('search title and description say original and handmade; the visible H1 is unchanged',async()=>{
+  const {COSPLAY_TITLE,COSPLAY_SEO_TITLE,COSPLAY_SEO_DESCRIPTION}=await import('../../lib/cosplayEditorialPreview.ts');
+  const page=readFileSync(new URL('../../app/collections/cosplay-costumes/page.tsx',import.meta.url),'utf8');
+  assert.equal(COSPLAY_TITLE,'Cosplay Costumes');
+  assert.match(COSPLAY_SEO_TITLE,/^Original Cosplay Costumes/);
+  assert.match(COSPLAY_SEO_TITLE,/Handmade/);
+  assert.ok((COSPLAY_SEO_TITLE+' | TheFEYA').length<=60);
+  assert.ok(COSPLAY_SEO_DESCRIPTION.length>=120&&COSPLAY_SEO_DESCRIPTION.length<=160);
+  assert.match(COSPLAY_SEO_DESCRIPTION,/not replicas/);
+  assert.ok(page.includes('return {title:COSPLAY_SEO_TITLE,description:DESCRIPTION,'));
+  assert.ok(page.includes('title={COSPLAY_TITLE}'),'hero H1 keeps the approved title');
+});

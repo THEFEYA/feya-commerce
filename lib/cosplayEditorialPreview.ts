@@ -5,6 +5,10 @@ import {editorialPresetLabels,type EditorialCanonModel,type EditorialLook} from 
 
 export const COSPLAY_PREVIEW_PATH='/collections/cosplay-costumes';
 export const COSPLAY_TITLE='Cosplay Costumes';
+/** Search title and description (owner 2026-12-07 19:54: TheFEYA cosplay is original, handmade, not replicas).
+ * The visible H1 stays COSPLAY_TITLE; the hero eyebrow already says "Original character looks". */
+export const COSPLAY_SEO_TITLE='Original Cosplay Costumes, Handmade to Order';
+export const COSPLAY_SEO_DESCRIPTION='Original cosplay costumes designed and handmade by TheFEYA: dark fantasy, gold, futuristic and creature looks. Our own designs, not replicas of characters.';
 export const COSPLAY_RELATED_LINKS = [
  {anchor:'Halloween Costumes',href:'/shop?event=Halloween'},
  {anchor:'Carnival Costumes',href:'/collections/carnival-costumes'},
