@@ -27,9 +27,10 @@ test('no public page passes a brand-suffixed plain string title to the template'
   // pages whose source blobs are pinned in the immutable release ledger
   // (supabase/migrations/20261001151500_phase12_foundational_page_versions_v2.sql).
   // Those need an owner-approved Version Ledger release, not a silent edit.
+  // Care and Size Guide were fixed 2026-12-07 (#145) with their pins updated; they are checked again.
   const frozen = new Set([
     'app/collections/page.tsx', 'app/shop/[slug]/page.tsx', 'app/events-performance/page.tsx', 'app/style/page.tsx',
-    'app/care/page.tsx', 'app/size-guide/page.tsx', 'app/contact/page.tsx',
+    'app/contact/page.tsx',
   ].map(p => join(...p.split('/'))));
   const offenders = pages('app')
     .filter(path => !frozen.has(path))

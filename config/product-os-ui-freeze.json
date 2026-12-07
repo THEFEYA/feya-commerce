@@ -58,6 +58,6 @@
     "components/CollectionEditorialLooks.tsx": "2f2558610fa69a0daefa36f8869725808f01e354",
     "app/collections/[slug]/page.tsx": "1f507b1139fcb54d5d5fbbcf80abd7ab5a0d6421",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd",
-    "app/size-guide/page.tsx": "ba1bd99a8d70ee9a87232cf39e7889bcf46b62f6"
+    "app/size-guide/page.tsx": "5f31e6a7d8022a97ee725c31ea0939a50289fe53"
   }
 }
