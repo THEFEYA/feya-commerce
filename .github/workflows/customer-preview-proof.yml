@@ -9,6 +9,8 @@ on:
       - 'lib/customer/**'
       - 'supabase/customer-auth/**'
       - 'tests/runtime/customer-preview-proof.mjs'
+      - 'tests/runtime/customer-app-proof.mjs'
+      - 'tests/runtime/customer-auth-fetch-preload.cjs'
       - '.github/workflows/customer-preview-proof.yml'
 permissions:
   contents: read
@@ -19,7 +21,7 @@ jobs:
   isolated:
     if: github.event.pull_request.head.ref == 'customer/f1-isolated-auth-20261207' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +41,7 @@ jobs:
           else
             npx --no-install playwright install --with-deps chromium
           fi
-      - name: Two-user local OTP, provider hook, RLS and real Account browser screenshots
+      - name: Two-user local OTP, RLS, disabled and enabled application browser proof
         run: node --experimental-strip-types tests/runtime/customer-preview-proof.mjs
       - name: Customer proof and screenshots (synthetic only)
         if: always()
