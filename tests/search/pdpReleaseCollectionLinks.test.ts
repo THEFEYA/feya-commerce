@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {mergeProductCollectionLinks,PDP_COLLECTION_LINK_LIMIT} from '../../lib/productCollectionLinkMerge.ts';
+import {mergeProductCollectionLinks,PDP_COLLECTION_LINK_LIMIT,PDP_COLLECTION_LINKS_ADDED_MAX} from '../../lib/productCollectionLinkMerge.ts';
 
 const link=(slug:string,title:string)=>({href:'/collections/'+slug,slug,title,seoPageId:slug,membershipSnapshotId:'s-'+slug});
 
@@ -17,9 +17,11 @@ test('legacy links always stay; release collections fill up to the cap, most spe
   ];
   const merged=mergeProductCollectionLinks(legacy,release);
   assert.equal(PDP_COLLECTION_LINK_LIMIT,4);
-  assert.equal(merged.length,4);
+  assert.equal(PDP_COLLECTION_LINKS_ADDED_MAX,1);
+  assert.equal(merged.length,3,'one link added per PDP');
   assert.ok(legacy.every(l=>merged.some(m=>m.href===l.href)),'legacy kept');
-  assert.deepEqual(merged.filter(m=>!legacy.some(l=>l.href===m.href)).map(m=>m.slug).sort(),['go-go-dancer-outfits','showgirl-costumes'],'most specific first');
+  assert.deepEqual(merged.filter(m=>!legacy.some(l=>l.href===m.href)).map(m=>m.slug),['showgirl-costumes'],'the most specific new collection');
+  assert.equal(mergeProductCollectionLinks([legacy[0]],release).length,2,'a single-link PDP grows by one only');
   assert.deepEqual(merged.map(m=>m.title),[...merged.map(m=>m.title)].sort((a,b)=>a.localeCompare(b,'en')));
   assert.equal(new Set(merged.map(m=>m.href)).size,merged.length,'no duplicates');
   assert.ok(merged.every(m=>!('memberCount' in m)));
