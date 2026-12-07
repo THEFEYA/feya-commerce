@@ -96,7 +96,10 @@ test('variant landing initialization preserves the complete approved client JSX 
   assert.doesNotMatch(source,/Price history|Lowest price displayed|storefront-price-history/);
   const romanianPrice = "        {romanianUnitMinor !== null && <p className=\"mt-1 text-[16px] font-medium text-[var(--bone)]\" data-testid=\"ro-local-unit-price\">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR{' · '}<a href={romanianProductUrl(slug, activeConfig?.configuration_id)} lang=\"ro\" hrefLang=\"ro\" target=\"_blank\" rel=\"noopener\" className=\"text-sm underline underline-offset-4\">Fișa produsului în română</a></p>}\n";
   assert.ok(source.includes(romanianPrice));
-  assert.equal(pdpJsxHash(source.replace(romanianPrice,'').replace(afterPrice,originalDisclosure+'\n'+afterPrice).replace(control,'')),baseline.normalized_jsx_sha256);
+  const marketInformation = "        {buyerInfo && <details lang={buyerInfo.lang} className=\"mt-2 text-[13px] leading-6 text-[var(--bone-dim)]\">\n          <summary className=\"w-fit cursor-pointer underline underline-offset-4\">{buyerInfo.title}</summary>\n          <p>{buyerInfo.details}</p><a className=\"underline\" href={buyerInfo.url}>{buyerInfo.terms}</a>\n        </details>}\n";
+  assert.equal(source.split(marketInformation).length,2);
+  assert.ok(source.includes("activeConfig && (deliveryMarket === 'HU' || deliveryMarket === 'MX')"));
+  assert.equal(pdpJsxHash(source.replace(marketInformation,'').replace(romanianPrice,'').replace(afterPrice,originalDisclosure+'\n'+afterPrice).replace(control,'')),baseline.normalized_jsx_sha256);
 });
 
 test('hybrid PDP keeps the purchase reminder sweep while approved SEO copy is projected', () => {
