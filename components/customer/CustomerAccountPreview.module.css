@@ -105,7 +105,8 @@
  .editorialSignature { inset:22% auto auto 22px; width:40%; }
  .signatureLogo { width:min(112px,100%); }
  .editorialSignature p { font-size:25px; margin-top:8px; }
- .portraitFrame { height:172%; width:51%; bottom:-69%; right:7%; }
+ .portraitFrame { height:155%; width:51%; top:0; bottom:auto; right:7%; }
+ .portrait { object-position:right top; }
  .lightArt { opacity:.85; }
  .editorial::after { height:22%; }
  .accountBody { grid-template-columns:minmax(0,1fr); gap:22px; margin-top:20px; }

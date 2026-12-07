@@ -1,0 +1,50 @@
+name: Customer isolated preview proof
+on:
+  pull_request:
+    paths:
+      - 'app/account/**'
+      - 'app/api/customer/**'
+      - 'components/customer/**'
+      - 'components/SavedPiecesClient.tsx'
+      - 'lib/customer/**'
+      - 'supabase/customer-auth/**'
+      - 'tests/runtime/customer-preview-proof.mjs'
+      - '.github/workflows/customer-preview-proof.yml'
+permissions:
+  contents: read
+concurrency:
+  group: customer-preview-proof-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  isolated:
+    if: github.event.pull_request.head.ref == 'customer/f1-isolated-auth-20261207' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: npm ci --no-audit --no-fund --silent
+      - name: Prepare local browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            printf 'FEYA_TEST_BROWSER_CHANNEL=chrome\n' >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Two-user local OTP, provider hook, RLS and real Account browser screenshots
+        run: node --experimental-strip-types tests/runtime/customer-preview-proof.mjs
+      - name: Customer proof and screenshots (synthetic only)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-preview-proof
+          path: customer-review-results/
+          retention-days: 7
