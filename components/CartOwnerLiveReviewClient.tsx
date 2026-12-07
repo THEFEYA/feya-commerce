@@ -724,12 +724,13 @@ export function CartOwnerLiveReviewClient(){
                   :'Select your destination country to confirm delivery charges.'}
               </p>
             </div>
+            <section aria-label="Payment methods" className="mt-5 rounded-xl border border-[#bdafa0] bg-[#e6e0d6] p-3 sm:p-4">
             <button type="button" onClick={payHosted} disabled={!canPay} aria-disabled={!canPay}
               data-testid="checkout-pay"
-              className={`mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg text-[14px] font-medium ${canPay?'bg-[#d4b26a] text-[#151318] hover:bg-[#e4c87d]':'cursor-not-allowed border border-[rgba(216,214,211,.26)] bg-[rgba(216,214,211,.11)] text-[var(--bone-dim)]'}`}>
-              <LockKeyhole size={16}/> {paying?'Opening PayPal…':'Pay securely with PayPal'}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-md text-[14px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#655333] ${canPay?'bg-[#322e29] text-[#fffaf2] hover:bg-[#211e1a]':'cursor-not-allowed bg-[#d2cbc1] text-[#5d564c]'}`}>
+              <LockKeyhole size={16}/> {paying?'Payment in progress…':'Pay securely with PayPal'}
             </button>
-            {paypalOrdersActive && serverAmounts && <PayPalBuyerMethods total={serverAmounts.total_minor} country={form.country}
+            {paypalOrdersActive && serverAmounts && <PayPalBuyerMethods quote={serverAmounts} country={form.country}
               enabled={canPay} createOrder={createSdkOrder}
               createWalletOrder={async wallet=>{const session=await pay(wallet);
                 if(session?.kind!==wallet)return;
@@ -740,6 +741,7 @@ export function CartOwnerLiveReviewClient(){
               cancelled={id=>{if(id)void checkoutApi.cancel(id).catch(()=>undefined);setPaying(false);}}
               failed={order=>{setPaying(false);setAlternateOrder(order??null);
                 setPayError(current=>current||'This payment option could not open. You can continue with PayPal.');}}/>}
+            </section>
             {editingFit && <p className="mt-3 text-[12px] text-[var(--bone-dim)]">Update or cancel your size change to continue.</p>}
             {payError&&<p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/5 p-3 text-[12px] leading-5 text-amber-100" role="alert">{payError}</p>}
             {!fulfilled&&items.length>0&&<p className="mt-3 text-[12px] leading-5 text-[var(--bone-dim)]">Complete your contact and delivery details to continue.</p>}

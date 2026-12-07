@@ -36,7 +36,7 @@ export function isOwnerRealCartReviewDeployment(env:Record<string,string|undefin
   // origin. Public Production continues to display disabled nonpayable bag.
   const exactCommerceColorPreview=env.VERCEL==='1'&&env.VERCEL_ENV==='preview'
     &&env.VERCEL_PROJECT_ID===OWNER_CART_REVIEW_PROJECT
-    &&[BUYER_COLOR_PAYMENT_QA_BRANCH,'work/paypal-buyer-methods-20261206'].includes(env.VERCEL_GIT_COMMIT_REF??'')
+    &&[BUYER_COLOR_PAYMENT_QA_BRANCH,'work/paypal-buyer-methods-20261206','work/checkout-provider-recovery-20261207'].includes(env.VERCEL_GIT_COMMIT_REF??'')
     &&env.FEYA_OWNER_PREVIEW_DISABLED!=='true';
   return originalOwnerReview||isOwnerUnifiedStorefrontPreview(env)||exactCommerceColorPreview;
 }
