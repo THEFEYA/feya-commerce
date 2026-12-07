@@ -3,7 +3,8 @@ import {FEYA_SOCIAL_PROFILES} from '@/config/socialProfiles';
 
 /**
  * Brand entity for search engines and AI answers (#145, owner 2026-12-07: "все, что нужно по индексации").
- * Invisible: one JSON-LD block, no UI. Profiles are the ones the Contact page already links to,
+ * Rendered only by app/about/layout.tsx (the page describing the organization); PDP and collection
+ * pages keep their exact Product/BreadcrumbList/CollectionPage schema sets. Invisible: one JSON-LD block, no UI. Profiles are the ones the Contact page already links to,
  * plus the brand's Etsy shop (seller TheFEYA). No ratings, address or claims beyond Product Truth.
  * Logo: app/icon.png (512×512); Google requires at least 112×112.
  */

@@ -4,7 +4,6 @@ import {connection} from 'next/server';
 import { getSiteUrl } from '@/lib/siteConfig';
 import { MeasurementRuntime } from '@/components/MeasurementRuntime';
 import {CatalogScrollControl} from '@/components/CatalogScrollControl';
-import {OrganizationJsonLd} from '@/components/OrganizationJsonLd';
 import './globals.css';
 
 
@@ -37,7 +36,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Italiana&family=Manrope:wght@300;400;500;600;700&display=swap" />
       </head>
       <body>
-        <OrganizationJsonLd />
         <Suspense fallback={null}><SearchReleaseRuntimeMarker /></Suspense>
         <Suspense fallback={null}><MeasurementRuntime /></Suspense>
         {children}
