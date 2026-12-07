@@ -7,12 +7,17 @@ import {createCustomerPreviewClient,readCustomerPreviewIdentity} from '@/lib/cus
 import {currentLookCards,isSavedLooksEnabled,normalizeSavedLookIds,savedLooksCommand,savedLooksProjection} from '@/lib/customer/savedLooksContract';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 
+import {sharedCustomerPreviewConfig} from '@/lib/customer/sharedPreviewPolicy';
+import {sharedSavedGet,sharedSavedPost} from '@/lib/customer/sharedPreviewServer';
+
 const TABLE='feya_customer_saved_looks_v1';
 const APPLY='feya_customer_saved_looks_apply_v1';
 function config(){return isSavedLooksEnabled(process.env)?customerPreviewConfig(process.env):null;}
 
-export async function GET(){
+export async function GET(request:NextRequest){
  await connection();
+ const shared=isSavedLooksEnabled(process.env)?sharedCustomerPreviewConfig(process.env):null;
+ if(shared)return sharedSavedGet(request,shared);
  const cfg=config();
  if(!cfg)return json({ok:false,code:'preview_disabled'},404);
  try{
@@ -28,6 +33,8 @@ export async function GET(){
  }catch{return json({ok:false,code:'saved_looks_unavailable'},503);}
 }
 export async function POST(request:NextRequest){
+ const shared=isSavedLooksEnabled(process.env)?sharedCustomerPreviewConfig(process.env):null;
+ if(shared)return sharedSavedPost(request,shared);
  const cfg=config();
  if(!cfg)return json({ok:false,code:'preview_disabled'},404);
  if(!sameOrigin(request))return json({ok:false,code:'same_origin_required'},403);

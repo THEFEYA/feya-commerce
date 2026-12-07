@@ -22,6 +22,8 @@ export function normalizeCustomerEmail(value:unknown){
  return email.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?email:null;
 }
 export function customerPreviewConfig(env:CustomerPreviewEnv){
+ // The old isolated provider is never a fallback for a selected shared mode.
+ if(env.FEYA_CUSTOMER_AUTH_MODE&&env.FEYA_CUSTOMER_AUTH_MODE!=='isolated-supabase')return null;
  // Operator attestation is mandatory; it is not a substitute for provider-side verification.
  if(!isCustomerReviewPreview(env)||env.FEYA_CUSTOMER_PREVIEW_ENABLED!=='true'||env.FEYA_CUSTOMER_PROVIDER_GUARD_VERIFIED!=='true')return null;
  const origin=hostedProjectOrigin(env.FEYA_CUSTOMER_AUTH_URL);

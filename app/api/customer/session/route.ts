@@ -5,8 +5,13 @@ import {BodyError,readLimitedJson} from '@/lib/payments/http';
 import {customerPreviewConfig,customerCommand,verifiedPreviewCustomer} from '@/lib/customer/customerPreviewPolicy';
 import {createCustomerPreviewClient,readCustomerPreviewIdentity} from '@/lib/customer/customerPreviewAuthServer';
 
-export async function GET(){
+import {sharedCustomerPreviewConfig} from '@/lib/customer/sharedPreviewPolicy';
+import {sharedSessionGet,sharedSessionPost} from '@/lib/customer/sharedPreviewServer';
+
+export async function GET(request:NextRequest){
  await connection();
+ const shared=sharedCustomerPreviewConfig(process.env);
+ if(shared)return sharedSessionGet(request,shared);
  const config=customerPreviewConfig(process.env);
  if(!config)return json({ok:true,enabled:false,customer:null});
  try{
@@ -17,6 +22,8 @@ export async function GET(){
  }catch{return json({ok:false,code:'session_unavailable'},503);}
 }
 export async function POST(request:NextRequest){
+ const shared=sharedCustomerPreviewConfig(process.env);
+ if(shared)return sharedSessionPost(request,shared);
  const config=customerPreviewConfig(process.env);
  if(!config)return json({ok:false,code:'preview_disabled'},404);
  if(!sameOrigin(request))return json({ok:false,code:'same_origin_required'},403);

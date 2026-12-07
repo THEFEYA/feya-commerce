@@ -14,6 +14,7 @@ async function sessionRequest(body?:object):Promise<Result>{
  return response.json();
 }
 const errors:Record<string,string>={
+ already_signed_in:'You are already signed in. Sign out before using another email address.',
  code_invalid:'That code is invalid or has expired. Check your email or request a new code.',
  try_later:'Too many requests. Please try again later.',
  email_unavailable:'The email could not be sent. Please try again later.',
