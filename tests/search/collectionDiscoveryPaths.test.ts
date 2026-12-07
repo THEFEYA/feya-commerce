@@ -45,8 +45,9 @@ test('directory covers the sixteen active SEO owners and both visual discovery r
  assert.deepEqual(tiles.filter(t=>t.role==='support').map(t=>t.href),[P.goGo,P.cosplay]);
  assert.ok(tiles.every(t=>t.imageUrl.startsWith('https://')&&Boolean(t.pieceCount)));
  const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
- assert.match(go,/robots:\{index:false,follow:false\}/);
- assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
+ assert.ok(go.includes('alternates:{canonical:path}'));
+ assert.ok(go.includes('path===GO_GO_PREVIEW_PATH?await releaseRobotsForPath(path):{index:false,follow:true}'));
+ assert.ok(!go.includes("canonical:'/shop?dance=Go-Go+Dancer'"));
 });
 
 test('all eighteen current collection designs have owner approval',()=>{

@@ -157,11 +157,12 @@ test('release preserves previously approved Rave Outfits visual-only corrections
  assert.match(summaries,/'edit-outfits-for-new-years-eve-and-indoor-winter-raves':/);
  assert.match(page,/\['metallic','mirror'\]\.includes/);
 });
-test('Go-Go owner-approved public presentation does not claim indexation or a new search owner',()=>{
+test('Go-Go owner-approved presentation cannot claim indexation outside the active Search Release',()=>{
  const go=readFileSync('app/collections/go-go-dancer-outfits/page.tsx','utf8');
  assert.ok(go.includes('export const instant = false'));
- assert.match(go,/robots:\{index:false,follow:false\}/);
- assert.match(go,/canonical:'\/shop\?dance=Go-Go\+Dancer'/);
+ assert.ok(go.includes('alternates:{canonical:path}'));
+ assert.ok(go.includes('path===GO_GO_PREVIEW_PATH?await releaseRobotsForPath(path):{index:false,follow:true}'));
+ assert.ok(!go.includes("canonical:'/shop?dance=Go-Go+Dancer'"));
  assert.doesNotMatch(go,/if\(process\.env\.VERCEL_ENV!=='preview'\)notFound\(\)/);
 });
 

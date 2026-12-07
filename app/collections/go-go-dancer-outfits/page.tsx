@@ -12,15 +12,21 @@ import {CollectionEditorialLooks,CollectionEditorialFaq} from '@/components/Coll
 import catalogStyles from '@/components/CollectionTemplateCatalog.module.css';
 import artStyles from './goGoArt.module.css';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
+import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
 import {catalogPageHref,filterShopProducts,parseShopNavigation,SHOP_PAGE_SIZE,shopNavigationNeedsNormalization,shopHrefWithTracking} from '@/lib/shopCatalogNavigation';
 import {GO_GO_TITLE,GO_GO_INTRO,GO_GO_FAQ,GO_GO_PREVIEW_PATH,buildGoGoEditorialPreview,goGoPreviewProducts} from '@/lib/goGoEditorialPreview';
 
-export const metadata:Metadata={title:'Go-Go Dancer Outfits',robots:{index:false,follow:false},alternates:{canonical:'/shop?dance=Go-Go+Dancer'}};
+export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
+ const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
+ const path=navigation?catalogPageHref(navigation.page,navigation.filters,GO_GO_PREVIEW_PATH):GO_GO_PREVIEW_PATH;
+ return {title:GO_GO_TITLE,description:"Explore handmade go-go dancer outfits for club shows and stage performances, including sculptural bodysuits, futuristic costumes and coordinated skirt looks.",alternates:{canonical:path},
+   robots:navigation&&path===GO_GO_PREVIEW_PATH?await releaseRobotsForPath(path):{index:false,follow:true}};
+}
 type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
 
 export default function GoGoPreviewPage(props:Props){
- // Owner approved public visual discovery on 2026-12-02. The SEO-owner gate
- // remains HOLD: noindex/nofollow and existing shop canonical; no sitemap or registry mutation.
+ // Owner-approved public editorial landing. The active Search Release alone
+ // may grant indexation to its canonical root; filtered views remain noindex.
  return <main data-editorial-collection className={`visual-commerce-shell relative min-h-screen overflow-x-clip ${artStyles.scope}`}><Suspense fallback={null}><Header/></Suspense><Suspense fallback={<div className="min-h-screen"/>}><ResolvedGoGoPreview {...props}/></Suspense><Footer/></main>;
 }
 async function ResolvedGoGoPreview({searchParams}:Props){
