@@ -23,6 +23,8 @@ export const SITEMAP_RELEASE_DATES = {
   sizeGuide: '2026-12-07',
   /** #359 changed the displayed prices on the 207 PDPs and their collection cards. */
   cataloguePrices: '2026-12-06',
+  /** 7 Dec: release-gated robots and the direct Burning Man collection link (Search Release v24). */
+  burningManGuide: '2026-12-07',
 } as const;
 
 /** The documented last content release for a sitemap path, or undefined when none is documented. */
@@ -35,5 +37,6 @@ export function sitemapLastModified(path: string): string | undefined {
   if (path === '/contact') return SITEMAP_RELEASE_DATES.contact;
   if (path === '/size-guide') return SITEMAP_RELEASE_DATES.sizeGuide;
   if (/^\/(care|returns)$/.test(path)) return SITEMAP_RELEASE_DATES.storefrontBaseline;
+  if (path === '/guides/what-to-wear-to-burning-man') return SITEMAP_RELEASE_DATES.burningManGuide;
   return undefined;
 }
