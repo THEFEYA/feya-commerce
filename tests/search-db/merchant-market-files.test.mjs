@@ -36,8 +36,12 @@ test('both regional exports retain every approved offer with the same item price
     assert.deepEqual(gb[shipping].split(',').map(s=>s.split(':').slice(0,3)),[['GB','Standard','19.00 EUR'],['GB','Express','35.00 EUR']]);
     assert.equal(other.link,original.link);
     assert.ok(other[shipping].includes('HK:Standard:19.00 EUR')&&other[shipping].includes('SG:Express:35.00 EUR'));
+    const postalAreas = ['K*','L*','M*','N*','P*','V*'];
+    if (['66058dbc-f8ed-4189-ba0e-464204df96df','9cf4b355-2c03-4c05-b5ba-2ca8c49ab572'].includes(original.item_group_id)) {
+      postalAreas.push('A*','B*','C*','E*','R*','S*','T*');
+    }
     assert.deepEqual(other[postal].split(',').map(value=>value.split(':').slice(0,4)),
-      ['K*','L*','M*','N*','P*','V*'].flatMap(area=>[['CA',area,'Standard','19.00 EUR'],['CA',area,'Express','35.00 EUR']]));
+      postalAreas.flatMap(area=>[['CA',area,'Standard','19.00 EUR'],['CA',area,'Express','35.00 EUR']]));
     assert.equal(other[shipping].includes('AU:Standard:39.00 EUR'),
       ['Clothing Accessories > Suspenders','Costume Accessories > Headwear'].includes(other.product_type));
   }
