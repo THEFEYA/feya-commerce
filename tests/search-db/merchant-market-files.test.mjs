@@ -42,7 +42,7 @@ test('both regional exports retain every approved offer with the same item price
   }
 });
 
-test('European free listings retain each exact variant and quote both delivery services for all four markets', () => {
+test('European free listings retain each exact variant and quote both delivery services for each selected market', () => {
   const files = buildMarketFiles();
   const uk = byId(files.uk), europe = byId(files.europe);
   assert.deepEqual([...europe.keys()], [...uk.keys()]);
@@ -52,7 +52,7 @@ test('European free listings retain each exact variant and quote both delivery s
     const expectedUrl = new URL(original.link);
     expectedUrl.searchParams.delete('ship_to');
     expectedUrl.searchParams.set('utm_campaign', 'mc_eu_free_listings');
-    const expectedShipping = ['DE', 'FR', 'NL', 'AT'].map(country => original[shipping].replaceAll('GB:', country + ':')).join(',');
+    const expectedShipping = ['DE', 'FR', 'NL', 'AT', 'PL', 'ES', 'PT', 'BE', 'FI', 'LV', 'LT', 'EE', 'NO', 'DK'].map(country => original[shipping].replaceAll('GB:', country + ':')).join(',');
     assert.deepEqual(row, {...original, link: expectedUrl.href, [shipping]: expectedShipping});
   }
 });

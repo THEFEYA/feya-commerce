@@ -11,7 +11,7 @@ const capture = new URL('catalog-us-20261105/source_live_readback.json', directo
 const production = new URL('catalog-us-20261105/production-business-days-20261123.json', directory);
 const delivery = 'shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
 const regional = delivery.replace('country:service', 'country:postal_code:service');
-const europeanMarkets = ['DE', 'FR', 'NL', 'AT'];
+const europeanMarkets = ['DE', 'FR', 'NL', 'AT', 'PL', 'ES', 'PT', 'BE', 'FI', 'LV', 'LT', 'EE', 'NO', 'DK'];
 const ontario = ['K*','L*','M*','N*','P*'];
 // ACCC expressly excludes braces and headwear from the textile care-labelling standard.
 // Garment sets that happen to include either item do not inherit that exemption.
