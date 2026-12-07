@@ -1,3 +1,4 @@
+import {minorToDecimal} from './pricing.ts';
 import {loadPaymentScript, type GoogleConfig, type GoogleSession} from './paypalWebSdk.ts';
 import type {PaymentCurrency} from './marketMoney.ts';
 import type {QuoteResult} from './checkoutBrowser.ts';
@@ -23,10 +24,10 @@ export function googlePaymentRequest(config: GoogleConfig, quote: GoogleQuote) {
     callbackIntents: ['PAYMENT_AUTHORIZATION'],
     transactionInfo: {
       countryCode: config.countryCode, currencyCode: quote.currency ?? 'EUR', totalPriceStatus: 'FINAL',
-      totalPrice: (quote.total_minor / 100).toFixed(2), totalPriceLabel: 'Total to pay',
+      totalPrice: minorToDecimal(quote.total_minor, quote.currency ?? 'EUR'), totalPriceLabel: 'Total to pay',
       checkoutOption: 'COMPLETE_IMMEDIATE_PURCHASE',
       displayItems: entries.filter(([, cents]) => cents > 0).map(([label, cents]) =>
-        ({label, type: 'LINE_ITEM', price: (cents / 100).toFixed(2)})),
+        ({label, type: 'LINE_ITEM', price: minorToDecimal(cents, quote.currency ?? 'EUR')})),
     },
   };
 }

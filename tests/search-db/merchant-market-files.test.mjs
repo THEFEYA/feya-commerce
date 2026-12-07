@@ -130,3 +130,40 @@ test('Swedish SEK and Romanian EUR feeds select the exact priced variant and des
     }
   }
 });
+
+test('IE, HU, MX and NZ keep all 1,576 exact variants, national delivery and per-offer publishing state', () => {
+  const files = buildMarketFiles();
+  const original = byId(files.uk);
+  for (const [country, currency, rate, shipping] of [
+    ['IE','EUR',10000,['19.00','35.00']], ['HU','HUF',3696500,['7023.00','12938.00']],
+    ['MX','MXN',213902,['834.21','1176.46']], ['NZ','NZD',20117,['78.45','110.64']],
+  ]) {
+    const rows = byId(files.countryFiles[country]);
+    assert.deepEqual([...rows.keys()], [...original.keys()]);
+    assert.equal(rows.size, 1576);
+    const seen = new Set();
+    let distribution = 0;
+    for (const [id, row] of rows) {
+      const gb = original.get(id), url = new URL(row.link);
+      assert.equal(url.searchParams.get('ship_to'),country);
+      assert.equal(url.searchParams.get('configuration'),gb.item_group_id);
+      seen.add(url.pathname);
+      for (const column of ['size','color','image_link','structured_title','structured_description','availability']) assert.equal(row[column],gb[column]);
+      for (const column of ['price','sale_price']) {
+        if (!gb[column]) { assert.equal(row[column],''); continue; }
+        const cents = Number(gb[column].slice(0,-4).replace('.',''));
+        const increment = currency === 'HUF' ? 100 : 1;
+        const expected = Math.round(cents * rate / 10000 / increment) * increment;
+        assert.equal(row[column],(expected / 100).toFixed(2) + ' ' + currency);
+      }
+      const shippingColumn = Object.keys(row).find(key=>key.startsWith('shipping(country:service:'));
+      const fees = row[shippingColumn].split(',').map(value=>value.split(':').slice(0,3));
+      assert.deepEqual(fees, shipping.map((amount,index)=>[country, index ? 'Express':'Standard', amount+' '+currency]));
+      const eligible = country==='NZ' && gb.item_group_id==='8adcff72-3599-429b-873d-48887f46b096';
+      assert.equal(row.excluded_destination, eligible?'Shopping_ads':'Shopping_ads,Free_listings');
+      if (eligible) distribution++;
+    }
+    assert.equal(seen.size,207);
+    assert.equal(distribution,country==='NZ'?1:0);
+  }
+});

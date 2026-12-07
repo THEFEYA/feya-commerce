@@ -48,7 +48,7 @@ export function buildPayPalOrderRequest(input: {
 }) {
   const {expected, snapshot} = input;
   if (snapshot.currency !== snapshot.amounts.currency) throw new Error('paypal_currency_mismatch');
-  const money = (minor: number) => ({currency_code: snapshot.currency, value: minorToDecimal(minor)});
+  const money = (minor: number) => ({currency_code: snapshot.currency, value: minorToDecimal(minor, snapshot.currency)});
   const items: Record<string, unknown>[] = [];
   let itemTotal = 0;
   for (const line of snapshot.lines) {

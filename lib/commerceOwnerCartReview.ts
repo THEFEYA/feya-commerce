@@ -50,7 +50,7 @@ export type OwnerCartPreviewItem={
   color_code?: string|null;
   gb_delivery_offer?: true;
   ch_delivery_offer?: true;
-  delivery_market?: 'SE' | 'RO';
+  delivery_market?: 'SE' | 'RO' | 'HU' | 'MX' | 'NZ' | 'IE';
   custom_measurements_selected?: boolean;
   paired_selection?: PairedSetSelection;
   // Display comparison only, never authoritative discount/checkout money.
@@ -135,7 +135,8 @@ export function parseOwnerCartStorage(raw:unknown):{
       image:safeImage(v.image),config:v.config.trim(),size:v.size.trim(),
       color:v.color.trim(),qty:v.qty,price:unitMinor/100,currency:'EUR',
       configuration_id:v.configuration_id??null,
-      ...((v.delivery_market === 'SE' || v.delivery_market === 'RO') && typeof v.configuration_id === 'string' ? {delivery_market:v.delivery_market} : {}),
+      ...((v.delivery_market === 'SE' || v.delivery_market === 'RO' || v.delivery_market === 'HU' ||
+        v.delivery_market === 'MX' || v.delivery_market === 'NZ' || v.delivery_market === 'IE') && typeof v.configuration_id === 'string' ? {delivery_market:v.delivery_market} : {}),
       ...(v.ch_delivery_offer === true && typeof v.configuration_id === 'string' ? {ch_delivery_offer:true as const} : {}),
       ...(v.gb_delivery_offer === true && typeof v.configuration_id === 'string'
         ? {gb_delivery_offer:true as const} : {}),

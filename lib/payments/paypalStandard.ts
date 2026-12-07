@@ -28,7 +28,7 @@ export function buildPayPalStandardForm(input: {
     charset: 'utf-8',
     business: expected.payee_email,
     currency_code: snapshot.currency,
-    amount: minorToDecimal(expected.total_minor),
+    amount: minorToDecimal(expected.total_minor, snapshot.currency),
     item_name: snapshot.kind === 'test' ? `Seller Online connection test ${expected.order_number}` : `TheFEYA order ${expected.order_number}`,
     item_number: expected.order_number,
     invoice: expected.invoice_id,

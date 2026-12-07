@@ -165,3 +165,16 @@ test('domestic Nova Poshta waives all delivery fees for several designs, while c
   assert.equal(result.total_minor,first.line_minor+second.line_minor+1000);
   assert.throws(()=>computeCheckoutAmounts({lines,extras,method:'nova_poshta',country:'AU'}), /checkout_method_invalid/);
 });
+
+test('Hungarian offers charge whole forints on each unit and preserve provider totals', async () => {
+  const {fromEurMinor, paymentCurrenciesFor, landingCurrency} = await import('../../lib/payments/marketMoney.ts');
+  const {minorToDecimal, decimalToMinor} = await import('../../lib/payments/pricing.ts');
+  assert.equal(fromEurMinor(10675,'HUF'),3946000);
+  assert.equal(minorToDecimal(3946000,'HUF'),'39460');
+  assert.equal(decimalToMinor('39460'),3946000);
+  assert.throws(()=>minorToDecimal(3946001,'HUF'));
+  for (const [country,currency] of [['HU','HUF'],['MX','MXN'],['NZ','NZD']] as const) {
+    assert.equal(landingCurrency(country),currency);
+    assert.deepEqual(paymentCurrenciesFor(country),[currency,'EUR','USD']);
+  }
+});
