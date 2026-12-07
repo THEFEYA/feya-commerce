@@ -41,3 +41,18 @@ test('both regional exports retain every approved offer with the same item price
       ['Clothing Accessories > Suspenders','Costume Accessories > Headwear'].includes(other.product_type));
   }
 });
+
+test('European free listings retain each exact variant and quote both delivery services for all four markets', () => {
+  const files = buildMarketFiles();
+  const uk = byId(files.uk), europe = byId(files.europe);
+  assert.deepEqual([...europe.keys()], [...uk.keys()]);
+  const shipping = Object.keys(uk.values().next().value).find(name => name.startsWith('shipping(country:service:'));
+  for (const [id, row] of europe) {
+    const original = uk.get(id);
+    const expectedUrl = new URL(original.link);
+    expectedUrl.searchParams.delete('ship_to');
+    expectedUrl.searchParams.set('utm_campaign', 'mc_eu_free_listings');
+    const expectedShipping = ['DE', 'FR', 'NL', 'AT'].map(country => original[shipping].replaceAll('GB:', country + ':')).join(',');
+    assert.deepEqual(row, {...original, link: expectedUrl.href, [shipping]: expectedShipping});
+  }
+});
