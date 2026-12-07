@@ -17,14 +17,14 @@ import {releaseRobotsForPath} from '@/lib/searchReleaseIndexationServer';
 import {getSiteUrl} from '@/lib/siteConfig';
 import {editorialCollectionJsonLd,jsonLdScript} from '@/lib/editorialCollectionJsonLd';
 import {catalogPageHref,filterShopProducts,parseShopNavigation,SHOP_PAGE_SIZE,shopNavigationNeedsNormalization,shopHrefWithTracking} from '@/lib/shopCatalogNavigation';
-import {COSPLAY_TITLE,COSPLAY_INTRO,COSPLAY_FAQ,COSPLAY_PREVIEW_PATH,COSPLAY_RELATED_LINKS,buildCosplayEditorialPreview,cosplayPreviewProducts} from '@/lib/cosplayEditorialPreview';
+import {COSPLAY_TITLE,COSPLAY_SEO_TITLE,COSPLAY_SEO_DESCRIPTION,COSPLAY_INTRO,COSPLAY_FAQ,COSPLAY_PREVIEW_PATH,COSPLAY_RELATED_LINKS,buildCosplayEditorialPreview,cosplayPreviewProducts} from '@/lib/cosplayEditorialPreview';
 
-const DESCRIPTION="Original fantasy and cosplay costumes from TheFEYA. Explore sculptural character looks and costume accessories.";
+const DESCRIPTION=COSPLAY_SEO_DESCRIPTION;
 
 export async function generateMetadata({searchParams}:Props):Promise<Metadata>{
  const navigation=parseShopNavigation(await searchParams,{ignoreUnknownParams:process.env.VERCEL_ENV==='production'});
  const path=navigation?catalogPageHref(navigation.page,navigation.filters,COSPLAY_PREVIEW_PATH):COSPLAY_PREVIEW_PATH;
- return {title:COSPLAY_TITLE,description:DESCRIPTION,alternates:{canonical:path},
+ return {title:COSPLAY_SEO_TITLE,description:DESCRIPTION,alternates:{canonical:path},
    robots:navigation&&path===COSPLAY_PREVIEW_PATH?await releaseRobotsForPath(path):{index:false,follow:true}};
 }
 type Props={searchParams:Promise<Record<string,string|string[]|undefined>>};
