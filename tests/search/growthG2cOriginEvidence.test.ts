@@ -438,3 +438,21 @@ test('v23 requires full 232-path observation and rejects sampled PR evidence',()
   f.context={...f.context,event:'pull_request',ref:'refs/pull/1/merge'};
   assert.equal(projectG2cOriginEvidence(f).verdict,'PR_SNAPSHOT_ONLY');
 });
+
+test('v24 requires full 234-path observation (Go-Go Dancer and Burning Man guide added)',()=>{
+  const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v24-production-crawl.json','utf8'));
+  const shopPdps=manifest.indexCandidates.filter((p:string)=>p.startsWith('/shop/'));
+  const f=fixture();
+  f.manifest=manifest;
+  const crawl=f.crawl as any;
+  crawl.release=manifest.release;
+  crawl.crawlScope='FULL_RELEASE';
+  crawl.indexCandidates=manifest.indexCandidates.map((path:string)=>({path,status:200,noindex:false,canonical:indexUrl(path),expectedCanonical:indexUrl(path),pass:true}));
+  crawl.summary={...crawl.summary,indexCandidatesChecked:234,indexCandidatesPassed:234,productNoindexManifestExpected:0,productNoindexChecked:0,productNoindexPassed:0};
+  crawl.productNoindex={manifestExpected:0,httpSampleExpected:0,samplePaths:[],checked:0,passed:0,failed:[],observations:[]};
+  crawl.sitemap={pass:true,urlCount:234,locs:manifest.indexCandidates.map(indexUrl)};
+  (f.pdp as any).samples=shopPdps.slice(0,5).map((path:string)=>({path,pass:true,status:200,errors:[]}));
+  const exact=projectG2cOriginEvidence(f);
+  assert.equal(exact.verdict,'PRODUCTION_HTTP_OBSERVED',exact.reasonCodes.join(','));
+  assert.equal(exact.coverage.indexIntent.verified,234);
+});

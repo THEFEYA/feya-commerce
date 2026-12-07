@@ -175,6 +175,7 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
   // v23: v15 + Showgirl, Cyberpunk, Rave Tops (232). Any other shape is invalid.
   const WINTER_COLLECTIONS_V15=['/collections/mens-rave-outfits','/collections/edc-outfits','/collections/carnival-costumes'];
   const COLLECTIONS_V23=['/collections/cyberpunk-outfits','/collections/rave-tops','/collections/showgirl-costumes'];
+  const PAGES_V24=['/collections/go-go-dancer-outfits','/guides/what-to-wear-to-burning-man'];
   const shopIndexPaths=indexPaths.filter(p=>p.startsWith('/shop/'));
   const contractShapeOk=
     (manifest?.contract==='phase12_wave_a_v12_active_production_crawl_v1' &&
@@ -192,7 +193,12 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
       release?.version===23 && indexPaths.length===232 && productPaths.length===0 &&
       shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23].every(path=>indexPaths.includes(path)) &&
       release.id==='0a65fe61-a026-5720-b021-44e40140d699' &&
-      release.hash==='534be553ada408d8785e95daea00c97525903ad957835f7d5833206b63d1f99e');
+      release.hash==='534be553ada408d8785e95daea00c97525903ad957835f7d5833206b63d1f99e') ||
+    (manifest?.contract==='search_release_v24_active_production_crawl_v1' &&
+      release?.version===24 && indexPaths.length===234 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23,...PAGES_V24].every(path=>indexPaths.includes(path)) &&
+      release.id==='3dc56134-6e6d-515b-af5b-fa05efdde7a0' &&
+      release.hash==='5d47e95dc1cc5822a2e5f8792a420a68e8e4ad240036f4fea42ebbadbe71cabe');
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
