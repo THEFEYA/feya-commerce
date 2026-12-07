@@ -2,7 +2,7 @@ import 'server-only';
 
 import {cacheLife, cacheTag} from 'next/cache';
 import {readApprovedStorefrontProductDetailV1} from '@/lib/storefrontProductDetailReadModelServer';
-import {readLandingCollectionMembers, readProductLandingLinks, type ProductLandingLink} from '@/lib/searchProductLandingLinks';
+import {readLandingCollectionMembers, readProductCollectionLinks, readProductLandingLinks, type ProductLandingLink} from '@/lib/searchProductLandingLinks';
 import {readCachedApprovedStorefrontCatalogV1} from '@/lib/storefrontCatalogCacheServer';
 import {breadcrumbCollection as pickBreadcrumbCollection, selectRelatedProducts} from '@/lib/storefrontRelatedProducts';
 import {
@@ -38,13 +38,16 @@ export async function readCachedStorefrontProductPresentation(slug:string):Promi
   if(!product)return{product:null,related:[],productCollections:[],breadcrumbCollection:null,error:null};
 
   cacheTag(storefrontCacheTagForProduct(String(product.canonical_product_id)));
-  const productCollections=await readProductLandingLinks(String(product.canonical_product_id));
+  // Phase-D governed links drive "Complete the look" and the breadcrumb (unchanged); the display list
+  // also names collections published later through the ACTIVE Search Release (capped, see helper).
+  const landingLinks=await readProductLandingLinks(String(product.canonical_product_id));
+  const productCollections=await readProductCollectionLinks(String(product.canonical_product_id),landingLinks);
 
   // Rank slim catalog cards using the existing shared collection and catalog reads.
   let related:StorefrontProduct[]=[];
   let breadcrumbCollection:{slug:string;title:string}|null=null;
   try{
-    const members=await readLandingCollectionMembers(productCollections);
+    const members=await readLandingCollectionMembers(landingLinks);
     const id=String(product.canonical_product_id);
     related=selectRelatedProducts(id,members,await readCachedApprovedStorefrontCatalogV1());
     breadcrumbCollection=pickBreadcrumbCollection(id,members);
