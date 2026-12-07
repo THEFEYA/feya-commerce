@@ -759,12 +759,23 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.waitForLoadState('networkidle');
       const menu=page.getByRole('button',{name:'Menu',exact:true});
       await menu.click();
-      await page.getByRole('dialog',{name:'Site navigation'}).waitFor();
-      await page.waitForFunction(()=>Boolean(document.activeElement?.closest('#mobile-site-navigation')));
-      assert.equal(await page.evaluate(()=>Boolean(document.activeElement?.closest('#mobile-site-navigation'))),true);
+      const drawer=page.getByRole('dialog',{name:'Site navigation'});
+      await drawer.waitFor();
+      await page.waitForFunction(()=>document.activeElement?.id==='mobile-site-navigation');
+      assert.equal(await drawer.evaluate(node=>getComputedStyle(node).outlineStyle),'none','Pointer opening must not flash a focus rectangle around Shop');
+      const styleDisclosure=drawer.getByRole('button',{name:'Expand or collapse Style',exact:true});
+      await styleDisclosure.click();
+      assert.equal(await styleDisclosure.getAttribute('aria-expanded'),'true');
       await page.keyboard.press('Escape');
       await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='Menu');
       assert.equal(await menu.evaluate(node=>node===document.activeElement),true);
+
+      await menu.press('Enter');
+      await page.waitForFunction(()=>document.activeElement?.matches('#mobile-site-navigation a[href="/shop"]'));
+      assert.equal(await drawer.getByRole('link',{name:'Shop',exact:true}).evaluate(node=>getComputedStyle(node).outlineColor),'rgb(232, 202, 135)');
+      await drawer.getByRole('link',{name:'Style',exact:true}).click();
+      await page.waitForURL('**/style');
+      await drawer.waitFor({state:'hidden'});
 
       report.phase8_navigation_keyboard_pass=true;
       report.phase8_owner_link_parity_pass=true;

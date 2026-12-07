@@ -12,16 +12,7 @@
   color: var(--body);
   font-family: Manrope, system-ui, sans-serif;
 }
-.heading {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.8vw, 32px);
-  margin: 0 0 clamp(14px, 1.4vw, 24px);
-  font: 400 clamp(30px, 3vw, 48px)/1.07 Italiana, var(--display);
-  letter-spacing: -.025em;
-  color: var(--ivory, #f6efe4);
-}
-.heading::after, .groupName::after {
+.groupName::after {
   content: '';
   min-width: 12px;
   flex: 1;
@@ -197,7 +188,6 @@
 }
 @media (max-width:650px) {
   .editorial { padding: 18px 14px 22px; }
-  .heading { font-size: clamp(27px, 6vw, 34px); gap: 10px; }
   .occasions { border-radius: 14px; }
   .occasionSelection { display: block; }
   .spotlight { height: clamp(218px, 66vw, 330px); }

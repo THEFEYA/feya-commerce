@@ -33,8 +33,12 @@ test('mega-menu and mobile drawer links stay in rendered markup while disclosure
 test('mobile navigation has accordion disclosure, View-all destination and focus trap',()=>{
   const header=readFileSync('components/Header.tsx','utf8');
   assert.match(header,/aria-controls=\{mobilePanelId\}/);
-  assert.match(header,/Shop all/);
+  assert.match(header,/All products/);
   assert.match(header,/View all/);
+  assert.match(header,/className=\{branches.mobileParentLink\}/);
+  assert.match(header,/className=\{branches.mobileDisclosure\}/);
+  assert.match(header,/aria-label=\{`Expand or collapse \$\{item.label\}`\}/);
+  assert.match(header,/Product DNA/);
   assert.match(header,/mobileDialogRef/);
   assert.match(header,/event\.key !== 'Tab'/);
   assert.match(header,/mobileMenuButtonRef\.current\?\.focus\(\)/);
@@ -66,4 +70,15 @@ test('keyboard focus cancels pending pointer intent so focus never races hover s
   assert.match(header,/onFocusCapture=\{\(\) => \{/);
   assert.match(header,/onFocusCapture=\{\(\) => \{[\s\S]{0,180}cancelScheduledOpen\(\)/);
   assert.match(header,/onFocusCapture=\{\(\) => \{[\s\S]{0,180}cancelScheduledClose\(\)/);
+});
+
+test('mobile touch opening focuses the dialog, not the Shop link; keyboard opening preserves focus indication',()=>{
+  const header=readFileSync('components/Header.tsx','utf8');
+  assert.match(header,/mobileOpenedWithKeyboard.current = event.detail === 0/);
+  assert.match(header,/if \(mobileOpenedWithKeyboard.current\) focusable\(\)\[0\]\?\.focus/);
+  assert.match(header,/else dialog.focus\(\{preventScroll:true\}\)/);
+  assert.match(header,/ref=\{mobileDialogRef\}\s+tabIndex=\{-1\}/);
+  const css=readFileSync('components/NavigationBranch.module.css','utf8');
+  assert.match(css,/\.mobileDialog:focus \{ outline:none/);
+  assert.match(css,/\.mobileDialog :is\(a,button\):focus-visible \{ outline:2px solid #e8ca87/);
 });

@@ -5,6 +5,7 @@ import { HOME_EDITORIAL_LINKS, HOME_MEN_PERSONAS, HOME_MEN_STYLES, type buildHom
 import { CollectionButton, EditorialPiece } from './EditorialPieces';
 import { OccasionSelector } from './OccasionSelector';
 import s from './homeEditorial.module.css';
+import homeHeading from './HomeSectionHeading.module.css';
 
 const art = '/assets/home-editorial/';
 
@@ -50,13 +51,13 @@ export function HomeEditorial({ catalog }: { catalog: ReturnType<typeof buildHom
   return <>
     <div className={s.editorial}>
       <section aria-labelledby="home-occasions-heading">
-        <h2 className={s.heading} id="home-occasions-heading">Events &amp; Performance</h2>
+        <h2 className={homeHeading.heading} id="home-occasions-heading">Events &amp; Performance</h2>
         <OccasionSelector events={catalog.events} />
       </section>
       <div className={s.divider} aria-hidden="true" />
       <FeatureTiles />
       <section aria-labelledby="home-armor-heading" className={s.mens} data-home-block="mens-armor">
-        <h2 className={s.heading} id="home-armor-heading">Men’s Futuristic Armor</h2>
+        <h2 className={homeHeading.heading} id="home-armor-heading">Men’s Futuristic Armor</h2>
         <div className={s.armorBand}>
           <div className={s.armorStory}>
             <div className={s.armorHero}>

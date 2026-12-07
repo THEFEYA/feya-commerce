@@ -30,14 +30,14 @@
 }
 
 .primary { display: flex; align-items: center; gap: clamp(.45rem, 1.5vw, 1.7rem); }
-.primaryLink { font-size: clamp(12px, .94vw, 14px); letter-spacing: .16em; white-space: nowrap; }
+.primaryLink { font-size: clamp(13px, 1vw, 15px); letter-spacing: .14em; white-space: nowrap; }
 .disclosure { display: grid; place-items: center; width: 26px; height: 44px; color: #d3b77f; border: 0; background: transparent; }
 .disclosure:hover { color: #f7e3b7; }
 .primary .disclosure:focus-visible { outline: none; box-shadow: none; }
 .primary .disclosure:focus-visible svg { outline: 2px solid #e8ca87; outline-offset: 3px; border-radius: 2px; }
 .primaryLink:hover span, .primaryLink[aria-current] span, .primary li:has([aria-expanded=true]) .primaryLink span,
 .heading:is(a):hover { filter: brightness(1.22); }
-.heading { display: inline-flex; gap: .55rem; align-items: center; font-size: 13px; letter-spacing: .17em; line-height: 1.45; }
+.heading { display: inline-flex; gap: .55rem; align-items: center; font-size: 14px; letter-spacing: .14em; line-height: 1.45; }
 .heading svg { color: #dbbf84; }
 .column { display: flex; min-width: 0; flex-direction: column; gap: 1.15rem; }
 .family { margin: .25rem 0 0 .24rem; }
@@ -45,4 +45,23 @@
 .family > div::before { content: ''; position: absolute; inset: 0 auto 0 0; border-inline-start: 1px solid #695b42; pointer-events: none; }
 .family > div:last-child::before { height: 1.18rem; }
 .family > div::after { content: ''; position: absolute; inset: 1.18rem auto auto 0; width: .55rem; border-block-end: 1px solid #695b42; pointer-events: none; }
-@media (min-width:1024px) and (max-width:1180px) { .primary { gap: .38rem; } .primaryLink { letter-spacing: .06em; } .disclosure { width: 23px; } }
+@media (min-width:1024px) and (max-width:1180px) { .primary { gap: .38rem; } .primaryLink { font-size: 12px; letter-spacing: .06em; } .disclosure { width: 23px; } }
+
+/* Adjacent, independent navigation and disclosure targets; no nested controls. */
+.mobileParent { display:flex; align-items:stretch; min-height:48px; }
+.mobileParentLink { display:inline-flex; align-items:center; gap:.35rem; padding:.65rem .6rem .65rem 0; min-height:48px; font-size:14px; letter-spacing:.18em; line-height:1.4; }
+.parentDestination { flex:none; color:#e7cd92; opacity:.72; }
+.mobileDisclosure { flex:1 0 44px; min-width:44px; display:flex; align-items:center; justify-content:flex-end; padding:.65rem .2rem .65rem .65rem; border-inline-start:1px solid rgba(231,205,146,.10); color:#e7cd92; }
+.mobileParentLink:focus-visible,.mobileDisclosure:focus-visible,.mobileOverview:focus-visible { outline:2px solid #e8ca87; outline-offset:-2px; }
+.mobileOverview { display:flex; align-items:center; justify-content:space-between; min-height:44px; gap:.5rem; border-top:1px solid rgba(255,255,255,.07); color:#efdbad; font-size:12px; letter-spacing:.10em; }
+
+/* Do not flash a browser-default blue rectangle on touch-opened navigation.
+   The dialog itself is a non-interactive focus anchor, not a tab stop.
+   Keep the gold keyboard focus indicator on every interactive target. */
+.mobileDialog:focus { outline:none; box-shadow:none; }
+.mobileDialog :is(a,button) { -webkit-tap-highlight-color:rgba(232,202,135,.16); }
+.mobileDialog :is(a,button):focus:not(:focus-visible) { outline:none; box-shadow:none; }
+.mobileDialog :is(a,button):focus-visible { outline:2px solid #e8ca87; outline-offset:-2px; }
+@media (forced-colors: active) {
+  .mobileDialog :is(a,button):focus-visible { outline-color:Highlight; }
+}

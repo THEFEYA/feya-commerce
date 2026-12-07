@@ -43,7 +43,7 @@ function MegaLeaf({
 }) {
   if (!item.enabled) return null;
 
-  const rowClass = `group flex items-center justify-between border-b border-white/[0.07] py-2.5 text-[12px] tracking-[0.11em] uppercase transition-colors ${nested ? branches.link : ''}`;
+  const rowClass = `group flex min-h-11 lg:min-h-0 items-center justify-between border-b border-white/[0.07] py-2.5 text-[12px] tracking-[0.11em] uppercase transition-colors ${nested ? branches.link : ''}`;
 
   return (
     <div className={nested ? branches.node : undefined}>
@@ -84,7 +84,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
   const [count, setCount] = useState(0);
   const [openPanel, setOpenPanel] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [openMobileSection, setOpenMobileSection] = useState<string | null>('shop');
+  const [openMobileSection, setOpenMobileSection] = useState<string | null>(null);
   const [menuPreviewLabel, setMenuPreviewLabel] = useState(DEFAULT_SHOP_MEGA_PREVIEW);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,6 +94,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
   const disclosureRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const mobileMenuButtonRef = useRef<HTMLButtonElement | null>(null);
   const mobileDialogRef = useRef<HTMLDivElement | null>(null);
+  const mobileOpenedWithKeyboard = useRef(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -147,14 +148,19 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
     if (!dialog) return;
     const focusable = () => [...dialog.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled])')]
       .filter((element) => element.offsetParent !== null);
-    const frame = window.requestAnimationFrame(() => focusable()[0]?.focus());
+    // Touch/pointer opening must not paint an unsolicited browser focus ring on Shop.
+    // Keyboard opening still lands on the first actionable link.
+    const frame = window.requestAnimationFrame(() => {
+      if (mobileOpenedWithKeyboard.current) focusable()[0]?.focus({preventScroll:true});
+      else dialog.focus({preventScroll:true});
+    });
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Tab') return;
       const items = focusable();
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
         event.preventDefault();
         last.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
@@ -363,7 +369,10 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             aria-label={mobileOpen ? 'Close menu' : 'Menu'}
             aria-expanded={mobileOpen}
             aria-controls="mobile-site-navigation"
-            onClick={() => setMobileOpen((value) => !value)}
+            onClick={(event) => {
+              if (!mobileOpen) mobileOpenedWithKeyboard.current = event.detail === 0;
+              setMobileOpen((value) => !value);
+            }}
             className="lg:hidden w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-full border border-[rgba(216,214,211,0.18)] text-white"
           >
             {mobileOpen ? <X size={16} /> : <Menu size={16} />}
@@ -436,7 +445,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
             <div className="container-feya py-7">
               <div className="flex items-center justify-between gap-6 border-b border-white/10 pb-4">
                 <div>
-                  <div className={`${branches.heading} feya-navigation-gold mb-1`}>{panel.code === 'shop' ? <><Dna size={19} strokeWidth={1.35} aria-hidden="true"/> Shop DNA</> : panel.label}</div>
+                  <div className={`${branches.heading} feya-navigation-gold mb-1`}>{panel.code === 'shop' ? <><Dna size={19} strokeWidth={1.35} aria-hidden="true"/> Product DNA</> : panel.code === 'style' ? 'Find your look' : panel.label}</div>
                   <p className="text-[13px] leading-5 text-[var(--bone-dim)]">
                     {panel.code === 'shop' ? 'Choose a product family.' : panel.code === 'events_performance' ? 'Choose an event or performance path.' : 'Choose a style or persona.'}
                   </p>
@@ -446,7 +455,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                   onClick={() => setOpenPanel(null)}
                   className="text-[10px] uppercase tracking-[0.24em] text-[var(--gold-warm)] hover:text-white transition-colors"
                 >
-                  View all {panel.label.toLowerCase()} <ArrowUpRight size={11} className="inline-block ml-1" />
+                  {panel.code === 'style' ? 'View all styles' : 'View all events & performance'} <ArrowUpRight size={11} className="inline-block ml-1" />
                 </Link>}
               </div>
 
@@ -477,7 +486,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                             onClick={() => setOpenPanel(null)}
                             className={`${branches.heading} feya-navigation-gold`}
                           >
-                            {group.label}
+                            {group.code === 'performance_roles' ? 'Stage & Performance' : group.label}
                           </Link>
                         ) : (
                           <div className={`${branches.heading} feya-navigation-gold`}>{group.code === 'shop_all' ? 'Catalog' : group.label}</div>
@@ -485,7 +494,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                         {group.href && group.code !== 'shop_all' ? <ArrowUpRight size={10} className="text-[var(--gold-warm)] opacity-60" /> : null}
                       </div>
                       <div className={panel.code === 'shop' ? branches.family : 'mt-1'}>
-                        {group.items.filter((item) => item.enabled).map((item) => (
+                        {group.items.filter((item) => item.enabled && (group.code !== 'performance_roles' || item.href !== group.href)).map((item) => (
                           <MegaLeaf
                             key={item.code}
                             item={item}
@@ -536,11 +545,12 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
       <div
         id="mobile-site-navigation"
         ref={mobileDialogRef}
+        tabIndex={-1}
         role="dialog"
         aria-modal="true"
         aria-label="Site navigation"
         aria-hidden={!mobileOpen}
-        className={`${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
+        className={`${branches.mobileDialog} ${mobileOpen ? 'lg:hidden' : 'hidden'} absolute left-0 right-0 top-full max-h-[calc(100dvh-64px)] overflow-y-auto overscroll-contain border-y border-[rgba(216,214,211,0.14)] bg-[rgba(7,7,10,0.99)] backdrop-blur-2xl shadow-[0_35px_90px_rgba(0,0,0,0.72)]`}
       >
         <div className="container-feya pt-1 pb-[max(.75rem,env(safe-area-inset-bottom))]">
           {primaryNavigation.map((item) => {
@@ -560,42 +570,50 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
 
             return (
               <div key={item.code} className="border-b border-white/10">
-                <button
-                  type="button"
-                  aria-expanded={expanded}
-                  aria-controls={mobilePanelId}
-                  onClick={() => setOpenMobileSection(expanded ? null : item.code)}
-                  className="flex min-h-11 w-full items-center justify-between py-2 text-left text-[14px] uppercase tracking-[0.24em] text-[#D8D6D3]"
-                >
-                  <span className="feya-navigation-gold">{item.label}</span>
-                  <ChevronDown size={14} className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
-                </button>
+                <div className={branches.mobileParent}>
+                  <Link href={item.href} onClick={() => setMobileOpen(false)}
+                    className={branches.mobileParentLink}>
+                    <span className="feya-navigation-gold">{item.label}</span>
+                    <ArrowUpRight size={12} aria-hidden="true" className={branches.parentDestination}/>
+                  </Link>
+                  <button
+                    type="button"
+                    aria-label={`Expand or collapse ${item.label}`}
+                    aria-expanded={expanded}
+                    aria-controls={mobilePanelId}
+                    onClick={() => setOpenMobileSection(expanded ? null : item.code)}
+                    className={branches.mobileDisclosure}
+                  >
+                    <ChevronDown size={16} aria-hidden="true" className={`transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                  </button>
+                </div>
 
                 <div id={mobilePanelId} className={expanded ? 'pb-1' : 'hidden'}>
-                  {item.code === 'shop' && <p className={`${branches.heading} feya-navigation-gold py-2`}><Dna size={17} aria-hidden="true"/> Shop DNA</p>}
                   <Link
                     href={item.href}
                     onClick={() => setMobileOpen(false)}
-                    className="flex min-h-11 items-center justify-between border-t border-white/[0.06] py-2 text-[10px] uppercase tracking-[0.20em] text-[var(--gold-warm)]"
+                    className={branches.mobileOverview}
                   >
-                    {item.code === 'shop' ? 'Shop all' : `View all ${item.label}`}
-                    <ArrowUpRight size={11}/>
+                    {item.code === 'shop' ? 'All products' : 'View all'}
+                    <ArrowUpRight size={12} aria-hidden="true"/>
                   </Link>
                   {mobileGroups.map((group) => (
                     <div key={group.code} className="border-t border-white/[0.06] py-1">
-                      {group.href === item.href ? null : group.href ? (
+                      {group.code === 'styles' ? null : group.code === 'shop_all' ? (
+                        <div className={`${branches.heading} feya-navigation-gold min-h-11`}><Dna size={17} strokeWidth={1.35} aria-hidden="true"/> Product DNA</div>
+                      ) : group.href ? (
                         <Link
                           href={group.href}
                           onClick={() => setMobileOpen(false)}
                           className={`${branches.heading} feya-navigation-gold inline-flex min-h-11 items-center`}
                         >
-                          {group.label}
+                          {group.code === 'performance_roles' ? 'Stage & Performance' : group.label}
                         </Link>
                       ) : (
                         <div className={`${branches.heading} feya-navigation-gold`}>{group.label}</div>
                       )}
                       <div className={item.code === 'shop' ? branches.family : 'mt-2 pl-3'}>
-                        {group.items.filter(child => child.enabled && child.href !== item.href).map((child) => (
+                        {group.items.filter(child => child.enabled && child.href !== item.href && (group.code !== 'performance_roles' || child.href !== group.href)).map((child) => (
                           <MegaLeaf key={child.code} item={child} onNavigate={() => setMobileOpen(false)} />
                         ))}
                       </div>

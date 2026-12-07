@@ -19,8 +19,9 @@ import { releaseRobotsForPath } from '@/lib/searchReleaseIndexationServer';
 import type { StorefrontProduct } from '@/lib/types';
 import { productTitle } from '@/lib/storefront';
 import { readCachedHomePresentationProducts } from '@/lib/homePresentationServer';
-import { CoutureTop, CoutureTrust, coutureShellClass, coutureContentClass } from '@/components/home-couture/CoutureHome';
+import { CoutureTop, coutureShellClass, coutureContentClass } from '@/components/home-couture/CoutureHome';
 import { HomeEditorial } from '@/components/home-editorial/HomeEditorial';
+import { HomeCatalogRail } from '@/components/home-editorial/HomeCatalogRail';
 import { buildHomeEditorialCatalog } from '@/lib/homeEditorialCatalog';
 
 
@@ -96,20 +97,24 @@ async function HomeBody() {
     }
     return <HomeShell><ClosedReviewHome byId={byId} /></HomeShell>;
   }
+  const homeProducts = readCachedHomePresentationProducts().catch(() => []);
   return (
     <HomeShell couture>
       <div className={coutureContentClass}>
         <CoutureTop />
-        <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}><PublicHomeEditorial /></Suspense>
-        <CoutureTrust />
+        <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}><PublicHomeEditorial products={homeProducts} /></Suspense>
+        <Suspense fallback={null}><PublicHomeCatalogRail products={homeProducts}/></Suspense>
       </div>
     </HomeShell>
   );
 }
 
-async function PublicHomeEditorial() {
-  const products = await readCachedHomePresentationProducts().catch(() => []);
-  return <HomeEditorial catalog={buildHomeEditorialCatalog(products)} />;
+async function PublicHomeEditorial({products}:{products:Promise<StorefrontProduct[]>}) {
+  return <HomeEditorial catalog={buildHomeEditorialCatalog(await products)} />;
+}
+
+async function PublicHomeCatalogRail({products}:{products:Promise<StorefrontProduct[]>}) {
+  return <HomeCatalogRail products={await products}/>;
 }
 
 function ClosedReviewHome({ byId }: { byId: Map<string, StorefrontProduct> }) {

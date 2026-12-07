@@ -13,6 +13,7 @@ import {readDiscoveryHubCatalog} from '@/lib/discoveryHubServer';
 import {mainCompareAtPrice, mainRegularPrice, productSlug, productTitle} from '@/lib/storefront';
 import type {StorefrontProduct} from '@/lib/types';
 import styles from './CollectionsDirectory.module.css';
+import homeHeading from './home-editorial/HomeSectionHeading.module.css';
 
 function ProductExample({product, onHome}: {product: StorefrontProduct; onHome: boolean}) {
   const title = productTitle(product);
@@ -103,7 +104,7 @@ function DirectoryGroup({section, first = false, homeProducts}: {
   return <Section id={id} aria-labelledby={`section-${id}`}
     className={homeProducts ? `${styles.directory} ${styles.section} ${styles.homePieces}` : styles.section}>
     <div className="container-feya">
-      <h2 id={`section-${id}`} className={styles.sectionTitle}>{section.label}</h2>
+      <h2 id={`section-${id}`} className={homeProducts ? homeHeading.heading : styles.sectionTitle}>{section.label}</h2>
       <div className={styles.grid}>{section.collections.map((collection, i) =>
         <CollectionPanel key={collection.slug} collection={collection} wide={section.feature === collection.slug} first={first && i === 0} homeProducts={homeProducts}/>
       )}</div>

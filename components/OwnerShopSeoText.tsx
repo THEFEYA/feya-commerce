@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import {isArchivedCollectionPath} from '@/config/collectionArchive';
-import {ChevronDown} from 'lucide-react';
 
 /** Component-first buyer guidance grounded in approved sellable Product DNA,
  * 2026-09-26 US/en demand snapshots, and the ACTIVE v12 search-owner graph.
@@ -11,22 +10,19 @@ export function OwnerShopSeoText(){
   return <section className="container-feya mt-4 pb-8 sm:mt-5 sm:pb-10" aria-labelledby="shop-collection-guide-title">
     <div className="border-t border-white/[.10] pt-6 sm:pt-7">
       <p className="eyebrow-gold">TheFEYA · Shop by piece</p>
-      <details className="group mt-4">
-        <summary aria-label="Expand or collapse the guide to choosing costume pieces"
-          className="flex cursor-pointer list-none items-start justify-between gap-6 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-[#d4b26a] [&::-webkit-details-marker]:hidden">
-          <div className="min-w-0">
-            <h2 id="shop-collection-guide-title"
-              className="text-[clamp(22px,2.7vw,32px)] font-medium leading-tight tracking-[-.02em] text-[#f7f3ec]">
-              Choose the piece that defines your look.
-            </h2>
-            <p className="mt-3 w-full text-[14px] leading-7 text-[var(--bone-dim)] sm:text-[15px]">
-              Shop original handmade costume tops, shoulder armor, skirts, bodysuits and accessories by body area. Start with one standout piece or combine separate elements to create a look that feels like your own.
-            </p>
-          </div>
-          <span className="mt-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/[.20] text-[#d7b974] transition-colors group-hover:border-[#d4b26a]">
-            <ChevronDown size={23} strokeWidth={1.65} className="transition-transform duration-200 group-open:rotate-180" aria-hidden="true"/>
-          </span>
-          <span className="sr-only">More information about choosing costume components</span>
+      <div className="mt-4 min-w-0">
+        <h2 id="shop-collection-guide-title"
+          className="text-[clamp(22px,2.7vw,32px)] font-medium leading-tight tracking-[-.02em] text-[#f7f3ec]">
+          Choose the piece that defines your look.
+        </h2>
+        <p className="mt-3 w-full text-[14px] leading-7 text-[var(--bone-dim)] sm:text-[15px]">
+          Shop original handmade costume tops, shoulder armor, skirts, bodysuits and accessories by body area. Start with one standout piece or combine separate elements to create a look that feels like your own.
+        </p>
+      </div>
+      <details className="group mt-2">
+        <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-[13px] text-[#dfc58e] underline decoration-[#8b7651] underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+          <span className="group-open:hidden">Read more</span><span className="hidden group-open:inline">Show less</span>
+          <span className="sr-only"> about choosing costume pieces</span>
         </summary>
         <div className="mt-5 grid gap-5 border-t border-white/[.08] pt-5 text-[14px] leading-7 text-[var(--bone-dim)] sm:text-[15px] lg:grid-cols-2 lg:gap-x-9">
           <div>

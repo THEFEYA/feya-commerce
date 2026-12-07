@@ -1,5 +1,6 @@
 import { COLLECTION_DISCOVERY_PATHS } from '../config/collectionDiscoveryPaths.ts';
 import { HOME_COSTUME_PIECES } from '../config/collectionDirectoryEdits.ts';
+import {homeCatalogRailCandidateIds} from './homeCatalogRail.ts';
 import { productAvailableBaseColors } from './bonanzaColorChoices.ts';
 import { CARNIVAL_PRODUCTS } from './carnivalLook.ts';
 import { defaultShopFilters, shopPageHref } from './shopCatalogNavigation.ts';
@@ -103,6 +104,7 @@ export function homeEditorialProductIds(): string[] {
     ...eventSelections.flatMap(selection => selection.productIds),
     ...menProductIds,
     ...HOME_COSTUME_PIECES.collections.flatMap(collection => collection.productIds),
+    ...homeCatalogRailCandidateIds(),
   ])];
 }
 

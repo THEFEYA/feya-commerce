@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import {CatalogScrollControl} from './CatalogScrollControl';
 import {useSearchParams} from 'next/navigation';
 import { ArrowUpRight, Check, ChevronDown, Columns2, Square, Info, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Suspense, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -472,7 +471,6 @@ export function ShopClient({
   const [sortOpen, setSortOpen] = useState(false);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
-  const productGrid = useRef<HTMLDivElement>(null);
   const filterDialog = useRef<HTMLDialogElement>(null);
   const filterTrigger = useRef<HTMLButtonElement>(null);
 
@@ -802,11 +800,10 @@ export function ShopClient({
             </button> : null}
           </div> : null}
 
-          <div ref={productGrid} data-product-grid data-columns={columns} className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+          <div data-product-grid data-columns={columns} className="grid grid-cols-2 gap-x-2.5 gap-y-4 sm:gap-x-4 sm:gap-y-8 md:grid-cols-3 xl:grid-cols-4">
             {visibleProducts.map((product, index) => <ProductCard key={product.canonical_product_id} product={product} index={index} oneColumn={columns === 1} matchingColors={filters.colorMode === 'available' ? filters.color : []} />)}
           </div>
 
-          <CatalogScrollControl key={`${catalogPath}/${page}/${JSON.stringify(filters)}`} grid={productGrid} count={visibleProducts.length} batchSize={PAGE_SIZE}/>
           {navigation ? (
             <ShopPagination page={page} count={filtered.length} filters={filters} basePath={catalogPath} />
           ) : canLoadMore ? (

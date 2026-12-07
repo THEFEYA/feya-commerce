@@ -31,6 +31,6 @@ export function SalePrice({regular, previous, sale, currency = 'EUR', variant = 
     <del className={`font-price-strike text-[var(--smoke)] tabular-nums line-through ${sizes[1]}`} data-testid={testidPrefix+'-was'}>
       <span className="sr-only">Regular price before this promotion </span>{formatPrice(before,currency)}
     </del>
-    {percent > 0 && <span className={`whitespace-nowrap text-[var(--smoke)] ${variant === 'card' ? 'text-[11px]' : 'text-xs'}`} data-testid={testidPrefix+'-sale-note'}>(−{percent}%)</span>}
+    {variant === 'pdp' && percent > 0 && <span className="whitespace-nowrap text-[var(--smoke)] text-xs" data-testid={testidPrefix+'-sale-note'}>(−{percent}%)</span>}
   </span>;
 }

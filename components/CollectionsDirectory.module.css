@@ -81,6 +81,7 @@
 .section[id="pieces"] { --wash: rgba(99,80,54,.15); }
 .section.homePieces {
   padding-top: 0;
+  padding-bottom: clamp(18px, 1.65vw, 24px);
   scroll-margin-top: calc(var(--header-space) + 2.75rem);
   background: transparent;
   font-family: Manrope, system-ui, sans-serif;
@@ -93,11 +94,6 @@
   box-shadow: inset 0 -18px 32px -20px #080708, 0 .45rem 1.35rem -.9rem #000;
 }
 .homePieces .wide .sample { box-shadow: 0 .4rem .8rem -.45rem rgba(0,0,0,.8); }
-.homePieces .sectionTitle { display: flex; align-items: center; gap: clamp(10px, 1.8vw, 32px); }
-.homePieces .sectionTitle::after {
-  content: ''; flex: 1; height: 1px;
-  background: linear-gradient(90deg, #ae8a55a6, #a9885d18);
-}
 .sectionTitle, .questions h2 { font: 500 clamp(1.9rem, 2.9vw, 2.95rem)/1.09 var(--serif); color: #f2dfbe; letter-spacing: -.025em; }
 .sectionTitle { margin: 0 0 .7rem; }
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .95rem; }
