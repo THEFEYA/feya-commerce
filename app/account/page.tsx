@@ -18,8 +18,8 @@ export const metadata:Metadata={
 
 export default function AccountPage(){
   if(isCustomerReviewPreview(process.env))return <main className="visual-commerce-shell relative min-h-screen">
-    <Header/>
-    <section className="container-feya pt-32 pb-12 lg:pt-40 lg:pb-20"><CustomerAccountPreview configured={Boolean(customerPreviewConfig(process.env))} savedLooksEnabled={isSavedLooksEnabled(process.env)}/></section>
+    <Header coutureLogo/>
+    <section className="container-feya pt-28 pb-12 lg:pt-32 lg:pb-20"><CustomerAccountPreview configured={Boolean(customerPreviewConfig(process.env))} savedLooksEnabled={isSavedLooksEnabled(process.env)}/></section>
     <Footer/>
   </main>;
   return <main className="visual-commerce-shell relative min-h-screen">
