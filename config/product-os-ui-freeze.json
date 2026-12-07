@@ -4,11 +4,11 @@
   "files": {
     "app/page.tsx": "2d4df028e1506b7bd7650caeb989e9577766c2b1",
     "app/shop/page.tsx": "97e07f3a16b8408ad1756b0a2b94f388127c40a8",
-    "app/shop/[slug]/page.tsx": "8013e4ef9324a922ebce3b4eb60fd993b51d6cad",
+    "app/shop/[slug]/page.tsx": "fd193930e1a9166a03d10ff87f4e267e0b4da3c3",
     "components/Header.tsx": "4cb742f3533e8c8f14c85008a70c425f23310e83",
     "components/Footer.tsx": "aa588c2db5a1c847956a624a0286edcd9648aa68",
     "components/ProductCard.tsx": "8c6a34fcb71f86cfa5a688be5c5a3b53f11b2280",
-    "components/ProductDetailClient.tsx": "0c9af58f3787af83d7ba02cf753497492f3c12ed",
+    "components/ProductDetailClient.tsx": "2c7855953ccbd52a36eadede594ddb09216002f5",
     "components/ShopClient.tsx": "6965e9207d82f40dd65913f57fde31c33f3d523d",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
     "app/admin/products/page.tsx": "116d6739cc88c923cb905aaeca5610a3b1b6e38a",

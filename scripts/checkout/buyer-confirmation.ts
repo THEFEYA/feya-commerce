@@ -100,6 +100,7 @@ export function buyerConfirmation(order: PaidOrder, { sample = false } = {}) {
   if (a.remote_minor) lines.push('Remote delivery         ' + money(a.remote_minor));
   if (a.handling_minor) lines.push('Additional packaging    ' + money(a.handling_minor));
   lines.push('Tax collected at checkout    ' + money(a.tax_minor), (s.currency === 'EUR' ? 'Total paid in euros          ' : 'Total paid in ' + s.currency + '          ') + money(total),
+    ...(s.local_total ? ['Local price shown at checkout    ' + formatMinor(s.local_total.total_minor, s.local_total.currency)] : []),
     '', 'Delivery after dispatch', delivery.window);
   if (s.note) lines.push('', 'Your order note', s.note);
   if (s.gift_message) lines.push('', 'Your gift message', s.gift_message);

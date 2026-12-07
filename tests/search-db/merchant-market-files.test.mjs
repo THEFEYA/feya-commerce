@@ -36,7 +36,8 @@ test('both regional exports retain every approved offer with the same item price
     assert.deepEqual(gb[shipping].split(',').map(s=>s.split(':').slice(0,3)),[['GB','Standard','19.00 EUR'],['GB','Express','35.00 EUR']]);
     assert.equal(other.link,original.link);
     assert.ok(other[shipping].includes('HK:Standard:19.00 EUR')&&other[shipping].includes('SG:Express:35.00 EUR'));
-    assert.equal(other[postal].split(',').length,10);
+    assert.deepEqual(other[postal].split(',').map(value=>value.split(':').slice(0,4)),
+      ['K*','L*','M*','N*','P*','V*'].flatMap(area=>[['CA',area,'Standard','19.00 EUR'],['CA',area,'Express','35.00 EUR']]));
     assert.equal(other[shipping].includes('AU:Standard:39.00 EUR'),
       ['Clothing Accessories > Suspenders','Costume Accessories > Headwear'].includes(other.product_type));
   }
@@ -98,6 +99,30 @@ test('Italy and Japan include every offer and the Gulf file follows the accountâ
       link.searchParams.set('utm_campaign', campaign);
       assert.deepEqual(row, {...current, link:link.href,
         [shipping]:countries.flatMap(country => eu.map(rate => rate.replace(/^DE:/,country+':'))).join(',')});
+    }
+  }
+});
+
+test('Swedish SEK and Romanian EUR feeds select the exact priced variant and destination', () => {
+  const files = buildMarketFiles(), baseline = byId(files.uk);
+  for (const [file, country, currency, rate] of [[files.sweden,'SE','SEK',112360],[files.romania,'RO','EUR',10000]]) {
+    const rows = byId(file);
+    assert.deepEqual([...rows.keys()], [...baseline.keys()]);
+    const price = value => value && ((Math.floor((Number(value.split(' ')[0].replace('.','')) * rate + 5000) / 10000)) / 100).toFixed(2) + ' ' + currency;
+    for (const [id, row] of rows) {
+      const original = baseline.get(id);
+      const link = new URL(original.link);
+      link.searchParams.set('ship_to', country);
+      link.searchParams.set('utm_campaign','mc_' + country.toLowerCase() + '_free_listings');
+      const actual = new URL(row.link);
+      actual.searchParams.sort(); link.searchParams.sort();
+      assert.equal(actual.href,link.href);
+      const shipping = Object.keys(row).find(key=>key.startsWith('shipping(country:service:'));
+      const rates = original[shipping].split(',').map(item=>{
+        const parts = item.split(':'); parts[0] = country; parts[2] = price(parts[2]); return parts.join(':');
+      });
+      assert.deepEqual(row,{...original, link:row.link, price:price(original.price),
+        sale_price:price(original.sale_price), [shipping]:rates.join(',')});
     }
   }
 });

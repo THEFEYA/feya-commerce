@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {MARKET_PRICE_VERSION, type PaymentCurrency} from './marketMoney.ts';
+import {MARKET_PRICE_VERSION, type LocalPriceTotal, type PaymentCurrency} from './marketMoney.ts';
 import {colorChoiceLabel} from '../bonanzaColorChoices.ts';
 import {CHECKOUT_POLICY_BUNDLE_V1, SHIPPING_TRANSIT_BUSINESS_DAYS} from './checkoutPolicyEvidence.ts';
 import type {CheckoutAddress, CheckoutBuyer, CheckoutRequestV1, CheckoutWallet} from './checkoutRequest.ts';
@@ -24,6 +24,7 @@ export type OrderSnapshotV1 = {
   pricing_contract: string;
   currency: PaymentCurrency;
   market_price_version?: string;
+  local_total?: LocalPriceTotal;
   lines: OrderSnapshotLine[];
   extras: ExtraLine[];
   amounts: CheckoutAmounts;

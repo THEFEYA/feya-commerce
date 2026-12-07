@@ -1,4 +1,4 @@
-import {marketAmount, type PaymentCurrency} from './payments/marketMoney.ts';
+import {landingCurrency, marketAmount, type PaymentCurrency} from './payments/marketMoney.ts';
 import type { StorefrontProduct } from './types.ts';
 import {selectedOptionPrice} from './storefrontSizePrice.ts';
 import { isFullSetOption, optionKey, optionPrice, sortedOptions } from './storefront.ts';
@@ -53,7 +53,7 @@ function positive(amount: number | null | undefined): amount is number {
   return typeof amount === 'number' && Number.isFinite(amount) && amount > 0;
 }
 
-export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingSelection:PdpLandingSelection|null=null, currency: PaymentCurrency = landingSelection?.deliveryCountry === 'CH' ? 'CHF' : 'EUR'): PdpOfferJsonLd | null {
+export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingSelection:PdpLandingSelection|null=null, currency: PaymentCurrency = landingCurrency(landingSelection?.deliveryCountry)): PdpOfferJsonLd | null {
   if (String(product.currency || 'EUR').toUpperCase() !== 'EUR') return null;
   const options = sortedOptions(product);
   const id = String(product.canonical_product_id || '');
@@ -69,7 +69,7 @@ export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingS
   if(landing&&landing.status!=='selected')return null;
   if(landing?.selection&&resolvePdpLandingMedia(product,landing.selection).status==='invalid')return null;
   const offerUrl=landing?.selection
-    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : currency === 'CHF' ? url.split('?')[0] + '?ship_to=CH' : url;
+    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : currency === 'CHF' || currency === 'SEK' ? url.split('?')[0] + '?ship_to=' + (currency === 'CHF' ? 'CH' : 'SE') : url;
   const preselected = landing?.selection
     ? options.find((o,i)=>optionKey(o,i)===landing.selection!.configurationId)
     : pricedColors !== null ? photographedPriceRow : (full || (options.length === 1 ? options[0] : null));
