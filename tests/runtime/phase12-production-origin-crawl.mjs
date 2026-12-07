@@ -3,7 +3,7 @@ import { resolve4, resolve6, resolveCname } from 'node:dns/promises';
 import {isArchivedCollectionPath} from '../../config/collectionArchive.ts';
 import {buildProductionOriginCrawlPlan} from './production-origin-crawl-plan.mjs';
 
-const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v23-production-crawl.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v24-production-crawl.json',import.meta.url),'utf8'));
 const releaseActive=manifest.release.status==='ACTIVE'&&Number(manifest.release.activeReleaseCount)===1;
 const origin=new URL(manifest.release.targetOrigin).origin;
 // Next.js 16.3.8 only switches to blocking metadata for its htmlLimitedBots
