@@ -7,9 +7,10 @@ import {AppleWalletButton} from './AppleWalletButton';
 import type {CheckoutWallet} from '@/lib/payments/checkoutRequest';
 import {trackCartStageOnce} from '@/lib/measurementClient';
 import type {CartFunnelEvent} from '@/lib/measurementContract';
+import type {PaymentCurrency} from '@/lib/payments/marketMoney';
 import type {GoogleQuote} from '@/lib/payments/googleWallet';
 
-type Options = {sdk: PayPalWebSdk; clientId: string; total: number; country: string; card: boolean;
+type Options = {sdk: PayPalWebSdk; clientId: string; total: number; country: string; currency: PaymentCurrency; card: boolean;
   google: {config: GoogleConfig; session: GoogleSession} | null;
   apple: {config: AppleConfig; provider: AppleProviderSession} | null;
   later: {productCode: string; countryCode: string} | null};
@@ -24,11 +25,12 @@ export function PayPalBuyerMethods({quote, country, enabled, createOrder, create
   const [cardOpen, setCardOpen] = useState(false);
   const reported = useRef(new Set<CartFunnelEvent>());
   const total = quote.total_minor;
+  const currency = quote.currency ?? 'EUR';
   useEffect(() => {
     let active = true;
     loadPayPalWebSdk().then(async ({sdk, clientId, apple: appleRegistered}) => {
       // PayPal determines buyer location and lender terms. Shipping country can differ.
-      const methods = await sdk.findEligibleMethods({currencyCode: 'EUR', amount: (total / 100).toFixed(2)});
+      const methods = await sdk.findEligibleMethods({currencyCode: currency, amount: (total / 100).toFixed(2)});
       const later = methods.isEligible('paylater') ? methods.getDetails('paylater') : null;
       let google: Options['google'] = null;
       if (methods.isEligible('googlepay')) {
@@ -46,13 +48,13 @@ export function PayPalBuyerMethods({quote, country, enabled, createOrder, create
             apple = {config, provider: sdk.createApplePayOneTimePaymentSession()};
         } catch { /* An unsupported Apple device can use the other listed methods. */ }
       }
-      if (active) setOptions({sdk, clientId, total, country, google, apple,
+      if (active) setOptions({sdk, clientId, total, country, currency, google, apple,
         card: methods.isEligible('card') && !!customElements.get('paypal-basic-card-button'),
         later: later?.productCode && later.countryCode && customElements.get('paypal-pay-later-button') ? later : null});
     }).catch(() => { if (active) setOptions(null); });
     return () => { active = false; };
-  }, [total, country]);
-  if (!options || options.total !== total || options.country !== country || (!options.card && !options.later && !options.google && !options.apple)) return null;
+  }, [total, country, currency]);
+  if (!options || options.total !== total || options.country !== country || options.currency !== currency || (!options.card && !options.later && !options.google && !options.apple)) return null;
 
   function choose(method: 'card' | 'paylater', element: HTMLElement) {
     if (!enabled || busy.current || !options) return;
@@ -84,7 +86,7 @@ export function PayPalBuyerMethods({quote, country, enabled, createOrder, create
     <div hidden={cardOpen} className={cardOpen ? 'hidden' : 'grid gap-2 empty:hidden'}>
     {options.google && <GoogleWalletButton {...options.google} quote={quote} clientId={options.clientId}
       enabled={enabled} createOrder={()=>createWalletOrder('google_pay')} showReceipt={approved} reset={reset}/>}
-    {options.apple && <AppleWalletButton {...options.apple} total={total} enabled={enabled}
+    {options.apple && <AppleWalletButton key={currency} {...options.apple} total={total} currency={currency} enabled={enabled}
       createOrder={()=>createWalletOrder('apple_pay')} showReceipt={approved} reset={reset}/>}
     {options.later && createElement('paypal-pay-later-button', {className: 'paypal-white', onClick: (event: MouseEvent<HTMLElement>) => choose('paylater', event.currentTarget), style: {width:'100%'},
       productCode: options.later.productCode, countryCode: options.later.countryCode, 'data-testid': 'pay-later'})}

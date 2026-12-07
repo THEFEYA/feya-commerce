@@ -2,6 +2,7 @@ import {decimalToMinor, minorToDecimal} from './pricing.ts';
 import {colorChoiceLabel} from '../bonanzaColorChoices.ts';
 import type {OrderSnapshotV1} from './orderSnapshot.ts';
 import {shippingPostalCode} from './checkoutAddress.ts';
+import type {PaymentCurrency} from './marketMoney.ts';
 
 /** Facts stored with the TheFEYA order that a PayPal payment must match exactly. */
 export type ExpectedPayment = {
@@ -17,8 +18,22 @@ export type ExpectedPayment = {
   payee_email: string;
 };
 
-const money = (minor: number) => ({currency_code: 'EUR', value: minorToDecimal(minor)});
 const clip = (value: string, max: number) => value.length <= max ? value : value.slice(0, max - 1) + '…';
+
+/** Match the provider's independent read-back before handoff or capture in a market currency. */
+export function matchesPayPalOrder(body: Record<string, unknown>, id: string, currency: PaymentCurrency,
+  order: {invoice_id: string; custom_id: string; total_minor: number}, receiver: {email: string | null; merchant: string | null}) {
+  if (body.id !== id || !Array.isArray(body.purchase_units) || body.purchase_units.length !== 1) return false;
+  const unit = body.purchase_units[0] as {invoice_id?: string; custom_id?: string; amount?: {currency_code?: string; value?: string};
+    payee?: {email_address?: string; merchant_id?: string}} | null;
+  if (!unit || unit.invoice_id !== order.invoice_id || unit.custom_id !== order.custom_id ||
+      unit.amount?.currency_code !== currency || decimalToMinor(unit.amount.value) !== order.total_minor) return false;
+  const email = unit.payee?.email_address?.toLowerCase();
+  const merchant = unit.payee?.merchant_id;
+  if (email && email !== receiver.email?.toLowerCase()) return false;
+  if (merchant && receiver.merchant && merchant !== receiver.merchant) return false;
+  return Boolean(email || (merchant && merchant === receiver.merchant));
+}
 
 /**
  * PayPal Checkout (Orders v2) request for a TheFEYA order. The money goes to the
@@ -32,6 +47,8 @@ export function buildPayPalOrderRequest(input: {
   cancelUrl: string;
 }) {
   const {expected, snapshot} = input;
+  if (snapshot.currency !== snapshot.amounts.currency) throw new Error('paypal_currency_mismatch');
+  const money = (minor: number) => ({currency_code: snapshot.currency, value: minorToDecimal(minor)});
   const items: Record<string, unknown>[] = [];
   let itemTotal = 0;
   for (const line of snapshot.lines) {

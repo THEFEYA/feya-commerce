@@ -2,6 +2,7 @@
 
 import {useRef, type CSSProperties} from 'react';
 import {checkoutApi} from '@/lib/payments/checkoutBrowser';
+import type {PaymentCurrency} from '@/lib/payments/marketMoney';
 import type {AppleConfig, ApplePayment, AppleProviderSession} from '@/lib/payments/paypalWebSdk';
 
 type Sheet = {
@@ -12,8 +13,8 @@ type Sheet = {
 type AppleConstructor = {new (version: number, request: object): Sheet; supportsVersion(version: number): boolean;
   canMakePayments(): boolean; STATUS_SUCCESS: number; STATUS_FAILURE: number};
 
-export function AppleWalletButton({config, provider, total, enabled, createOrder, showReceipt, reset}: {
-  config: AppleConfig; provider: AppleProviderSession; total: number; enabled: boolean; createOrder: () => Promise<string | undefined>;
+export function AppleWalletButton({config, provider, total, currency, enabled, createOrder, showReceipt, reset}: {
+  config: AppleConfig; provider: AppleProviderSession; total: number; currency: PaymentCurrency; enabled: boolean; createOrder: () => Promise<string | undefined>;
   showReceipt: (id: string) => void; reset: (message?: string) => void;
 }) {
   const active = useRef(false);
@@ -25,7 +26,7 @@ export function AppleWalletButton({config, provider, total, enabled, createOrder
     let order: Promise<string | undefined> | undefined;
     let capturing = false;
     try {
-      const sheet = new Apple(4, {countryCode: config.merchantCountry, currencyCode: 'EUR',
+      const sheet = new Apple(4, {countryCode: config.merchantCountry, currencyCode: currency,
         merchantCapabilities: config.merchantCapabilities, supportedNetworks: config.supportedNetworks,
         requiredBillingContactFields: ['name', 'postalAddress'], requiredShippingContactFields: [],
         total: {label: 'TheFEYA', amount: (total / 100).toFixed(2), type: 'final'}});

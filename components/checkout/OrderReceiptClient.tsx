@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import {useEffect, useState} from 'react';
 import {checkoutApi} from '@/lib/payments/checkoutBrowser';
-import {buyerOrderDetails, paymentStatusLabel, receiptDeliveryLabel, receiptMoney as money, type BuyerOrderReceipt} from '@/lib/payments/buyerOrderDetails';
+import {buyerOrderDetails, paymentStatusLabel, receiptDeliveryLabel, receiptMoney, type BuyerOrderReceipt} from '@/lib/payments/buyerOrderDetails';
 import {ORDER_HELP_PATH, saveSupportOrderNumber} from '@/lib/studioEnquiry';
 
 function downloadOrderDetails(receipt: BuyerOrderReceipt) {
@@ -18,6 +18,7 @@ function downloadOrderDetails(receipt: BuyerOrderReceipt) {
 
 export function OrderReceiptClient() {
   const [receipt, setReceipt] = useState<BuyerOrderReceipt | null>(null);
+  const money = (minor: number) => receiptMoney(minor, receipt?.currency);
   const [missing, setMissing] = useState(false);
 
   useEffect(() => {

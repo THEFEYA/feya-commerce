@@ -3,6 +3,7 @@ import {acceptsDeliveryMethod, CHECKOUT_PRICING_V1, type DeliveryMethod} from '.
 import type {CartLineInput} from './catalogLinePricing.ts';
 import {checkoutUsesPostalCode, type CheckoutAddress} from './checkoutAddress.ts';
 import {parsePairedSetSelection} from './pairedSetSelection.ts';
+import {isPaymentCurrency, type PaymentCurrency} from './marketMoney.ts';
 
 export type {CheckoutAddress} from './checkoutAddress.ts';
 
@@ -11,6 +12,8 @@ export type CheckoutBuyer = {first_name: string; last_name: string; email: strin
 export type CheckoutWallet = 'google_pay' | 'apple_pay';
 export type CheckoutRequestV1 = {
   idempotency_key: string;
+  currency?: PaymentCurrency;
+  confirmed_quote?: {version: string; total_minor: number};
   wallet?: CheckoutWallet;
   lines: CartLineInput[];
   method: DeliveryMethod;
@@ -23,7 +26,7 @@ export type CheckoutRequestV1 = {
   accepted_terms: true;
   marketing_opt_in: boolean;
 };
-export type CheckoutQuoteRequestV1 = Pick<CheckoutRequestV1, 'lines' | 'method' | 'gift_card' | 'gift_box'> & {country: string};
+export type CheckoutQuoteRequestV1 = Pick<CheckoutRequestV1, 'lines' | 'method' | 'gift_card' | 'gift_box' | 'currency'> & {country: string};
 
 export class CheckoutRequestError extends Error {
   readonly field?: string;
@@ -107,9 +110,17 @@ function parseCountry(v: unknown): string {
   return v;
 }
 
+function selectedCurrency(value: unknown, country: string): PaymentCurrency {
+  const currency = value ?? (country === 'CH' ? 'CHF' : 'EUR');
+  if (!isPaymentCurrency(currency) || (country === 'CH') !== (currency === 'CHF')) {
+    throw new CheckoutRequestError('checkout_currency_unsupported', 'currency');
+  }
+  return currency;
+}
+
 export function parseCheckoutQuoteRequest(raw: unknown): CheckoutQuoteRequestV1 {
   if (!record(raw)) throw new CheckoutRequestError('checkout_request_invalid');
-  const allowed = new Set(['lines', 'method', 'gift_card', 'gift_box', 'country']);
+  const allowed = new Set(['lines', 'method', 'gift_card', 'gift_box', 'country', 'currency']);
   if (Object.keys(raw).some(k => !allowed.has(k))) throw new CheckoutRequestError('checkout_request_invalid');
   const country = raw.country == null || raw.country === '' ? '' : parseCountry(raw.country);
   return {
@@ -118,13 +129,14 @@ export function parseCheckoutQuoteRequest(raw: unknown): CheckoutQuoteRequestV1 
     gift_card: bool(raw.gift_card, 'gift_card'),
     gift_box: bool(raw.gift_box, 'gift_box'),
     country,
+    currency: selectedCurrency(raw.currency, country),
   };
 }
 
 export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
   if (!record(raw)) throw new CheckoutRequestError('checkout_request_invalid');
   const allowed = new Set(['idempotency_key', 'lines', 'method', 'gift_card', 'gift_message', 'gift_box',
-    'buyer', 'address', 'note', 'accepted_terms', 'marketing_opt_in', 'wallet']);
+    'buyer', 'address', 'note', 'accepted_terms', 'marketing_opt_in', 'wallet', 'currency', 'confirmed_quote']);
   if (Object.keys(raw).some(k => !allowed.has(k))) throw new CheckoutRequestError('checkout_request_invalid');
   if (raw.wallet !== undefined && raw.wallet !== 'google_pay' && raw.wallet !== 'apple_pay')
     throw new CheckoutRequestError('checkout_field_invalid', 'wallet');
@@ -144,6 +156,12 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
     throw new CheckoutRequestError('checkout_phone_invalid', 'buyer.phone');
 
   const country = parseCountry(raw.address.country);
+  const currency = selectedCurrency(raw.currency, country);
+  const confirmation = raw.confirmed_quote;
+  if ((confirmation !== undefined || currency !== 'EUR') &&
+      (!record(confirmation) || typeof confirmation.version !== 'string' || confirmation.version.length > 64 ||
+       typeof confirmation.total_minor !== 'number' || !Number.isSafeInteger(confirmation.total_minor) ||
+       confirmation.total_minor < 1)) throw new CheckoutRequestError('checkout_quote_changed');
   const regions = ownerCartAddressRegions(country);
   const regionRaw = text(raw.address.region, 'address.region', 80);
   let region: string | null = null;
@@ -164,6 +182,8 @@ export function parseCheckoutRequest(raw: unknown): CheckoutRequestV1 {
   const giftCard = bool(raw.gift_card, 'gift_card');
   return {
     idempotency_key: raw.idempotency_key.toLowerCase(),
+    ...(raw.currency !== undefined || currency !== 'EUR' ? {currency} : {}),
+    ...(record(confirmation) ? {confirmed_quote: {version: confirmation.version as string, total_minor: confirmation.total_minor as number}} : {}),
     ...(raw.wallet ? {wallet: raw.wallet} : {}),
     lines: parseLines(raw.lines),
     method: parseMethod(raw.method, country),
@@ -200,7 +220,8 @@ export const CHECKOUT_ERROR_MESSAGES: Record<string, string> = {
   checkout_phone_invalid: 'Please enter a valid phone number for the courier.',
   checkout_terms_required: 'Please confirm that you have read the terms, returns and shipping policy.',
   checkout_total_out_of_range: 'This order total cannot be paid online. Please contact us.',
-  checkout_currency_unsupported: 'This item cannot be paid online in euros. Please contact us.',
+  checkout_currency_unsupported: 'Choose a supported checkout currency for this destination.',
+  checkout_quote_changed: 'Your order total has changed. Review the refreshed total before paying.',
   payments_not_active: 'Online payment is not available at the moment. Please try again later or contact us.',
   provider_configuration_changed: 'Our payment settings were just updated. Please try again.',
   rate_limited: 'Too many checkout attempts. Please wait a few minutes and try again.',

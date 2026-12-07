@@ -1,3 +1,4 @@
+import {marketAmount, type PaymentCurrency} from './payments/marketMoney.ts';
 import type { StorefrontProduct } from './types.ts';
 import {selectedOptionPrice} from './storefrontSizePrice.ts';
 import { isFullSetOption, optionKey, optionPrice, sortedOptions } from './storefront.ts';
@@ -28,7 +29,7 @@ export type PdpOfferJsonLd =
       '@type': 'Offer';
       url: string;
       price: string;
-      priceCurrency: 'EUR';
+      priceCurrency: PaymentCurrency;
       availability: 'https://schema.org/InStock';
       itemCondition: 'https://schema.org/NewCondition';
       sku?: string;
@@ -39,7 +40,7 @@ export type PdpOfferJsonLd =
       lowPrice: string;
       highPrice: string;
       offerCount: number;
-      priceCurrency: 'EUR';
+      priceCurrency: PaymentCurrency;
       availability: 'https://schema.org/InStock';
       itemCondition: 'https://schema.org/NewCondition';
     };
@@ -52,7 +53,7 @@ function positive(amount: number | null | undefined): amount is number {
   return typeof amount === 'number' && Number.isFinite(amount) && amount > 0;
 }
 
-export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingSelection:PdpLandingSelection|null=null): PdpOfferJsonLd | null {
+export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingSelection:PdpLandingSelection|null=null, currency: PaymentCurrency = landingSelection?.deliveryCountry === 'CH' ? 'CHF' : 'EUR'): PdpOfferJsonLd | null {
   if (String(product.currency || 'EUR').toUpperCase() !== 'EUR') return null;
   const options = sortedOptions(product);
   const id = String(product.canonical_product_id || '');
@@ -68,7 +69,7 @@ export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingS
   if(landing&&landing.status!=='selected')return null;
   if(landing?.selection&&resolvePdpLandingMedia(product,landing.selection).status==='invalid')return null;
   const offerUrl=landing?.selection
-    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : url;
+    ? url.split('?')[0]+'?'+new URLSearchParams(pdpLandingParams(landing.selection)).toString() : currency === 'CHF' ? url.split('?')[0] + '?ship_to=CH' : url;
   const preselected = landing?.selection
     ? options.find((o,i)=>optionKey(o,i)===landing.selection!.configurationId)
     : pricedColors !== null ? photographedPriceRow : (full || (options.length === 1 ? options[0] : null));
@@ -77,8 +78,8 @@ export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingS
     return {
       '@type': 'Offer',
       url:offerUrl,
-      price: money(preselectedPrice),
-      priceCurrency: 'EUR',
+      price: money(marketAmount(preselectedPrice, currency)),
+      priceCurrency: currency,
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/NewCondition',
       sku: optionKey(preselected, options.indexOf(preselected)),
@@ -91,11 +92,11 @@ export function pdpOfferJsonLd(product: StorefrontProduct, url: string, landingS
   if (!prices.length) return null;
   return {
     '@type': 'AggregateOffer',
-    url,
-    lowPrice: money(Math.min(...prices)),
-    highPrice: money(Math.max(...prices)),
+    url: offerUrl,
+    lowPrice: money(marketAmount(Math.min(...prices), currency)),
+    highPrice: money(marketAmount(Math.max(...prices), currency)),
     offerCount: prices.length,
-    priceCurrency: 'EUR',
+    priceCurrency: currency,
     availability: 'https://schema.org/InStock',
     itemCondition: 'https://schema.org/NewCondition',
   };

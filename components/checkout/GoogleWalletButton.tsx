@@ -30,14 +30,14 @@ export function GoogleWalletButton(props: Props) {
       if (merchantRejected.current || !config.merchantInfo?.merchantId || !config.allowedPaymentMethods.length) return;
       const request = googlePaymentRequest(config, quote);
       const client = await makeGoogleClient(config.merchantInfo, async data => {
-        if (!open || !active || latest.current.quote.total_minor !== quote.total_minor || (!order && !latest.current.enabled))
+        if (!open || !active || latest.current.quote.total_minor !== quote.total_minor || latest.current.quote.currency !== quote.currency || (!order && !latest.current.enabled))
           return walletError('Please review the current order total in your bag.');
         try {
           order ??= latest.current.createOrder();
           const id = await order;
           if (!id) return walletError('Please review the delivery details and total in your bag.');
           if (!confirmedId) {
-            await confirmGooglePayment(session, clientId, id, data.paymentMethodData);
+            await confirmGooglePayment(session, clientId, id, data.paymentMethodData, quote.currency ?? 'EUR');
             confirmedId = id;
           }
           captureStarted = true;

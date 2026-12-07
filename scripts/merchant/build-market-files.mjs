@@ -3,6 +3,7 @@ import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {checkoutDeliveryCharges} from '../../lib/payments/pricing.ts';
+import {fromEurMinor} from '../../lib/payments/marketMoney.ts';
 import {SHIPPING_TRANSIT_BUSINESS_DAYS} from '../../lib/payments/checkoutPolicyEvidence.ts';
 
 const directory = new URL('../../docs/merchant/', import.meta.url);
@@ -17,13 +18,20 @@ const ontario = ['K*','L*','M*','N*','P*'];
 // Garment sets that happen to include either item do not inherit that exemption.
 const auAccessoryTypes = new Set(['Clothing Accessories > Suspenders','Costume Accessories > Headwear']);
 
-function rates(country, handling, postcode) {
+function rates(country, handling, postcode, currency = 'EUR') {
   return ['standard','express'].map(method => {
-    const {shipping, remote} = checkoutDeliveryCharges(method, country, 1);
+    const {shipping, remote} = checkoutDeliveryCharges(method, country, 1, currency);
     const transit = SHIPPING_TRANSIT_BUSINESS_DAYS[method].split('–');
     return [country, ...(postcode ? [postcode] : []), method === 'standard' ? 'Standard' : 'Express',
-      ((shipping + remote) / 100).toFixed(2) + ' EUR', ...handling, ...transit].join(':');
+      ((shipping + remote) / 100).toFixed(2) + ' ' + currency, ...handling, ...transit].join(':');
   });
+}
+
+function swissPrice(value) {
+  if (!value) return '';
+  assert.match(value, /^\d+\.\d{2} EUR$/);
+  const cents = Number(value.slice(0, -4).replace('.', ''));
+  return (fromEurMinor(cents, 'CHF') / 100).toFixed(2) + ' CHF';
 }
 
 function format(headers, rows) {
@@ -38,7 +46,7 @@ export function buildMarketFiles() {
   const products = JSON.parse(readFileSync(capture, 'utf8')).products;
   const byPage = new Map(products.map(p => [p.url, p]));
   const days = JSON.parse(readFileSync(production, 'utf8'));
-  const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [];
+  const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [], swiss = [];
   for (const line of lines) {
     const cells = line.split('\t');
     assert.equal(cells.length, headers.length, 'incomplete catalogue row');
@@ -78,12 +86,18 @@ export function buildMarketFiles() {
       link: euLink.href,
       [delivery]: europeanMarkets.flatMap(country => rates(country, handling)).join(','),
     });
+    const swissLink = new URL(euLink);
+    swissLink.searchParams.set('ship_to', 'CH');
+    swissLink.searchParams.set('utm_campaign', 'mc_ch_free_listings');
+    swiss.push({...offer, link: swissLink.href, price: swissPrice(offer.price), sale_price: swissPrice(offer.sale_price),
+      [delivery]: rates('CH', handling, undefined, 'CHF').join(',')});
   }
   assert.equal(pages.size, byPage.size, 'market exports must cover the entire approved catalogue');
   assert.equal(allIds.size, international.length);
   return {
     uk: format(regionalHeaders, uk),
     europe: format(regionalHeaders, europe),
+    swiss: format(regionalHeaders, swiss),
     international: format(headers, international),
     pages: pages.size,
     offers: allIds.size,
@@ -96,6 +110,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   mkdirSync(out, {recursive:true});
   writeFileSync(new URL('thefeya-gb.tsv',out), files.uk);
   writeFileSync(new URL('thefeya-eu.tsv',out), files.europe);
+  writeFileSync(new URL('thefeya-ch.tsv',out), files.swiss);
   writeFileSync(new URL('thefeya-catalog.tsv',out), files.international);
   console.log('Merchant exports: ' + files.pages + ' product pages, ' + files.offers + ' offers per primary file.');
 }

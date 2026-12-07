@@ -4,6 +4,7 @@
  */
 import type {CartColourRecovery} from './cartColourRecovery';
 import type {BuyerOrderReceipt} from './buyerOrderDetails';
+import type {PaymentCurrency} from './marketMoney';
 
 export const CHECKOUT_PENDING_KEY = 'feya_checkout_pending_v1';
 export const CHECKOUT_RECEIPTS_KEY = 'feya_checkout_receipts_v1';
@@ -13,13 +14,15 @@ export type QuoteResult = {
   ok: boolean; code?: string; message?: string;
   checkout_active?: boolean; country_selected?: boolean;
   colour_recovery?: CartColourRecovery;
-  amounts?: {merchandise_minor: number; extras_minor: number; shipping_minor: number; remote_minor: number;
+  price_book?: string;
+  amounts?: {currency?: PaymentCurrency; merchandise_minor: number; extras_minor: number; shipping_minor: number; remote_minor: number;
     handling_minor: number; total_minor: number};
-  lines?: {line_id: string; unit_minor: number; compare_at_unit_minor?: number; line_minor: number; price_changed: boolean}[];
+  lines?: {line_id: string; unit_minor: number; compare_at_unit_minor?: number; catalog_unit_minor?: number;
+    catalog_compare_at_unit_minor?: number; line_minor: number; price_changed: boolean}[];
 };
 export type StartResult = {
   ok: boolean; code?: string; message?: string; field?: string | null;
-  order_number?: string; access_token?: string | null; total_minor?: number;
+  order_number?: string; access_token?: string | null; total_minor?: number; currency?: PaymentCurrency;
   session?: {kind: 'redirect'; url: string; provider_order_id: string} | {kind: 'google_pay' | 'apple_pay'; provider_order_id: string}
     | {kind: 'form'; form: {action: string; method: 'POST'; fields: Record<string, string>}};
 };

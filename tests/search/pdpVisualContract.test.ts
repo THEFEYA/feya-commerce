@@ -41,7 +41,7 @@ export function pdpJsxHash(source: string) {
     const visit: ts.Visitor = node => {
       if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(file) === 'ProductDetailClient') {
         const attributes = node.attributes.properties.filter(
-          p => !ts.isJsxAttribute(p) || !['draft','previewMode','initialLandingSelection','key'].includes(p.name.getText(file)),
+          p => !ts.isJsxAttribute(p) || !['draft','previewMode','initialLandingSelection','marketCurrency','key'].includes(p.name.getText(file)),
         );
         return ts.factory.updateJsxSelfClosingElement(
           node,

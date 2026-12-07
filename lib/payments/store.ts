@@ -1,3 +1,4 @@
+import type {PaymentCurrency} from './marketMoney.ts';
 import 'server-only';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 
@@ -72,7 +73,7 @@ export type StoredOrder = {
   ok: true;
   order_id: string; order_number: string; kind: 'customer' | 'test'; status: string;
   engine: 'paypal_checkout' | 'paypal_standard'; environment: 'sandbox' | 'live'; config_version: number;
-  currency: 'EUR'; total_minor: number; merchandise_minor: number; extras_minor: number;
+  currency: PaymentCurrency; total_minor: number; merchandise_minor: number; extras_minor: number;
   shipping_minor: number; remote_minor: number; handling_minor: number;
   snapshot: Json; expected_payee_email: string | null; expected_payee_merchant_id: string | null;
   custom_id: string; invoice_id: string; provider_order_id: string | null; capture_id: string | null;

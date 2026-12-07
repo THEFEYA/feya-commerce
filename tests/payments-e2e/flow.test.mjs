@@ -143,6 +143,51 @@ test('5. buyer: server price authority, exact PayPal order, capture → paid, re
   paidOrderNumber = started.order_number;
 });
 
+for (const market of [
+  {currency: 'CHF', country: 'CH', region: '', city: 'Bern', postal_code: '3000', unit: 12202, shipping: 1752, gift: 922},
+  {currency: 'USD', country: 'US', region: 'CA', city: 'Los Angeles', postal_code: '90001', unit: 14290, shipping: 2052, gift: 1080},
+]) {
+  test(market.currency + ' quote, provider order, capture, receipt and refund use identical money', async () => {
+    const {currency, country, region, city, postal_code, unit, shipping, gift} = market;
+    const body = validCheckoutBody({idempotency_key: crypto.randomUUID(), currency, lines: [lineA({quantity: 2})],
+      gift_card: true, gift_message: 'For the stage', address: {country, region, city, postal_code, line1: '12 Main Street', line2: ''}});
+    const quote = await checkout.quoteCheckout({lines: body.lines, country, currency, gift_card: true, gift_box: false, method: 'standard'});
+    const total = 2 * unit + shipping + gift;
+    assert.equal(quote.lines[0].catalog_unit_minor, 13230);
+    assert.equal(quote.lines[0].unit_minor, unit);
+    assert.equal(quote.amounts.currency, currency);
+    assert.equal(quote.amounts.total_minor, total);
+    await assert.rejects(checkout.startCheckout({...body, confirmed_quote: {version: quote.price_book, total_minor: total - 1}}, ctx()), /checkout_quote_changed/);
+    const confirmed = {...body, confirmed_quote: {version: quote.price_book, total_minor: total}};
+    const started = await checkout.startCheckout(confirmed, ctx());
+    const providerId = started.session.provider_order_id;
+    const provider = paypal.order(providerId);
+    assert.equal(started.currency, currency);
+    assert.equal(provider.unit.amount.currency_code, currency);
+    assert.equal(provider.unit.amount.value, (total / 100).toFixed(2));
+    assert.equal(provider.unit.amount.breakdown.shipping.value, (shipping / 100).toFixed(2));
+    assert.equal((await checkout.startCheckout(confirmed, ctx())).session.provider_order_id, providerId);
+    const stored = await paymentsStore.getOrder({providerOrderId: providerId});
+    assert.equal(stored.currency, currency);
+    assert.equal(stored.snapshot.market_price_version, quote.price_book);
+    assert.equal(stored.custom_id, provider.unit.custom_id);
+    paypal.approve(providerId);
+    provider.unit.amount.currency_code = 'EUR';
+    await assert.rejects(checkout.completeProviderOrder(providerId), /provider_rejected/);
+    assert.equal(provider.capture, null);
+    provider.unit.amount.currency_code = currency;
+    assert.equal((await checkout.completeProviderOrder(providerId)).status, 'paid');
+    assert.equal((await checkout.completeProviderOrder(providerId)).outcome, 'already_paid');
+    const receipt = await checkout.buyerReceipt(started.access_token);
+    assert.equal(receipt.total_minor, total);
+    assert.equal(receipt.currency, currency);
+    const refund = {kind: 'refund', transaction_id: 'REFUND-' + currency, capture_id: provider.capture.id,
+      environment: 'live', amount_minor: 100, status: 'COMPLETED', source: 'webhook'};
+    assert.equal((await paymentsStore.recordRefund({...refund, currency: 'EUR'})).code, 'currency_mismatch');
+    assert.equal((await paymentsStore.recordRefund({...refund, currency})).ok, true);
+  });
+}
+
 test('Google Pay keeps the seller mapping, reuses the order and verifies approval and bank authentication before capture', async () => {
   const body = validCheckoutBody({wallet: 'google_pay', idempotency_key: 'abcc3098-b1e3-46e6-860e-22584be49bcc'});
   const result = await checkout.startCheckout(body, ctx());

@@ -25,6 +25,7 @@ import {
 } from '@/lib/payments/checkoutBrowser';
 import {trackCartStageOnce,trackMeasurementEvent} from '@/lib/measurementClient';
 import {checkoutUsesPostalCode} from '@/lib/payments/checkoutAddress';
+import {formatMinor, fromEurMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {CHECKOUT_PRICING_V1, type InternationalDeliveryMethod} from '@/lib/payments/pricing';
 import {StorefrontSelect} from './StorefrontSelect';
 import {PayPalBuyerMethods} from './checkout/PayPalBuyerMethods';
@@ -43,9 +44,6 @@ const blank:ContactForm={
   first_name:'',last_name:'',email:'',phone:'',country:'',region:'',
   city:'',postal_code:'',address_line1:'',address_line2:'',order_comment:'',
 };
-const currency=(minor:number)=>new Intl.NumberFormat('en-IE',{
-  style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2,
-}).format(minor/100);
 const labels=new Intl.DisplayNames(['en'],{type:'region'});
 const euGuaranteeCountries=new Set('AT BE BG HR CY CZ DE DK EE ES FI FR GR HU IE IT LT LU LV MT NL PL PT RO SE SI SK'.split(' '));
 const euGuaranteeLanguages:Readonly<Record<string,string>>={AT:'de',DE:'de',NL:'nl'};
@@ -77,6 +75,10 @@ export function CartOwnerLiveReviewClient(){
   const [storageIssue,setStorageIssue]=useState('');
   const [internationalMethod,setMethod]=useState<InternationalDeliveryMethod>('standard');
   const [form,setForm]=useState<ContactForm>(blank);
+  const [preferredCurrency, setPreferredCurrency] = useState<'EUR' | 'USD'>('EUR');
+  const paymentCurrency: PaymentCurrency = form.country === 'CH' ? 'CHF' : preferredCurrency;
+  const currency = (minor:number) => formatMinor(minor, paymentCurrency);
+  const fromCatalog = (minor:number) => fromEurMinor(minor, paymentCurrency);
   const domestic=form.country==='UA';
   const method=domestic?'nova_poshta':internationalMethod;
   const deliveryLabel=domestic?'Nova Poshta':method==='express'?'Express Shipping':'Standard Shipping';
@@ -126,9 +128,12 @@ export function CartOwnerLiveReviewClient(){
       return parsed.items;
     };
     const initialItems = sync();
-    const fromGbOffer = new URLSearchParams(window.location.search).get('ship_to') === 'GB'
-      || (initialItems.length > 0 && initialItems.every(item => item.gb_delivery_offer));
-    if (fromGbOffer) setForm(current => current.country ? current : {...current, country:'GB'});
+    const market = new URLSearchParams(window.location.search).get('ship_to');
+    const offerCountry = market === 'GB' || market === 'CH' ? market :
+      initialItems.some(item => item.ch_delivery_offer) ? 'CH' :
+      initialItems.length && initialItems.every(item => item.gb_delivery_offer) ? 'GB' : '';
+    if (offerCountry) setForm(current => current.country ? current : {...current, country:offerCountry});
+    try { if (window.localStorage.getItem('feya_checkout_currency') === 'USD') setPreferredCurrency('USD'); } catch { /* optional preference */ }
     window.addEventListener('storage',sync);
     return()=>window.removeEventListener('storage',sync);
   },[]);
@@ -167,8 +172,8 @@ export function CartOwnerLiveReviewClient(){
   const linesOrderable=items.length>0&&items.every(item=>Boolean(item.configuration_id));
   const quoteRequest=useMemo(()=>({
     lines:checkoutLines,method,gift_card:extras.includes('card'),gift_box:extras.includes('box'),
-    country:form.country||'',
-  }),[checkoutLines,method,extras,form.country]);
+    country:form.country||'', currency:paymentCurrency,
+  }),[checkoutLines,method,extras,form.country,paymentCurrency]);
   const [settledQuote,setQuote]=useState<{request:typeof quoteRequest;result:QuoteResult}|null>(null);
   // A render can precede cleanup of the previous quote on a country or bag change.
   const quote=settledQuote?.request===quoteRequest?settledQuote.result:null;
@@ -189,14 +194,14 @@ export function CartOwnerLiveReviewClient(){
   },[checkoutActive,hydrated,linesOrderable,quoteRequest,quoteRefresh]);
 
   const colourRecovery=checkoutActive && !quoteLoading ? quote?.colour_recovery : undefined;
-  const serverAmounts=checkoutActive&&quote?.ok?quote.amounts??null:null;
+  const serverAmounts=checkoutActive&&quote?.ok&&(quote.amounts?.currency??'EUR')===paymentCurrency?quote.amounts??null:null;
   const quotedLines=new Map(quote?.ok ? quote.lines?.map(line=>[line.line_id,line] as const) : []);
   const regularBeforeSale=items.reduce((sum,item)=>{
     const line=quotedLines.get(item.id);
-    const prior=line ? line.compare_at_unit_minor ?? line.unit_minor : Math.round((item.compare_at_unit_price_amount ?? item.price)*100);
+    const prior=line ? line.compare_at_unit_minor ?? line.unit_minor : fromCatalog(Math.round((item.compare_at_unit_price_amount ?? item.price)*100));
     return sum+prior*item.qty;
   },0);
-  const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? totals.merchandise_subtotal_minor));
+  const saleSavings=Math.max(0,regularBeforeSale-(serverAmounts?.merchandise_minor ?? fromCatalog(totals.merchandise_subtotal_minor)));
   const editingFit = items.some(item => editingFits.includes(item.id));
   const canPay=checkoutActive&&linesOrderable&&Boolean(serverAmounts)&&fulfilled&&acceptedTerms&&!paying&&!quoteLoading&&!editingFit;
   useEffect(()=>{setAlternateOrder(null);},[quoteRequest,form,acceptedTerms,marketingConsent,giftMessage]);
@@ -232,7 +237,9 @@ export function CartOwnerLiveReviewClient(){
     const request={
       idempotency_key:newIdempotencyKey(),
       ...(wallet?{wallet}:{}),
-      lines:checkoutLines.map(line=>({...line,client_unit_minor:quotedLines.get(line.id)?.unit_minor??line.client_unit_minor})),method,
+      currency:paymentCurrency,
+      confirmed_quote:{version:quote?.price_book, total_minor:serverAmounts?.total_minor},
+      lines:checkoutLines.map(line=>({...line,client_unit_minor:quotedLines.get(line.id)?.catalog_unit_minor??line.client_unit_minor})),method,
       gift_card:extras.includes('card'),gift_message:extras.includes('card')?giftMessage:'',
       gift_box:extras.includes('box'),
       buyer:{first_name:form.first_name,last_name:form.last_name,email:form.email,phone:form.phone},
@@ -248,10 +255,11 @@ export function CartOwnerLiveReviewClient(){
         result=await checkoutApi.start(request);
       if(!result.ok||!result.session||!result.order_number){
         trackCartStageOnce('cart_start_failed',reportedCartStages.current);
+        if(result.code==='checkout_quote_changed') setQuoteRefresh(n=>n+1);
         setPayError(result.message||'Checkout is temporarily unavailable. Please try again shortly.');
         setPaying(false);return;
       }
-      if(result.total_minor!==serverAmounts?.total_minor){
+      if(result.total_minor!==serverAmounts?.total_minor || (result.currency??'EUR')!==paymentCurrency){
         trackCartStageOnce('cart_total_changed',reportedCartStages.current);
         setQuote(null);setQuoteLoading(true);setQuoteRefresh(value=>value+1);
         setPayError('The order total changed. Please review the updated total before continuing to PayPal.');
@@ -350,8 +358,8 @@ export function CartOwnerLiveReviewClient(){
     const price = result.ok && result.lines?.find(line => line.line_id === item.id);
     if (!price) return false;
     const raw = JSON.parse(window.localStorage.getItem(OWNER_CART_STORAGE_KEY) || '[]');
-    const saved = commitSelection(item, replaceSavedCartSize(raw, item, size, menSize, price.unit_minor,
-      price.compare_at_unit_minor ?? null, wearerByItem));
+    const saved = commitSelection(item, replaceSavedCartSize(raw, item, size, menSize, price.catalog_unit_minor ?? price.unit_minor,
+      price.catalog_compare_at_unit_minor ?? null, wearerByItem));
     if (saved) setExtrasOpen(true);
     return saved;
   }
@@ -456,11 +464,11 @@ export function CartOwnerLiveReviewClient(){
                   <Link className="text-[12px] text-[#d4b26a] underline underline-offset-4"
                     href={`/shop/${item.slug}`}>View product</Link>
                 <p className="mt-1 text-right text-[17px] font-medium text-[#e6cd97]">
-                  {currency(quotedLines.get(item.id)?.line_minor??Math.round(item.price*100)*item.qty)}
+                  {currency(quotedLines.get(item.id)?.line_minor??fromCatalog(Math.round(item.price*100))*item.qty)}
                 </p>
               </div>
               </div>
-              {colourRecovery?.line_id===item.id && <CartSavedColourPicker item={item} recovery={colourRecovery}
+              {colourRecovery?.line_id===item.id && <CartSavedColourPicker currency={paymentCurrency} item={item} recovery={colourRecovery}
                 onChoose={(choice,menChoice)=>chooseColour(item,colourRecovery,choice,menChoice)}/>}
             </article>)}
           </div>}
@@ -482,7 +490,7 @@ export function CartOwnerLiveReviewClient(){
                 {choice==='express'?<Clock3 size={21} className="text-[#d4b26a]"/>:<Truck size={21} className="text-[#d4b26a]"/>}
                 <strong className="text-[15px] text-[#f7f3ec]">{choice==='express'?'Express Shipping':'Standard Shipping'}</strong>
               </span>
-              <span className={styles.servicePrice}>{currency(CHECKOUT_PRICING_V1.shippingMinor[choice])}</span>
+              <span className={styles.servicePrice}>{currency(fromCatalog(CHECKOUT_PRICING_V1.shippingMinor[choice]))}</span>
               <span className={styles.serviceDays}>
                 {SHIPPING_TRANSIT_BUSINESS_DAYS[choice]} business days
               </span>
@@ -508,19 +516,19 @@ export function CartOwnerLiveReviewClient(){
             {items.length>0&&<div className="rounded-lg border border-white/[.12] px-3 py-3">
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
                 <strong className="text-[13px] font-medium text-[#f7f3ec]">Made to your measurements</strong>
-                <span className="text-[13px] text-[#e4c87d]">+€15 per piece</span>
+                <span className="text-[13px] text-[#e4c87d]">+{currency(fromCatalog(1500))} per piece</span>
               </div>
               <p className="mt-1 text-[11px] leading-5 text-[var(--bone-dim)]">We’ll contact you to confirm measurements. To remove this service from a Custom item, choose a standard size here.</p>
               <div className="mt-2 grid grid-cols-1 gap-x-3 gap-y-1 sm:grid-cols-2">
-                {items.map(item=><CartFitChoice key={item.id} item={item} selected={customFitIds.includes(item.id)}
+                {items.map(item=><CartFitChoice feeLabel={currency(fromCatalog(1500))} key={item.id} item={item} selected={customFitIds.includes(item.id)}
                   editing={editingFits.includes(item.id)} setEditing={open=>setEditingFits(ids=>open ? [...ids.filter(id=>id!==item.id), item.id] : ids.filter(id=>id!==item.id))}
                   toggle={()=>toggleCustomFit(item.id)} apply={(size,men)=>chooseSize(item,size,men)}/>)}
               </div>
             </div>}
             <div className={styles.gifts}>
               {([
-                {id:'card',label:'Gift message card',price:'€10'},
-                {id:'box',label:'Gift box',price:'€25'},
+                {id:'card',label:'Gift message card',price:currency(fromCatalog(1000))},
+                {id:'box',label:'Gift box',price:currency(fromCatalog(2500))},
               ] as const).map(extra=><label key={extra.id}
                 className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/[.12] px-3 py-2">
                 <input type="checkbox" checked={extras.includes(extra.id)} onChange={()=>toggleExtra(extra.id)}
@@ -665,24 +673,24 @@ export function CartOwnerLiveReviewClient(){
           </div>:<div className="mt-6 space-y-3 text-[13px]">
             <div className="flex justify-between gap-3 text-[var(--bone-dim)]">
               <span>Merchandise subtotal</span>
-              <span className="text-[#f7f3ec]">{currency(totals.merchandise_subtotal_minor)}</span>
+              <span className="text-[#f7f3ec]">{currency(fromCatalog(totals.merchandise_subtotal_minor))}</span>
             </div>
             <div className="flex justify-between gap-3 text-[var(--bone-dim)]">
               <span>{deliveryLabel}</span>
-              <span className="text-[#f7f3ec]">{currency(totals.shipping_minor)}</span>
+              <span className="text-[#f7f3ec]">{currency(fromCatalog(totals.shipping_minor))}</span>
             </div>
             {totals.show_handling_fee&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
               <span>Additional packaging for multiple items</span>
-              <span className="text-[#f7f3ec]">{currency(totals.handling_minor)}</span>
+              <span className="text-[#f7f3ec]">{currency(fromCatalog(totals.handling_minor))}</span>
             </div>}
             {visualExtras.made_to_measure_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
-              <span>Made to your measurements</span><span className="text-[#f7f3ec]">{currency(visualExtras.made_to_measure_minor)}</span>
+              <span>Made to your measurements</span><span className="text-[#f7f3ec]">{currency(fromCatalog(visualExtras.made_to_measure_minor))}</span>
             </div>}
             {visualExtras.gift_card_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
-              <span>Gift message card</span><span className="text-[#f7f3ec]">{currency(visualExtras.gift_card_minor)}</span>
+              <span>Gift message card</span><span className="text-[#f7f3ec]">{currency(fromCatalog(visualExtras.gift_card_minor))}</span>
             </div>}
             {visualExtras.gift_box_minor>0&&<div className="flex justify-between gap-3 text-[var(--bone-dim)]">
-              <span>Gift box</span><span className="text-[#f7f3ec]">{currency(visualExtras.gift_box_minor)}</span>
+              <span>Gift box</span><span className="text-[#f7f3ec]">{currency(fromCatalog(visualExtras.gift_box_minor))}</span>
             </div>}
 
             {saleSavings>0&&<>
@@ -720,10 +728,22 @@ export function CartOwnerLiveReviewClient(){
                   ?'One of the pieces in your bag needs to be selected again on its product page before payment.'
                   :colourRecovery?<a className="text-[#d4b26a] underline underline-offset-4" href="#saved-bag-colour">Choose a current colour for your piece</a>
                   :quote&&!quote.ok?quote.message
-                  :form.country?'Price in EUR, confirmed by TheFEYA.'
+                  :form.country && serverAmounts?'Price in '+paymentCurrency+', confirmed by TheFEYA.'
+                  :form.country?'Confirming your total in '+paymentCurrency+'…'
                   :'Select your destination country to confirm delivery charges.'}
               </p>
             </div>
+            {checkoutActive && form.country && form.country !== 'CH' && <label className="mt-2 inline-flex items-center gap-2 text-[12px] text-[var(--bone-dim)]">Pay in
+              <select aria-label="Payment currency" value={preferredCurrency} disabled={paying}
+                className="rounded border border-white/20 bg-[#141418] px-2 py-1 text-bone"
+                onChange={event => {
+                  const value = event.target.value === 'USD' ? 'USD' : 'EUR';
+                  setPreferredCurrency(value);
+                  try { window.localStorage.setItem('feya_checkout_currency',value); } catch { /* optional preference */ }
+                }}>
+                <option value="EUR">EUR</option><option value="USD">USD</option>
+              </select>
+            </label>}
             <section aria-label="Payment methods" className="mt-5 rounded-xl border border-[#bdafa0] bg-[#e6e0d6] p-3 sm:p-4">
             <button type="button" onClick={payHosted} disabled={!canPay} aria-disabled={!canPay}
               data-testid="checkout-pay"
@@ -755,7 +775,7 @@ export function CartOwnerLiveReviewClient(){
           <div className="mt-5 border-t border-[rgba(216,214,211,.16)] pt-5">
             <div className="flex items-start justify-between gap-3">
               <span className="text-[13px] leading-6 text-[#f7f3ec]">Estimated order total</span>
-              <strong className="text-[26px] font-medium text-[#e4c87d]">{currency(illustrativeTotal)}</strong>
+              <strong className="text-[26px] font-medium text-[#e4c87d]">{currency(fromCatalog(illustrativeTotal))}</strong>
             </div>
             <p className="mt-2 text-[11px] leading-5 text-[var(--bone-dim)]">
               The final payable amount cannot be calculated until taxes and the delivery route are confirmed.

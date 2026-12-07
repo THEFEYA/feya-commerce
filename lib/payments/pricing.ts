@@ -1,4 +1,5 @@
 import type {PairedSetSelection} from './pairedSetSelection.ts';
+import {fromEurMinor, type PaymentCurrency} from './marketMoney.ts';
 
 /**
  * TheFEYA checkout pricing authority (server-side). Integer euro cents only.
@@ -63,7 +64,7 @@ export type ExtraLine = {
 };
 
 export type CheckoutAmounts = {
-  currency: 'EUR';
+  currency: PaymentCurrency;
   merchandise_minor: number;
   extras_minor: number;
   shipping_minor: number;
@@ -91,17 +92,17 @@ export function acceptsDeliveryMethod(method: unknown, country: string): method 
   return country === 'UA' ? method === 'nova_poshta' : method === 'standard' || method === 'express';
 }
 
-export function checkoutDeliveryCharges(method: DeliveryMethod, country: string, distinctListings: number) {
+export function checkoutDeliveryCharges(method: DeliveryMethod, country: string, distinctListings: number, currency: PaymentCurrency = 'EUR') {
   if (!acceptsDeliveryMethod(method, country)) throw new CheckoutPricingError('checkout_method_invalid');
   if (method === 'nova_poshta' || distinctListings === 0) return {shipping: 0, remote: 0, handling: 0};
   return {
-    shipping: CHECKOUT_PRICING_V1.shippingMinor[method],
-    remote: isRemoteDestination(country) ? CHECKOUT_PRICING_V1.remoteSurchargeMinor : 0,
-    handling: Math.max(0, distinctListings - 1) * CHECKOUT_PRICING_V1.extraListingHandlingMinor,
+    shipping: fromEurMinor(CHECKOUT_PRICING_V1.shippingMinor[method], currency),
+    remote: isRemoteDestination(country) ? fromEurMinor(CHECKOUT_PRICING_V1.remoteSurchargeMinor, currency) : 0,
+    handling: Math.max(0, distinctListings - 1) * fromEurMinor(CHECKOUT_PRICING_V1.extraListingHandlingMinor, currency),
   };
 }
 
-export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard: boolean; giftBox: boolean}): ExtraLine[] {
+export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard: boolean; giftBox: boolean}, currency: PaymentCurrency = 'EUR'): ExtraLine[] {
   const extras: ExtraLine[] = [];
   // Custom-size outfits must be paid for, and a couple may contain TWO
   // separately customized outfits in one single priced merchandise bundle.
@@ -117,7 +118,9 @@ export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard
     const outfitted = pair ? (required || 2) : 1;
     mtm += outfitted * line.quantity;
   }
-  const p = CHECKOUT_PRICING_V1.extrasMinor;
+  const fees = CHECKOUT_PRICING_V1.extrasMinor;
+  const p = {made_to_measure: fromEurMinor(fees.made_to_measure, currency),
+    gift_card: fromEurMinor(fees.gift_card, currency), gift_box: fromEurMinor(fees.gift_box, currency)};
   if (mtm > 0) extras.push({code: 'made_to_measure', label: 'Made to your measurements', quantity: mtm,
     unit_minor: p.made_to_measure, amount_minor: p.made_to_measure * mtm});
   if (options.giftCard) extras.push({code: 'gift_card', label: 'Gift message card', quantity: 1,
@@ -128,6 +131,7 @@ export function buildExtraLines(lines: readonly PricedLine[], options: {giftCard
 }
 
 export function computeCheckoutAmounts(input: {
+  currency?: PaymentCurrency;
   lines: readonly PricedLine[];
   extras: readonly ExtraLine[];
   method: DeliveryMethod;
@@ -155,12 +159,13 @@ export function computeCheckoutAmounts(input: {
     if (extra.amount_minor !== extra.unit_minor * extra.quantity) throw new CheckoutPricingError('checkout_extra_invalid');
     extrasMinor += extra.amount_minor;
   }
-  const {shipping, remote, handling} = checkoutDeliveryCharges(method, country, listings.size);
+  const currency = input.currency ?? 'EUR';
+  const {shipping, remote, handling} = checkoutDeliveryCharges(method, country, listings.size, currency);
   const total = merchandise + extrasMinor + shipping + remote + handling;
   if (!Number.isSafeInteger(total) || total < CHECKOUT_PRICING_V1.minTotalMinor || total > CHECKOUT_PRICING_V1.maxTotalMinor)
     throw new CheckoutPricingError('checkout_total_out_of_range');
   return {
-    currency: 'EUR', merchandise_minor: merchandise, extras_minor: extrasMinor,
+    currency, merchandise_minor: merchandise, extras_minor: extrasMinor,
     // No extra tax is charged to the customer by this checkout. Seller-Online LLC
     // is the legal seller and accounts for any applicable sales tax separately.
     shipping_minor: shipping, remote_minor: remote, handling_minor: handling, tax_minor: 0,

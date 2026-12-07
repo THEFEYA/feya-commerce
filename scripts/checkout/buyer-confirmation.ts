@@ -1,3 +1,4 @@
+import {formatMinor, isPaymentCurrency} from '../../lib/payments/marketMoney.ts';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -36,10 +37,9 @@ function acceptedPolicies(snapshot: OrderSnapshotV1) {
   return { version: manifest.version as string, text: bytes.toString('utf8').trimEnd() };
 }
 
-const currency = new Intl.NumberFormat('en-IE', { style: 'currency', currency: 'EUR' });
-function money(cents: number) {
+function validateMinor(cents: number) {
   if (!Number.isSafeInteger(cents) || cents < 0) throw new Error('Invalid amount in order.');
-  return currency.format(cents / 100);
+
 }
 function utc(instant: string | null | undefined) {
   if (!instant || !Number.isFinite(Date.parse(instant))) throw new Error('Invalid order date.');
@@ -48,8 +48,8 @@ function utc(instant: string | null | undefined) {
 function itemTotal(entry: {quantity: number; unit_minor: number}, amount: number) {
   if (!Number.isSafeInteger(entry.quantity) || entry.quantity < 1 ||
       amount !== entry.unit_minor * entry.quantity) throw new Error('A line amount does not reconcile.');
-  money(entry.unit_minor);
-  money(amount);
+  validateMinor(entry.unit_minor);
+  validateMinor(amount);
   return amount;
 }
 
@@ -60,9 +60,10 @@ export function buyerConfirmation(order: PaidOrder, { sample = false } = {}) {
   const validReference = sample ? order.order_number === 'SAMPLE-NOT-AN-ORDER' : /^FEYA-[0-9]{6,9}$/.test(order.order_number);
   if (!validReference || order.environment !== (sample ? 'sandbox' : 'live') || order.kind !== 'customer' ||
       s?.kind !== 'customer' || order.status !== 'paid' || s.contract !== 'feya_order_snapshot_v1' ||
-      s.currency !== 'EUR' || order.currency !== 'EUR' || s.amounts?.currency !== 'EUR') {
-    throw new Error('A confirmed paid customer order in EUR is required.');
+      !isPaymentCurrency(order.currency) || s.currency !== order.currency || s.amounts?.currency !== order.currency) {
+    throw new Error('A confirmed paid customer order with matching currency is required.');
   }
+  const money = (cents:number) => { validateMinor(cents); return formatMinor(cents, s.currency); };
   const policy = acceptedPolicies(s);
   const { buyer, address, delivery, amounts: a } = s;
   if (!buyer?.first_name || !buyer.last_name || !/^[^\s<>@]+@[^\s<>@]+\.[^\s<>@]+$/.test(buyer.email) ||
@@ -98,7 +99,7 @@ export function buyerConfirmation(order: PaidOrder, { sample = false } = {}) {
   lines.push(delivery.label + ' · ' + money(a.shipping_minor));
   if (a.remote_minor) lines.push('Remote delivery         ' + money(a.remote_minor));
   if (a.handling_minor) lines.push('Additional packaging    ' + money(a.handling_minor));
-  lines.push('Tax collected at checkout    ' + money(a.tax_minor), 'Total paid in euros          ' + money(total),
+  lines.push('Tax collected at checkout    ' + money(a.tax_minor), (s.currency === 'EUR' ? 'Total paid in euros          ' : 'Total paid in ' + s.currency + '          ') + money(total),
     '', 'Delivery after dispatch', delivery.window);
   if (s.note) lines.push('', 'Your order note', s.note);
   if (s.gift_message) lines.push('', 'Your gift message', s.gift_message);
