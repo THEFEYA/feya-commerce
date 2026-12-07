@@ -40,6 +40,7 @@ test('public navigation uses canonical owner routes and never links to retired s
     readFileSync('config/discoveryHubs.ts','utf8'),
     readFileSync('config/homePresentation.ts','utf8'),
     readFileSync('components/Footer.tsx','utf8'),
+    readFileSync('app/guides/what-to-wear-to-burning-man/page.tsx','utf8'),
   ].join('\n');
   assert.match(sources,/\/collections\/burning-man-outfits/);
   assert.match(sources,/\/collections\/performance-costumes/);

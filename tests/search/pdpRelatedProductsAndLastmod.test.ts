@@ -66,6 +66,7 @@ test('sitemap lastmod is a documented release date per page type, never an opera
   assert.equal(sitemapLastModified('/care'), '2026-11-23');
   assert.equal(sitemapLastModified('/returns'), '2026-11-23');
   assert.equal(sitemapLastModified('/guides/unknown'), undefined);
+  assert.equal(sitemapLastModified('/guides/what-to-wear-to-burning-man'), '2026-12-07');
   const sitemap = readFileSync('app/sitemap.ts', 'utf8');
   assert.match(sitemap, /sitemapLastModified\(item\.path\)/);
   assert.doesNotMatch(sitemap, /updated_at/);
