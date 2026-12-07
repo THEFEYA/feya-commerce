@@ -21,3 +21,13 @@ test('brand entity markup is on the About page only, invisible and limited to ve
   assert.doesNotMatch(body,/aggregateRating|review|address/i);
   assert.match(component,/replace\(\/<\/g/);
 });
+
+test('home page carries Organization + WebSite outside the dynamic body; freeze pin updated with owner approval',()=>{
+  const home=readFileSync('app/page.tsx','utf8');
+  const component=readFileSync('components/OrganizationJsonLd.tsx','utf8');
+  assert.ok(home.includes('return <><HomeBrandJsonLd /><Suspense fallback={<HomeBodyFallback />}><HomeBody /></Suspense></>;'));
+  assert.match(component,/'@type':'WebSite'/);
+  assert.match(component,/publisher:\{'@id':`\$\{origin\}\/#organization`\}/);
+  // Google retired the sitelinks search box; do not claim a site search action.
+  assert.doesNotMatch(component,/SearchAction|potentialAction/);
+});
