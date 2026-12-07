@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {writeRomanianInformation} from './build-romanian-information.mjs';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -135,6 +136,7 @@ export function buildMarketFiles() {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const files = buildMarketFiles();
+  writeRomanianInformation(files.romania);
   const out = new URL('../../public/merchant/', import.meta.url);
   mkdirSync(out, {recursive:true});
   writeFileSync(new URL('thefeya-gb.tsv',out), files.uk);

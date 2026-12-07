@@ -36,9 +36,9 @@ export default async function ShippingPage() {
         <p>International orders add €5 for each different design after the first to cover extra packing space. Several sizes or quantities of one design count once.</p>
         <p>Australia, Mexico and New Zealand add €20 per order. Delivery within Ukraine is free with Nova Poshta.</p>
       </div>} payment={<section className={styles.payment} aria-labelledby="shipping-payment">
-        <h2 id="shipping-payment">Payment <em>EUR · PayPal</em></h2>
+        <h2 id="shipping-payment">Payment <em>PayPal</em></h2>
         {live
-          ? <p>Pay in euros on PayPal’s secure checkout page. You can pay by card without an account when PayPal offers guest checkout.</p>
+          ? <p>You can check the currency and exact amount in your bag before paying securely with PayPal. You can pay by card without an account when PayPal offers guest checkout.</p>
           : <p>Online checkout is currently unavailable. <Link href="/contact">Contact the studio</Link> about your order.</p>}
         <p>We’re adding more ways to pay. <Link href="/contact">Ask about another method.</Link></p>
         <OwnerSellerOnlinePartnerDetails live={live}/>

@@ -5,8 +5,10 @@ import { buildCustomerSnapshot } from '../../lib/payments/orderSnapshot.ts';
 import { parseCheckoutRequest } from '../../lib/payments/checkoutRequest.ts';
 import { validCheckoutBody } from './fixtures.ts';
 
-function paidOrder() {
-  const request = parseCheckoutRequest(validCheckoutBody());
+function paidOrder(country = 'US') {
+  const request = parseCheckoutRequest(validCheckoutBody(country === 'RO' ? {
+    address: {country: 'RO', city: 'București', postal_code: '010011', line1: '12 Strada Mare'},
+  } : {}));
   const amounts = { currency: 'EUR' as const, merchandise_minor: 18900, extras_minor: 0, shipping_minor: 1900,
     remote_minor: 0, handling_minor: 0, tax_minor: 0 as const, total_minor: 20800, distinct_listing_count: 1, item_quantity: 1 };
   const snapshot = buildCustomerSnapshot({ request, lines: [{ line_id: 'sample-1', canonical_product_id: 'sample',
@@ -51,4 +53,14 @@ test('renders an unmistakable sample only with the special reference and sandbox
   assert.throws(() => buyerConfirmation(order), /confirmed paid/);
   assert.throws(() => buyerConfirmation(paidOrder(), { sample: true }), /confirmed paid/);
   assert.match(buyerConfirmation(order, { sample: true }).text, /^DELIVERY TEST/);
+});
+
+test('Romanian orders retain the edition available before payment and include it in the buyer copy', () => {
+  const order = paidOrder('RO');
+  assert.equal(order.snapshot.policies.romanian_terms, '/ro/conditii-20261207.html');
+  assert.match(buyerConfirmation(order).text, /Formular opțional de retragere/);
+  assert.match(buyerConfirmation(order).text, /Confirmarea comenzii FEYA-900001/);
+  assert.doesNotMatch(buyerConfirmation(paidOrder()).text, /Formular opțional de retragere/);
+  order.snapshot.policies.romanian_terms = '/another-document.html';
+  assert.throws(() => buyerConfirmation(order), /edition/);
 });

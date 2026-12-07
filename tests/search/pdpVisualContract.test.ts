@@ -94,7 +94,7 @@ test('variant landing initialization preserves the complete approved client JSX 
   const afterPrice='        {options.length > 1 && pricedColors===null ? <div className="mt-2 relative">';
   assert.equal(source.split(afterPrice).length,2);
   assert.doesNotMatch(source,/Price history|Lowest price displayed|storefront-price-history/);
-  const romanianPrice = "        {romanianUnitMinor !== null && <p className=\"mt-1 text-[16px] font-medium text-[var(--bone)]\" data-testid=\"ro-local-unit-price\">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR</p>}\n";
+  const romanianPrice = "        {romanianUnitMinor !== null && <p className=\"mt-1 text-[16px] font-medium text-[var(--bone)]\" data-testid=\"ro-local-unit-price\">{formatPrice(romanianUnitMinor / 100, 'RON')} · Pay in EUR{' · '}<a href={romanianProductUrl(slug, activeConfig?.configuration_id)} lang=\"ro\" hrefLang=\"ro\" target=\"_blank\" rel=\"noopener\" className=\"text-sm underline underline-offset-4\">Fișa produsului în română</a></p>}\n";
   assert.ok(source.includes(romanianPrice));
   assert.equal(pdpJsxHash(source.replace(romanianPrice,'').replace(afterPrice,originalDisclosure+'\n'+afterPrice).replace(control,'')),baseline.normalized_jsx_sha256);
 });

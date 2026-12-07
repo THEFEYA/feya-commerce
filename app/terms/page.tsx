@@ -2,6 +2,7 @@ export const instant = false;
 
 import type {Metadata} from 'next';
 import Link from 'next/link';
+import {ROMANIAN_TERMS_URL} from '@/lib/romanianMarketInfo';
 import {Header} from '@/components/Header';
 import {Footer} from '@/components/Footer';
 import {getPublicLegalIdentity} from '@/lib/publicLegalIdentity';
@@ -103,7 +104,7 @@ export default async function TermsPage(){
           <h2 className="text-bone text-xl">Legal seller and payment service</h2>
           <div className="mt-4 space-y-3 text-[15px] leading-7 text-[var(--bone-dim)]">
             <p>Legal seller for orders placed through this checkout: {SELLER_ONLINE_PROVIDER.legalName}. Seller Online expressly confirmed its role as seller, authorized payment recipient and logistics partner for thefeya.com. TheFEYA is the brand that designs, produces and supports the handmade pieces. Seller Online is not described here using an unverified card-network designation.</p>
-            <p>Orders are confirmed after PayPal verifies payment. Before paying, the checkout shows the selected items, options, delivery and extras in euros. The buyer pays the stated checkout total without an additional tax surcharge from TheFEYA. Seller-Online LLC, as the legal seller, is responsible for determining, recording and remitting applicable sales taxes. Any separately required tax documentation is the seller's responsibility. For orders placed on thefeya.com, the seller covers applicable import duties, import taxes and customs clearance fees. The checkout total is the amount you pay for your order. Card details are entered only on PayPal&apos;s pages.</p>
+            <p>Orders are confirmed after PayPal verifies payment. Before paying, the checkout shows the selected items, options, delivery and extras in the selected payment currency. The buyer pays the stated checkout total without an additional tax surcharge from TheFEYA. Seller-Online LLC, as the legal seller, is responsible for determining, recording and remitting applicable sales taxes. Any separately required tax documentation is the seller's responsibility. For orders placed on thefeya.com, the seller covers applicable import duties, import taxes and customs clearance fees. The checkout total is the amount you pay for your order. Card details are entered only on PayPal&apos;s pages.</p>
             <p>{SELLER_ONLINE_PROVIDER.contactAddress.line1}, {SELLER_ONLINE_PROVIDER.contactAddress.city}, {SELLER_ONLINE_PROVIDER.contactAddress.region} {SELLER_ONLINE_PROVIDER.contactAddress.postalCode}, {SELLER_ONLINE_PROVIDER.contactAddress.country}.</p>
             <p>Seller support: <a className="text-bone underline underline-offset-4" href={`mailto:${SELLER_ONLINE_PROVIDER.usOfficeEmail}`}>{SELLER_ONLINE_PROVIDER.usOfficeEmail}</a> · {SELLER_ONLINE_PROVIDER.usOfficePhone}. TheFEYA order and sizing support: <a className="text-bone underline underline-offset-4" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
           </div>
@@ -130,6 +131,7 @@ export default async function TermsPage(){
       <div className="mt-6 flex flex-wrap gap-3">
         <Link href="/privacy" className="btn-ghost">Privacy</Link>
         <Link href="/contact" className="btn-ghost">Contact</Link>
+        <a href={ROMANIAN_TERMS_URL} lang="ro" hrefLang="ro" className="self-center text-sm text-[var(--bone-dim)] underline underline-offset-4">Condiții în limba română</a>
       </div>
     </section>
     <Footer/>
