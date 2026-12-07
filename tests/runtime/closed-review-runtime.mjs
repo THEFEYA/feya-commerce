@@ -1172,7 +1172,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
           await guide.setViewportSize(viewport);
           assert.equal((await guide.goto(base+'/size-guide')).status(),200);
           await guide.getByRole('heading',{name:'Size Guide',exact:true}).waitFor();
-          await guide.waitForFunction(()=>[...document.querySelectorAll('[data-measure-art] img')].length===4&&[...document.querySelectorAll('[data-measure-art] img')].every(img=>img.complete&&img.naturalWidth===384&&img.naturalHeight===288));
+          await guide.waitForFunction(()=>[...document.querySelectorAll('[data-measure-art] img')].length===4&&[...document.querySelectorAll('[data-measure-art] img')].every(img=>img.complete&&img.naturalWidth>=625&&img.naturalHeight>=415));
+          await guide.waitForFunction(()=>{const img=document.querySelector('img[src*="hero-v3.webp"]');return img?.complete&&img.naturalWidth===1254;});
           const proof=await guide.evaluate(()=>{
             const page=document.querySelector('[data-testid="size-guide-page"]');
             const header=page.querySelector('[data-testid="site-header"]').getBoundingClientRect();
@@ -1180,7 +1181,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
             const cards=[...page.querySelectorAll('[data-measurement]')];
             const visibleTables=[...page.querySelectorAll('table')].filter(n=>n.getClientRects().length);
             return {titleClear:title.top>=header.bottom-1,overflow:document.documentElement.scrollWidth>innerWidth+1,
-              figures:cards.map(n=>({kind:n.dataset.measurement,art:!!n.querySelector('[data-measure-art] img'),width:n.getBoundingClientRect().width})),
+              figures:cards.map(n=>({kind:n.dataset.measurement,art:!!n.querySelector('[data-measure-art] img'),width:n.getBoundingClientRect().width,top:n.getBoundingClientRect().top})),
+              icons:[...page.querySelectorAll('[data-size-chart] h2 svg')].map(n=>n.getBoundingClientRect().width),
               tables:visibleTables.map(n=>({columns:n.rows[0].cells.length,rows:n.rows.length,overflow:n.scrollWidth>n.clientWidth+1})),
               text:page.innerText};
           });
@@ -1188,6 +1190,8 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
           assert.equal(proof.overflow,false);
           assert.deepEqual(proof.figures.map(x=>x.kind),['bust','waist','hips','height']);
           assert.ok(proof.figures.every(x=>x.art&&x.width>0));
+          assert.ok(proof.icons.length===2&&proof.icons.every(x=>x>=32));
+          if(viewport.width>=1100)assert.ok(proof.figures.every(x=>Math.abs(x.top-proof.figures[0].top)<2));
           assert.deepEqual(proof.tables.map(x=>x.columns),viewport.width<768?[4,4]:[8,7]);
           assert.ok(proof.tables.every(x=>!x.overflow));
           assert.match(proof.text,/78–82/);

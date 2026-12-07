@@ -32,13 +32,15 @@ test('Size guide has four diagrams and accessible responsive tables without addi
   assert.match(page,/Height is measured separately/);
   assert.match(page,/releaseRobotsForPath\('\/size-guide'\)/);
   assert.match(art,/data-measure-art=\{kind\}/);
-  assert.match(art,/src="\/editorial\/size-guide\/measurements\.webp"/);
-  assert.match(art,/width=\{384\} height=\{288\} unoptimized/);
+  assert.match(art,/width=\{photo\.width\} height=\{photo\.height\} unoptimized/);
+  assert.match(page,/<svg className=\{s\.chartSymbol\}/);
+  assert.match(css,/\.chartSymbol \{[^}]*width:42px; height:42px/);
+  assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
   assert.doesNotMatch(art,/<svg/);
-  assert.match(page,/src="\/editorial\/size-guide\/hero\.webp"/);
+  assert.match(page,/src="\/editorial\/size-guide\/hero-v3\.webp"/);
   assert.match(page,/href="#women-chart"/);
   assert.match(page,/href="#men-chart"/);
-  for(const [name,bytes] of [['measurements.webp',6090],['hero.webp',6504]] as const){
+  for(const [name,bytes] of [['hero-v3.webp',25712],['bust-v3.webp',18682],['waist-v3.webp',14350],['hips-v3.webp',17350],['height-v3.webp',9168]] as const){
     const raster=readFileSync('public/editorial/size-guide/'+name);
     assert.equal(raster.length,bytes);
     assert.equal(raster.subarray(0,4).toString(),'RIFF');

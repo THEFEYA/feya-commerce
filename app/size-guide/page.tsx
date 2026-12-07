@@ -29,15 +29,20 @@ const measures:readonly {kind:Measure;title:string;body:string}[]=[
 const dimensions=['chest','waist','hips'] as const;
 
 function RangeValue({value}:{value:ChartRow['chest']}){
-  return <><span className={s.cm}>{cmRange(value)}</span><span className={s.inches}>{inchRange(value)}″</span></>;
+  return <><span className={s.cm}>{cmRange(value)}<span className={s.rangeUnit}> cm</span></span><span className={s.inches}>{inchRange(value)}<span className={s.rangeUnit}> in</span></span></>;
+}
+function SizeSymbol({female}:{female:boolean}){
+  return <svg className={s.chartSymbol} viewBox="0 0 42 42" fill="none" stroke="currentColor" strokeWidth="2.15" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+    {female?<><circle cx="21" cy="14" r="10.5"/><path d="M21 25v14M14.5 32h13"/></>:<><circle cx="15.5" cy="26.5" r="10.5"/><path d="M23 19l15-15M27.5 4H38v10.5"/></>}
+  </svg>;
 }
 function SizeChart({kind,rows}:{kind:'women'|'men';rows:readonly ChartRow[]}){
   const female=kind==='women';
   const heading=female?"Women's size chart":"Men's size chart";
   return <section id={kind+'-chart'} className={s.chartPanel} aria-labelledby={kind+'-chart-title'} data-size-chart={kind}>
     <div className={s.chartHeading}>
-      <h2 id={kind+'-chart-title'}><span aria-hidden="true">{female?'♀':'♂'}</span> {heading}</h2>
-      <span className={s.unit}>Body measurements · cm / in</span>
+      <h2 id={kind+'-chart-title'}><SizeSymbol female={female}/>{heading}</h2>
+      <span className={s.unit}><strong>cm</strong> · Centimeters <span aria-hidden="true">/</span> <strong>in</strong> · Inches</span>
     </div>
     <table className={s.desktopTable} aria-label={heading+' in centimeters and inches'}>
       <thead><tr><th scope="col">Measurement</th>{rows.map(row=><th key={row.size} scope="col">{row.size}</th>)}</tr></thead>
@@ -66,9 +71,10 @@ export default function SizeGuidePage(){
     <div className={s.content}>
       <section className={s.hero} aria-labelledby="size-guide-title">
         <div className={s.heroRibbon} aria-hidden="true">
-          <Image src="/editorial/size-guide/hero.webp" alt="" fill unoptimized priority sizes="100vw"/>
+          <Image src="/editorial/size-guide/hero-v3.webp" alt="" fill unoptimized priority sizes="100vw"/>
         </div>
-        <div className="container-feya">
+        <div className={`container-feya ${s.heroContent}`}>
+          <div className={s.heroCopy}>
           <div className={s.kicker}>Fit · Measurements · Made to order</div>
           <h1 id="size-guide-title">Size Guide</h1>
           <p>Use a soft tape measure and take your actual body measurements. Please do not add extra ease.</p>
@@ -76,6 +82,7 @@ export default function SizeGuidePage(){
             <a href="#women-chart">Women’s chart <span aria-hidden="true">↓</span></a>
             <a href="#men-chart">Men’s chart <span aria-hidden="true">↓</span></a>
           </nav>
+          </div>
         </div>
       </section>
       <div className={`container-feya ${s.sections}`}>
@@ -96,8 +103,8 @@ export default function SizeGuidePage(){
         </div>
 
         <section className={s.notes} aria-label="Fit and custom measurements">
-          <article className={s.note}><Ruler size={27} strokeWidth={1.4} aria-hidden="true"/><div><h2>Fit notes</h2><p>Use the size options and chart on the product page first. Adjustability varies by design; check the description and selected configuration.</p></div></article>
-          <article className={s.note}><Scissors size={27} strokeWidth={1.4} aria-hidden="true"/><div><h2>Custom measurements</h2><p>For a non-standard fit, send your measurements before ordering so we can confirm the options for that piece. Personalized work may follow different <Link href="/returns">return rules</Link>.</p><Link className={s.contactLink} href="/contact">Contact the studio <ArrowUpRight size={13} aria-hidden="true"/></Link></div></article>
+          <article className={s.note}><Ruler size={36} strokeWidth={1.5} aria-hidden="true"/><div><h2>Fit notes</h2><p>Use the size options and chart on the product page first. Adjustability varies by design; check the description and selected configuration.</p></div></article>
+          <article className={s.note}><Scissors size={36} strokeWidth={1.5} aria-hidden="true"/><div><h2>Custom measurements</h2><p>For a non-standard fit, send your measurements before ordering so we can confirm the options for that piece. Personalized work may follow different <Link href="/returns">return rules</Link>.</p><Link className={s.contactLink} href="/contact">Contact the studio <ArrowUpRight size={13} aria-hidden="true"/></Link></div></article>
         </section>
       </div>
     </div>
