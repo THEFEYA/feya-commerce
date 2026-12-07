@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {buildProductionOriginCrawlPlan,evenlySpacedPaths} from '../runtime/production-origin-crawl-plan.mjs';
-const manifest=JSON.parse(await readFile(new URL('../runtime/fixtures/search-v26-production-crawl.json',import.meta.url),'utf8'));
+const manifest=JSON.parse(await readFile(new URL('../runtime/fixtures/search-v27-production-crawl.json',import.meta.url),'utf8'));
 test('PR retains every landing and exactly 12 deterministic PDPs',()=>{
   const plan=buildProductionOriginCrawlPlan(manifest,'pull_request');
   assert.equal(plan.scope,'PR_BASELINE_SAMPLE');
