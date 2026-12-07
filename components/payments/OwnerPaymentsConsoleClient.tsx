@@ -52,6 +52,7 @@ export function OwnerPaymentsConsoleClient() {
   const [busy, setBusy] = useState('');
   const [link, setLink] = useState<{url: string; expires: string} | null>(null);
   const [copied, setCopied] = useState(false);
+  const [swissResult, setSwissResult] = useState('');
   const [open, setOpen] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -73,6 +74,24 @@ export function OwnerPaymentsConsoleClient() {
     setBusy('');
     if (result.ok) { setLink({url: result.link, expires: result.expires_at}); setCopied(false); load(); }
     else setError('Не удалось создать ссылку.');
+  }
+  async function checkSwiss() {
+    setBusy('check-swiss');
+    setSwissResult('');
+    try {
+      const result = await post({action: 'check_swiss_order'});
+      if (result.ok && result.stage === 'unpaid_order_verified') {
+        setSwissResult('PayPal подтвердил получателя и сумму 1,00 CHF в неоплаченном заказе. Зачисление в Seller Online требует отдельной проверки.');
+      } else if (result.code === 'paypal_rejected') {
+        setSwissResult('PayPal отклонил запрос. Код PayPal: ' + result.reason);
+      } else if (result.code === 'live_payee_unavailable') {
+        setSwissResult('Для проверки требуется активное подключение PayPal Checkout Live.');
+      } else {
+        setSwissResult('Подтверждение суммы и получателя от PayPal не получено.');
+      }
+    } catch {
+      setSwissResult('Не удалось получить ответ сервера. Повторите проверку.');
+    } finally { setBusy(''); }
   }
   async function revoke(id: string) { setBusy('revoke'); await post({action: 'revoke_grant', grant_id: id}); setBusy(''); load(); }
   async function toggle(active: boolean) {
@@ -165,6 +184,10 @@ export function OwnerPaymentsConsoleClient() {
           {step(s.commerce_release_approved,'Разрешение Production на покупательские платежи')}
         </ul>
         <div className="mt-5 flex flex-wrap gap-3">
+          {s.active && s.engine === 'paypal_checkout' && s.environment === 'live' &&
+            <button type="button" onClick={checkSwiss} disabled={Boolean(busy)} className="btn-ghost inline-flex items-center gap-2">
+              Проверить CHF без списания
+            </button>}
           {s.active
             ? <button type="button" onClick={() => toggle(false)} disabled={Boolean(busy)} className="btn-ghost inline-flex items-center gap-2"><Power size={14}/> Приостановить оплату</button>
             : <button type="button" onClick={() => toggle(true)} disabled={Boolean(busy) || !s.ready_to_activate}
@@ -172,6 +195,7 @@ export function OwnerPaymentsConsoleClient() {
                 className="btn-chrome inline-flex items-center gap-2 disabled:opacity-50"><Power size={14}/> Включить оплату</button>}
           <a className="btn-ghost" href="/partner/seller-online">Открыть панель подключения</a>
         </div>
+        {swissResult && <p role="status" className="mt-3 text-[13px] text-[var(--bone-dim)]">{swissResult}</p>}
         {s.last_error && <p className="mt-3 text-[12px] text-amber-200">Последняя ошибка проверки: {s.last_error}</p>}
       </div>
 
