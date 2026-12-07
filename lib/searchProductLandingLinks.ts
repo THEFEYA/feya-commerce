@@ -3,6 +3,9 @@ import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {collectionDisplayIds,showsCollectionProduct} from './collectionDisplayMembership.ts';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 import {getSearchLandingCandidate} from '@/config/searchLandingCandidates';
+import {DIRECTORY_BY_PATH} from '@/config/collectionDirectoryEdits';
+import {getSiteUrl} from '@/lib/siteConfig';
+import {mergeProductCollectionLinks} from './productCollectionLinkMerge.ts';
 
 const SOURCE_REVISION='feya-review-207-20260924|approved-seo-pack-current|phase-d-20260926';
 
@@ -102,4 +105,73 @@ export async function readLandingCollectionMembers(links:readonly ProductLanding
     const ids=[...(bySnapshot.get(link.membershipSnapshotId)??[])];
     return {slug:link.slug,title:link.title,productIds:collectionDisplayIds(link.href,ids)};
   });
+}
+
+/**
+ * Display links for "Explore related collections" on a PDP (owner approval 2026-12-07 19:54, #145).
+ * The phase-D links above stay the only input for "Complete the look" and the breadcrumb parent.
+ * This adds collections published later through the ACTIVE Search Release (rave tops, cyberpunk,
+ * showgirl, men's rave, EDC, carnival, go-go, cosplay…) whose governed snapshot contains the product.
+ * Titles: the owner-route candidate title, or the collection directory label for editorial routes.
+ */
+export async function readProductCollectionLinks(canonicalProductId:string,legacy:readonly ProductLandingLink[]):Promise<ProductLandingLink[]>{
+  if(!canonicalProductId)return [...legacy];
+  const service=getSupabaseServiceRoleClient();
+  if(!service)return [...legacy];
+  try{
+    const {data:release,error:releaseError}=await service
+      .from('feya_search_releases_v1')
+      .select('release_id')
+      .eq('release_status','ACTIVE')
+      .eq('target_origin',getSiteUrl().origin)
+      .order('release_version',{ascending:false})
+      .limit(1)
+      .maybeSingle();
+    if(releaseError||!release)return [...legacy];
+
+    const {data:items,error:itemError}=await service
+      .from('feya_search_membership_items_v1')
+      .select('membership_snapshot_id')
+      .eq('canonical_product_id',canonicalProductId)
+      .eq('eligibility_status','eligible')
+      .eq('orderability_status','confirmed');
+    if(itemError)return [...legacy];
+    const snapshotIds=Array.from(new Set(((items||[]) as unknown as Array<{membership_snapshot_id:string}>).map(row=>String(row.membership_snapshot_id)).filter(Boolean)));
+    if(!snapshotIds.length)return [...legacy];
+
+    const {data:released,error:releasedError}=await service
+      .from('feya_search_release_items_v1')
+      .select('seo_page_id,url_path_snapshot,membership_snapshot_id')
+      .eq('release_id',String((release as {release_id:string}).release_id))
+      .eq('item_role','INDEX_CANDIDATE')
+      .eq('intended_index_state','index')
+      .eq('page_type_snapshot','landing')
+      .in('membership_snapshot_id',snapshotIds);
+    if(releasedError)return [...legacy];
+    const rows=(released||[]) as unknown as Array<{seo_page_id:string;url_path_snapshot:string;membership_snapshot_id:string}>;
+
+    const candidates=rows.flatMap(row=>{
+      const path=String(row.url_path_snapshot||'');
+      if(!path.startsWith('/collections/')||isArchivedCollectionPath(path))return [];
+      if(!showsCollectionProduct(path,canonicalProductId))return [];
+      const slug=path.split('/').filter(Boolean).pop()||'';
+      const candidate=getSearchLandingCandidate(slug);
+      const title=candidate?.searchStatus==='business_case_noindex'?candidate.title:DIRECTORY_BY_PATH.get(path)?.label;
+      if(!title)return [];
+      return [{href:path,slug,title,seoPageId:String(row.seo_page_id),membershipSnapshotId:String(row.membership_snapshot_id)}];
+    });
+    if(!candidates.length)return [...legacy];
+
+    const {data:counts,error:countError}=await service
+      .from('feya_search_membership_snapshots_v1')
+      .select('membership_snapshot_id,expected_item_count')
+      .in('membership_snapshot_id',candidates.map(link=>link.membershipSnapshotId));
+    if(countError)return [...legacy];
+    const countBySnapshot=new Map(((counts||[]) as unknown as Array<{membership_snapshot_id:string;expected_item_count:number|null}>)
+      .map(row=>[String(row.membership_snapshot_id),Number(row.expected_item_count)||Number.MAX_SAFE_INTEGER]));
+    return mergeProductCollectionLinks(legacy,candidates.map(link=>({...link,memberCount:countBySnapshot.get(link.membershipSnapshotId)??Number.MAX_SAFE_INTEGER})));
+  }catch{
+    // Navigation enrichment only: never fail a PDP because of it.
+    return [...legacy];
+  }
 }
