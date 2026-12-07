@@ -13,6 +13,17 @@ const production = new URL('catalog-us-20261105/production-business-days-2026112
 const delivery = 'shipping(country:service:price:min_handling_time:max_handling_time:min_transit_time:max_transit_time)';
 const regional = delivery.replace('country:service', 'country:postal_code:service');
 const europeanMarkets = ['DE', 'FR', 'NL', 'AT', 'PL', 'ES', 'PT', 'BE', 'FI', 'LV', 'LT', 'EE', 'NO', 'DK'];
+// Separate destinations whose free-listings policy excludes adult-oriented offers.
+const expansionMarkets = ['IT', 'JP'];
+const gulfMarkets = ['KW', 'AE', 'SA'];
+const gulfExcludedGroups = new Set([
+  // Identical country restriction applies in HK/SG. Same five groups, verified 2026-12-07.
+  '0f849f66-1594-4689-b86c-fb4e6aca62c3',
+  '4b56be10-1771-4a5c-9daa-6ae70e8650f0',
+  '66058dbc-f8ed-4189-ba0e-464204df96df',
+  '9cf4b355-2c03-4c05-b5ba-2ca8c49ab572',
+  'dc3b0fea-fc8e-4154-852e-dbdbcc3f6fbf',
+]);
 const ontario = ['K*','L*','M*','N*','P*'];
 // ACCC expressly excludes braces and headwear from the textile care-labelling standard.
 // Garment sets that happen to include either item do not inherit that exemption.
@@ -47,6 +58,7 @@ export function buildMarketFiles() {
   const byPage = new Map(products.map(p => [p.url, p]));
   const days = JSON.parse(readFileSync(production, 'utf8'));
   const allIds = new Set(), pages = new Set(), international = [], uk = [], europe = [], swiss = [];
+  const expansion = [], gulf = [];
   for (const line of lines) {
     const cells = line.split('\t');
     assert.equal(cells.length, headers.length, 'incomplete catalogue row');
@@ -86,6 +98,16 @@ export function buildMarketFiles() {
       link: euLink.href,
       [delivery]: europeanMarkets.flatMap(country => rates(country, handling)).join(','),
     });
+    const newOffer = (markets, campaign) => {
+      const marketLink = new URL(euLink);
+      marketLink.searchParams.set('utm_campaign', campaign);
+      return {...offer, link: marketLink.href,
+        [delivery]: markets.flatMap(country => rates(country, handling)).join(',')};
+    };
+    expansion.push(newOffer(expansionMarkets, 'mc_it_jp_free_listings'));
+    if (!gulfExcludedGroups.has(offer.item_group_id)) {
+      gulf.push(newOffer(gulfMarkets, 'mc_gulf_free_listings'));
+    }
     const swissLink = new URL(euLink);
     swissLink.searchParams.set('ship_to', 'CH');
     swissLink.searchParams.set('utm_campaign', 'mc_ch_free_listings');
@@ -98,6 +120,8 @@ export function buildMarketFiles() {
     uk: format(regionalHeaders, uk),
     europe: format(regionalHeaders, europe),
     swiss: format(regionalHeaders, swiss),
+    expansion: format(regionalHeaders, expansion),
+    gulf: format(regionalHeaders, gulf),
     international: format(headers, international),
     pages: pages.size,
     offers: allIds.size,
@@ -111,6 +135,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   writeFileSync(new URL('thefeya-gb.tsv',out), files.uk);
   writeFileSync(new URL('thefeya-eu.tsv',out), files.europe);
   writeFileSync(new URL('thefeya-ch.tsv',out), files.swiss);
+  writeFileSync(new URL('thefeya-it-jp.tsv',out), files.expansion);
+  writeFileSync(new URL('thefeya-gulf.tsv',out), files.gulf);
   writeFileSync(new URL('thefeya-catalog.tsv',out), files.international);
   console.log('Merchant exports: ' + files.pages + ' product pages, ' + files.offers + ' offers per primary file.');
 }

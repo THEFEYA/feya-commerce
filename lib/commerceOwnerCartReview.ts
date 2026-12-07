@@ -223,8 +223,6 @@ export const OWNER_CART_COUNTRIES=DELIVERY_COUNTRIES.filter(
   code=>!isFeyaBlockedExportDestination(code)
 ).sort();
 
-// Only show a state/province control for the owner's explicitly requested
-// jurisdictions. This is input UI, NOT a provider postal/route confirmation.
 export const OWNER_CART_REGIONS={
   US:[
     ['AL','Alabama'],['AK','Alaska'],['AZ','Arizona'],['AR','Arkansas'],
@@ -248,6 +246,18 @@ export const OWNER_CART_REGIONS={
     ['NU','Nunavut'],['ON','Ontario'],['PE','Prince Edward Island'],['QC','Quebec'],
     ['SK','Saskatchewan'],['YT','Yukon'],
   ],
+  AE:[
+    ['Abu Dhabi','Abu Dhabi'],['Ajman','Ajman'],['Dubai','Dubai'],['Fujairah','Fujairah'],
+    ['Ras Al Khaimah','Ras Al Khaimah'],['Sharjah','Sharjah'],['Umm Al Quwain','Umm Al Quwain'],
+  ],
+  JP:[
+    'Hokkaido','Aomori','Iwate','Miyagi','Akita','Yamagata','Fukushima','Ibaraki','Tochigi',
+    'Gunma','Saitama','Chiba','Tokyo','Kanagawa','Niigata','Toyama','Ishikawa','Fukui',
+    'Yamanashi','Nagano','Gifu','Shizuoka','Aichi','Mie','Shiga','Kyoto','Osaka','Hyogo',
+    'Nara','Wakayama','Tottori','Shimane','Okayama','Hiroshima','Yamaguchi','Tokushima',
+    'Kagawa','Ehime','Kochi','Fukuoka','Saga','Nagasaki','Kumamoto','Oita','Miyazaki',
+    'Kagoshima','Okinawa',
+  ].map(name => [name, name] as const),
   AU:[
     ['ACT','Australian Capital Territory'],['NSW','New South Wales'],
     ['NT','Northern Territory'],['QLD','Queensland'],['SA','South Australia'],
@@ -256,7 +266,6 @@ export const OWNER_CART_REGIONS={
 } as const;
 
 export function ownerCartAddressRegions(country:string):readonly (readonly [string,string])[]{
-  return country==='US'?OWNER_CART_REGIONS.US:
-    country==='CA'?OWNER_CART_REGIONS.CA:
-    country==='AU'?OWNER_CART_REGIONS.AU:[];
+  return Object.hasOwn(OWNER_CART_REGIONS, country)
+    ? OWNER_CART_REGIONS[country as keyof typeof OWNER_CART_REGIONS] : [];
 }
