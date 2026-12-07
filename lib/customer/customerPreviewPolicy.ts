@@ -22,7 +22,8 @@ export function normalizeCustomerEmail(value:unknown){
  return email.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)?email:null;
 }
 export function customerPreviewConfig(env:CustomerPreviewEnv){
- if(!isCustomerReviewPreview(env)||env.FEYA_CUSTOMER_PREVIEW_ENABLED!=='true')return null;
+ // Operator attestation is mandatory; it is not a substitute for provider-side verification.
+ if(!isCustomerReviewPreview(env)||env.FEYA_CUSTOMER_PREVIEW_ENABLED!=='true'||env.FEYA_CUSTOMER_PROVIDER_GUARD_VERIFIED!=='true')return null;
  const origin=hostedProjectOrigin(env.FEYA_CUSTOMER_AUTH_URL);
  const commerce=hostedProjectOrigin(env.NEXT_PUBLIC_SUPABASE_URL);
  const key=env.FEYA_CUSTOMER_AUTH_PUBLISHABLE_KEY?.trim();

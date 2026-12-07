@@ -3,10 +3,10 @@ import test from 'node:test';
 import {readFileSync} from 'node:fs';
 import {customerPreviewConfig,isCustomerReviewPreview,customerCommand,ownsCustomerCookie,verifiedPreviewCustomer,CUSTOMER_SESSION_COOKIE,CUSTOMER_REVIEW_BRANCH} from '../../lib/customer/customerPreviewPolicy.ts';
 
-const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:CUSTOMER_REVIEW_BRANCH,FEYA_CUSTOMER_PREVIEW_ENABLED:'true',FEYA_CUSTOMER_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',NEXT_PUBLIC_SUPABASE_URL:'https://uvwxyzabcdefghijklmn.supabase.co',FEYA_CUSTOMER_AUTH_PUBLISHABLE_KEY:'sb_publishable_test_key_123456789',FEYA_CUSTOMER_PREVIEW_EMAILS:'first@example.test, second@example.test'};
+const env={VERCEL_ENV:'preview',VERCEL_GIT_COMMIT_REF:CUSTOMER_REVIEW_BRANCH,FEYA_CUSTOMER_PREVIEW_ENABLED:'true',FEYA_CUSTOMER_PROVIDER_GUARD_VERIFIED:'true',FEYA_CUSTOMER_AUTH_URL:'https://abcdefghijklmnopqrst.supabase.co',NEXT_PUBLIC_SUPABASE_URL:'https://uvwxyzabcdefghijklmn.supabase.co',FEYA_CUSTOMER_AUTH_PUBLISHABLE_KEY:'sb_publishable_test_key_123456789',FEYA_CUSTOMER_PREVIEW_EMAILS:'first@example.test, second@example.test'};
 test('customer pilot fails closed outside its exact protected preview and without isolated public credentials',()=>{
  assert.ok(customerPreviewConfig(env));
- for(const patch of [{VERCEL_ENV:'production'},{VERCEL_ENV:undefined},{VERCEL_GIT_COMMIT_REF:'main'},{FEYA_CUSTOMER_PREVIEW_ENABLED:'false'},{FEYA_CUSTOMER_AUTH_URL:env.NEXT_PUBLIC_SUPABASE_URL},{FEYA_CUSTOMER_AUTH_URL:'https://ysnizcgzhdwdfdkjkhud.supabase.co'},{FEYA_CUSTOMER_AUTH_URL:'https://evil.example'},{FEYA_CUSTOMER_AUTH_URL:env.FEYA_CUSTOMER_AUTH_URL+'/path'},{NEXT_PUBLIC_SUPABASE_URL:undefined},{FEYA_CUSTOMER_AUTH_PUBLISHABLE_KEY:'sb_secret_not_allowed'},{FEYA_CUSTOMER_PREVIEW_EMAILS:''}])assert.equal(customerPreviewConfig({...env,...patch}),null,JSON.stringify(patch));
+ for(const patch of [{VERCEL_ENV:'production'},{VERCEL_ENV:undefined},{VERCEL_GIT_COMMIT_REF:'main'},{FEYA_CUSTOMER_PREVIEW_ENABLED:'false'},{FEYA_CUSTOMER_PROVIDER_GUARD_VERIFIED:undefined},{FEYA_CUSTOMER_PROVIDER_GUARD_VERIFIED:'false'},{FEYA_CUSTOMER_AUTH_URL:env.NEXT_PUBLIC_SUPABASE_URL},{FEYA_CUSTOMER_AUTH_URL:'https://ysnizcgzhdwdfdkjkhud.supabase.co'},{FEYA_CUSTOMER_AUTH_URL:'https://evil.example'},{FEYA_CUSTOMER_AUTH_URL:env.FEYA_CUSTOMER_AUTH_URL+'/path'},{NEXT_PUBLIC_SUPABASE_URL:undefined},{FEYA_CUSTOMER_AUTH_PUBLISHABLE_KEY:'sb_secret_not_allowed'},{FEYA_CUSTOMER_PREVIEW_EMAILS:''}])assert.equal(customerPreviewConfig({...env,...patch}),null,JSON.stringify(patch));
  assert.equal(isCustomerReviewPreview({...env,VERCEL_ENV:'production'}),false);
 });
 test('only the customer cookie and its chunks enter the isolated SDK',()=>{
@@ -41,7 +41,8 @@ test('route uses the isolated SDK and remote user verification; legacy admin and
  assert.match(page,/if\(isCustomerReviewPreview\(process\.env\)\)/);
  assert.match(page,/Customer account sign-in is not active yet/);
  const ui=readFileSync('components/customer/CustomerAccountPreview.tsx','utf8');
- assert.match(ui,/Email sign-in is disabled until/);
+ assert.match(ui,/Design preview · email sign-in is not enabled yet/);
+ assert.match(ui,/disabled=\{!configured\|\|checking\|\|busy\}/);
  assert.match(ui,/<SavedPiecesList\/>/);
  assert.match(ui,/Order linking is not enabled/);
 });
