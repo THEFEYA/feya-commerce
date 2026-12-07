@@ -16,6 +16,8 @@ export const SITEMAP_RELEASE_DATES = {
   about: '2026-12-07',
   /** #386 and editorial collection release: canonical and structured data. */
   editorialCollections: '2026-12-07',
+  /** 8 Dec: Couples landing (#398) and its home/directory links (#399). */
+  couples: '2026-12-08',
   /** #364 shipping calendar and 7 Dec destination and currency information (#378, #380–383). */
   shipping: '2026-12-07',
   /** #356–358 home sections and the 7 Dec approved navigation/home refinements (78c016268b86). */
@@ -31,6 +33,7 @@ export const SITEMAP_RELEASE_DATES = {
 
 /** The documented last content release for a sitemap path, or undefined when none is documented. */
 export function sitemapLastModified(path: string): string | undefined {
+  if (path === '/collections/matching-couple-outfits') return SITEMAP_RELEASE_DATES.couples;
   if (path === '/collections/go-go-dancer-outfits' || path === '/collections/cosplay-costumes') return SITEMAP_RELEASE_DATES.editorialCollections;
   if (path.startsWith('/shop/') || path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.cataloguePrices;
   if (path === '/') return SITEMAP_RELEASE_DATES.home;

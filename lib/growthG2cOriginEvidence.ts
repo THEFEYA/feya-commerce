@@ -177,6 +177,7 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
   const COLLECTIONS_V23=['/collections/cyberpunk-outfits','/collections/rave-tops','/collections/showgirl-costumes'];
   const PAGES_V24=['/collections/go-go-dancer-outfits','/guides/what-to-wear-to-burning-man'];
   const PAGES_V25=['/collections/cosplay-costumes'];
+  const PAGES_V27=['/collections/matching-couple-outfits'];
   const shopIndexPaths=indexPaths.filter(p=>p.startsWith('/shop/'));
   const contractShapeOk=
     (manifest?.contract==='phase12_wave_a_v12_active_production_crawl_v1' &&
@@ -209,7 +210,12 @@ export function projectG2cOriginEvidence(input:G2cEvidenceInput):G2cEvidenceResu
       release?.version===26 && indexPaths.length===235 && productPaths.length===0 &&
       shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23,...PAGES_V24,...PAGES_V25].every(path=>indexPaths.includes(path)) &&
       release.id==='eacbabd5-1fdf-5b45-97c7-b484c6065be9' &&
-      release.hash==='3f1149a56aec31f8c6571f8f906771022ce7bcc43a7391ae4fba301476e99f72');
+      release.hash==='3f1149a56aec31f8c6571f8f906771022ce7bcc43a7391ae4fba301476e99f72') ||
+    (manifest?.contract==='search_release_v27_active_production_crawl_v1' &&
+      release?.version===27 && indexPaths.length===236 && productPaths.length===0 &&
+      shopIndexPaths.length===207 && [...WINTER_COLLECTIONS_V15,...COLLECTIONS_V23,...PAGES_V24,...PAGES_V25,...PAGES_V27].every(path=>indexPaths.includes(path)) &&
+      release.id==='f1a4c4e2-b13d-516a-a1f3-043155c2a391' &&
+      release.hash==='1cb7d9e6a9fa9c3816fc78636f173bc0cb80a9df7424e3e5be663c6b1f35b171');
   const manifestOk=!!release && contractShapeOk &&
     release.status==='ACTIVE' && release.activeReleaseCount===1 &&
     release.targetOrigin===ORIGIN &&
