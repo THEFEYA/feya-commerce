@@ -10,9 +10,9 @@ import {SavedPiecesList} from '@/components/SavedPiecesClient';
 const API='/api/customer/saved-looks';
 type Result={ok?:boolean;items?:CustomerSavedLook[];code?:string;ignored?:number};
 const messages:Record<string,string>={sign_in_required:'Your session has ended. Sign in again to manage saved looks.',saved_looks_limit:'Your saved list is full. Remove a piece before importing more.',no_current_products:'No currently available pieces were found in this browser list.',preview_disabled:'Saved-look synchronization is not enabled.',saved_looks_unavailable:'Your saved looks could not be loaded. Please try again.'};
-export function useAccountSavedLooks(){
+export function useAccountSavedLooks({autoMove=false}:{autoMove?:boolean}={}){
  const [items,setItems]=useState<CustomerSavedLook[]|null>(null),[busy,setBusy]=useState(true),[notice,setNotice]=useState(''),[localCount,setLocalCount]=useState(0);
- const active=useRef(false),pending=useRef(true);
+ const active=useRef(false),pending=useRef(true),moved=useRef(false);
  useEffect(()=>{
   active.current=true;
   const controller=new AbortController();
@@ -22,17 +22,35 @@ export function useAccountSavedLooks(){
   return()=>{active.current=false;controller.abort();window.removeEventListener('storage',readLocal);window.removeEventListener(SAVED_PIECES_EVENT,readLocal);};
  },[]);
  async function request(command?:SavedLooksCommand){
-  if(pending.current)return;pending.current=true;setBusy(true);setNotice('');
+  if(pending.current)return null;pending.current=true;setBusy(true);setNotice('');
   try{
    const response=await fetch(API,command?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(command),cache:'no-store',credentials:'same-origin'}:{cache:'no-store',credentials:'same-origin'});
    const r:Result=await response.json();
-   if(!active.current)return;
-   if(!r.ok||!Array.isArray(r.items)){if(r.code==='sign_in_required')setItems(null);setNotice(messages[r.code||'']||messages.saved_looks_unavailable);return;}
+   if(!active.current)return null;
+   if(!r.ok||!Array.isArray(r.items)){if(r.code==='sign_in_required')setItems(null);setNotice(messages[r.code||'']||messages.saved_looks_unavailable);return null;}
    setItems(r.items);
    if(command?.action==='merge')setNotice(r.ignored?('Imported available pieces. '+r.ignored+' unavailable selections were skipped.'):'Your browser selections are now saved to your account.');
-  }catch{if(active.current)setNotice(messages.saved_looks_unavailable);}
+   return r;
+  }catch{if(active.current)setNotice(messages.saved_looks_unavailable);return null;}
   finally{pending.current=false;if(active.current)setBusy(false);}
  }
+ // Owner decision 2026-12-08: after sign-in, pieces saved in this browser move into the account automatically.
+ // Only after the account list loaded; on success the browser copy is cleared so removed pieces never come back.
+ useEffect(()=>{
+  if(!autoMove||items===null||moved.current)return;
+  moved.current=true;
+  let ids:string[]=[];
+  try{ids=parseSavedPieces(localStorage.getItem(SAVED_PIECES_KEY)).map(p=>p.id);}catch{return;}
+  if(!ids.length)return;
+  void request({action:'merge',ids}).then(r=>{
+   if(!r)return;
+   try{localStorage.removeItem(SAVED_PIECES_KEY);window.dispatchEvent(new Event(SAVED_PIECES_EVENT));}catch{}
+   const added=ids.length-(r.ignored||0);
+   setNotice(added>0?`${added} ${added===1?'piece':'pieces'} saved in this browser ${added===1?'was':'were'} added to your account.`+(r.ignored?` ${r.ignored} no longer available ${r.ignored===1?'was':'were'} skipped.`:'')
+    :'Pieces saved in this browser are no longer available.');
+  });
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[autoMove,items]);
  function importLocal(){
   try{const ids=parseSavedPieces(localStorage.getItem(SAVED_PIECES_KEY)).map(p=>p.id);if(ids.length)void request({action:'merge',ids});}
   catch{setNotice('This browser list could not be read.');}
@@ -65,8 +83,9 @@ export function CustomerSavedLooks(){
 
 /** Owner-selected account tab: same data and rules, card language shared with My orders. */
 export function CustomerSavedLooksPanel(){
- const {items,busy,notice,localCount,request,importLocal}=useAccountSavedLooks();
- return <div data-testid="customer-saved-looks"><LooksPanel items={items} busy={busy} notice={notice} importCount={localCount} onImport={importLocal} onRemove={id=>void request({action:'remove',ids:[id]})}>
-  <details className="mt-5 border-t border-[#d4b26a]/20 pt-4"><summary className="cursor-pointer text-sm text-[#e1c68e]">Manage this browser's separate shortlist</summary><p className="mt-2 text-xs leading-5 text-[var(--bone-dim)]">Removing an account item does not remove its local browser copy. Re-importing can add it again.</p><SavedPiecesList/></details>
+ const {items,busy,notice,localCount,request,importLocal}=useAccountSavedLooks({autoMove:true});
+ // The manual import stays only as a fallback when the automatic move could not complete (e.g. list full).
+ return <div data-testid="customer-saved-looks"><LooksPanel items={items} busy={busy} notice={notice} importCount={busy?0:localCount} onImport={importLocal} onRemove={id=>void request({action:'remove',ids:[id]})}>
+  {localCount>0&&!busy&&<details className="mt-5 border-t border-[#d4b26a]/20 pt-4"><summary className="cursor-pointer text-sm text-[#e1c68e]">Manage this browser's separate shortlist</summary><p className="mt-2 text-xs leading-5 text-[var(--bone-dim)]">These pieces could not be added to your account automatically.</p><SavedPiecesList/></details>}
  </LooksPanel></div>;
 }

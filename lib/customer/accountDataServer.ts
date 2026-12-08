@@ -9,7 +9,8 @@ import {sharedRequestTrusted,type SharedPreviewConfig} from './sharedPreviewPoli
 import {createSharedOtpFlow,SHARED_CUSTOMER_SESSION} from './sharedOtpFlow';
 import {customerOtpStore} from './sharedOtpStore';
 import {createCustomerGmailDelivery} from './sharedGmailDelivery';
-import {accountOrders,profileInput,receiptProofs} from './accountDataContract';
+import {accountOrders,isSampleOrdersEnabled,profileInput,receiptProofs,type AccountOrder} from './accountDataContract';
+import {SAMPLE_ORDERS} from './sampleOrders';
 
 function cookie(request:NextRequest,name:string){const v=request.cookies.getAll(name);return v.length===1?v[0].value:null;}
 /** Server-verified identity only: issuer/subject/email never come from the request body. */
@@ -41,15 +42,18 @@ export const profilePost=(r:NextRequest,c:SharedPreviewConfig)=>guarded(r,c,true
  if(error)return json({ok:false,code:error.code==='22023'?'invalid_profile':'account_unavailable'},error.code==='22023'?400:503);
  return json({ok:true,profile:data});
 });
-async function readOrders(trusted:SupabaseClient,identity:{issuer:string;subject:string}){
+/** Real orders from the database (linked by receipt or matched to the verified email). On the protected review
+ *  build only, labelled sample orders are appended for design review; they never reach the export or the database. */
+async function readOrders(trusted:SupabaseClient,identity:{issuer:string;subject:string}):Promise<AccountOrder[]|null>{
  const {data,error}=await trusted.rpc('feya_customer_orders_read_v1',who(identity));
- return error?null:accountOrders(data);
+ const orders=error?null:accountOrders(data);
+ return orders&&isSampleOrdersEnabled(process.env)?[...orders,...SAMPLE_ORDERS]:orders;
 }
 export const ordersGet=(r:NextRequest,c:SharedPreviewConfig)=>guarded(r,c,false,async({trusted,identity})=>{
  const orders=await readOrders(trusted,identity);
  return orders?json({ok:true,orders}):json({ok:false,code:'account_unavailable'},503);
 });
-/** Explicit "add orders from this browser": possession of each receipt token + the verified session email. */
+/** Orders remembered by this browser (sent automatically after sign-in): possession of each receipt token + the verified session email. */
 export const ordersPost=(r:NextRequest,c:SharedPreviewConfig)=>guarded(r,c,true,async({trusted,identity})=>{
  const body=await readLimitedJson(r,4096) as Record<string,unknown>|null;
  if(!body||typeof body!=='object'||body.action!=='claim'||Object.keys(body).length!==2)return json({ok:false,code:'invalid_request'},400);

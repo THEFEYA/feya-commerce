@@ -1,5 +1,10 @@
 /** F1a-2 request/response contracts (pure). No PII beyond what the signed-in customer already owns. */
 export function isAccountDataEnabled(env:Record<string,string|undefined>){return env.FEYA_CUSTOMER_ACCOUNT_DATA_ENABLED==='true';}
+/** Review-build-only sample orders (no payment rows). Never on production: needs a Preview deployment and an explicit flag;
+ *  the account routes additionally require the exact protected review deployment and the closed-pilot allowlist. */
+export function isSampleOrdersEnabled(env:Record<string,string|undefined>){
+ return env.FEYA_CUSTOMER_ACCOUNT_SAMPLE_ORDERS==='true'&&env.VERCEL_ENV==='preview';
+}
 export const MAX_CLAIM_RECEIPTS=10;
 const ORDER_NUMBER=/^FEYA-[0-9]{6,9}$/;
 const RECEIPT_TOKEN=/^[A-Za-z0-9_-]{20,64}$/;
@@ -28,7 +33,8 @@ export function profileInput(raw:unknown):ProfileInput|null{
  if(name.length>80||/[\u0000-\u001f\u007f]/.test(name))return null;
  return {display_name:name||null,measurement_unit:x.measurement_unit};
 }
-export type AccountOrder={order_number:string;status:string;currency:string;total_minor:number;refunded_minor:number;
+export type AccountOrderKind='customer'|'test'|'sample';
+export type AccountOrder={order_number:string;kind:AccountOrderKind;status:string;currency:string;total_minor:number;refunded_minor:number;
  created_at:string;paid_at:string|null;lines:{title:string|null;option:string|null;color:string|null;size:string|null;quantity:number;line_minor:number;image:string|null}[];
  extras:{label:string;quantity:number;amount_minor:number}[];
  shipping_minor:number;remote_minor:number;handling_minor:number;shipping_method:string|null;country_code:string|null};
@@ -43,7 +49,7 @@ export function accountOrders(raw:unknown):AccountOrder[]|null{
   const o=r as Record<string,unknown>;
   if(typeof o.order_number!=='string'||!ORDER_NUMBER.test(o.order_number)||typeof o.status!=='string'||typeof o.currency!=='string'
    ||typeof o.total_minor!=='number'||typeof o.created_at!=='string'||!Array.isArray(o.lines))return null;
-  out.push({order_number:o.order_number,status:o.status,currency:o.currency,total_minor:o.total_minor,
+  out.push({order_number:o.order_number,kind:o.kind==='test'?'test':'customer',status:o.status,currency:o.currency,total_minor:o.total_minor,
    refunded_minor:typeof o.refunded_minor==='number'?o.refunded_minor:0,created_at:o.created_at,paid_at:str(o.paid_at),
    lines:(o.lines as unknown[]).slice(0,100).map(l=>{const x=(l&&typeof l==='object'?l:{}) as Record<string,unknown>;
     const image=str(x.image);return {title:str(x.title),option:str(x.option),color:str(x.color),size:str(x.size),

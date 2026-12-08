@@ -62,8 +62,9 @@ export function OrderCard({order}:{order:AccountOrder}){
  const delivery=order.shipping_minor+order.remote_minor+order.handling_minor;
  return <article className={s.order} aria-label={'Order '+order.order_number}>
   <header className={s.orderHead}>
-   <p className={s.eyebrow}>{order.order_number} · {date(order.created_at)} · {pieces} {pieces===1?'piece':'pieces'}</p>
-   <span className={s.chip} data-tone={order.status==='paid'?undefined:'muted'}>{status}</span>
+   <p className={s.eyebrow}>{order.kind==='sample'?'Sample order':order.order_number} · {date(order.created_at)} · {pieces} {pieces===1?'piece':'pieces'}</p>
+   <span className={s.chips}>{order.kind!=='customer'&&<span className={s.chip} data-tone="note">{order.kind==='sample'?'Sample':'Test order'}</span>}
+    <span className={s.chip} data-tone={order.status==='paid'?undefined:'muted'}>{status}</span></span>
   </header>
   <div className={s.lines}>{order.lines.map((l,i)=><div key={i} className={s.line}>
    <div className={s.media}>{l.image?
@@ -77,12 +78,14 @@ export function OrderCard({order}:{order:AccountOrder}){
    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
    <div><dt>Order total</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0&&<span className={s.sub}>Refunded {money(order.refunded_minor,order.currency)}</span>}</dd></div>
   </dl>
-  <div className={s.foot}><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></div>
+  <div className={s.foot}>{order.kind==='customer'
+   ?<><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></>
+   :<small>{order.kind==='sample'?'Sample order shown on the private review build only. Nothing was charged.':'Internal test order. Nothing was shipped.'}</small>}</div>
  </article>;
 }
 
 const VISIBLE_ORDERS=3;
-export function OrdersPanel({orders,busy,notice,importCount,onImport}:{orders:AccountOrder[]|null;busy?:boolean;notice?:string;importCount:number;onImport?:()=>void}){
+export function OrdersPanel({orders,busy,notice,importCount=0,onImport}:{orders:AccountOrder[]|null;busy?:boolean;notice?:string;importCount?:number;onImport?:()=>void}){
  const [all,setAll]=useState(false);
  const shown=orders&&!all?orders.slice(0,VISIBLE_ORDERS):orders;
  return <section className={s.panel} aria-labelledby="account-orders-title">
@@ -92,7 +95,7 @@ export function OrdersPanel({orders,busy,notice,importCount,onImport}:{orders:Ac
    <button type="button" className={v.outline} disabled={busy} onClick={onImport}>Add to my account</button></div>}
   {notice&&<p role="status" className={s.notice}>{notice}</p>}
   {orders===null?<p role="status" className={s.notice}>Loading your orders…</p>
-   :orders.length===0?<div className={s.empty}><p>No orders in your account yet. Orders placed as a guest can be added here from the browser you paid with.</p><Link href="/shop" className={v.outline}>Explore the collection <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+   :orders.length===0?<div className={s.empty}><p>No orders yet. Paid orders placed with this email appear here automatically, including orders placed as a guest.</p><Link href="/shop" className={v.outline}>Explore the collection <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
    :<><div className={s.list}>{shown!.map(o=><OrderCard key={o.order_number} order={o}/>)}</div>
     {orders.length>VISIBLE_ORDERS&&<button type="button" className={s.toggle} aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show recent orders only':`Show ${orders.length-VISIBLE_ORDERS} earlier ${orders.length-VISIBLE_ORDERS===1?'order':'orders'}`} <ChevronDown size={16} aria-hidden="true"/></button>}</>}
  </section>;

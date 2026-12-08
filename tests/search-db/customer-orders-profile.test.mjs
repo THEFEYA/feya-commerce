@@ -7,6 +7,8 @@ const root=new URL('../../supabase/customer-shared/',import.meta.url);
 const base=await readFile(new URL('hosted_install_candidate_v1.sql',root),'utf8');
 const candidate=await readFile(new URL('orders_profile_candidate_v1.sql',root),'utf8');
 const suspend=await readFile(new URL('orders_profile_suspend_candidate_v1.sql',root),'utf8');
+const byEmail=await readFile(new URL('orders_by_email_candidate_v1.sql',root),'utf8');
+const byEmailRollback=await readFile(new URL('orders_by_email_rollback_candidate_v1.sql',root),'utf8');
 const sha=t=>createHash('sha256').update(t).digest('hex');
 const ISS='authjs:otp-v1';
 async function fresh(){
@@ -126,5 +128,57 @@ test('unexpected default ACL aborts the complete F1a-2 install without partial o
     assert.equal((await db2.query("select count(*)::int n from pg_proc where proname like 'feya_customer_order%' or proname like 'feya_customer_profile%'")).rows[0].n,0);
    }finally{await db2.close();}
   }
+ }finally{await db.close();}
+});
+
+// F1a-2b: owner decision 13:25 — paid orders placed with the verified email appear automatically.
+const UA='aaaaaaaa-0000-4000-8000-000000000001',UB='aaaaaaaa-0000-4000-8000-000000000002',UC='aaaaaaaa-0000-4000-8000-000000000003';
+async function withUsers(db){
+ await db.exec(`insert into next_auth.users(id,email,"emailVerified") values('${UA}','a@example.test',now()),('${UB}','b@example.test',now()),('${UC}','c@example.test',null);`);
+ await db.query("insert into public.feya_pay_orders_v1(order_id,order_number,kind,status,buyer_email,access_token_sha256,paid_at) values('11111111-1111-4111-8111-000000000007','FEYA-000007','test','paid','a@example.test',$1,now()),('11111111-1111-4111-8111-000000000008','FEYA-000008','customer','paid','c@example.test',$2,now())",[sha('T7'),sha('T8')]);
+ for(const u of [UA,UB,UC])await one(db,'select public.feya_customer_shared_resolve_v1($1,$2)',[ISS,u]);
+}
+const orders=async(db,iss,sub)=>(await one(db,'select public.feya_customer_orders_read_v1($1,$2) as r',[iss,sub])).r;
+test('email rule: verified email sees own paid customer+test orders, never pending/cancelled/others; email never taken from the caller',async()=>{
+ const db=await fresh();
+ try{
+  await db.exec(candidate);await db.exec(byEmail);await withUsers(db);
+  const a=await orders(db,ISS,UA);
+  assert.deepEqual(a.map(o=>o.order_number).sort(),['FEYA-000001','FEYA-000006','FEYA-000007'],'paid, partially refunded (normalised email) and staff test order');
+  assert.deepEqual(a.map(o=>o.kind).sort(),['customer','customer','test']);
+  const text=JSON.stringify(a);for(const forbidden of ['buyer_email','buyer_name','Private Buyer','a@example.test','access_token','snapshot','"buyer"'])assert.equal(text.includes(forbidden),false,forbidden);
+  assert.deepEqual((await orders(db,ISS,UB)).map(o=>o.order_number),['FEYA-000002']);
+  assert.deepEqual(await orders(db,ISS,UC),[],'unverified email sees nothing');
+  await one(db,"select public.feya_customer_shared_resolve_v1('other-issuer',$1)",[UA]);
+  assert.deepEqual(await orders(db,'other-issuer',UA),[],'only the OTP issuer maps subject to an email');
+  await one(db,"select public.feya_customer_shared_resolve_v1($1,'not-a-uuid')",[ISS]);
+  assert.deepEqual(await orders(db,ISS,'not-a-uuid'),[]);
+  await assert.rejects(()=>orders(db,ISS,'aaaaaaaa-0000-4000-8000-00000000000f'),/customer_required/);
+  // one order, one customer: an order linked to someone else disappears from the email view.
+  await db.query("insert into feya_customer_v1.order_links(order_id,customer_id,method) select '11111111-1111-4111-8111-000000000001',customer_id,'receipt_token_and_verified_email_v1' from feya_customer_v1.identities where subject=$1",[UB]);
+  assert.deepEqual((await orders(db,ISS,UA)).map(o=>o.order_number).sort(),['FEYA-000006','FEYA-000007']);
+  assert.deepEqual((await orders(db,ISS,UB)).map(o=>o.order_number).sort(),['FEYA-000001','FEYA-000002'],'linked order still shown to its holder');
+  // export uses the same read
+  assert.deepEqual((await one(db,'select public.feya_customer_privacy_export_v1($1,$2) as r',[ISS,UA])).r.orders.map(o=>o.order_number).sort(),['FEYA-000006','FEYA-000007']);
+  for(const role of ['anon','authenticated'])await assert.rejects(()=>as(db,role,"select public.feya_customer_orders_read_v1('authjs:otp-v1','"+UA+"')"),/permission denied/i);
+  await assert.rejects(()=>as(db,'service_role','select * from next_auth.users u join public.feya_pay_orders_v1 o on true'),/permission denied/i);
+  await assert.rejects(()=>db.exec(byEmail),/already applied/);
+  await db.exec('rollback');
+ }finally{await db.close();}
+});
+test('email rule rollback restores receipt-only history; grants unchanged; suspension still denies',async()=>{
+ const db=await fresh();
+ try{
+  await db.exec(candidate);await db.exec(byEmail);await withUsers(db);
+  const acl=async()=>(await db.query("select proacl::text a,prosecdef d from pg_proc where oid='public.feya_customer_orders_read_v1(text,text)'::regprocedure")).rows[0];
+  const before=await acl();
+  await db.exec(byEmailRollback);
+  assert.deepEqual(await acl(),before);
+  assert.deepEqual(await orders(db,ISS,UA),[],'no receipt claim -> no history');
+  await one(db,'select public.feya_customer_order_claim_v1($1,$2,$3,$4)',[ISS,UA,'a@example.test',sha('T1')]);
+  assert.deepEqual((await orders(db,ISS,UA)).map(o=>o.order_number),['FEYA-000001']);
+  await db.exec(byEmail);
+  await db.exec(suspend);
+  await assert.rejects(()=>orders(db,ISS,UA),/permission denied/i);
  }finally{await db.close();}
 });

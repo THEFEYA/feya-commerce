@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
-import {accountOrders,isAccountDataEnabled,orderStatusLabel,profileInput,receiptProofs,MAX_CLAIM_RECEIPTS} from '../../lib/customer/accountDataContract.ts';
+import {accountOrders,isAccountDataEnabled,isSampleOrdersEnabled,orderStatusLabel,profileInput,receiptProofs,MAX_CLAIM_RECEIPTS} from '../../lib/customer/accountDataContract.ts';
+import {SAMPLE_ORDERS} from '../../lib/customer/sampleOrders.ts';
 
 const tok='a'.repeat(32);
 test('receipt proofs: exact shape only, bounded, de-duplicated by token; malformed input is rejected not repaired',()=>{
@@ -83,4 +84,37 @@ test('order amounts reconcile: pieces + extras + delivery = total; extras keep l
  assert.equal(sum,o.total_minor);
  const [d]=accountOrders([{order_number:'FEYA-104234',status:'paid',currency:'EUR',total_minor:1,created_at:'2026-12-01T10:00:00Z',lines:[],shipping_minor:-5}])!;
  assert.deepEqual([d.extras,d.shipping_minor,d.remote_minor,d.handling_minor],[[],0,0,0]);
+});
+
+test('order kind: only "test" survives from the database, everything else is a customer order; samples are review-build only',()=>{
+ const base={status:'paid',currency:'EUR',total_minor:100,created_at:'2026-12-01T10:00:00Z',lines:[]};
+ const [a,b,c]=accountOrders([{...base,order_number:'FEYA-100001',kind:'test'},{...base,order_number:'FEYA-100002',kind:'customer'},{...base,order_number:'FEYA-100003',kind:'sample'}])!;
+ assert.deepEqual([a.kind,b.kind,c.kind],['test','customer','customer']);
+ assert.equal(isSampleOrdersEnabled({FEYA_CUSTOMER_ACCOUNT_SAMPLE_ORDERS:'true',VERCEL_ENV:'preview'}),true);
+ for(const env of [{FEYA_CUSTOMER_ACCOUNT_SAMPLE_ORDERS:'true',VERCEL_ENV:'production'},{FEYA_CUSTOMER_ACCOUNT_SAMPLE_ORDERS:'true'},{VERCEL_ENV:'preview'},{FEYA_CUSTOMER_ACCOUNT_SAMPLE_ORDERS:'1',VERCEL_ENV:'preview'}])
+  assert.equal(isSampleOrdersEnabled(env),false,JSON.stringify(env));
+ for(const o of SAMPLE_ORDERS){
+  assert.equal(o.kind,'sample');assert.doesNotMatch(o.order_number,/^FEYA-/,'never looks like a real order number');
+  const sum=o.lines.reduce((n,l)=>n+l.line_minor,0)+o.extras.reduce((n,e)=>n+e.amount_minor,0)+o.shipping_minor+o.remote_minor+o.handling_minor;
+  assert.equal(sum,o.total_minor,o.order_number);
+ }
+ const server=readFileSync('lib/customer/accountDataServer.ts','utf8');
+ assert.match(server,/isSampleOrdersEnabled\(process\.env\)\?\[\.\.\.orders,\.\.\.SAMPLE_ORDERS\]:orders/);
+ const privacy=server.slice(server.indexOf('export const privacyGet'));
+ assert.doesNotMatch(privacy.slice(0,privacy.indexOf('export const privacyPost')),/SAMPLE|readOrders/,'export never contains samples');
+ const ui=readFileSync('components/customer/account/AccountSections.tsx','utf8');
+ const card=ui.slice(ui.indexOf('export function OrderCard'),ui.indexOf('const VISIBLE_ORDERS'));
+ assert.match(card,/order\.kind==='customer'\s*\?<><small>[^]*<HelpMenu/,'help menu only for real customer orders');
+ assert.match(card,/'Sample':'Test order'/);
+});
+test('after sign-in, browser receipts and browser saved looks go to the account automatically (no buttons); browser copy cleared only on success',()=>{
+ const data=readFileSync('components/customer/CustomerAccountData.tsx','utf8');
+ assert.doesNotMatch(data,/onImport=|importCount=/,'no manual order import button');
+ assert.match(data,/claimed\.current=true;[^]*browserReceipts\(\)\.filter\([^]*void claim\(pending\)/,'claims once per visit, only receipts not already shown');
+ assert.doesNotMatch(data,/p_email|customer_id|p_subject/,'client never sends identity');
+ const looks=readFileSync('components/customer/CustomerSavedLooks.tsx','utf8');
+ assert.match(looks,/useAccountSavedLooks\(\{autoMove:true\}\)/);
+ const effect=looks.slice(looks.indexOf('if(!autoMove||items===null||moved.current)return;'));
+ assert.ok(effect.indexOf("request({action:'merge',ids})")<effect.indexOf('localStorage.removeItem(SAVED_PIECES_KEY)'),'merge first');
+ assert.match(effect,/\.then\(r=>\{\s*if\(!r\)return;\s*try\{localStorage\.removeItem/,'clear only after a successful merge');
 });

@@ -1,7 +1,8 @@
 'use client';
-/* Live F1a-2 account: orders (explicit browser-receipt claim), profile, data rights. Server decides everything;
-   this component never sends an email, a customer id or anything but the browser's own receipt proofs. */
-import {useEffect,useRef,useState} from 'react';
+/* Live F1a-2 account: orders (verified-email match + receipts remembered by this browser, added automatically
+   after sign-in), profile, data rights. Server decides everything; this component never sends an email, a customer id
+   or anything but the browser's own receipt proofs. */
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {CHECKOUT_RECEIPTS_KEY} from '@/lib/payments/checkoutBrowser';
 import {receiptProofs,type AccountOrder,type ReceiptProof} from '@/lib/customer/accountDataContract';
 import {AccountTabs,DataPanel,OrdersPanel,ProfilePanel,type ProfileValue} from './account/AccountSections';
@@ -22,31 +23,39 @@ function browserReceipts():ReceiptProof[]{
 export function CustomerAccountData({onProfile,onSignedOut}:{onProfile?:(p:ProfileValue)=>void;onSignedOut?:()=>void}){
  const [orders,setOrders]=useState<AccountOrder[]|null>(null);
  const [profile,setProfile]=useState<ProfileValue|null>(null);
- const [receipts,setReceipts]=useState<ReceiptProof[]>([]);
+ const claimed=useRef(false);
  const [busy,setBusy]=useState(false);
  const [notice,setNotice]=useState<{orders?:string;profile?:string;data?:string}>({});
  const [deletionRequested,setDeletionRequested]=useState(false);
  const live=useRef(true);
  useEffect(()=>{
-  live.current=true;setReceipts(browserReceipts());
+  live.current=true;
   void send('/api/customer/orders').then(r=>{if(!live.current)return;if(r.status===401){onSignedOut?.();return;}
    if(r.body?.ok&&Array.isArray(r.body.orders))setOrders(r.body.orders as AccountOrder[]);else{setOrders([]);setNotice(n=>({...n,orders:UNAVAILABLE}));}});
   void send('/api/customer/profile').then(r=>{if(!live.current)return;if(r.body?.ok&&r.body.profile){const p=r.body.profile as ProfileValue;setProfile(p);onProfile?.(p);}});
   return()=>{live.current=false;};
  },[onProfile,onSignedOut]);
- const pending=receipts.filter(r=>!orders?.some(o=>o.order_number===r.order_number));
- async function claim(){
-  if(busy||!pending.length)return;setBusy(true);setNotice(n=>({...n,orders:''}));
+ // Owner decision 2026-12-08: orders paid in this browser before sign-in are added automatically, once per visit.
+ const claim=useCallback(async(pending:ReceiptProof[])=>{
+  setBusy(true);
   try{
    const r=await send('/api/customer/orders',{action:'claim',receipts:pending});
+   if(!live.current)return;
    if(r.status===401){setNotice(n=>({...n,orders:SESSION_ENDED}));onSignedOut?.();return;}
-   if(!r.body?.ok||!Array.isArray(r.body.orders)){setNotice(n=>({...n,orders:UNAVAILABLE}));return;}
+   if(!r.body?.ok||!Array.isArray(r.body.orders))return;
    setOrders(r.body.orders as AccountOrder[]);
    const added=Number(r.body.added)||0,missed=Number(r.body.not_added)||0;
-   setNotice(n=>({...n,orders:added&&!missed?'Added to your account.':added?`Added ${added}. ${missed} could not be added — the order email must match your sign-in email.`
-    :'These orders could not be added. The order email must match the email you signed in with. Contact us if you need help.'}));
-  }catch{setNotice(n=>({...n,orders:UNAVAILABLE}));}finally{setBusy(false);}
- }
+   const word=(n:number)=>n===1?'order':'orders';
+   setNotice(n=>({...n,orders:[added?`${added} ${word(added)} paid in this browser ${added===1?'was':'were'} added to your account.`:'',
+    missed?`${missed} ${word(missed)} paid in this browser used a different email, so ${missed===1?'it is':'they are'} not shown here.`:''].filter(Boolean).join(' ')}));
+  }catch{}finally{if(live.current)setBusy(false);}
+ },[onSignedOut]);
+ useEffect(()=>{
+  if(orders===null||claimed.current)return;
+  claimed.current=true;
+  const pending=browserReceipts().filter(r=>!orders.some(o=>o.order_number===r.order_number));
+  if(pending.length)void claim(pending);
+ },[orders,claim]);
  async function saveProfile(p:ProfileValue){
   setBusy(true);setNotice(n=>({...n,profile:''}));
   try{const r=await send('/api/customer/profile',p);
@@ -63,7 +72,7 @@ export function CustomerAccountData({onProfile,onSignedOut}:{onProfile?:(p:Profi
  }
  return <div data-testid="customer-account-data">
   <AccountTabs counts={{orders:orders?.length}} saved={<CustomerSavedLooksPanel/>}
-   orders={<OrdersPanel orders={orders} busy={busy} notice={notice.orders} importCount={pending.length} onImport={()=>void claim()}/>}
+   orders={<OrdersPanel orders={orders} busy={busy} notice={notice.orders}/>}
    profile={<div className={s.twoCol}><ProfilePanel key={profile?'ready':'loading'} profile={profile} busy={busy} notice={notice.profile} onSave={p=>void saveProfile(p)}/>
     <DataPanel busy={busy} notice={notice.data} deletionRequested={deletionRequested} exportHref="/api/customer/privacy" onDeletion={()=>void requestDeletion()}/></div>}/>
  </div>;

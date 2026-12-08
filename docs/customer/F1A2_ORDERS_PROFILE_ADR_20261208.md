@@ -73,3 +73,17 @@ No DROP/CASCADE; rows preserved. Payment tables untouched.
 ## Metrics
 Claim attempts vs successes (no PII), orders visible per signed-in customer, export/deletion request counts,
 support contacts about missing orders. No uplift claims at pilot scale.
+
+## Addendum F1a-2b — orders by verified email (owner decision 2026-12-08 13:25 CET)
+
+**Decision.** A signed-in customer sees, without any action, every paid order (`paid`, `partially_refunded`, `refunded`) whose buyer email equals the email they verified with the six-digit code. Orders already linked by receipt keep showing. Staff `test` orders are included and labelled "Test order".
+
+**Why it is safe.** The email is read inside the definer function from `next_auth.users` (unique, normalised, `emailVerified` set only after a correct code), never taken from the caller. Only the `authjs:otp-v1` issuer maps a subject to that user. Whoever can read that inbox can already sign in; the projection still excludes buyer name, address, email, snapshot and token. An order already linked to a different customer is never shown by email (one order, one customer).
+
+**Why the receipt-only rule was not enough.** The store sends no buyer email with a receipt link; the token lives only in the browser that paid. A customer who paid on a phone could never see the order on a laptop.
+
+**Change.** `create or replace` of `public.feya_customer_orders_read_v1(text,text)` only (owner, grants, definer, `search_path=''` kept and re-verified). Export uses the same read. No table or payment change. Lookup is a sequential scan of the payment table by normalised email — fine at current volume; an expression index on the payment table is a separate payment-owner decision.
+
+**Browser data after sign-in.** The account page now claims browser receipts and moves browser saved looks into the account automatically (no buttons), then shows a one-line notice. Guests are unaffected.
+
+**Files.** `supabase/customer-shared/orders_by_email_candidate_v1.sql`, rollback `orders_by_email_rollback_candidate_v1.sql`, tests in `tests/search-db/customer-orders-profile.test.mjs` (email rule; rollback; suspension).
