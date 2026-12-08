@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {readFileSync} from 'node:fs';
+import {accountOrders,isAccountDataEnabled,orderStatusLabel,profileInput,receiptProofs,MAX_CLAIM_RECEIPTS} from '../../lib/customer/accountDataContract.ts';
+
+const tok='a'.repeat(32);
+test('receipt proofs: exact shape only, bounded, de-duplicated by token; malformed input is rejected not repaired',()=>{
+ assert.deepEqual(receiptProofs([{order_number:'FEYA-104233',access_token:tok},{order_number:'FEYA-104233',access_token:tok}]),[{order_number:'FEYA-104233',access_token:tok}]);
+ for(const bad of [null,[],{},[{order_number:'FEYA-1',access_token:tok}],[{order_number:'FEYA-104233',access_token:'short'}],
+  [{order_number:'FEYA-104233',access_token:tok,email:'x@example.test'}],[{order_number:'FEYA-104233',access_token:tok+'?'}],
+  Array.from({length:MAX_CLAIM_RECEIPTS+1},()=>({order_number:'FEYA-104233',access_token:tok}))])assert.equal(receiptProofs(bad),null,JSON.stringify(bad)?.slice(0,60));
+});
+test('profile input: optional trimmed name up to 80, units cm|in, nothing else',()=>{
+ assert.deepEqual(profileInput({display_name:'  Alexandra ',measurement_unit:'in'}),{display_name:'Alexandra',measurement_unit:'in'});
+ assert.deepEqual(profileInput({display_name:'',measurement_unit:'cm'}),{display_name:null,measurement_unit:'cm'});
+ assert.deepEqual(profileInput({display_name:null,measurement_unit:'cm'}),{display_name:null,measurement_unit:'cm'});
+ for(const bad of [{display_name:'x'.repeat(81),measurement_unit:'cm'},{display_name:'a\u0007',measurement_unit:'cm'},{display_name:'A',measurement_unit:'mm'},
+  {display_name:'A'},{display_name:'A',measurement_unit:'cm',email:'x'},{display_name:7,measurement_unit:'cm'},[]])assert.equal(profileInput(bad),null);
+});
+test('orders projection keeps only documented buyer-safe fields and https images',()=>{
+ const rows=accountOrders([{order_number:'FEYA-104233',status:'paid',currency:'EUR',total_minor:46044,refunded_minor:0,created_at:'2026-12-01T10:00:00Z',paid_at:'2026-12-01T10:01:00Z',
+  buyer_email:'leak@example.test',snapshot:{x:1},lines:[{title:'Gold armor',option:'Full look',color:'Gold',size:'M',quantity:1,line_minor:42000,image:'javascript:alert(1)'}],shipping_method:'standard',country_code:'ES'}]);
+ assert.ok(rows);const text=JSON.stringify(rows);
+ assert.equal(text.includes('leak@'),false);assert.equal(text.includes('snapshot'),false);assert.equal(rows[0].lines[0].image,null);
+ assert.equal(accountOrders([{order_number:'bad'}]),null);assert.equal(accountOrders('x'),null);
+ assert.equal(orderStatusLabel('paid'),'Paid');assert.equal(orderStatusLabel('needs_review'),'Under review');
+});
+test('account data routes: flag + full pilot gate, server session identity, exact origin for writes, no request-supplied email',()=>{
+ assert.equal(isAccountDataEnabled({}),false);assert.equal(isAccountDataEnabled({FEYA_CUSTOMER_ACCOUNT_DATA_ENABLED:'true'}),true);
+ for(const r of ['profile','orders','privacy']){
+  const src=readFileSync('app/api/customer/'+r+'/route.ts','utf8');
+  assert.match(src,/import 'server-only'/);assert.match(src,/isAccountDataEnabled\(process\.env\)\?sharedCustomerPreviewConfig\(process\.env\):null/);
+  assert.match(src,/preview_disabled'\},404/);
+ }
+ const server=readFileSync('lib/customer/accountDataServer.ts','utf8');
+ assert.match(server,/import 'server-only'/);
+ assert.match(server,/sharedRequestTrusted\(request\.headers,cfg,mutation\)/);
+ assert.match(server,/flow\.identity\(cookie\(request,SHARED_CUSTOMER_SESSION\)\)/);
+ assert.match(server,/p_email:identity\.email,p_access_sha256:sha256\(proof\.access_token\)/);
+ assert.doesNotMatch(server,/body\.email|input\.email|console\./);
+ for(const write of ['profilePost','ordersPost','privacyPost'])assert.match(server,new RegExp('export const '+write+'=\\(r:NextRequest,c:SharedPreviewConfig\\)=>guarded\\(r,c,true,'));
+ for(const read of ['profileGet','ordersGet','privacyGet'])assert.match(server,new RegExp('export const '+read+'=\\(r:NextRequest,c:SharedPreviewConfig\\)=>guarded\\(r,c,false,'));
+ assert.match(server,/added,not_added:proofs\.length-added/);
+});
