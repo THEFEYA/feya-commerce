@@ -1,194 +1,292 @@
 {
-  "version": "1.5",
-  "date": "2026-12-08",
-  "status": "hosted_schema_installed_registration_disabled",
-  "project": "ysnizcgzhdwdfdkjkhud",
-  "budget": "existing Pro; zero additional paid projects or services without explicit owner approval",
-  "scope": "Independent customer authentication and private data boundary; hosted tables installed, runtime activation pending",
-  "namespaces": [
-    {
-      "name": "public",
-      "purpose": "existing commerce and narrow server RPCs",
-      "authority": "existing production; unchanged"
-    },
-    {
-      "name": "feya_sales",
-      "purpose": "existing sales domain",
-      "authority": "unchanged"
-    },
-    {
-      "name": "feya_customer_v1",
-      "purpose": "Private customer data namespace",
-      "authority": "installed empty in existing Supabase",
-      "exposure": "must remain private; service-only grants confirmed"
-    },
-    {
-      "name": "next_auth",
-      "purpose": "Independent Auth.js identity, hashed sessions and OTP authority",
-      "authority": "installed empty in existing Supabase; registration disabled",
-      "exposure": "Data API exposure not verified or changed; service-only grants confirmed"
-    }
-  ],
-  "objects": [
-    {
-      "name": "feya_customer_v1.identities",
-      "purpose": "stable customer UUID mapped to independent issuer and subject",
-      "dependencies": [
-        "verified independent server identity"
-      ],
-      "access": "existing server service_role only; no auth.users dependency",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "feya_customer_v1.saved_looks",
-      "purpose": "canonical product UUIDs; bounded private list",
-      "dependencies": [
-        "feya_customer_v1.identities",
-        "existing catalog reader"
-      ],
-      "access": "existing server service_role only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_shared_resolve_v1",
-      "purpose": "idempotent identity resolution",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_shared_saved_read_v1",
-      "purpose": "read list by verified issuer/subject",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_shared_saved_apply_v1",
-      "purpose": "atomic merge/remove, never trust browser ownership",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.users",
-      "purpose": "verified independent identity",
-      "access": "existing server service_role only; no legacy user grants",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.sessions",
-      "purpose": "opaque Auth.js database sessions",
-      "access": "existing server service_role only; no legacy user grants",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.accounts",
-      "purpose": "adapter compatibility; OAuth not enabled",
-      "access": "existing server service_role only; no legacy user grants",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.verification_tokens",
-      "purpose": "one-use email link verification",
-      "access": "existing server service_role only; no legacy user grants",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.otp_challenges",
-      "purpose": "latest one-time six-digit challenge, hashed token, attempts, recipient send window",
-      "access": "service_role only, RLS forced",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "next_auth.otp_global_limit",
-      "purpose": "durable pilot send cap",
-      "access": "service_role only, RLS forced",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_otp_reserve_v1",
-      "purpose": "atomic cooldown and quotas; invalidate previous challenge",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_otp_store_v1",
-      "purpose": "persist Auth.js-produced token hash",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_otp_consume_v1",
-      "purpose": "lock row, charge attempt and consume once",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    },
-    {
-      "name": "public.feya_customer_otp_invalidate_v1",
-      "purpose": "clear failed delivery or abandoned challenge",
-      "access": "service_role EXECUTE only",
-      "state": "hosted_installed_verified_empty_or_service_only"
-    }
-  ],
-  "constraints": [
-    "No change to hosted Auth signup or token claims",
-    "No customer receives a legacy authenticated JWT",
-    "No new LOGIN role while inherited PUBLIC privileges are unresolved",
-    "No new public-facing service-role secret",
-    "Do not run old supabase/customer-auth bootstrap in commerce",
-    "No automatic link by email",
-    "No copy of orders/payment truth",
-    "Do not expose next_auth in hosted API until reviewed; no JWT bridge or legacy authenticated policy",
-    "Auth.js link proof retained as reference; six-digit OTP candidate uses documented token generation plus atomic database attempt limits; no exposed callback route",
-    "Shared preview dispatch is mutually exclusive with old provider; exact Vercel preview project, branch and deployment host, schema/protection/mail verified flags and allowlist required",
-    "Gmail transport uses fixed endpoints and separate gmail.send-only authorization; no connected-chat credentials reused",
-    "No raw challenge or session tokens in public JSON, no public Auth.js callback",
-    "20261208003432 feya_customer_shared_pilot_v1 is already installed on the existing project; never reapply candidate or create another authority",
-    "No hosted mail or auth activation until actual Data API scope, protected branch, sender credentials, pilot identities and owner-approved test verified",
-    "Future schema changes require exact tested migration and owner approval; suspension preserves data"
-  ],
-  "future": [
-    "auth session authority (independent reviewed provider or library)",
-    "profiles",
-    "order ownership links referencing authoritative order IDs",
-    "manufacturing/shipment facts",
-    "CRM preferences and consents"
-  ],
-  "source_paths": [
-    "supabase/customer-shared/customer_data_prototype_v1.sql",
-    "tests/search-db/customer-shared-boundary.test.mjs",
-    "docs/customer/F1_SHARED_PROJECT_ADR_20261208.md",
-    "supabase/customer-shared/authjs_candidate_schema_v1.sql",
-    "tests/fixtures/customer-shared-auth/proof.mjs",
-    "docs/customer/F1_SHARED_AUTH_CANDIDATE_20261208.md",
-    "supabase/customer-shared/authjs_otp_prototype_v1.sql",
-    "lib/customer/sharedOtpFlow.ts",
-    "lib/customer/sharedOtpStore.ts",
-    "tests/fixtures/customer-shared-auth/otp-proof.mjs",
-    "docs/customer/F1_SHARED_OTP_IMPLEMENTATION_20261208.md",
-    "lib/customer/sharedPreviewPolicy.ts",
-    "lib/customer/sharedPreviewServer.ts",
-    "lib/customer/sharedGmailDelivery.ts",
-    "tests/search/customerSharedPreview.test.ts",
-    "docs/customer/F1_SHARED_PREVIEW_INTEGRATION_20261208.md",
-    "supabase/customer-shared/hosted_install_candidate_v1.sql",
-    "supabase/customer-shared/hosted_suspend_candidate_v1.sql",
-    "tests/search-db/customer-hosted-install.test.mjs",
-    "docs/customer/F1_HOSTED_PILOT_RUNBOOK_20261208.md",
-    "supabase/migrations/20261208003432_feya_customer_shared_pilot_v1.sql",
-    "docs/customer/F1_HOSTED_INSTALL_RECEIPT_20261208.md"
-  ],
-  "migration_strategy": "stable customer UUID, explicit provider rebind, export/import only private domain after consistency/rollback proof; never clone entire commerce DB",
-  "install_receipt": {
-    "migration_version": "20261208003432",
-    "name": "feya_customer_shared_pilot_v1",
-    "source_commit": "3f7a0499b4c430154714c0967e871e01a97cdbdd",
-    "sql_blob": "90630608684778861c31e77155d53b0a98c6ccf9",
-    "verified_tables": 8,
-    "verified_rpcs": 7,
-    "new_customer_rows": 0,
-    "legacy_object_count": 1538,
-    "legacy_acl_digest": "8f9b965a53881b62816dfd09cb7c7a11",
-    "registration_enabled": false,
-    "hosted_mail_configured": false,
-    "backup_latest_date_verified": false
+ "version": "1.6",
+ "date": "2026-12-08",
+ "status": "F1a pilot installed and enabled on the exact review Preview (allowlist only); F1a-2 profile/orders/privacy installed 20261208120056, flag pending",
+ "project": "ysnizcgzhdwdfdkjkhud",
+ "budget": "existing Pro; zero additional paid projects or services without explicit owner approval",
+ "scope": "Independent customer authentication and private data boundary; hosted tables installed, runtime activation pending",
+ "namespaces": [
+  {
+   "name": "public",
+   "purpose": "existing commerce and narrow server RPCs",
+   "authority": "existing production; unchanged"
+  },
+  {
+   "name": "feya_sales",
+   "purpose": "existing sales domain",
+   "authority": "unchanged"
+  },
+  {
+   "name": "feya_customer_v1",
+   "purpose": "Private customer data namespace",
+   "authority": "installed empty in existing Supabase",
+   "exposure": "must remain private; service-only grants confirmed"
+  },
+  {
+   "name": "next_auth",
+   "purpose": "Independent Auth.js identity, hashed sessions and OTP authority",
+   "authority": "installed empty in existing Supabase; registration disabled",
+   "exposure": "Data API exposure not verified or changed; service-only grants confirmed"
   }
+ ],
+ "objects": [
+  {
+   "name": "feya_customer_v1.identities",
+   "purpose": "stable customer UUID mapped to independent issuer and subject",
+   "dependencies": [
+    "verified independent server identity"
+   ],
+   "access": "existing server service_role only; no auth.users dependency",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "feya_customer_v1.saved_looks",
+   "purpose": "canonical product UUIDs; bounded private list",
+   "dependencies": [
+    "feya_customer_v1.identities",
+    "existing catalog reader"
+   ],
+   "access": "existing server service_role only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_shared_resolve_v1",
+   "purpose": "idempotent identity resolution",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_shared_saved_read_v1",
+   "purpose": "read list by verified issuer/subject",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_shared_saved_apply_v1",
+   "purpose": "atomic merge/remove, never trust browser ownership",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.users",
+   "purpose": "verified independent identity",
+   "access": "existing server service_role only; no legacy user grants",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.sessions",
+   "purpose": "opaque Auth.js database sessions",
+   "access": "existing server service_role only; no legacy user grants",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.accounts",
+   "purpose": "adapter compatibility; OAuth not enabled",
+   "access": "existing server service_role only; no legacy user grants",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.verification_tokens",
+   "purpose": "one-use email link verification",
+   "access": "existing server service_role only; no legacy user grants",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.otp_challenges",
+   "purpose": "latest one-time six-digit challenge, hashed token, attempts, recipient send window",
+   "access": "service_role only, RLS forced",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "next_auth.otp_global_limit",
+   "purpose": "durable pilot send cap",
+   "access": "service_role only, RLS forced",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_otp_reserve_v1",
+   "purpose": "atomic cooldown and quotas; invalidate previous challenge",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_otp_store_v1",
+   "purpose": "persist Auth.js-produced token hash",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_otp_consume_v1",
+   "purpose": "lock row, charge attempt and consume once",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "public.feya_customer_otp_invalidate_v1",
+   "purpose": "clear failed delivery or abandoned challenge",
+   "access": "service_role EXECUTE only",
+   "state": "hosted_installed_verified_empty_or_service_only"
+  },
+  {
+   "name": "feya_customer_v1.profiles",
+   "purpose": "display name and measurement unit (CX-007)",
+   "dependencies": [
+    "feya_customer_v1.identities (cascade)"
+   ],
+   "access": "service_role select/insert, update(display_name,measurement_unit,updated_at); RLS forced; no anon/authenticated",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "feya_customer_v1.order_links",
+   "purpose": "one payment order -> one verified customer (CX-004/011); no FK into payment tables by design",
+   "dependencies": [
+    "feya_customer_v1.identities (restrict)",
+    "public.feya_pay_orders_v1 validated in definer function"
+   ],
+   "access": "no direct grant; written/read only by definer functions; RLS forced",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "feya_customer_v1.privacy_requests",
+   "purpose": "export audit and verified deletion requests (CX-043); one open deletion per customer",
+   "dependencies": [
+    "feya_customer_v1.identities (restrict)"
+   ],
+   "access": "service_role select/insert; RLS forced; operator closes requests",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "public.feya_customer_profile_read_v1 / _write_v1",
+   "purpose": "profile",
+   "dependencies": [
+    "profiles"
+   ],
+   "access": "SECURITY INVOKER, search_path='', EXECUTE service_role only",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "public.feya_customer_order_claim_v1",
+   "purpose": "link order iff receipt-token hash + verified session email + completed customer purchase; uniform not_claimable",
+   "dependencies": [
+    "public.feya_pay_orders_v1 (read fixed columns)",
+    "order_links"
+   ],
+   "access": "SECURITY DEFINER owner postgres, search_path='', EXECUTE service_role only",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "public.feya_customer_orders_read_v1",
+   "purpose": "buyer-safe projection of own linked orders (no email/name/snapshot)",
+   "dependencies": [
+    "order_links",
+    "public.feya_pay_orders_v1"
+   ],
+   "access": "SECURITY DEFINER owner postgres, search_path='', EXECUTE service_role only",
+   "state": "hosted_installed_verified_empty"
+  },
+  {
+   "name": "public.feya_customer_privacy_export_v1 / _deletion_request_v1",
+   "purpose": "data export with audit row; deletion request",
+   "dependencies": [
+    "profiles",
+    "saved_looks",
+    "privacy_requests",
+    "orders_read"
+   ],
+   "access": "SECURITY INVOKER, search_path='', EXECUTE service_role only",
+   "state": "hosted_installed_verified_empty"
+  }
+ ],
+ "constraints": [
+  "No change to hosted Auth signup or token claims",
+  "No customer receives a legacy authenticated JWT",
+  "No new LOGIN role while inherited PUBLIC privileges are unresolved",
+  "No new public-facing service-role secret",
+  "Do not run old supabase/customer-auth bootstrap in commerce",
+  "No automatic link by email",
+  "No copy of orders/payment truth",
+  "Do not expose next_auth in hosted API until reviewed; no JWT bridge or legacy authenticated policy",
+  "Auth.js link proof retained as reference; six-digit OTP candidate uses documented token generation plus atomic database attempt limits; no exposed callback route",
+  "Shared preview dispatch is mutually exclusive with old provider; exact Vercel preview project, branch and deployment host, schema/protection/mail verified flags and allowlist required",
+  "Gmail transport uses fixed endpoints and separate gmail.send-only authorization; no connected-chat credentials reused",
+  "No raw challenge or session tokens in public JSON, no public Auth.js callback",
+  "20261208003432 feya_customer_shared_pilot_v1 is already installed on the existing project; never reapply candidate or create another authority",
+  "No hosted mail or auth activation until actual Data API scope, protected branch, sender credentials, pilot identities and owner-approved test verified",
+  "Future schema changes require exact tested migration and owner approval; suspension preserves data"
+ ],
+ "future": [
+  "auth session authority (independent reviewed provider or library)",
+  "profiles",
+  "order ownership links referencing authoritative order IDs",
+  "manufacturing/shipment facts",
+  "CRM preferences and consents"
+ ],
+ "source_paths": [
+  "supabase/customer-shared/customer_data_prototype_v1.sql",
+  "tests/search-db/customer-shared-boundary.test.mjs",
+  "docs/customer/F1_SHARED_PROJECT_ADR_20261208.md",
+  "supabase/customer-shared/authjs_candidate_schema_v1.sql",
+  "tests/fixtures/customer-shared-auth/proof.mjs",
+  "docs/customer/F1_SHARED_AUTH_CANDIDATE_20261208.md",
+  "supabase/customer-shared/authjs_otp_prototype_v1.sql",
+  "lib/customer/sharedOtpFlow.ts",
+  "lib/customer/sharedOtpStore.ts",
+  "tests/fixtures/customer-shared-auth/otp-proof.mjs",
+  "docs/customer/F1_SHARED_OTP_IMPLEMENTATION_20261208.md",
+  "lib/customer/sharedPreviewPolicy.ts",
+  "lib/customer/sharedPreviewServer.ts",
+  "lib/customer/sharedGmailDelivery.ts",
+  "tests/search/customerSharedPreview.test.ts",
+  "docs/customer/F1_SHARED_PREVIEW_INTEGRATION_20261208.md",
+  "supabase/customer-shared/hosted_install_candidate_v1.sql",
+  "supabase/customer-shared/hosted_suspend_candidate_v1.sql",
+  "tests/search-db/customer-hosted-install.test.mjs",
+  "docs/customer/F1_HOSTED_PILOT_RUNBOOK_20261208.md",
+  "supabase/migrations/20261208003432_feya_customer_shared_pilot_v1.sql",
+  "docs/customer/F1_HOSTED_INSTALL_RECEIPT_20261208.md",
+  "supabase/customer-shared/orders_profile_candidate_v1.sql",
+  "supabase/customer-shared/orders_profile_suspend_candidate_v1.sql",
+  "supabase/migrations/20261208120056_feya_customer_orders_profile_v1.sql",
+  "docs/customer/F1A2_ORDERS_PROFILE_ADR_20261208.md",
+  "lib/customer/accountDataContract.ts",
+  "lib/customer/accountDataServer.ts",
+  "app/api/customer/profile/route.ts",
+  "app/api/customer/orders/route.ts",
+  "app/api/customer/privacy/route.ts",
+  "components/customer/account/AccountSections.tsx",
+  "components/customer/CustomerAccountData.tsx",
+  "tests/search-db/customer-orders-profile.test.mjs",
+  "tests/search/customerAccountData.test.ts"
+ ],
+ "migration_strategy": "stable customer UUID, explicit provider rebind, export/import only private domain after consistency/rollback proof; never clone entire commerce DB",
+ "install_receipt": {
+  "migration_version": "20261208003432",
+  "name": "feya_customer_shared_pilot_v1",
+  "source_commit": "3f7a0499b4c430154714c0967e871e01a97cdbdd",
+  "sql_blob": "90630608684778861c31e77155d53b0a98c6ccf9",
+  "verified_tables": 8,
+  "verified_rpcs": 7,
+  "new_customer_rows": 0,
+  "legacy_object_count": 1538,
+  "legacy_acl_digest": "8f9b965a53881b62816dfd09cb7c7a11",
+  "registration_enabled": false,
+  "hosted_mail_configured": false,
+  "backup_latest_date_verified": false
+ },
+ "install_receipt_f1a2": {
+  "migration_version": "20261208120056",
+  "name": "feya_customer_orders_profile_v1",
+  "owner_approval": "2026-12-08 12:58 CET («Да, отлично … идем дальше» in reply to the explicit installation request)",
+  "sql_blob": "2650d392e1e296d958e0a4da0d0a6254f07823f1",
+  "sql_sha256": "8ada2f9e441c382a04041c584e18254a5ad9b7057741850363a3d150aa6bc9d5",
+  "verified_tables": 3,
+  "verified_functions": 6,
+  "definer_functions": 2,
+  "new_rows": 0,
+  "legacy_rel_acl_md5_before_after": "65766db42e9242ba5b777352ea59b90c",
+  "legacy_fn_acl_md5_before_after": "4bd0d3d7e7e08112a769b4616c70c50b",
+  "service_role_reads_payments": false,
+  "advisors_new_objects": "INFO rls_enabled_no_policy only (intentional)",
+  "flag": "FEYA_CUSTOMER_ACCOUNT_DATA_ENABLED (branch Preview)"
+ }
 }
