@@ -100,3 +100,17 @@ test('preflight route is server-only, exact-origin for mutation, no secrets or l
  }
  assert.doesNotMatch(core,/\.(insert|update|delete|upsert)\(/);
 });
+
+test('diagnostics name failing checks with coarse reasons only, never values, and only on the exact review deployment',async()=>{
+ const {sharedPreflightDiagnostics,sharedPilotCheck}=await import('../../lib/customer/sharedPreviewPolicy.ts');
+ assert.deepEqual(sharedPilotCheck(on).failed,[]);
+ const bad={...on,FEYA_CUSTOMER_SHARED_SECRET:'secret-with-space value-'+'x'.repeat(50),FEYA_CUSTOMER_GMAIL_CLIENT_ID:'fixture.apps.googleusercontent.com\n',FEYA_CUSTOMER_GMAIL_REFRESH_TOKEN:undefined,FEYA_CUSTOMER_GMAIL_CLIENT_SECRET:'bad'};
+ const failed=sharedPreflightDiagnostics(bad)!;
+ assert.deepEqual(failed,['FEYA_CUSTOMER_SHARED_SECRET:whitespace','FEYA_CUSTOMER_GMAIL_CLIENT_ID:whitespace','FEYA_CUSTOMER_GMAIL_CLIENT_SECRET:format','FEYA_CUSTOMER_GMAIL_REFRESH_TOKEN:missing']);
+ assert.equal(sharedPreflightConfig(bad),null);
+ const text=JSON.stringify(failed);for(const v of ['secret-with-space','fixture.apps','bad"'])assert.equal(text.includes(v),false);
+ assert.equal(sharedPreflightDiagnostics(base),null);
+ assert.equal(sharedPreflightDiagnostics({...bad,VERCEL_GIT_COMMIT_REF:'main'}),null);
+ assert.equal(sharedPreflightDiagnostics({...bad,VERCEL_PROJECT_ID:'other'}),null);
+ assert.deepEqual(sharedPreflightDiagnostics({...on,FEYA_CUSTOMER_SHARED_SECRET:'tooShort'}),['FEYA_CUSTOMER_SHARED_SECRET:format']);
+});

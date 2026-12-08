@@ -22,28 +22,50 @@ export function sharedPreflightConfig(env:CustomerPreviewEnv){
  return sharedPilotSettings(env);
 }
 /** Exact protected deployment and complete server credentials; no enable or attestation flag. */
-function sharedPilotSettings(env:CustomerPreviewEnv){
- if(!isCustomerReviewPreview(env)||env.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT||env.FEYA_CUSTOMER_AUTH_MODE!==SHARED_MODE
-  ||env.FEYA_CUSTOMER_PREVIEW_ENABLED==='true')return null;
+function sharedPilotSettings(env:CustomerPreviewEnv){return sharedPilotCheck(env).config;}
+/** Names of failing checks with a coarse reason only; never a value, length or prefix. */
+function reason(raw:string|undefined,ok:boolean){return ok?null:!raw?'missing':/\s/.test(raw)?'whitespace':'format';}
+export function sharedPilotCheck(env:CustomerPreviewEnv){
+ const failed:string[]=[];
+ const need=(name:string,why:string|null)=>{if(why)failed.push(name+':'+why);};
+ need('deployment:preview-branch',isCustomerReviewPreview(env)?null:'mismatch');
+ need('deployment:project',env.VERCEL_PROJECT_ID===SHARED_PREVIEW_PROJECT?null:'mismatch');
+ need('FEYA_CUSTOMER_AUTH_MODE',env.FEYA_CUSTOMER_AUTH_MODE===SHARED_MODE?null:'mismatch');
+ need('FEYA_CUSTOMER_PREVIEW_ENABLED',env.FEYA_CUSTOMER_PREVIEW_ENABLED==='true'?'must_not_be_true':null);
  const host=env.VERCEL_URL;
- if(!host||!/^feya-commerce-[a-z0-9-]+\.vercel\.app$/.test(host)||host.length>253)return null;
+ const hostOk=!!host&&/^feya-commerce-[a-z0-9-]+\.vercel\.app$/.test(host)&&host.length<=253;
+ need('deployment:VERCEL_URL',hostOk?null:'mismatch');
  const supabaseUrl=env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'');
- if(!supabaseUrl||!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(supabaseUrl))return null;
+ const urlOk=!!supabaseUrl&&/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(supabaseUrl);
+ need('NEXT_PUBLIC_SUPABASE_URL',reason(env.NEXT_PUBLIC_SUPABASE_URL,urlOk));
  const serviceRoleKey=value(env.SUPABASE_SERVICE_ROLE_KEY,16,8192);
+ need('SUPABASE_SERVICE_ROLE_KEY',reason(env.SUPABASE_SERVICE_ROLE_KEY,!!serviceRoleKey));
  const secret=env.FEYA_CUSTOMER_SHARED_SECRET;
- if(!serviceRoleKey||!secret||! /^[A-Za-z0-9_-]{43,128}$/.test(secret))return null;
+ const secretOk=!!secret&&/^[A-Za-z0-9_-]{43,128}$/.test(secret);
+ need('FEYA_CUSTOMER_SHARED_SECRET',reason(secret,secretOk));
  const raw=(env.FEYA_CUSTOMER_PREVIEW_EMAILS||'').split(',').map(s=>s.trim()).filter(Boolean);
  const normalized=raw.map(strictPilotEmail);
- if(!normalized.length||normalized.length>20||normalized.some(e=>!e))return null;
- const emails=new Set(normalized as string[]);
+ const emailsOk=!!normalized.length&&normalized.length<=20&&!normalized.some(e=>!e);
+ need('FEYA_CUSTOMER_PREVIEW_EMAILS',emailsOk?null:raw.length?'format':'missing');
  const sender=strictPilotEmail(env.FEYA_CUSTOMER_GMAIL_SENDER);
+ need('FEYA_CUSTOMER_GMAIL_SENDER',reason(env.FEYA_CUSTOMER_GMAIL_SENDER,!!sender));
  const clientId=value(env.FEYA_CUSTOMER_GMAIL_CLIENT_ID,12,512);
+ const clientIdOk=!!clientId&&clientId.endsWith('.apps.googleusercontent.com');
+ need('FEYA_CUSTOMER_GMAIL_CLIENT_ID',reason(env.FEYA_CUSTOMER_GMAIL_CLIENT_ID,clientIdOk));
  const clientSecret=value(env.FEYA_CUSTOMER_GMAIL_CLIENT_SECRET,8,1024);
+ need('FEYA_CUSTOMER_GMAIL_CLIENT_SECRET',reason(env.FEYA_CUSTOMER_GMAIL_CLIENT_SECRET,!!clientSecret));
  const refreshToken=value(env.FEYA_CUSTOMER_GMAIL_REFRESH_TOKEN,16,4096);
- if(!sender||!clientId||!clientId.endsWith('.apps.googleusercontent.com')||!clientSecret||!refreshToken)return null;
- return {origin:'https://'+host,supabaseUrl,serviceRoleKey,secret,emails,gmail:{sender,clientId,clientSecret,refreshToken}};
+ need('FEYA_CUSTOMER_GMAIL_REFRESH_TOKEN',reason(env.FEYA_CUSTOMER_GMAIL_REFRESH_TOKEN,!!refreshToken));
+ if(failed.length||!host||!supabaseUrl||!serviceRoleKey||!secret||!sender||!clientId||!clientSecret||!refreshToken)return {config:null,failed};
+ const emails=new Set(normalized as string[]);
+ return {config:{origin:'https://'+host,supabaseUrl,serviceRoleKey,secret,emails,gmail:{sender,clientId,clientSecret,refreshToken}},failed};
 }
-export type SharedPreviewConfig=NonNullable<ReturnType<typeof sharedPilotSettings>>;
+/** Diagnostic names only for the operator, only on the exact review deployment with the preflight flag on. */
+export function sharedPreflightDiagnostics(env:CustomerPreviewEnv){
+ if(env.FEYA_CUSTOMER_SHARED_PREFLIGHT_ENABLED!=='true'||!isCustomerReviewPreview(env)||env.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT)return null;
+ return sharedPilotCheck(env).failed;
+}
+export type SharedPreviewConfig=NonNullable<ReturnType<typeof sharedPilotCheck>['config']>;
 
 /** Vercel's system deployment URL is the authority, not forwarded headers or body fields.
  * Exact Host and Origin also handle reverse proxies without trusting their protocol rewrite.
