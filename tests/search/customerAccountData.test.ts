@@ -42,3 +42,23 @@ test('account data routes: flag + full pilot gate, server session identity, exac
  for(const read of ['profileGet','ordersGet','privacyGet'])assert.match(server,new RegExp('export const '+read+'=\\(r:NextRequest,c:SharedPreviewConfig\\)=>guarded\\(r,c,false,'));
  assert.match(server,/added,not_added:proofs\.length-added/);
 });
+
+test('selected account design: presentational sections never fetch; help is quiet mailto with contact-page order topics',()=>{
+ const ui=readFileSync('components/customer/account/AccountSections.tsx','utf8');
+ assert.doesNotMatch(ui,/fetch\(|localStorage|sessionStorage/);
+ assert.match(ui,/STUDIO_TOPICS\.filter\(t=>t\.order&&t\.label!=='Order questions'\)/);
+ assert.match(ui,/href=\{studioEnquiryMailto\(t,orderNumber,''\)\}/);
+ assert.match(ui,/<summary>Need help with this order\?/);
+ assert.match(ui,/role="tablist"/);assert.match(ui,/role="tabpanel"/);assert.match(ui,/aria-selected=\{tab===k\}/);
+ const css=readFileSync('components/customer/account/AccountSections.module.css','utf8');
+ assert.match(css,/\.help summary\{[^}]*color:#a89a8a/,'help link stays quiet grey');
+ assert.match(css,/\.summary\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/,'delivery/payment/total share one row');
+ const live=readFileSync('components/customer/CustomerAccountData.tsx','utf8');
+ assert.match(live,/send\('\/api\/customer\/orders',\{action:'claim',receipts:pending\}\)/);
+ assert.doesNotMatch(live,/\bemail\s*:|customer_id|p_issuer|p_subject/i,'no email or identity field is ever sent');
+ const page=readFileSync('components/customer/CustomerAccountPreview.tsx','utf8');
+ assert.match(page,/customer&&accountDataEnabled&&savedLooksEnabled\?<CustomerAccountData/);
+ const concepts=readFileSync('app/account/concepts/page.tsx','utf8');
+ assert.match(concepts,/if\(!isCustomerReviewPreview\(process\.env\)\|\|process\.env\.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT\)notFound\(\)/);
+ assert.match(concepts,/robots:\{index:false,follow:false\}/);
+});

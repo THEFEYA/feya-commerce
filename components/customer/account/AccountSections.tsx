@@ -1,0 +1,163 @@
+'use client';
+/* Signed-in account sections (owner-selected concept B, refined). Presentational: the live account and the
+   design-review page pass data in; nothing here fetches, stores or invents orders. */
+import Link from 'next/link';
+import {useId,useState,type ReactNode} from 'react';
+import {ArrowUpRight,ChevronDown,Download,Heart,MessageCircle,PackageCheck,ShieldCheck,Trash2,UserRound} from 'lucide-react';
+import {paymentStatusLabel,receiptDeliveryLabel,receiptMoney} from '@/lib/payments/buyerOrderDetails';
+import type {PaymentCurrency} from '@/lib/payments/marketMoney';
+import {STUDIO_TOPICS,studioEnquiryMailto} from '@/lib/studioEnquiry';
+import type {AccountOrder} from '@/lib/customer/accountDataContract';
+import s from './AccountSections.module.css';
+import v from '../CustomerAccountPreview.module.css';
+
+export type AccountTab='saved'|'orders'|'profile';
+const day=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const date=(iso:string|null)=>{if(!iso)return '';const d=new Date(iso);return Number.isFinite(d.valueOf())?day.format(d):'';};
+const regions=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'});}catch{return null;}})();
+const country=(code:string|null)=>code&&/^[A-Z]{2}$/.test(code)?(regions?.of(code)||code):'';
+const money=(minor:number,currency:string)=>receiptMoney(minor,currency as PaymentCurrency);
+const lineMeta=(l:AccountOrder['lines'][number])=>[l.option,l.color,l.size,'×'+l.quantity].filter(Boolean).join(' · ');
+const ORDER_TOPICS=STUDIO_TOPICS.filter(t=>t.order&&t.label!=='Order questions');
+
+export function AccountTabs({counts,initial='orders',saved,orders,profile}:{counts:Partial<Record<AccountTab,number>>;initial?:AccountTab;saved:ReactNode;orders:ReactNode;profile:ReactNode}){
+ const [tab,setTab]=useState<AccountTab>(initial);
+ const id=useId();
+ const labels:Record<AccountTab,string>={saved:'Saved looks',orders:'My orders',profile:'Profile & data'};
+ const order:AccountTab[]=['saved','orders','profile'];
+ return <>
+  <div className={s.tabs} role="tablist" aria-label="Account sections" onKeyDown={e=>{
+   const i=order.indexOf(tab);if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;e.preventDefault();
+   const next=order[(i+(e.key==='ArrowRight'?1:order.length-1))%order.length];setTab(next);
+   (document.getElementById(id+next) as HTMLButtonElement|null)?.focus();}}>
+   {order.map(k=><button key={k} id={id+k} type="button" role="tab" aria-selected={tab===k} aria-controls={id+k+'-panel'} tabIndex={tab===k?0:-1} onClick={()=>setTab(k)}>
+    {labels[k]}{typeof counts[k]==='number'&&counts[k]!>0&&<span className={s.count}>{counts[k]}</span>}</button>)}
+  </div>
+  {order.map(k=><div key={k} id={id+k+'-panel'} role="tabpanel" aria-labelledby={id+k} hidden={tab!==k}>{k==='saved'?saved:k==='orders'?orders:profile}</div>)}
+  <AtelierStrip/>
+ </>;
+}
+
+export function AtelierStrip(){
+ return <div className={s.strip}><MessageCircle size={26} strokeWidth={1.4} aria-hidden="true"/><p>Questions about fit, custom designs or your event date?</p>
+  <Link href="/size-guide" className={v.outline}>Size guide <ArrowUpRight size={16} aria-hidden="true"/></Link>
+  <Link href="/contact" className={v.textLink}>Contact us <ArrowUpRight size={16} aria-hidden="true"/></Link></div>;
+}
+
+export function HelpMenu({orderNumber}:{orderNumber:string}){
+ return <details className={s.help}>
+  <summary>Need help with this order? <ChevronDown size={14} aria-hidden="true"/></summary>
+  <ul>{ORDER_TOPICS.map(t=><li key={t.label}><a href={studioEnquiryMailto(t,orderNumber,'')}>{t.label}</a></li>)}
+   <li><Link href="/contact">Other ways to contact us</Link></li></ul>
+ </details>;
+}
+
+export function OrderCard({order,open,onToggle}:{order:AccountOrder;open:boolean;onToggle:()=>void}){
+ const first=order.lines[0];const more=order.lines.length-1;
+ const paidOn=date(order.paid_at);
+ const status=paymentStatusLabel(order.status);
+ const detailsId=useId();
+ return <article className={s.order} data-open={open}>
+  <div className={s.orderTop}>
+   <div className={s.media}>{first?.image?
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={first.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={30} aria-hidden="true"/></span>}
+    {more>0&&<span className={s.more}>+{more}</span>}</div>
+   <div>
+    <p className={s.eyebrow}>{order.order_number} · {date(order.created_at)}</p>
+    <h3 className={s.title}>{first?.title||'Your order'}{more>0?` and ${more} more ${more===1?'piece':'pieces'}`:''}</h3>
+    {first&&<p className={s.meta}>{lineMeta(first)}</p>}
+   </div>
+   <div className={s.side}>
+    <span className={s.chip} data-tone={order.status==='paid'?undefined:'muted'}>{status}</span>
+    <span className={s.money}>{money(order.total_minor,order.currency)}</span>
+    <button type="button" className={s.toggle} aria-expanded={open} aria-controls={detailsId} onClick={onToggle}>{open?'Hide details':'Details'} <ChevronDown size={16} aria-hidden="true"/></button>
+   </div>
+  </div>
+  {open&&<div id={detailsId} className={s.details}>
+   {order.lines.length>1&&<div className={s.lines}>{order.lines.map((l,i)=><div key={i} className={s.line}>
+    <div className={s.media}>{l.image?
+     // eslint-disable-next-line @next/next/no-img-element
+     <img src={l.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={24} aria-hidden="true"/></span>}</div>
+    <div><h4>{l.title||'Piece'}</h4><p>{lineMeta(l)}</p></div>
+    <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}</div>}
+   <dl className={s.summary}>
+    <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}</dd></div>
+    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
+    <div><dt>{order.refunded_minor>0?'Total · refunded':'Order total'}</dt><dd>{money(order.total_minor,order.currency)}{order.refunded_minor>0?' · '+money(order.refunded_minor,order.currency):''}</dd></div>
+   </dl>
+   <div className={s.foot}><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></div>
+  </div>}
+ </article>;
+}
+
+export function OrdersPanel({orders,busy,notice,importCount,onImport,initialOpen=null}:{orders:AccountOrder[]|null;busy?:boolean;notice?:string;importCount:number;onImport?:()=>void;initialOpen?:string|null}){
+ const [open,setOpen]=useState<string|null>(initialOpen);
+ return <section className={s.panel} aria-labelledby="account-orders-title">
+  <div className={s.panelHead}><div><h2 id="account-orders-title"><PackageCheck size={32} strokeWidth={1.35} aria-hidden="true"/> My orders</h2>
+   <p>Your paid orders with the exact pieces, options and amounts. Payment status comes from verified payment records.</p></div></div>
+  {importCount>0&&onImport&&<div className={s.importRow}><p>We found <strong>{importCount} {importCount===1?'order':'orders'}</strong> paid in this browser. Add {importCount===1?'it':'them'} to your account to see {importCount===1?'it':'them'} on every device.</p>
+   <button type="button" className={v.outline} disabled={busy} onClick={onImport}>Add to my account</button></div>}
+  {notice&&<p role="status" className={s.notice}>{notice}</p>}
+  {orders===null?<p role="status" className={s.notice}>Loading your orders…</p>
+   :orders.length===0?<div className={s.empty}><p>No orders in your account yet. Orders placed as a guest can be added here from the browser you paid with.</p><Link href="/shop" className={v.outline}>Explore the collection <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+   :<div className={s.list}>{orders.map(o=><OrderCard key={o.order_number} order={o} open={open===o.order_number} onToggle={()=>setOpen(open===o.order_number?null:o.order_number)}/>)}</div>}
+ </section>;
+}
+
+export type LookItem={id:string;piece:{slug:string;title:string;image:string}|null};
+export function LooksPanel({items,busy,notice,importCount,onImport,onRemove,children}:{items:LookItem[]|null;busy?:boolean;notice?:string;importCount:number;onImport?:()=>void;onRemove?:(id:string)=>void;children?:ReactNode}){
+ return <section className={s.panel} aria-labelledby="account-saved-title">
+  <div className={s.panelHead}><div><h2 id="account-saved-title"><Heart size={32} strokeWidth={1.35} aria-hidden="true"/> Saved looks</h2>
+   <p>Private to your account and available on any device. Current prices and options are on each product page.</p></div></div>
+  {importCount>0&&onImport&&<div className={s.importRow}><p>This browser has <strong>{importCount} saved {importCount===1?'piece':'pieces'}</strong>. Add {importCount===1?'it':'them'} to your account?</p>
+   <button type="button" className={v.outline} disabled={busy} onClick={onImport}><Heart size={16} aria-hidden="true"/> Import</button></div>}
+  {notice&&<p role="status" className={s.notice}>{notice}</p>}
+  {items===null?<p role="status" className={s.notice}>Loading saved looks…</p>
+   :items.length===0?<div className={s.empty}><p>Tap Save on any piece to keep it here.</p><Link href="/shop" className={v.outline}>Explore the collection <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
+   :<div className={s.looks}>{items.map(({id,piece})=><article key={id} className={s.look}>
+     {piece?<Link href={'/shop/'+piece.slug} className={s.media} aria-label={piece.title}>{piece.image?
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={piece.image} alt="" loading="lazy"/>:<span className={s.placeholder}><Heart size={28} aria-hidden="true"/></span>}</Link>
+      :<div className={s.unavailable}>This piece is not currently available.</div>}
+     {piece&&<h3>{piece.title}</h3>}
+     <div className={s.lookActions}>{piece?<Link href={'/shop/'+piece.slug}>View piece <ArrowUpRight size={15} aria-hidden="true"/></Link>:<span/>}
+      {onRemove&&<button type="button" disabled={busy} onClick={()=>onRemove(id)} aria-label={'Remove '+(piece?.title||'unavailable piece')}><Trash2 size={15} aria-hidden="true"/> Remove</button>}</div>
+    </article>)}</div>}
+  {children}
+ </section>;
+}
+
+export type ProfileValue={display_name:string|null;measurement_unit:'cm'|'in'};
+export function ProfilePanel({profile,busy,notice,onSave}:{profile:ProfileValue|null;busy?:boolean;notice?:string;onSave?:(p:ProfileValue)=>void}){
+ const [name,setName]=useState(profile?.display_name||'');const [unit,setUnit]=useState<'cm'|'in'>(profile?.measurement_unit||'cm');
+ return <section className={s.panel} aria-labelledby="account-profile-title">
+  <div className={s.panelHead}><div><h2 id="account-profile-title"><UserRound size={30} strokeWidth={1.35} aria-hidden="true"/> Profile</h2><p>How we greet you and which units we show for measurements.</p></div></div>
+  <form className={s.formGrid} onSubmit={e=>{e.preventDefault();onSave?.({display_name:name.trim()||null,measurement_unit:unit});}}>
+   <label>Name <input className={v.field} value={name} onChange={e=>setName(e.target.value)} maxLength={80} autoComplete="name" disabled={!profile||busy}/></label>
+   <div style={{display:'grid',gap:6}}><span style={{fontSize:14,fontWeight:550,color:'#f2e7d8'}}>Measurements</span>
+    <div className={s.segmented} role="group" aria-label="Measurement units">{(['cm','in'] as const).map(u=><button key={u} type="button" aria-pressed={unit===u} disabled={!profile||busy} onClick={()=>setUnit(u)}>{u}</button>)}</div></div>
+   <div className={s.actions} style={{gridColumn:'1 / -1',marginTop:0}}><button type="submit" className={v.outline} disabled={!profile||busy}>Save profile</button></div>
+  </form>
+  {notice&&<p role="status" className={s.notice}>{notice}</p>}
+ </section>;
+}
+
+export function DataPanel({busy,notice,deletionRequested,exportHref,onDeletion}:{busy?:boolean;notice?:string;deletionRequested?:boolean;exportHref?:string;onDeletion?:()=>void}){
+ const [confirm,setConfirm]=useState(false);
+ return <section className={s.panel} aria-labelledby="account-data-title">
+  <div className={s.panelHead}><div><h2 id="account-data-title"><ShieldCheck size={30} strokeWidth={1.35} aria-hidden="true"/> Your data</h2>
+   <p>Download everything stored in your account, or ask us to delete it. Order and payment records are kept as the law requires.</p></div></div>
+  <div className={s.actions}>
+   {exportHref?<a href={exportHref} download className={v.outline}><Download size={16} aria-hidden="true"/> Download my data</a>:<button type="button" className={v.outline} disabled><Download size={16} aria-hidden="true"/> Download my data</button>}
+   {deletionRequested?<span className={s.quiet}>Deletion request received</span>
+    :confirm?<><button type="button" className={v.outline} disabled={busy} onClick={()=>{onDeletion?.();setConfirm(false);}}>Confirm deletion request</button><button type="button" className={s.quiet} onClick={()=>setConfirm(false)}>Cancel</button></>
+    :<button type="button" className={s.quiet} onClick={()=>setConfirm(true)}><Trash2 size={15} aria-hidden="true"/> Request account deletion</button>}
+  </div>
+  {notice&&<p role="status" className={s.notice}>{notice}</p>}
+ </section>;
+}
+
+export function ProfileAndData(props:{profile:Parameters<typeof ProfilePanel>[0];data:Parameters<typeof DataPanel>[0]}){
+ return <div className={s.twoCol}><ProfilePanel {...props.profile}/><DataPanel {...props.data}/></div>;
+}

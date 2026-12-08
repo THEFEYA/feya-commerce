@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import Image from 'next/image';
-import {useEffect,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useState,type FormEvent} from 'react';
 import {ArrowRight,ArrowUpRight,Heart,PackageCheck,ShieldCheck,MessageCircle,LogOut,Mail} from 'lucide-react';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 import {CustomerSavedLooks} from './CustomerSavedLooks';
+import {CustomerAccountData} from './CustomerAccountData';
 import s from './CustomerAccountPreview.module.css';
 import {writeAccountHint} from '@/lib/customer/accountHint';
 
@@ -23,7 +24,10 @@ const errors:Record<string,string>={
  preview_disabled:'Sign-in is not enabled for this preview.',
  session_unavailable:'Your session could not be checked. Please try again.',
 };
-export function CustomerAccountPreview({configured,savedLooksEnabled}:{configured:boolean;savedLooksEnabled:boolean}){
+export function CustomerAccountPreview({configured,savedLooksEnabled,accountDataEnabled=false}:{configured:boolean;savedLooksEnabled:boolean;accountDataEnabled?:boolean}){
+ const [displayName,setDisplayName]=useState<string|null>(null);
+ const onProfile=useCallback((p:{display_name:string|null})=>setDisplayName(p.display_name),[]);
+ const onSignedOut=useCallback(()=>{setCustomer(null);setDisplayName(null);},[]);
  const [email,setEmail]=useState(''),[code,setCode]=useState(''),[step,setStep]=useState<'email'|'code'>('email');
  const [customer,setCustomer]=useState<{email:string}|null>(null),[checking,setChecking]=useState(configured),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  useEffect(()=>{
@@ -46,7 +50,7 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
  }
  async function logout(){
   if(busy)return;setBusy(true);setMessage('');
-  try{const r=await sessionRequest({action:'logout'});if(!r.ok){setMessage(errors.session_unavailable);return;}setCustomer(null);setEmail('');setStep('email');}
+  try{const r=await sessionRequest({action:'logout'});if(!r.ok){setMessage(errors.session_unavailable);return;}setCustomer(null);setDisplayName(null);setEmail('');setStep('email');}
   catch{setMessage(errors.session_unavailable);}finally{setBusy(false);}
  }
 
@@ -63,10 +67,10 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
    </div>
    <section id="account-access" className={s.access} aria-labelledby="account-signin-title">
     <h1>My account</h1>
-    <h2 id="account-signin-title">{checking?'Checking your account…':customer?'Welcome back':step==='email'?'Sign in or create an account':'Check your email'}</h2>
+    <h2 id="account-signin-title">{checking?'Checking your account…':customer?(displayName?'Welcome back, '+displayName:'Welcome back'):step==='email'?'Sign in or create an account':'Check your email'}</h2>
     {checking?<p role="status" className={s.description}>Checking your secure session…</p>:customer?<div>
      <p className={s.emailIdentity}>{customer.email}</p>
-     <p className={s.description}>Your email is verified. Order linking is not enabled in this preview.</p>
+     <p className={s.description}>{accountDataEnabled?'Your saved looks and orders are private to you and available on any device where you sign in.':'Your email is verified. Order linking is not enabled in this preview.'}</p>
      <button type="button" disabled={busy} onClick={logout} className={s.outline+' '+s.signOut}><LogOut size={18} aria-hidden="true"/> Sign out</button>
     </div>:<>
      <p className={s.description}>{step==='email'?'Enter your email for a one-time sign-in code. No password needed.':'Enter the six-digit code sent to your email address.'}</p>
@@ -85,6 +89,7 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
     {(customer||checking)&&message&&<p role="status" className={s.notice}>{message}</p>}
    </section>
   </div>
+  {customer&&accountDataEnabled&&savedLooksEnabled?<CustomerAccountData key={customer.email} onProfile={onProfile} onSignedOut={onSignedOut}/>:
   <div className={s.accountBody}>
    <section id="saved-looks" className={s.wardrobe} aria-labelledby="saved-looks-title">
     <div className={s.sectionHeading}><h2 id="saved-looks-title"><Heart size={36} strokeWidth={1.35} aria-hidden="true"/> Saved looks</h2><p className={s.description}>Save your favorite pieces and full looks to revisit, compare, and shop later.</p></div>
@@ -102,6 +107,6 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
      <div className={s.serviceActions}><Link href="/size-guide" className={s.outline}>Size guide <ArrowUpRight size={16} aria-hidden="true"/></Link><Link href="/contact" className={s.textLink}>Contact us <ArrowUpRight size={16} aria-hidden="true"/></Link></div></div>
     </section>
    </aside>
-  </div>
+  </div>}
  </div>;
 }

@@ -5,11 +5,12 @@ import {Heart,RefreshCw,Trash2,ArrowRight} from 'lucide-react';
 import {SAVED_PIECES_KEY,SAVED_PIECES_EVENT,parseSavedPieces} from '@/lib/savedPieces';
 import type {CustomerSavedLook,SavedLooksCommand} from '@/lib/customer/savedLooksContract';
 import {AccountWardrobeEmpty} from './AccountWardrobeEmpty';
+import {LooksPanel} from './account/AccountSections';
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 const API='/api/customer/saved-looks';
 type Result={ok?:boolean;items?:CustomerSavedLook[];code?:string;ignored?:number};
 const messages:Record<string,string>={sign_in_required:'Your session has ended. Sign in again to manage saved looks.',saved_looks_limit:'Your saved list is full. Remove a piece before importing more.',no_current_products:'No currently available pieces were found in this browser list.',preview_disabled:'Saved-look synchronization is not enabled.',saved_looks_unavailable:'Your saved looks could not be loaded. Please try again.'};
-export function CustomerSavedLooks(){
+export function useAccountSavedLooks(){
  const [items,setItems]=useState<CustomerSavedLook[]|null>(null),[busy,setBusy]=useState(true),[notice,setNotice]=useState(''),[localCount,setLocalCount]=useState(0);
  const active=useRef(false),pending=useRef(true);
  useEffect(()=>{
@@ -36,6 +37,10 @@ export function CustomerSavedLooks(){
   try{const ids=parseSavedPieces(localStorage.getItem(SAVED_PIECES_KEY)).map(p=>p.id);if(ids.length)void request({action:'merge',ids});}
   catch{setNotice('This browser list could not be read.');}
  }
+ return {items,busy,notice,localCount,request,importLocal};
+}
+export function CustomerSavedLooks(){
+ const {items,busy,notice,localCount,request,importLocal}=useAccountSavedLooks();
  return <div data-testid="customer-saved-looks" className="mt-4">
   <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="visual-display text-[30px] text-[#f7f3ec]">Your saved looks</h2><button type="button" onClick={()=>void request()} disabled={busy} className="inline-flex min-h-11 items-center gap-2 text-sm text-[#e1c68e] disabled:opacity-50"><RefreshCw size={15}/> Refresh</button></div>
   <p className="mt-2 text-sm leading-6 text-[var(--bone-dim)]">Your account list is private and can be opened on another device. Import pieces from this browser only if you want to add them to your account. Current prices are on each product page.</p>
@@ -56,4 +61,12 @@ export function CustomerSavedLooks(){
   </article>)}</div>}
   <details className="mt-5 border-t border-[#d4b26a]/20 pt-4"><summary className="cursor-pointer text-sm text-[#e1c68e]">Manage this browser's separate shortlist</summary><p className="mt-2 text-xs leading-5 text-[var(--bone-dim)]">Removing an account item does not remove its local browser copy. Re-importing can add it again.</p><SavedPiecesList/></details>
  </div>;
+}
+
+/** Owner-selected account tab: same data and rules, card language shared with My orders. */
+export function CustomerSavedLooksPanel(){
+ const {items,busy,notice,localCount,request,importLocal}=useAccountSavedLooks();
+ return <div data-testid="customer-saved-looks"><LooksPanel items={items} busy={busy} notice={notice} importCount={localCount} onImport={importLocal} onRemove={id=>void request({action:'remove',ids:[id]})}>
+  <details className="mt-5 border-t border-[#d4b26a]/20 pt-4"><summary className="cursor-pointer text-sm text-[#e1c68e]">Manage this browser's separate shortlist</summary><p className="mt-2 text-xs leading-5 text-[var(--bone-dim)]">Removing an account item does not remove its local browser copy. Re-importing can add it again.</p><SavedPiecesList/></details>
+ </LooksPanel></div>;
 }

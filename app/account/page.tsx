@@ -9,6 +9,7 @@ import {CustomerAccountPreview} from '@/components/customer/CustomerAccountPrevi
 import {customerPreviewConfig,isCustomerReviewPreview} from '@/lib/customer/customerPreviewPolicy';
 import {sharedCustomerPreviewConfig} from '@/lib/customer/sharedPreviewPolicy';
 import {isSavedLooksEnabled} from '@/lib/customer/savedLooksContract';
+import {isAccountDataEnabled} from '@/lib/customer/accountDataContract';
 
 export const metadata:Metadata={
   title:{absolute:'Account | TheFEYA'},
@@ -20,7 +21,7 @@ export const metadata:Metadata={
 export default function AccountPage(){
   if(isCustomerReviewPreview(process.env))return <main className="visual-commerce-shell relative min-h-screen">
     <Header coutureLogo/>
-    <section className="container-feya pt-24 pb-10 lg:pt-28 lg:pb-14"><CustomerAccountPreview configured={Boolean(sharedCustomerPreviewConfig(process.env)||customerPreviewConfig(process.env))} savedLooksEnabled={isSavedLooksEnabled(process.env)}/></section>
+    <section className="container-feya pt-24 pb-10 lg:pt-28 lg:pb-14"><CustomerAccountPreview configured={Boolean(sharedCustomerPreviewConfig(process.env)||customerPreviewConfig(process.env))} savedLooksEnabled={isSavedLooksEnabled(process.env)} accountDataEnabled={isAccountDataEnabled(process.env)}/></section>
     <Footer/>
   </main>;
   return <main className="visual-commerce-shell relative min-h-screen">
