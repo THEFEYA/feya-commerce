@@ -58,6 +58,8 @@ export function OrderCard({order}:{order:AccountOrder}){
  const paidOn=date(order.paid_at);
  const status=paymentStatusLabel(order.status);
  const pieces=order.lines.reduce((n,l)=>n+(l.quantity||1),0);
+ // Delivery shows its own amount so pieces + extras + delivery add up to the order total.
+ const delivery=order.shipping_minor+order.remote_minor+order.handling_minor;
  return <article className={s.order} aria-label={'Order '+order.order_number}>
   <header className={s.orderHead}>
    <p className={s.eyebrow}>{order.order_number} · {date(order.created_at)} · {pieces} {pieces===1?'piece':'pieces'}</p>
@@ -68,9 +70,10 @@ export function OrderCard({order}:{order:AccountOrder}){
     // eslint-disable-next-line @next/next/no-img-element
     <img src={l.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={28} aria-hidden="true"/></span>}</div>
    <div><h3 className={s.title}>{l.title||'Piece'}</h3><p className={s.meta}>{lineMeta(l)}</p></div>
-   <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}</div>
+   <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}
+   {order.extras.map((e,i)=><div key={'x'+i} className={s.extra}><span>{e.label}{e.quantity>1?' ×'+e.quantity:''}</span><span className={s.money}>{money(e.amount_minor,order.currency)}</span></div>)}</div>
   <dl className={s.summary}>
-   <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}</dd></div>
+   <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}<span className={s.sub}>{delivery>0?money(delivery,order.currency):'Included'}</span></dd></div>
    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
    <div><dt>{order.refunded_minor>0?'Order total · refunded':'Order total'}</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0?' · '+money(order.refunded_minor,order.currency):''}</dd></div>
   </dl>

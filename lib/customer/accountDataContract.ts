@@ -30,11 +30,13 @@ export function profileInput(raw:unknown):ProfileInput|null{
 }
 export type AccountOrder={order_number:string;status:string;currency:string;total_minor:number;refunded_minor:number;
  created_at:string;paid_at:string|null;lines:{title:string|null;option:string|null;color:string|null;size:string|null;quantity:number;line_minor:number;image:string|null}[];
- shipping_method:string|null;country_code:string|null};
+ extras:{label:string;quantity:number;amount_minor:number}[];
+ shipping_minor:number;remote_minor:number;handling_minor:number;shipping_method:string|null;country_code:string|null};
 /** Accept only the documented buyer-safe fields from the database answer. */
 export function accountOrders(raw:unknown):AccountOrder[]|null{
  if(!Array.isArray(raw)||raw.length>50)return null;
  const str=(v:unknown)=>typeof v==='string'?v:null;
+ const minor=(v:unknown)=>typeof v==='number'&&Number.isFinite(v)&&v>0?v:0;
  const out:AccountOrder[]=[];
  for(const r of raw){
   if(!r||typeof r!=='object')return null;
@@ -47,6 +49,10 @@ export function accountOrders(raw:unknown):AccountOrder[]|null{
     const image=str(x.image);return {title:str(x.title),option:str(x.option),color:str(x.color),size:str(x.size),
      quantity:typeof x.quantity==='number'?x.quantity:1,line_minor:typeof x.line_minor==='number'?x.line_minor:0,
      image:image&&/^https:\/\//.test(image)?image:null};}),
+   extras:(Array.isArray(o.extras)?o.extras as unknown[]:[]).slice(0,20).flatMap(e=>{const x=(e&&typeof e==='object'?e:{}) as Record<string,unknown>;
+    return typeof x.label==='string'&&x.label.trim()&&typeof x.amount_minor==='number'
+     ?[{label:x.label.trim().slice(0,120),quantity:typeof x.quantity==='number'?x.quantity:1,amount_minor:x.amount_minor}]:[];}),
+   shipping_minor:minor(o.shipping_minor),remote_minor:minor(o.remote_minor),handling_minor:minor(o.handling_minor),
    shipping_method:str(o.shipping_method),country_code:str(o.country_code)});
  }
  return out;

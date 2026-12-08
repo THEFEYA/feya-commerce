@@ -18,11 +18,11 @@ const IMG={
  e:'https://i.etsystatic.com/54033853/r/il/7ee0de/7026838771/il_fullxfull.7026838771_rwq7.jpg',
 };
 const ORDERS:AccountOrder[]=[
- {order_number:'FEYA-104233',status:'paid',currency:'EUR',total_minor:61200,refunded_minor:0,created_at:'2026-12-02T10:00:00Z',paid_at:'2026-12-02T10:02:00Z',
+ {order_number:'FEYA-104233',status:'paid',currency:'EUR',total_minor:61200,refunded_minor:0,shipping_minor:1900,remote_minor:0,handling_minor:0,extras:[],created_at:'2026-12-02T10:00:00Z',paid_at:'2026-12-02T10:02:00Z',
   shipping_method:'standard',country_code:'ES',lines:[
    {title:'Silver Metallic Dress Costume for Stage',option:'Full look',color:'Silver',size:'M',quantity:1,line_minor:41200,image:IMG.a},
    {title:'Silver Rave Outfit With Skirt',option:'Top + skirt',color:'Silver',size:'M',quantity:1,line_minor:18100,image:IMG.d}]},
- {order_number:'FEYA-103870',status:'partially_refunded',currency:'EUR',total_minor:28650,refunded_minor:4000,created_at:'2026-11-14T10:00:00Z',paid_at:'2026-11-14T10:03:00Z',
+ {order_number:'FEYA-103870',status:'partially_refunded',currency:'EUR',total_minor:28650,refunded_minor:4000,shipping_minor:3200,remote_minor:0,handling_minor:0,extras:[{label:'Gift box',quantity:1,amount_minor:800}],created_at:'2026-11-14T10:00:00Z',paid_at:'2026-11-14T10:03:00Z',
   shipping_method:'express',country_code:'FR',lines:[
    {title:'Silver Futuristic Armor Costume for Stage',option:'Top + skirt',color:'Silver',size:'S',quantity:1,line_minor:24650,image:IMG.c}]},
 ];

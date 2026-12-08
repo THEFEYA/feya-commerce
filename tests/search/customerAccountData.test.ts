@@ -70,4 +70,17 @@ test('order card lists every piece once and shows the full amount only at the bo
  assert.doesNotMatch(card,/order\.lines\[0\]|first\b|more\b|onToggle/,'no separate lead item or collapsed duplicate');
  assert.equal((card.match(/money\(order\.total_minor/g)||[]).length,1,'order total appears once, in the summary');
  assert.ok(card.indexOf('<dl className={s.summary}>')>card.indexOf('order.lines.map('),'summary after the pieces');
+ assert.match(card,/order\.extras\.map\(/,'paid extras are listed with the pieces');
+ assert.match(card,/order\.shipping_minor\+order\.remote_minor\+order\.handling_minor/,'delivery shows its own amount');
+});
+test('order amounts reconcile: pieces + extras + delivery = total; extras keep label/quantity/amount only',()=>{
+ const [o]=accountOrders([{order_number:'FEYA-104233',status:'paid',currency:'EUR',total_minor:62000,created_at:'2026-12-01T10:00:00Z',paid_at:null,
+  merchandise_minor:59300,extras_minor:800,shipping_minor:1500,remote_minor:400,handling_minor:0,
+  extras:[{code:'gift_box',label:' Gift box ',quantity:1,unit_minor:800,amount_minor:800},{label:'',amount_minor:5},'x'],
+  lines:[{title:'A',quantity:1,line_minor:41200},{title:'B',quantity:1,line_minor:18100}],shipping_method:'standard',country_code:'ES'}])!;
+ assert.deepEqual(o.extras,[{label:'Gift box',quantity:1,amount_minor:800}]);
+ const sum=o.lines.reduce((n,l)=>n+l.line_minor,0)+o.extras.reduce((n,e)=>n+e.amount_minor,0)+o.shipping_minor+o.remote_minor+o.handling_minor;
+ assert.equal(sum,o.total_minor);
+ const [d]=accountOrders([{order_number:'FEYA-104234',status:'paid',currency:'EUR',total_minor:1,created_at:'2026-12-01T10:00:00Z',lines:[],shipping_minor:-5}])!;
+ assert.deepEqual([d.extras,d.shipping_minor,d.remote_minor,d.handling_minor],[[],0,0,0]);
 });
