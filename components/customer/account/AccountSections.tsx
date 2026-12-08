@@ -71,11 +71,11 @@ export function OrderCard({order}:{order:AccountOrder}){
     <img src={l.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={28} aria-hidden="true"/></span>}</div>
    <div><h3 className={s.title}>{l.title||'Piece'}</h3><p className={s.meta}>{lineMeta(l)}</p></div>
    <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}
-   {order.extras.map((e,i)=><div key={'x'+i} className={s.extra}><span>{e.label}{e.quantity>1?' ×'+e.quantity:''}</span><span className={s.money}>{money(e.amount_minor,order.currency)}</span></div>)}</div>
+   {order.extras.map((e,i)=><div key={'x'+i} className={s.extra}><span aria-hidden="true"/><span>{e.label}{e.quantity>1?' ×'+e.quantity:''}</span><span className={s.money}>{money(e.amount_minor,order.currency)}</span></div>)}</div>
   <dl className={s.summary}>
    <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}<span className={s.sub}>{delivery>0?money(delivery,order.currency):'Included'}</span></dd></div>
    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
-   <div><dt>{order.refunded_minor>0?'Order total · refunded':'Order total'}</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0?' · '+money(order.refunded_minor,order.currency):''}</dd></div>
+   <div><dt>Order total</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0&&<span className={s.sub}>Refunded {money(order.refunded_minor,order.currency)}</span>}</dd></div>
   </dl>
   <div className={s.foot}><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></div>
  </article>;
