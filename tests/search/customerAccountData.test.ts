@@ -62,3 +62,12 @@ test('selected account design: presentational sections never fetch; help is quie
  assert.match(concepts,/if\(!isCustomerReviewPreview\(process\.env\)\|\|process\.env\.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT\)notFound\(\)/);
  assert.match(concepts,/robots:\{index:false,follow:false\}/);
 });
+
+test('order card lists every piece once and shows the full amount only at the bottom (no duplicated lead tile)',()=>{
+ const ui=readFileSync('components/customer/account/AccountSections.tsx','utf8');
+ const card=ui.slice(ui.indexOf('export function OrderCard'),ui.indexOf('const VISIBLE_ORDERS'));
+ assert.match(card,/order\.lines\.map\(/);
+ assert.doesNotMatch(card,/order\.lines\[0\]|first\b|more\b|onToggle/,'no separate lead item or collapsed duplicate');
+ assert.equal((card.match(/money\(order\.total_minor/g)||[]).length,1,'order total appears once, in the summary');
+ assert.ok(card.indexOf('<dl className={s.summary}>')>card.indexOf('order.lines.map('),'summary after the pieces');
+});

@@ -52,47 +52,36 @@ export function HelpMenu({orderNumber}:{orderNumber:string}){
  </details>;
 }
 
-export function OrderCard({order,open,onToggle}:{order:AccountOrder;open:boolean;onToggle:()=>void}){
- const first=order.lines[0];const more=order.lines.length-1;
+/** One order = its pieces, then one summary row with the full amount. No separate "order" tile:
+ *  the owner rejected a duplicated lead item because it reads as an extra product. */
+export function OrderCard({order}:{order:AccountOrder}){
  const paidOn=date(order.paid_at);
  const status=paymentStatusLabel(order.status);
- const detailsId=useId();
- return <article className={s.order} data-open={open}>
-  <div className={s.orderTop}>
-   <div className={s.media}>{first?.image?
+ const pieces=order.lines.reduce((n,l)=>n+(l.quantity||1),0);
+ return <article className={s.order} aria-label={'Order '+order.order_number}>
+  <header className={s.orderHead}>
+   <p className={s.eyebrow}>{order.order_number} · {date(order.created_at)} · {pieces} {pieces===1?'piece':'pieces'}</p>
+   <span className={s.chip} data-tone={order.status==='paid'?undefined:'muted'}>{status}</span>
+  </header>
+  <div className={s.lines}>{order.lines.map((l,i)=><div key={i} className={s.line}>
+   <div className={s.media}>{l.image?
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={first.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={30} aria-hidden="true"/></span>}
-    {more>0&&<span className={s.more}>+{more}</span>}</div>
-   <div>
-    <p className={s.eyebrow}>{order.order_number} · {date(order.created_at)}</p>
-    <h3 className={s.title}>{first?.title||'Your order'}{more>0?` and ${more} more ${more===1?'piece':'pieces'}`:''}</h3>
-    {first&&<p className={s.meta}>{lineMeta(first)}</p>}
-   </div>
-   <div className={s.side}>
-    <span className={s.chip} data-tone={order.status==='paid'?undefined:'muted'}>{status}</span>
-    <span className={s.money}>{money(order.total_minor,order.currency)}</span>
-    <button type="button" className={s.toggle} aria-expanded={open} aria-controls={detailsId} onClick={onToggle}>{open?'Hide details':'Details'} <ChevronDown size={16} aria-hidden="true"/></button>
-   </div>
-  </div>
-  {open&&<div id={detailsId} className={s.details}>
-   {order.lines.length>1&&<div className={s.lines}>{order.lines.map((l,i)=><div key={i} className={s.line}>
-    <div className={s.media}>{l.image?
-     // eslint-disable-next-line @next/next/no-img-element
-     <img src={l.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={24} aria-hidden="true"/></span>}</div>
-    <div><h4>{l.title||'Piece'}</h4><p>{lineMeta(l)}</p></div>
-    <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}</div>}
-   <dl className={s.summary}>
-    <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}</dd></div>
-    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
-    <div><dt>{order.refunded_minor>0?'Total · refunded':'Order total'}</dt><dd>{money(order.total_minor,order.currency)}{order.refunded_minor>0?' · '+money(order.refunded_minor,order.currency):''}</dd></div>
-   </dl>
-   <div className={s.foot}><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></div>
-  </div>}
+    <img src={l.image} alt="" loading="lazy"/>:<span className={s.placeholder}><PackageCheck size={28} aria-hidden="true"/></span>}</div>
+   <div><h3 className={s.title}>{l.title||'Piece'}</h3><p className={s.meta}>{lineMeta(l)}</p></div>
+   <span className={s.money}>{money(l.line_minor,order.currency)}</span></div>)}</div>
+  <dl className={s.summary}>
+   <div><dt>Delivery</dt><dd>{receiptDeliveryLabel(order.shipping_method)}{order.country_code?' · '+country(order.country_code):''}</dd></div>
+   <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
+   <div><dt>{order.refunded_minor>0?'Order total · refunded':'Order total'}</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0?' · '+money(order.refunded_minor,order.currency):''}</dd></div>
+  </dl>
+  <div className={s.foot}><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></div>
  </article>;
 }
 
-export function OrdersPanel({orders,busy,notice,importCount,onImport,initialOpen=null}:{orders:AccountOrder[]|null;busy?:boolean;notice?:string;importCount:number;onImport?:()=>void;initialOpen?:string|null}){
- const [open,setOpen]=useState<string|null>(initialOpen);
+const VISIBLE_ORDERS=3;
+export function OrdersPanel({orders,busy,notice,importCount,onImport}:{orders:AccountOrder[]|null;busy?:boolean;notice?:string;importCount:number;onImport?:()=>void}){
+ const [all,setAll]=useState(false);
+ const shown=orders&&!all?orders.slice(0,VISIBLE_ORDERS):orders;
  return <section className={s.panel} aria-labelledby="account-orders-title">
   <div className={s.panelHead}><div><h2 id="account-orders-title"><PackageCheck size={32} strokeWidth={1.35} aria-hidden="true"/> My orders</h2>
    <p>Your paid orders with the exact pieces, options and amounts. Payment status comes from verified payment records.</p></div></div>
@@ -101,7 +90,8 @@ export function OrdersPanel({orders,busy,notice,importCount,onImport,initialOpen
   {notice&&<p role="status" className={s.notice}>{notice}</p>}
   {orders===null?<p role="status" className={s.notice}>Loading your orders…</p>
    :orders.length===0?<div className={s.empty}><p>No orders in your account yet. Orders placed as a guest can be added here from the browser you paid with.</p><Link href="/shop" className={v.outline}>Explore the collection <ArrowUpRight size={16} aria-hidden="true"/></Link></div>
-   :<div className={s.list}>{orders.map(o=><OrderCard key={o.order_number} order={o} open={open===o.order_number} onToggle={()=>setOpen(open===o.order_number?null:o.order_number)}/>)}</div>}
+   :<><div className={s.list}>{shown!.map(o=><OrderCard key={o.order_number} order={o}/>)}</div>
+    {orders.length>VISIBLE_ORDERS&&<button type="button" className={s.toggle} aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Show recent orders only':`Show ${orders.length-VISIBLE_ORDERS} earlier ${orders.length-VISIBLE_ORDERS===1?'order':'orders'}`} <ChevronDown size={16} aria-hidden="true"/></button>}</>}
  </section>;
 }
 

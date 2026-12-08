@@ -50,7 +50,7 @@ export function AccountConcepts(){
    </div>
    <AccountTabs counts={{orders:ORDERS.length,saved:LOOKS.length}}
     saved={<LooksPanel items={LOOKS} importCount={0} onRemove={()=>{}}/>}
-    orders={<OrdersPanel orders={ORDERS} importCount={1} onImport={()=>{}} initialOpen="FEYA-104233"/>}
+    orders={<OrdersPanel orders={ORDERS} importCount={1} onImport={()=>{}}/>}
     profile={<div className={a.twoCol}><ProfilePanel profile={{display_name:'Alexandra',measurement_unit:'cm'}} onSave={()=>{}}/><DataPanel onDeletion={()=>{}}/></div>}/>
   </div>
  </>;
