@@ -79,6 +79,8 @@ export async function sharedSavedGet(request:NextRequest,cfg:SharedPreviewConfig
   const {data,error}=await trusted.rpc('feya_customer_shared_saved_read_v1',{p_issuer:issuer,p_subject:subject});
   const ids=normalizeSavedLookIds(data);
   if(error||!ids)return json({ok:false,code:'saved_looks_unavailable'},503);
+  // Product pages only need membership: no catalog read, no titles or images.
+  if(request.nextUrl.searchParams.get('view')==='ids')return json({ok:true,ids});
   const cards=ids.length?currentLookCards(await readCachedApprovedStorefrontCatalogV1()):new Map();
   return json({ok:true,items:savedLooksProjection(ids,cards)});
  }catch{return json({ok:false,code:'saved_looks_unavailable'},503);}

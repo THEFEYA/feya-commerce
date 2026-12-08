@@ -6,6 +6,7 @@ import {ArrowRight,ArrowUpRight,Heart,PackageCheck,ShieldCheck,MessageCircle,Log
 import {SavedPiecesList} from '@/components/SavedPiecesClient';
 import {CustomerSavedLooks} from './CustomerSavedLooks';
 import s from './CustomerAccountPreview.module.css';
+import {writeAccountHint} from '@/lib/customer/accountHint';
 
 type Result={ok?:boolean;enabled?:boolean;customer?:{email:string}|null;code?:string};
 const API='/api/customer/session';
@@ -31,6 +32,8 @@ export function CustomerAccountPreview({configured,savedLooksEnabled}:{configure
   sessionRequest().then(r=>{if(active){if(r.ok)setCustomer(r.customer??null);else setMessage(errors[r.code||'']||errors.session_unavailable);}}).catch(()=>{if(active)setMessage(errors.session_unavailable);}).finally(()=>{if(active)setChecking(false);});
   return()=>{active=false;};
  },[configured]);
+ // Product pages use this only to decide whether to ask the server; the server session still decides.
+ useEffect(()=>{if(!configured){writeAccountHint(false);return;}if(!checking)writeAccountHint(!!customer&&savedLooksEnabled);},[configured,checking,customer,savedLooksEnabled]);
  async function submit(e:FormEvent<HTMLFormElement>){
   e.preventDefault();if(!configured||busy||checking)return;
   setBusy(true);setMessage('');
