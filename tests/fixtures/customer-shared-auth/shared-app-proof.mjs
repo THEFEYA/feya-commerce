@@ -19,6 +19,22 @@ const P='11111111-1111-4111-8111-111111111111',Q='22222222-2222-4222-8222-222222
 async function listen(server,port){await new Promise((ok,fail)=>{server.once('error',fail);server.listen(port,'127.0.0.1',ok);});}
 async function close(server){if(server?.listening){server.closeAllConnections?.();await new Promise(ok=>server.close(ok));}}
 function runBuild(env){return new Promise((ok,fail)=>{const p=spawn('npm',['run','build'],{env,stdio:['ignore','ignore','ignore']});p.once('error',()=>fail(Error('Shared app build launch failed')));p.once('exit',c=>c===0?ok():fail(Error('Shared app build failed')));});}
+// Node fetch/Undici may replace Host with the loopback URL host. Use a raw
+// local HTTP request to preserve the synthetic deployment host at the proxy boundary.
+function requestLocal(path,{method='GET',origin,body}={}){
+ return new Promise((ok,fail)=>{
+  const payload=body===undefined?undefined:JSON.stringify(body);
+  const headers={host,'x-forwarded-host':host,'x-forwarded-proto':'https','x-forwarded-port':'443',
+   ...(origin?{origin}:{}),...(payload?{'content-type':'application/json','content-length':Buffer.byteLength(payload)}:{})};
+  const q=httpRequest({hostname:'127.0.0.1',port:3101,path,method,headers,timeout:2000},r=>{
+   let text='';r.setEncoding('utf8');r.on('data',chunk=>{text+=chunk;if(text.length>16384)q.destroy(Error('Probe response limit'));});
+   r.on('end',()=>{let data=null;try{data=JSON.parse(text);}catch{}ok({status:r.statusCode,data});});
+   r.on('error',fail);
+  });
+  q.on('timeout',()=>q.destroy(Error('Probe timeout')));q.on('error',fail);q.end(payload);
+ });
+}
+
 async function api(page,path,body){
  return page.evaluate(async({path,body})=>{
   const r=await fetch(path,{...(body===undefined?{}:{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}),cache:'no-store',credentials:'same-origin'});
@@ -61,9 +77,17 @@ export async function proveSharedApplication({cleanEnv,api:local,anon,service,db
   });await listen(mailServer,3103);
   await check('Shared Next: exact app build with isolated enabled preview gates',()=>runBuild(env));
   server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port','3101'],{env,stdio:'ignore'});
-  let ready=false;
-  for(let i=0;i<80;i++){try{const r=await fetch('http://127.0.0.1:3101'+sessionPath,{headers:{host},signal:AbortSignal.timeout(2000)});if(r.status===200){ready=true;break;}}catch{}await delay(500);}
-  assert.ok(ready,'Shared Next server unavailable');
+  await check('Shared Next: loopback deployment-host readiness with enabled session route',async()=>{
+   let lastStatus=null,ready=false,enabled=false;
+   for(let i=0;i<80;i++){
+    if(server.exitCode!==null)break;
+    try{const r=await requestLocal(sessionPath);lastStatus=r.status;enabled=r.data?.enabled===true;if(lastStatus===200&&enabled){ready=true;break;}}catch{}
+    await delay(500);
+   }
+   report.next_ready_probe={ready,lastStatus,enabled,serverExitCode:server.exitCode};
+   assert.equal(lastStatus,200,'Shared Next readiness HTTP status');
+   assert.ok(ready,'Shared Next server did not enable the isolated session route');
+  });
   dir=await mkdtemp(join(tmpdir(),'feya-shared-https-'));
   execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN='+host,'-addext','subjectAltName=DNS:'+host,'-keyout',join(dir,'key.pem'),'-out',join(dir,'cert.pem')],{stdio:'ignore'});
   proxy=httpsServer({key:await readFile(join(dir,'key.pem')),cert:await readFile(join(dir,'cert.pem'))},(req,res)=>{
@@ -75,16 +99,20 @@ export async function proveSharedApplication({cleanEnv,api:local,anon,service,db
   async function context(){
    const c=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width:1280,height:900},serviceWorkers:'block'});contexts.push(c);
    await c.route('**/*',route=>{const u=new URL(route.request().url());return u.origin===base||['data:','blob:'].includes(u.protocol)?route.continue():route.abort();});
-   const page=await c.newPage();await page.goto(base+'/account',{waitUntil:'domcontentloaded'});return {c,page};
+   const page=await c.newPage();const response=await page.goto(base+'/account',{waitUntil:'domcontentloaded'});assert.equal(response?.status(),200);return {c,page};
   }
-  const A=await context(),B=await context(),G=await context();
+  let A,B,G;
+  await check('Shared Next: real HTTPS Chromium navigation to approved account page',async()=>{
+   A=await context();B=await context();G=await context();
+   for(const {page} of [A,B,G]){await page.getByRole('heading',{name:'My account',exact:true}).waitFor();}
+  });
   await check('Shared Next: HTTPS browser guest, origin/allowlist rejection, no arbitrary challenge',async()=>{
    assert.deepEqual(expectResponse(await api(G.page,sessionPath),200),{ok:true,enabled:true,customer:null});
    assert.equal((await api(G.page,savedPath)).status,401);
    assert.equal((await api(G.page,sessionPath,{action:'start',email:'denied@example.test'})).status,403);
    assert.equal((await api(G.page,sessionPath,{action:'verify',email:emails[0],code:'123456'})).status,400);
    assert.equal((await api(G.page,sessionPath,{action:'verify',email:emails[0],code:'123456',challenge:'arbitrary'})).status,400);
-   const response=await fetch('http://127.0.0.1:3101'+sessionPath,{method:'POST',headers:{host,origin:'https://evil.example','content-type':'application/json'},body:JSON.stringify({action:'start',email:emails[0]})});
+   const response=await requestLocal(sessionPath,{method:'POST',origin:'https://evil.example',body:{action:'start',email:emails[0]}});
    assert.equal(response.status,403);assert.equal(mailbox.size,0);
   });
   async function login(ctx,email){

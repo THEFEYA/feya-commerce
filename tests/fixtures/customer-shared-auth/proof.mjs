@@ -26,7 +26,7 @@ const issuer='authjs:email-v1';
 let work,db,started=false;
 function cli(args){return execFileSync('supabase',args,{encoding:'utf8',env:cleanEnv,maxBuffer:20*1024*1024,timeout:600000,stdio:['ignore','pipe','pipe']});}
 function local(raw,protocols,port){const u=new URL(raw);assert.ok(['127.0.0.1','localhost'].includes(u.hostname));assert.ok(protocols.includes(u.protocol));assert.equal(u.port,String(port));return u;}
-async function check(name,fn){try{await fn();report.checks.push({name,status:'pass'});console.log('PASS '+name);}catch(e){const line=String(e?.stack||'').split('\n').find(x=>x.includes('proof.mjs:'))?.match(/proof\.mjs:\d+:\d+/)?.[0]||null;const detail={name:typeof e?.name==='string'?e.name:'Error',line,...(typeof e?.actual==='number'?{actual:e.actual}:{}),...(typeof e?.expected==='number'?{expected:e.expected}:{})};report.checks.push({name,status:'fail',detail});console.error('FAIL '+name+' '+JSON.stringify(detail));throw Error('Proof failed: '+name);}}
+async function check(name,fn){try{await fn();report.checks.push({name,status:'pass'});console.log('PASS '+name);}catch(e){const line=String(e?.stack||'').split('\n').find(x=>x.includes('proof.mjs:'))?.match(/[a-z-]*proof\.mjs:\d+:\d+/)?.[0]||null;const detail={name:typeof e?.name==='string'?e.name:'Error',line,...(typeof e?.actual==='number'?{actual:e.actual}:{}),...(typeof e?.expected==='number'?{expected:e.expected}:{})};report.checks.push({name,status:'fail',detail});console.error('FAIL '+name+' '+JSON.stringify(detail));throw Error('Proof failed: '+name);}}
 function ok(result){assert.equal(Boolean(result.error),false,'Local RPC failed');return result.data;}
 function cookieHeader(jar){return [...jar].map(([k,v])=>k+'='+v).join('; ');}
 function updateJar(jar,response){
@@ -193,7 +193,7 @@ try{
  await proveOtp({db,adapter,trusted,guest,check,report});
  await proveSharedApplication({cleanEnv,api,anon,service,db,check,report});
  report.passed=true;
-}catch(e){console.error(String(e.message).startsWith('Proof failed:')?e.message:'Candidate setup/runtime failed (details withheld to avoid credentials)');process.exitCode=1;}
+}catch(e){const detail={name:typeof e?.name==='string'?e.name:'Error',line:String(e?.stack||'').match(/[a-z-]*proof\.mjs:\d+:\d+/)?.[0]||null,...(typeof e?.actual==='number'?{actual:e.actual}:{}),...(typeof e?.expected==='number'?{expected:e.expected}:{})};report.failure=detail;console.error(String(e.message).startsWith('Proof failed:')?e.message:'Candidate setup/runtime failed '+JSON.stringify(detail));process.exitCode=1;}
 finally{
  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
  if(db)await db.end().catch(()=>{});
