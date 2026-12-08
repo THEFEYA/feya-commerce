@@ -1,0 +1,58 @@
+name: Customer same-project auth candidate
+on:
+  pull_request:
+    paths:
+      - 'supabase/customer-shared/**'
+      - 'lib/customer/**'
+      - 'app/api/customer/**'
+      - 'app/account/**'
+      - 'components/customer/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tests/fixtures/customer-shared-auth/**'
+      - '.github/workflows/customer-shared-auth-candidate.yml'
+permissions:
+  contents: read
+concurrency:
+  group: customer-shared-auth-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  candidate:
+    if: github.event.pull_request.head.ref == 'customer/f1-isolated-auth-20261207' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.117.0
+      - run: npm ci --no-audit --no-fund --silent
+      - name: Install locked candidate dependencies only in isolated fixture
+        working-directory: tests/fixtures/customer-shared-auth
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm audit --omit=dev --audit-level=high
+      - name: Prepare local HTTPS browser
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then
+            printf 'FEYA_TEST_BROWSER_CHANNEL=chrome\n' >> "$GITHUB_ENV"
+          else
+            npx --no-install playwright install --with-deps chromium
+          fi
+      - name: Actual library, same-project Data API, OTP and HTTPS browser
+        run: node --experimental-strip-types tests/fixtures/customer-shared-auth/proof.mjs
+      - name: Non-secret proof and candidate lockfile
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-shared-auth-candidate
+          path: |
+            customer-shared-auth-results/report.json
+            tests/fixtures/customer-shared-auth/package-lock.json
+          retention-days: 7

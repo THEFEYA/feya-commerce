@@ -1,0 +1,12 @@
+{
+  "name": "feya-shared-auth-candidate",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "description": "Disposable Auth.js candidate proof only; not a storefront dependency",
+  "dependencies": {
+    "@auth/core": "0.41.3",
+    "@auth/supabase-adapter": "1.11.3",
+    "@supabase/supabase-js": "2.117.1"
+  }
+}

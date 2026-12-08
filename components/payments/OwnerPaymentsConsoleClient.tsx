@@ -5,6 +5,7 @@ import {Check, Copy, Link2, Loader2, Power, RefreshCw} from 'lucide-react';
 import {formatMinor, type PaymentCurrency} from '@/lib/payments/marketMoney';
 import {shippingPostalCode, type CheckoutAddress} from '@/lib/payments/checkoutAddress';
 import {ownerLaunchSummary, type OwnerSearchGateState} from '@/lib/payments/ownerLaunchSummary';
+import {OrderProgressControl} from './OrderProgressControl';
 
 type Status = {
   engine: string; environment: string; payee_email: string | null; store_key_set: boolean; active: boolean;
@@ -266,6 +267,7 @@ export function OwnerPaymentsConsoleClient() {
                 {snap.marketing_opt_in && <p className="mt-1 text-[var(--bone-dim)]">Согласие на рассылку: да</p>}
                 <p className="mt-2 text-[12px] text-[var(--bone-dim)]">PayPal: заказ {o.provider_order_id || '—'} · платёж {o.capture_id || '—'} · {o.environment === 'live' ? 'Live' : 'Sandbox'}{o.paid_at ? ` · оплачен ${date(o.paid_at)}` : ''}</p>
               </div>
+              {(o.status === 'paid' || o.status === 'partially_refunded') && <OrderProgressControl orderId={o.order_id}/>}
             </div>}
           </div>;
         })}
