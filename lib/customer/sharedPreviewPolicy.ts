@@ -40,9 +40,12 @@ export function sharedPilotCheck(env:CustomerPreviewEnv){
  need('NEXT_PUBLIC_SUPABASE_URL',reason(env.NEXT_PUBLIC_SUPABASE_URL,urlOk));
  const serviceRoleKey=value(env.SUPABASE_SERVICE_ROLE_KEY,16,8192);
  need('SUPABASE_SERVICE_ROLE_KEY',reason(env.SUPABASE_SERVICE_ROLE_KEY,!!serviceRoleKey));
+ // Used only as an HMAC / Auth.js key, so any printable characters are acceptable (an owner may type
+ // it in any keyboard layout); what matters is length. 43+ characters, no whitespace or control codes.
  const secret=env.FEYA_CUSTOMER_SHARED_SECRET;
- const secretOk=!!secret&&/^[A-Za-z0-9_-]{43,128}$/.test(secret);
- need('FEYA_CUSTOMER_SHARED_SECRET',reason(secret,secretOk));
+ const secretChars=secret?[...secret].length:0;
+ const secretOk=!!secret&&secretChars>=43&&secretChars<=512&&!/[\s\p{Cc}\p{Cf}]/u.test(secret);
+ need('FEYA_CUSTOMER_SHARED_SECRET',secretOk?null:!secret?'missing':/\s/.test(secret)?'whitespace':secretChars<43?'too_short':secretChars>512?'too_long':'format');
  const raw=(env.FEYA_CUSTOMER_PREVIEW_EMAILS||'').split(',').map(s=>s.trim()).filter(Boolean);
  const normalized=raw.map(strictPilotEmail);
  const emailsOk=!!normalized.length&&normalized.length<=20&&!normalized.some(e=>!e);

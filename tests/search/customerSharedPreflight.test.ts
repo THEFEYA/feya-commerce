@@ -112,5 +112,8 @@ test('diagnostics name failing checks with coarse reasons only, never values, an
  assert.equal(sharedPreflightDiagnostics(base),null);
  assert.equal(sharedPreflightDiagnostics({...bad,VERCEL_GIT_COMMIT_REF:'main'}),null);
  assert.equal(sharedPreflightDiagnostics({...bad,VERCEL_PROJECT_ID:'other'}),null);
- assert.deepEqual(sharedPreflightDiagnostics({...on,FEYA_CUSTOMER_SHARED_SECRET:'tooShort'}),['FEYA_CUSTOMER_SHARED_SECRET:format']);
+ assert.deepEqual(sharedPreflightDiagnostics({...on,FEYA_CUSTOMER_SHARED_SECRET:'tooShort'}),['FEYA_CUSTOMER_SHARED_SECRET:too_short']);
+ assert.deepEqual(sharedPreflightDiagnostics({...on,FEYA_CUSTOMER_SHARED_SECRET:'x'.repeat(42)+'\u0000'}),['FEYA_CUSTOMER_SHARED_SECRET:format']);
+ // Any keyboard layout or punctuation is accepted as long as it is long enough.
+ for(const typed of ['ывапролджэ'.repeat(5),'k3!J@d9#q.P,z%'.repeat(4),'x'.repeat(200)])assert.ok(sharedPreflightConfig({...on,FEYA_CUSTOMER_SHARED_SECRET:typed}),typed.slice(0,8));
 });
