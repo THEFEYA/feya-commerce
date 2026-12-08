@@ -20,7 +20,7 @@ const ORDERS=[
 ];
 const SAVED=[{t:'Silver Metallic Top And Skirt Set',i:IMG.b},{t:'Silver Rave Outfit With Skirt',i:IMG.d},{t:'Silver Metallic Top And Skirt Set for Burning Man',i:IMG.e}];
 export type ConceptVariant='a'|'b'|'c';
-const NAMES:Record<ConceptVariant,string>={a:'A · Compact column',b:'B · Account tabs',c:'C · Two rows'};
+const NAMES:Record<ConceptVariant,string>={a:'A · Two balanced columns',b:'B · Account tabs',c:'C · Two rows'};
 
 function Hero(){
  return <div className={s.hero}>
@@ -112,7 +112,7 @@ export function AccountConcepts({variant}:{variant:ConceptVariant}){
    {(Object.keys(NAMES) as ConceptVariant[]).map(v=><Link key={v} href={'/account/concepts?v='+v} aria-current={v===variant?'page':undefined}>{NAMES[v]}</Link>)}</nav>
   <div className={s.account}>
    <Hero/>
-   {variant==='a'&&<div className={s.accountBody}><Saved/><div className={c.stack}><Orders/><Profile/><Privacy/><Atelier/></div></div>}
+   {variant==='a'&&<div className={c.balanced}><div className={c.stack}><Saved/><Orders/></div><div className={c.stack}><Profile/><Privacy/><Atelier/></div></div>}
    {variant==='b'&&<Tabs/>}
    {variant==='c'&&<>
     <div className={s.accountBody}><Saved/><Orders/></div>
