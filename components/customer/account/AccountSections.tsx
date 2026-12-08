@@ -3,11 +3,12 @@
    design-review page pass data in; nothing here fetches, stores or invents orders. */
 import Link from 'next/link';
 import {useId,useState,type ReactNode} from 'react';
-import {ArrowUpRight,ChevronDown,Download,Heart,MessageCircle,PackageCheck,ShieldCheck,Trash2,UserRound} from 'lucide-react';
+import {ArrowUpRight,Check,ChevronDown,Download,Heart,MessageCircle,PackageCheck,ShieldCheck,Trash2,UserRound} from 'lucide-react';
 import {paymentStatusLabel,receiptDeliveryLabel,receiptMoney} from '@/lib/payments/buyerOrderDetails';
 import type {PaymentCurrency} from '@/lib/payments/marketMoney';
 import {STUDIO_TOPICS,studioEnquiryMailto} from '@/lib/studioEnquiry';
 import type {AccountOrder} from '@/lib/customer/accountDataContract';
+import {CUSTOMER_STEPS,carrierLabel,progressStepIndex,trackingUrl} from '@/lib/customer/orderProgress';
 import s from './AccountSections.module.css';
 import v from '../CustomerAccountPreview.module.css';
 
@@ -52,6 +53,24 @@ export function HelpMenu({orderNumber}:{orderNumber:string}){
  </details>;
 }
 
+/** F1b: Confirmed (verified payment) -> In production -> Shipped -> Delivered (owner events only). */
+function OrderProgressNote({order}:{order:AccountOrder}){
+ const p=order.progress;
+ if(order.status==='refunded')return <>This order was refunded.</>;
+ if(!p)return <>Your order is confirmed. Production and shipping updates will appear here.</>;
+ if(p.stage==='in_production')return <>In production at our atelier since {date(p.updated_at)}.</>;
+ const carrier=carrierLabel(p.carrier),url=trackingUrl(p.tracking_number);
+ return <span className={s.parcel}><span>{p.stage==='shipped'?'Shipped':'Delivered'} {date(p.updated_at)}{carrier&&p.carrier!=='other'?' · '+carrier:''}{p.tracking_number?' · '+p.tracking_number:''}</span>
+  {url&&p.stage==='shipped'&&<a href={url} target="_blank" rel="noopener noreferrer">Track parcel <ArrowUpRight size={14} aria-hidden="true"/></a>}</span>;
+}
+function OrderSteps({order}:{order:AccountOrder}){
+ if(order.status==='refunded')return null;
+ const current=progressStepIndex(order.progress);
+ return <ol className={s.steps} aria-label="Order progress">{CUSTOMER_STEPS.map((step,i)=>
+  <li key={step.key} data-state={i<current?'done':i===current?'current':'next'} aria-current={i===current?'step':undefined}>
+   <span className={s.dot} aria-hidden="true">{i<current&&<Check size={12} strokeWidth={2.4}/>}</span><span>{step.label}</span></li>)}</ol>;
+}
+
 /** One order = its pieces, then one summary row with the full amount. No separate "order" tile:
  *  the owner rejected a duplicated lead item because it reads as an extra product. */
 export function OrderCard({order}:{order:AccountOrder}){
@@ -78,9 +97,9 @@ export function OrderCard({order}:{order:AccountOrder}){
    <div><dt>Payment</dt><dd>{status}{paidOn?' · '+paidOn:''}</dd></div>
    <div><dt>Order total</dt><dd className={s.total}>{money(order.total_minor,order.currency)}{order.refunded_minor>0&&<span className={s.sub}>Refunded {money(order.refunded_minor,order.currency)}</span>}</dd></div>
   </dl>
-  <div className={s.foot}>{order.kind==='customer'
-   ?<><small>Production and shipping updates will appear here as your piece is made.</small><HelpMenu orderNumber={order.order_number}/></>
-   :<small>{order.kind==='sample'?'Sample order shown on the private review build only. Nothing was charged.':'Internal test order. Nothing was shipped.'}</small>}</div>
+  <OrderSteps order={order}/>
+  <div className={s.foot}><small><OrderProgressNote order={order}/>{order.kind==='sample'?' Sample order on the private review build — nothing was charged.':order.kind==='test'?' Internal test order.':''}</small>
+   {order.kind==='customer'&&<HelpMenu orderNumber={order.order_number}/>}</div>
  </article>;
 }
 

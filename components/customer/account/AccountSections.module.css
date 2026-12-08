@@ -52,6 +52,18 @@
 .extra .money{font-size:clamp(15px,1.2vw,17px)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:10px clamp(14px,1.6vw,20px) 8px}
 .foot small{font-size:13px;color:#a89a8a}
+/* F1b progress: four equal steps on one line, gold up to the current step. */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px clamp(14px,1.6vw,20px) 0;padding:0}
+.steps li{position:relative;display:grid;justify-items:center;align-content:start;gap:6px;text-align:center;font:500 12.5px/1.3 var(--sans);color:#8f857a}
+.steps li::before{content:'';position:absolute;top:9px;right:50%;width:100%;height:1px;background:#b89a6b40}
+.steps li:first-child::before{display:none}
+.steps li[data-state="done"]::before,.steps li[data-state="current"]::before{background:#d4b26a}
+.steps li[data-state="done"],.steps li[data-state="current"]{color:#f2e7d8}
+.dot{position:relative;z-index:1;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1px solid #b89a6b80;background:#161315;color:#161315}
+.steps li[data-state="done"] .dot{background:#d4b26a;border-color:#d4b26a}
+.steps li[data-state="current"] .dot{background:#d4b26a;border-color:#f4d6aa;box-shadow:0 0 0 4px #d4b26a2e}
+.parcel{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:#d9c7a8}
+.parcel a{display:inline-flex;align-items:center;gap:4px;color:#e1c68e;font-weight:550}
 /* Help: deliberately quiet; opens a short topic menu. */
 .help{position:relative;margin-left:auto}
 .help summary{list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;cursor:pointer;color:#a89a8a;font:500 13.5px var(--sans)}

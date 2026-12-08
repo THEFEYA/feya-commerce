@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readFileSync} from 'node:fs';
+import {existsSync,readFileSync} from 'node:fs';
 import {accountOrders,isAccountDataEnabled,isSampleOrdersEnabled,orderStatusLabel,profileInput,receiptProofs,MAX_CLAIM_RECEIPTS} from '../../lib/customer/accountDataContract.ts';
 import {SAMPLE_ORDERS} from '../../lib/customer/sampleOrders.ts';
 
@@ -59,9 +59,7 @@ test('selected account design: presentational sections never fetch; help is quie
  assert.doesNotMatch(live,/\bemail\s*:|customer_id|p_issuer|p_subject/i,'no email or identity field is ever sent');
  const page=readFileSync('components/customer/CustomerAccountPreview.tsx','utf8');
  assert.match(page,/customer&&accountDataEnabled&&savedLooksEnabled\?<CustomerAccountData/);
- const concepts=readFileSync('app/account/concepts/page.tsx','utf8');
- assert.match(concepts,/if\(!isCustomerReviewPreview\(process\.env\)\|\|process\.env\.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT\)notFound\(\)/);
- assert.match(concepts,/robots:\{index:false,follow:false\}/);
+ assert.equal(existsSync('app/account/concepts/page.tsx'),false,'design-review concept route removed after owner approval; samples live in the account on the review build');
 });
 
 test('order card lists every piece once and shows the full amount only at the bottom (no duplicated lead tile)',()=>{
@@ -104,7 +102,8 @@ test('order kind: only "test" survives from the database, everything else is a c
  assert.doesNotMatch(privacy.slice(0,privacy.indexOf('export const privacyPost')),/SAMPLE|readOrders/,'export never contains samples');
  const ui=readFileSync('components/customer/account/AccountSections.tsx','utf8');
  const card=ui.slice(ui.indexOf('export function OrderCard'),ui.indexOf('const VISIBLE_ORDERS'));
- assert.match(card,/order\.kind==='customer'\s*\?<><small>[^]*<HelpMenu/,'help menu only for real customer orders');
+ assert.match(card,/\{order\.kind==='customer'&&<HelpMenu orderNumber=\{order\.order_number\}\/>\}/,'help menu only for real customer orders');
+ assert.equal((card.match(/<HelpMenu/g)||[]).length,1);
  assert.match(card,/'Sample':'Test order'/);
 });
 test('after sign-in, browser receipts and browser saved looks go to the account automatically (no buttons); browser copy cleared only on success',()=>{
@@ -117,4 +116,22 @@ test('after sign-in, browser receipts and browser saved looks go to the account 
  const effect=looks.slice(looks.indexOf('if(!autoMove||items===null||moved.current)return;'));
  assert.ok(effect.indexOf("request({action:'merge',ids})")<effect.indexOf('localStorage.removeItem(SAVED_PIECES_KEY)'),'merge first');
  assert.match(effect,/\.then\(r=>\{\s*if\(!r\)return;\s*try\{localStorage\.removeItem/,'clear only after a successful merge');
+});
+
+test('F1b progress: strict parsing, tracker link only from a valid number, paid never shown as shipped',async()=>{
+ const {orderProgress,progressStepIndex,trackingUrl,carrierLabel}=await import('../../lib/customer/orderProgress.ts');
+ assert.equal(orderProgress(null),null);assert.equal(orderProgress({stage:'lost',updated_at:'x'}),null);
+ assert.deepEqual(orderProgress({stage:'shipped',carrier:'evil',tracking_number:'<script>',updated_at:'2026-12-01T00:00:00Z',actor:'x@y'}),
+  {stage:'shipped',carrier:null,tracking_number:null,updated_at:'2026-12-01T00:00:00Z'},'unknown carrier/number dropped, actor never kept');
+ assert.equal(progressStepIndex(null),0,'confirmed only');
+ assert.deepEqual(['in_production','shipped','delivered'].map(stage=>progressStepIndex({stage,carrier:null,tracking_number:null,updated_at:''} as never)),[1,2,3]);
+ assert.equal(trackingUrl('RR123456785UA'),'https://t.17track.net/en#nums=RR123456785UA');
+ assert.equal(trackingUrl('javascript:alert(1)'),null);assert.equal(trackingUrl(null),null);
+ assert.equal(carrierLabel('ukrposhta'),'Ukrposhta');assert.equal(carrierLabel('x'),null);
+ const [o]=accountOrders([{order_number:'FEYA-100001',status:'paid',currency:'EUR',total_minor:100,created_at:'2026-12-01T10:00:00Z',lines:[],
+  progress:{stage:'in_production',carrier:null,tracking_number:null,updated_at:'2026-12-02T10:00:00Z'}}])!;
+ assert.equal(o.progress?.stage,'in_production');
+ const ui=readFileSync('components/customer/account/AccountSections.tsx','utf8');
+ assert.match(ui,/if\(order\.status==='refunded'\)return null;/,'no progress steps on a refunded order');
+ assert.match(ui,/rel="noopener noreferrer"/);
 });

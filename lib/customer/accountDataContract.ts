@@ -1,4 +1,5 @@
 /** F1a-2 request/response contracts (pure). No PII beyond what the signed-in customer already owns. */
+import {orderProgress,type OrderProgress} from './orderProgress.ts';
 export function isAccountDataEnabled(env:Record<string,string|undefined>){return env.FEYA_CUSTOMER_ACCOUNT_DATA_ENABLED==='true';}
 /** Review-build-only sample orders (no payment rows). Never on production: needs a Preview deployment and an explicit flag;
  *  the account routes additionally require the exact protected review deployment and the closed-pilot allowlist. */
@@ -37,7 +38,8 @@ export type AccountOrderKind='customer'|'test'|'sample';
 export type AccountOrder={order_number:string;kind:AccountOrderKind;status:string;currency:string;total_minor:number;refunded_minor:number;
  created_at:string;paid_at:string|null;lines:{title:string|null;option:string|null;color:string|null;size:string|null;quantity:number;line_minor:number;image:string|null}[];
  extras:{label:string;quantity:number;amount_minor:number}[];
- shipping_minor:number;remote_minor:number;handling_minor:number;shipping_method:string|null;country_code:string|null};
+ shipping_minor:number;remote_minor:number;handling_minor:number;shipping_method:string|null;country_code:string|null;
+ progress:OrderProgress|null};
 /** Accept only the documented buyer-safe fields from the database answer. */
 export function accountOrders(raw:unknown):AccountOrder[]|null{
  if(!Array.isArray(raw)||raw.length>50)return null;
@@ -59,7 +61,7 @@ export function accountOrders(raw:unknown):AccountOrder[]|null{
     return typeof x.label==='string'&&x.label.trim()&&typeof x.amount_minor==='number'
      ?[{label:x.label.trim().slice(0,120),quantity:typeof x.quantity==='number'?x.quantity:1,amount_minor:x.amount_minor}]:[];}),
    shipping_minor:minor(o.shipping_minor),remote_minor:minor(o.remote_minor),handling_minor:minor(o.handling_minor),
-   shipping_method:str(o.shipping_method),country_code:str(o.country_code)});
+   shipping_method:str(o.shipping_method),country_code:str(o.country_code),progress:orderProgress(o.progress)});
  }
  return out;
 }
