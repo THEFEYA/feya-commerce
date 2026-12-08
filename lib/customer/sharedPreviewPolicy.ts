@@ -9,10 +9,22 @@ export const SHARED_PREVIEW_PROJECT='prj_ePIymo4sUG33wrRjHBxWrSlaxPID';
 export const GMAIL_SEND_SCOPE='https://www.googleapis.com/auth/gmail.send';
 function value(raw:string|undefined,min:number,max:number){return typeof raw==='string'&&raw.length>=min&&raw.length<=max&&!/\s/.test(raw)?raw:null;}
 export function sharedCustomerPreviewConfig(env:CustomerPreviewEnv){
- if(!isCustomerReviewPreview(env)||env.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT||env.FEYA_CUSTOMER_AUTH_MODE!==SHARED_MODE
-  ||env.FEYA_CUSTOMER_PREVIEW_ENABLED==='true'||env.FEYA_CUSTOMER_SHARED_ENABLED!=='true'
+ if(env.FEYA_CUSTOMER_SHARED_ENABLED!=='true'
   ||env.FEYA_CUSTOMER_SHARED_SCHEMA_VERIFIED!=='true'||env.FEYA_CUSTOMER_SHARED_PROTECTED_VERIFIED!=='true'
   ||env.FEYA_CUSTOMER_SHARED_MAIL_VERIFIED!=='true')return null;
+ return sharedPilotSettings(env);
+}
+/** Operator-only hosted preflight. It produces the evidence the three attestations require,
+ * so it must NOT depend on them, and it never enables customer login or saved looks.
+ */
+export function sharedPreflightConfig(env:CustomerPreviewEnv){
+ if(env.FEYA_CUSTOMER_SHARED_PREFLIGHT_ENABLED!=='true')return null;
+ return sharedPilotSettings(env);
+}
+/** Exact protected deployment and complete server credentials; no enable or attestation flag. */
+function sharedPilotSettings(env:CustomerPreviewEnv){
+ if(!isCustomerReviewPreview(env)||env.VERCEL_PROJECT_ID!==SHARED_PREVIEW_PROJECT||env.FEYA_CUSTOMER_AUTH_MODE!==SHARED_MODE
+  ||env.FEYA_CUSTOMER_PREVIEW_ENABLED==='true')return null;
  const host=env.VERCEL_URL;
  if(!host||!/^feya-commerce-[a-z0-9-]+\.vercel\.app$/.test(host)||host.length>253)return null;
  const supabaseUrl=env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/,'');
@@ -31,7 +43,7 @@ export function sharedCustomerPreviewConfig(env:CustomerPreviewEnv){
  if(!sender||!clientId||!clientId.endsWith('.apps.googleusercontent.com')||!clientSecret||!refreshToken)return null;
  return {origin:'https://'+host,supabaseUrl,serviceRoleKey,secret,emails,gmail:{sender,clientId,clientSecret,refreshToken}};
 }
-export type SharedPreviewConfig=NonNullable<ReturnType<typeof sharedCustomerPreviewConfig>>;
+export type SharedPreviewConfig=NonNullable<ReturnType<typeof sharedPilotSettings>>;
 
 /** Vercel's system deployment URL is the authority, not forwarded headers or body fields.
  * Exact Host and Origin also handle reverse proxies without trusting their protocol rewrite.

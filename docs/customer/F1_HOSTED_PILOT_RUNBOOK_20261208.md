@@ -21,3 +21,14 @@ Project ysnizcgzhdwdfdkjkhud, PostgreSQL 17.6, migration role postgres. next_aut
 
 ## Installation checkpoint (2026-12-08)
 **Installed, not activated.** See F1_HOSTED_INSTALL_RECEIPT_20261208.md for exact migration receipt. Migration version 20261208003432, eight empty tables, seven server-only RPCs and unchanged legacy ACL digest confirmed. Do not follow original pre-apply instructions again. Data API exposure, mail and branch flags remain pending; public signup disabled.
+
+## Preflight checkpoint (2026-12-08, Claude)
+Live recheck: PR #396 open/mergeable, head 753085b6 before this change; main aedb40bb (+19/−5). Migration
+20261208003432 present in list_migrations (not reapplied). Vercel env metadata API now readable (no values
+requested); no variables scoped to the review branch existed; existing Preview `SUPABASE_SERVICE_ROLE_KEY`
+and `NEXT_PUBLIC_SUPABASE_URL` present. Google Cloud spheric-alcove-412016 (read-only): clients are only
+`FEYA GSC Readonly` and `FEYA Google Ads API Client` — **`TheFEYA Customer Mail` does not exist yet**;
+Data Access declares no scopes; Verification Center: branding verified, data-access verification not
+required. Do NOT add gmail.send to Data Access (would put the shared project into verification); request it
+only in the OAuth authorization. Because login requires all three attestations, use the operator-only
+preflight in F1_HOSTED_PREFLIGHT_20261208.md to earn them; never set an attestation without its evidence.
