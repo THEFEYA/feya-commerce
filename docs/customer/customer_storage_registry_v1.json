@@ -1,7 +1,7 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "date": "2026-12-08",
-  "status": "preview_integration_code_not_applied",
+  "status": "local_browser_accepted_hosted_install_candidate_not_applied",
   "project": "ysnizcgzhdwdfdkjkhud",
   "budget": "existing Pro; zero additional paid projects or services without explicit owner approval",
   "scope": "Customer data boundary, not a new identity provider",
@@ -139,7 +139,8 @@
     "No live mail, auth flags, schema exposure or migration until exact app/browser proof and owner-approved pilot settings",
     "Shared preview dispatch is mutually exclusive with old provider; exact Vercel preview project, branch and deployment host, schema/protection/mail verified flags and allowlist required",
     "Gmail transport uses fixed endpoints and separate gmail.send-only authorization; no connected-chat credentials reused",
-    "No raw challenge or session tokens in public JSON, no public Auth.js callback"
+    "No raw challenge or session tokens in public JSON, no public Auth.js callback",
+    "Hosted install candidate is one guarded transaction outside auto-migrations, exactly 8 tables/7 RPCs; requires owner approval and hosted readback. Emergency suspension preserves data."
   ],
   "future": [
     "auth session authority (independent reviewed provider or library)",
@@ -164,7 +165,11 @@
     "lib/customer/sharedPreviewServer.ts",
     "lib/customer/sharedGmailDelivery.ts",
     "tests/search/customerSharedPreview.test.ts",
-    "docs/customer/F1_SHARED_PREVIEW_INTEGRATION_20261208.md"
+    "docs/customer/F1_SHARED_PREVIEW_INTEGRATION_20261208.md",
+    "supabase/customer-shared/hosted_install_candidate_v1.sql",
+    "supabase/customer-shared/hosted_suspend_candidate_v1.sql",
+    "tests/search-db/customer-hosted-install.test.mjs",
+    "docs/customer/F1_HOSTED_PILOT_RUNBOOK_20261208.md"
   ],
   "migration_strategy": "stable customer UUID, explicit provider rebind, export/import only private domain after consistency/rollback proof; never clone entire commerce DB"
 }

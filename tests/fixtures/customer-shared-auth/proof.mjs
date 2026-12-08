@@ -54,9 +54,7 @@ try{
  await mkdir(join(work,'supabase/migrations'),{recursive:true});
  for(const [name,source] of [
   ['20261208000000_legacy_fixture.sql',null],
-  ['20261208000100_customer_data.sql','supabase/customer-shared/customer_data_prototype_v1.sql'],
-  ['20261208000200_authjs_candidate.sql','supabase/customer-shared/authjs_candidate_schema_v1.sql'],
-  ['20261208000300_authjs_otp.sql','supabase/customer-shared/authjs_otp_prototype_v1.sql']
+  ['20261208000100_hosted_candidate.sql','supabase/customer-shared/hosted_install_candidate_v1.sql']
  ]){
   const contents=source?await readFile(source,'utf8'):"create table public.feya_pay_orders_v1(id uuid primary key);grant select on public.feya_pay_orders_v1 to authenticated;insert into public.feya_pay_orders_v1 values ('44444444-4444-4444-8444-444444444444');";
   await writeFile(join(work,'supabase/migrations',name),contents);
@@ -192,6 +190,16 @@ try{
  });
  await proveOtp({db,adapter,trusted,guest,check,report});
  await proveSharedApplication({cleanEnv,api,anon,service,db,check,report});
+ await check('Hosted candidate: scoped suspension preserves data and denies server RPC',async()=>{
+  const before=(await db.query('select count(*)::int n from feya_customer_v1.identities')).rows[0].n;
+  assert.ok(before>0);
+  await db.query(await readFile('supabase/customer-shared/hosted_suspend_candidate_v1.sql','utf8'));
+  const denied=await trusted.rpc('feya_customer_shared_saved_read_v1',{p_issuer:'authjs:otp-v1',p_subject:'fixture'});
+  assert.ok(denied.error);
+  assert.equal((await db.query('select count(*)::int n from feya_customer_v1.identities')).rows[0].n,before);
+  assert.equal((await db.query('select count(*)::int n from public.feya_pay_orders_v1')).rows[0].n,1);
+ });
+ report.hosted_candidate_atomic_install_and_suspend=true;
  report.passed=true;
 }catch(e){const detail={name:typeof e?.name==='string'?e.name:'Error',line:String(e?.stack||'').match(/[a-z-]*proof\.mjs:\d+:\d+/)?.[0]||null,...(typeof e?.actual==='number'?{actual:e.actual}:{}),...(typeof e?.expected==='number'?{expected:e.expected}:{})};report.failure=detail;console.error(String(e.message).startsWith('Proof failed:')?e.message:'Candidate setup/runtime failed '+JSON.stringify(detail));process.exitCode=1;}
 finally{
