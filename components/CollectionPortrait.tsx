@@ -46,6 +46,17 @@ function portraitSources(kind: CollectionPortraitKind) {
   return {original, mobile};
 }
 
+export function templatePortraitSizes(zoom?: number, layout?: 'centered' | 'compact' | 'festivalPortrait') {
+  if (layout === 'festivalPortrait') return '(max-width: 899px) 71vw, 41vw';
+  return zoom && zoom > 1 ? '(max-width: 899px) 90vw, 40vw' : standardSizes;
+}
+
+export function MobileTemplatePortraitPreload({src, zoom}: {src: string; zoom?: number}) {
+  const {props} = getImageProps({src, alt: '', fill: true, sizes: templatePortraitSizes(zoom)});
+  return <link rel="preload" as="image" media="(max-width: 899px)" fetchPriority="high"
+    href={props.srcSet ? undefined : props.src} imageSrcSet={props.srcSet} imageSizes={props.sizes}/>;
+}
+
 export function CollectionPortraitPreload({kind}: {kind: CollectionPortraitKind}) {
   const {original, mobile} = portraitSources(kind);
   const desktopMedia = kind === 'raveTops' ? '(width > 600px)' : '(width > 899px)';
