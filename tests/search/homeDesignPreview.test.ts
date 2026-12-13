@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+
+test('approved couture home study is isolated and real',()=>{
+ const p=readFileSync('app/home-design-preview/page.tsx','utf8');
+ const rail=readFileSync('app/home-design-preview/CoutureRails.tsx','utf8');
+ const css=readFileSync('app/home-design-preview/homeDesign.module.css','utf8');
+ const families=readFileSync('app/home-design-preview/families.ts','utf8');
+ assert.match(p,/export const instant = false/);
+ assert.match(p,/robots:\{index:false,follow:false\}/);
+ assert.match(p,/process\.env\.VERCEL_ENV!=='preview'\)notFound\(\)/);
+ for(const component of ['Header','Footer','ProductCard','FamilyRail','ProductRail'])assert.ok(p.includes('<'+component),component);
+ for(const block of ['eventTiles','selectedProductIds','findTiles'])assert.ok(p.includes('HOME_PRESENTATION.'+block),block);
+ assert.match(p,/readCachedApprovedStorefrontCatalogV1\(\)/);
+ assert.match(p,/COUTURE FOR <br\/>PERFORMANCE ERA/);
+ assert.match(p,/home-hero-dsc4953-v1\.webp/);
+ assert.match(families,/filterShopProducts\(products,filters\)/);
+ assert.match(families,/shopPageHref\(1,filters\)/);
+ assert.match(families,/piece:\['Full Body Harness','Harness'\]/);
+ assert.match(families,/part:\['Head & Face'\]/);
+ assert.match(families,/part:\['Arms'\]/);
+ assert.match(families,/part:\['Special'\]/);
+ assert.doesNotMatch(families,/audience:/);
+ assert.match(rail,/onPointerMove=\{pointerMove\}/);
+ assert.match(rail,/data-active=\{active===i/);
+ assert.match(rail,/aria-expanded=\{expanded\}/);
+ assert.match(css,/skewX\(-11deg\)/);
+ assert.match(css,/prefers-reduced-motion/);
+ assert.match(css,/thefeya-approved-logo-transparent\.webp/);
+});
