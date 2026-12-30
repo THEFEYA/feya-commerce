@@ -18,7 +18,7 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
   {source: '/policies/shipping-policy', destination: '/shipping', permanent: true},
   // Same design still sold.
   {source: '/products/red-dragon-dress-perfect-costume-for-cosplay-show-and-performance-outfit',
-    destination: '/shop/red-dragon-cosplay-costume-1852762562', permanent: true},
+    destination: '/shop/red-dragon-cosplay-costume', permanent: true},
   // No single equivalent product: the collection that owns the product type.
   {source: '/products/dance-clothing-set-bodysuit-leg-covers-for-women-performers', destination: '/collections/go-go-dancer-outfits', permanent: true},
   {source: '/products/festival-clothing-set-handcrafted-costumes-for-raves-parties', destination: '/collections/festival-outfits', permanent: true},

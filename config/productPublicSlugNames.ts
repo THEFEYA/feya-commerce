@@ -1,8 +1,16 @@
 /**
- * Public PDP address names, keyed by the Etsy listing ID that ends every product slug.
- * Public URL: /shop/<name>-<id>. Owner decision 30 Dec 2026: changed once, then frozen.
- * A later title change must NOT change an address here. Full old→new list:
- * docs/growth/SLUG_MIGRATION_MAP_20261230.csv
+ * Rollback switch. true: short public addresses, former ones redirect permanently.
+ * false: links, canonical, sitemap and feeds return to the former addresses, redirects stop and
+ * the short addresses keep opening (canonical points to the former one), so no link breaks.
+ */
+export const SHORT_PRODUCT_ADDRESSES = true;
+
+/**
+ * Public product addresses: /shop/<name>. No marketplace ID is ever public.
+ * The key only identifies the existing internal product_slug (it ends with that number).
+ * Owner decision 30 Dec 2026: changed once, then frozen; a later title change must NOT change
+ * an address. Every new product needs its own unique name here before release.
+ * Full old→new list: docs/growth/SLUG_MIGRATION_MAP_20261230.csv
  */
 export const PRODUCT_PUBLIC_SLUG_NAMES: Readonly<Record<string, string>> = {
   '1760981376': 'gold-fringe-skirt-and-matching-top',

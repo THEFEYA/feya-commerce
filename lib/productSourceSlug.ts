@@ -1,9 +1,9 @@
 import {PRODUCT_SOURCE_SLUGS} from '../config/productSourceSlugs.ts';
-import {publicProductSlug} from './productPublicPath.ts';
+import {shortProductName} from './productPublicPath.ts';
 
-const sourceByPublic = new Map(PRODUCT_SOURCE_SLUGS.map(slug => [publicProductSlug(slug), slug]));
+const sourceByPublic = new Map(PRODUCT_SOURCE_SLUGS.map(slug => [shortProductName(slug) ?? slug, slug]));
 
-/** Resolves a requested public slug to the internal product_slug. Unknown slugs are unchanged. */
+/** Resolves a short public name to the internal product_slug, also after a rollback. Unknown slugs are unchanged. */
 export function sourceProductSlug(slug: string): string {
   return sourceByPublic.get(slug) ?? slug;
 }

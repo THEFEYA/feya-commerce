@@ -37,7 +37,7 @@ ChatGPT/Codex отвечает за Merchant Center, международные 
 | 14 | GSC «запросить индексирование»: ранги 24–34 очереди и Go-Go; Cosplay и гид — 08.12 (дневная квота) | внешнее | частично | — |
 | 15 | План миграции адресов в январе и черновая карта (207 строк). Ничего не выполнено | ветка `docs/slug-migration-draft-20261207`, запланированная задача на 05.01.2027 (только подготовка) | план | удалить ветку и задачу |
 | 16 | Couples: посадочная `/collections/matching-couple-outfits` на общем двухплиточном шаблоне (#398); ссылки с главной и из каталога, title «Couples Rave & Festival Outfits» (#399) | страница, ссылки | выпущено, Search Release v27 (08.12) | отмена: новый релиз без страницы, ссылки возвращаются на фильтр `/shop?audience=Couples` |
-| 17 | Короткие публичные адреса 207 карточек, 207 редиректов 308, sitemap, фиды Merchant. БД и Search Release v27 без изменений | `config/productPublicSlugNames.ts`, `docs/growth/SLUG_MIGRATION_RELEASE_20261230.md` | PR, ждёт выпуска | revert (разумен только в первые часы) |
+| 17 | Короткие публичные адреса 207 карточек без номеров Etsy, 207 редиректов 308, sitemap, фиды Merchant. БД и Search Release v27 без изменений | `config/productPublicSlugNames.ts`, `docs/growth/SLUG_MIGRATION_RELEASE_20261230.md` | PR #402, ждёт проверки ChatGPT и выпуска | `SHORT_PRODUCT_ADDRESSES = false` (без 404 и петель) |
 
 ## Правила, которые нельзя нарушать
 - Индексацию страницы определяет только ACTIVE Search Release, без исключений. В коде страниц нет ручных `index:true`.

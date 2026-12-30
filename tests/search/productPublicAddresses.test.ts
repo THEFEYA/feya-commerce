@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {PRODUCT_PUBLIC_SLUG_NAMES} from '../../config/productPublicSlugNames.ts';
 import {PRODUCT_SOURCE_SLUGS} from '../../config/productSourceSlugs.ts';
-import {PRODUCT_SLUG_REDIRECTS} from '../../config/productSlugRedirects.ts';
+import {PRODUCT_SLUG_REDIRECTS, productSlugRedirects} from '../../config/productSlugRedirects.ts';
 import {LEGACY_REDIRECTS} from '../../config/legacyRedirects.ts';
 import {publicProductSlug, publicSitePath} from '../../lib/productPublicPath.ts';
 import {sourceProductSlug, sourceSitePath} from '../../lib/productSourceSlug.ts';
@@ -15,13 +15,11 @@ test('all 207 released PDPs have one unique, short, frozen public address', () =
   assert.equal(released.length, 207);
   assert.deepEqual([...PRODUCT_SOURCE_SLUGS].sort(), released);
   assert.equal(Object.keys(PRODUCT_PUBLIC_SLUG_NAMES).length, 207);
-  assert.equal(new Set(PRODUCT_SOURCE_SLUGS.map(publicProductSlug)).size, 207);
-  assert.equal(new Set(Object.values(PRODUCT_PUBLIC_SLUG_NAMES)).size, 207, 'names must differ without the ID too');
+  assert.equal(new Set(PRODUCT_SOURCE_SLUGS.map(slug => publicProductSlug(slug))).size, 207);
   for (const slug of PRODUCT_SOURCE_SLUGS) {
     const address = publicProductSlug(slug);
-    assert.match(address, /^[a-z0-9]+(?:-[a-z0-9]+)*-\d{10}$/);
-    assert.equal(address.slice(-11), slug.slice(-11));
-    assert.ok(address.length <= 50, address);
+    assert.match(address, /^[a-z]+(?:-[a-z]+)*$/, 'words only, no marketplace ID: ' + address);
+    assert.ok(address.length <= 40, address);
     assert.doesNotMatch(address, /bdsm|fetish|kinky|sexy|stripper|slave|latex|maleficent|coachella/);
   }
 });
@@ -46,6 +44,14 @@ test('every former address redirects permanently in exactly one hop', () => {
   for (const r of [...LEGACY_REDIRECTS, ...PRODUCT_SLUG_REDIRECTS]) assert.ok(!sources.has(r.destination), 'chain: ' + r.source);
   assert.ok(PRODUCT_SLUG_REDIRECTS.every(r => r.permanent));
   assert.ok(readFileSync('next.config.ts', 'utf8').includes('...PRODUCT_SLUG_REDIRECTS,'));
+});
+
+test('rollback switch: former addresses return, redirects stop, short addresses still resolve', () => {
+  assert.deepEqual(productSlugRedirects(false), []);
+  for (const slug of PRODUCT_SOURCE_SLUGS) {
+    assert.equal(publicProductSlug(slug, false), slug);
+    assert.equal(sourceProductSlug(publicProductSlug(slug, true)), slug);
+  }
 });
 
 test('the PDP reads by internal identity and publishes only the public address', () => {
