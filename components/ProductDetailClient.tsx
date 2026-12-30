@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import { AtelierPreview } from './AtelierNotes';
 import Link from 'next/link';
 import type { ReactNode, TouchEvent, MouseEvent } from 'react';
 import {selectedOptionPrice,selectedCompareAtPrice,selectedPreviousPrice,selectedPriceConfidence} from '@/lib/storefrontSizePrice';
@@ -101,6 +102,7 @@ type ReviewItem = {
 };
 
 type ProductDetailProps = {
+  allowReviewPreview?: boolean;
   product: StorefrontProduct;
   related: StorefrontProduct[];
   draft?: SeoDraftPreview | null;
@@ -131,6 +133,7 @@ function readCart() {
 
 export function ProductDetailClient({
   product: p,
+  allowReviewPreview = false,
   related,
   draft = null,
   previewMode = false,
@@ -633,7 +636,9 @@ export function ProductDetailClient({
       </div>
     </section>
 
-    <ReviewsSection summary={reviewSummary} />
+    {allowReviewPreview ? <AtelierPreview id={p.canonical_product_id} hasReviews={reviewSummary.count > 0}>
+      <ReviewsSection summary={reviewSummary} />
+    </AtelierPreview> : <ReviewsSection summary={reviewSummary} />}
 
     {related.length > 0 && <section className="container-feya related-pieces" aria-labelledby="related-pieces-heading">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
