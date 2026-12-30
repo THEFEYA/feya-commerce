@@ -1,4 +1,5 @@
 /** Complete authenticated release flow, only in the existing loopback Supabase fixture. */
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -453,7 +454,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const seen=new Set();let url='/shop',pages=0;
       while(url){const r=await request(url);assert.equal(r.status(),200,url);const html=await r.text();const d=await documentData(html);
         assert.match(r.headers()['cache-control']||'',/private|no-store/);assert.match(d.robots,/noindex/);assert.match(d.robots,/nofollow/);
-        assert.equal(new URL(d.canonical).pathname+new URL(d.canonical).search,url);
+        assert.equal(new URL(d.canonical).pathname+new URL(d.canonical).search,publicSitePath(url));
         assert.equal(d.cards.length,pages===10?7:20);
         for(const p of d.cards){assert.ok(!seen.has(p),p);seen.add(p);}
         assert.ok(!html.includes('PRIVATE_APPROVAL_CANARY'));pages++;assert.ok(pages<=11);url=d.next;
@@ -840,7 +841,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.goto(base+'/collections/bodysuits?event=Rave',{waitUntil:'domcontentloaded'});
       const cards=page.locator('#catalog a[data-testid^="product-card-"]');
       await cards.first().waitFor();
-      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),['/shop/'+expected.product.product_slug]);
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),[publicSitePath('/shop/'+expected.product.product_slug)]);
     });
 
     await check('Measurement context exposes stable IDs but remains fail-closed in preview without consent activation',async()=>{

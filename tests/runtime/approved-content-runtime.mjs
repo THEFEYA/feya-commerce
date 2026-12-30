@@ -1,6 +1,7 @@
 /** Extends the isolated Supabase runtime. Never connects to a hosted database.
  * Actual captured customer copy; a synthetic public product view isolates rendering
  * from the full inventory import. This is not a production catalog/price proof. */
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -146,7 +147,7 @@ export async function verifyApprovedContentRuntime({ db, browser, ownerPage, env
         }, {html,d});
         assert.equal(result.h1,d.h1); assert.equal(result.title,`${d.seo_title} | TheFEYA`);
         assert.equal(result.description,d.meta_description); assert.match(result.robots,/noindex/); assert.match(result.robots,/nofollow/);
-        assert.equal(new URL(result.canonical).pathname,p.url_path); assert.equal(result.schema.url,result.canonical);
+        assert.equal(new URL(result.canonical).pathname,publicSitePath(p.url_path)); assert.equal(result.schema.url,result.canonical);
         assert.equal(result.schema.name,d.h1); assert.equal(result.schema.description,d.meta_description);
         assert.ok(!('offers' in result.schema)); assert.equal(result.bodiesMatch,true,d.canonical_product_id); assert.equal(result.previewDisabled,true);
       }
