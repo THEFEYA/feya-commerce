@@ -19,7 +19,7 @@ function CustomerPhoto({ item }: { item: AtelierNote }) {
   const [loaded, setLoaded] = useState(false);
   if (unavailable || !item.photo) return null;
   return <>
-    <button className={s.thumb} data-turn={item.rotate90} type="button" aria-label="Enlarge customer photo"
+    <button className={s.thumb} data-narrow={item.narrow} data-turn={item.rotate90} type="button" aria-label="Enlarge customer photo"
       onClick={() => { setLoaded(true); dialog.current?.showModal(); }}>
       <Image unoptimized src={item.photo} width={225} height={300} alt="" referrerPolicy="no-referrer"
         onError={() => setUnavailable(true)} />
@@ -112,10 +112,12 @@ function Carousel({ items, title, id, hasReviews }: {
 }) {
   const [index, setIndex] = useState(0);
   const touch = useRef<[number,number] | null>(null);
-  const move = (delta: number) => setIndex(i => (i + delta + items.length) % items.length);
+  const move = (delta: number) => {
+    setIndex(i => (i + delta + items.length) % items.length);
+  };
   return <section id={hasReviews ? 'atelier-notes' : 'reviews'} className={'container-feya ' + s.section}
     aria-labelledby="atelier-heading" aria-roledescription="carousel">
-    <div className={s.wrap}>
+    <div className={s.wrap} data-gallery={items.some(item => !!item.photo)} data-slim={items.some(item => item.narrow)}>
       <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
       <div className={s.stage} aria-live="polite" aria-atomic="true"
         onTouchStart={e => {

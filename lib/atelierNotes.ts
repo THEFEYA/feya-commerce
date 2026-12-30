@@ -5,6 +5,7 @@ export type AtelierNote = {
   author?: string;
   photo?: string;
   rotate90?: boolean;
+  narrow?: boolean;
 };
 
 // Preview fixtures contain only display fields. The URL fragment is not sent to
