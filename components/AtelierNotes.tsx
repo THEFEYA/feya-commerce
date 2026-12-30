@@ -88,7 +88,6 @@ function ReviewTile({ item }: { item: AtelierNote }) {
   const [full, setFull] = useState(false);
   const short = excerpt(item.text);
   const long = short !== item.text;
-  const length = Array.from(item.text).length;
   return <article className={s.tile}>
     {item.photo && <CustomerPhoto item={item} />}
     <div className={s.copy}>
@@ -99,7 +98,7 @@ function ReviewTile({ item }: { item: AtelierNote }) {
         {item.author && <strong>{item.author}</strong>}
         <time dateTime={item.date}>{dateFormat.format(new Date(item.date))}</time>
       </div>
-      <blockquote dir="auto" className={length > 115 ? s.long : length > 70 ? s.medium : s.short}>“{full ? item.text : short}”</blockquote>
+      <blockquote dir="auto">{full ? item.text : short}</blockquote>
       {long && <button className={s.expand} type="button" aria-expanded={full} onClick={() => setFull(!full)}>
         {full ? <>Show less <ChevronUp size={15} /></> : <>Read full review <ChevronDown size={15} /></>}
       </button>}
@@ -111,15 +110,42 @@ function Carousel({ items, title, id, hasReviews }: {
   items: AtelierNote[]; title: string; id: string; hasReviews: boolean;
 }) {
   const [index, setIndex] = useState(0);
+  const [all, setAll] = useState(false);
+  const [single, setSingle] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 860px)');
+    const update = () => setSingle(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const touch = useRef<[number,number] | null>(null);
+  const width = single ? 1 : 2;
+  const canPage = items.length > width;
+  const visible = all || !canPage ? items : Array.from({ length: width }, (_, offset) => items[(index + offset) % items.length]);
   const move = (delta: number) => {
     setIndex(i => (i + delta + items.length) % items.length);
   };
   return <section id={hasReviews ? 'atelier-notes' : 'reviews'} className={'container-feya ' + s.section}
     aria-labelledby="atelier-heading" aria-roledescription="carousel">
-    <div className={s.wrap} data-gallery={items.some(item => !!item.photo)} data-slim={items.some(item => item.narrow)}>
-      <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
-      <div className={s.stage} aria-live="polite" aria-atomic="true"
+    <div className={s.wrap}>
+      <div className={s.bar}>
+        <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
+        <div className={s.controls}>
+          <WriteReview title={title} id={id} />
+          {canPage && <button className={s.pill} type="button" aria-expanded={all}
+            aria-controls="atelier-stories" onClick={() => { setIndex(0); setAll(!all); }}>
+            {all ? <>Show less <ChevronUp size={15} /></> : <>View all {items.length} <ChevronDown size={15} /></>}
+          </button>}
+          {canPage && !all && <div className={s.nav} onKeyDown={e => {
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); }
+          }}>
+            <button type="button" aria-label="Previous review" onClick={() => move(-1)}><ArrowLeft size={17} /></button>
+            <button type="button" aria-label="Next review" onClick={() => move(1)}><ArrowRight size={17} /></button>
+          </div>}
+        </div>
+      </div>
+      <div className={s.stage} id="atelier-stories" aria-live="polite" aria-atomic="true"
         onTouchStart={e => {
           const t = e.touches[0];
           touch.current = e.touches.length === 1 && !(e.target as Element).closest('dialog') ? [t.clientX, t.clientY] : null;
@@ -128,22 +154,12 @@ function Carousel({ items, title, id, hasReviews }: {
         onTouchEnd={e => {
           const start = touch.current;
           touch.current = null;
-          if (!start || items.length < 2) return;
+          if (!start || !canPage || all) return;
           const dx = e.changedTouches[0].clientX - start[0];
           const dy = e.changedTouches[0].clientY - start[1];
           if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
         }}>
-        <ReviewTile key={index} item={items[index]} />
-      </div>
-      <div className={s.controls}>
-        {items.length > 1 && <div className={s.nav} onKeyDown={e => {
-          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); }
-        }}>
-          <button type="button" aria-label="Previous review" onClick={() => move(-1)}><ArrowLeft size={17} /></button>
-          <span>{count(index + 1)} <i>/</i> {count(items.length)}</span>
-          <button type="button" aria-label="Next review" onClick={() => move(1)}><ArrowRight size={17} /></button>
-        </div>}
-        <WriteReview title={title} id={id} />
+        {visible.map(item => <ReviewTile key={item.date + item.text} item={item} />)}
       </div>
     </div>
   </section>;
