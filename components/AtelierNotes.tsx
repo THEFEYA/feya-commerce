@@ -3,7 +3,6 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, PencilLine, Star, X, ZoomIn } from 'lucide-react';
-import { ReviewPager } from './AtelierGuide';
 import { excerpt, openNotes, previewLink, reviewMessage, storageKey, type AtelierNote } from '@/lib/atelierNotes';
 import { STUDIO_EMAIL } from '@/lib/studioEnquiry';
 import s from './AtelierNotes.module.css';
@@ -42,8 +41,8 @@ function WriteReview({ title, id }: { title: string; id: string }) {
   const body = reviewMessage(title, id, name, rating, message);
   const valid = rating > 0 && !!message.trim();
   return <>
-    <button type="button" className={s.pill} onClick={() => { setCopy(''); modal.current?.showModal(); }}>
-      <PencilLine size={14} aria-hidden="true" /> Write a review
+    <button type="button" className={'catalog-collections-link ' + s.action} onClick={() => { setCopy(''); modal.current?.showModal(); }}>
+      Write a review <PencilLine size={13} aria-hidden="true" />
     </button>
     <dialog ref={modal} className={s.write} aria-labelledby="write-title"
       onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
@@ -71,7 +70,7 @@ function WriteReview({ title, id }: { title: string; id: string }) {
         </label>
         <p className={s.sub}>Send your review to the studio from your email app. You can attach a photo there. We check reviews before publishing.</p>
         <div className={s.controls}>
-          <button type="submit" className={s.pill} disabled={!valid}>Continue to email <ArrowRight size={15} /></button>
+          <button type="submit" className={s.pill} disabled={!valid}>Continue to email <ArrowRight size={13} /></button>
           <button type="button" className={s.pill} disabled={!valid} onClick={async () => {
             try { await navigator.clipboard.writeText(body); setCopy('Copied'); }
             catch { setCopy('Select and copy your review below'); }
@@ -99,8 +98,8 @@ function ReviewTile({ item }: { item: AtelierNote }) {
         <time dateTime={item.date}>{dateFormat.format(new Date(item.date))}</time>
       </div>
       <blockquote dir="auto">{full ? item.text : short}</blockquote>
-      {long && <button className={s.expand} type="button" aria-expanded={full} onClick={() => setFull(!full)}>
-        {full ? <>Show less <ChevronUp size={15} /></> : <>Read full review <ChevronDown size={15} /></>}
+      {long && <button className={'catalog-collections-link ' + s.expand} type="button" aria-expanded={full} onClick={() => setFull(!full)}>
+        {full ? <>Show less <ChevronUp size={13} /></> : <>Read full review <ChevronDown size={13} /></>}
       </button>}
     </div>
   </article>;
@@ -130,17 +129,17 @@ function Carousel({ items, title, id, hasReviews }: {
     aria-labelledby="atelier-heading" aria-roledescription="carousel">
     <div className={s.wrap}>
       <div className={s.bar}>
-        <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
+        <h2 className={s.label} id="atelier-heading">{items[0]?.studio ? 'TheFEYA · Selected reviews from other orders' : 'Selected customer reviews'}</h2>
         <div className={s.controls}>
-          {canPage && <button className={s.pill} type="button" aria-expanded={all}
+          {canPage && <button className={'catalog-collections-link ' + s.action} type="button" aria-expanded={all}
             aria-controls="atelier-stories" onClick={() => { setIndex(0); setAll(!all); }}>
-            {all ? <>Show less <ChevronUp size={15} /></> : <>View all {items.length} <ChevronDown size={15} /></>}
+            {all ? <>Show less <ChevronUp size={13} /></> : <>View all {items.length} <ChevronDown size={13} /></>}
           </button>}
           {canPage && !all && <div className={s.nav} onKeyDown={e => {
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); }
           }}>
-            <button type="button" aria-label="Previous review" onClick={() => move(-1)}><ArrowLeft size={17} /></button>
-            <button type="button" aria-label="Next review" onClick={() => move(1)}><ArrowRight size={17} /></button>
+            <button className="catalog-collections-link" type="button" aria-label="Previous review" onClick={() => move(-1)}><ArrowLeft size={14} /></button>
+            <button className="catalog-collections-link" type="button" aria-label="Next review" onClick={() => move(1)}><ArrowRight size={14} /></button>
           </div>}
         </div>
       </div>
@@ -171,7 +170,6 @@ function Carousel({ items, title, id, hasReviews }: {
 export function AtelierPreview({ id, title, hasReviews, children }: {
   id: string; title: string; hasReviews: boolean; children: ReactNode;
 }) {
-  const [tour, setTour] = useState('');
   const [items, setItems] = useState<AtelierNote[]>([]);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -188,7 +186,6 @@ export function AtelierPreview({ id, title, hasReviews, children }: {
         const reviews = await openNotes(id, value, sealed);
         if (cancelled) return;
         const withGuide = location.hash === '#review-tour' || location.hash.startsWith('#tour-');
-        setTour(withGuide ? value : '');
         setItems(reviews);
         setError(false);
         try {
@@ -216,6 +213,5 @@ export function AtelierPreview({ id, title, hasReviews, children }: {
   return <>
     <Carousel items={items} id={id} title={title} hasReviews={hasReviews} />
     {hasReviews && children}
-    {tour && <ReviewPager id={id} token={tour} />}
   </>;
 }

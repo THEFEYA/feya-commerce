@@ -3,6 +3,7 @@ export type AtelierNote = {
   text: string;
   rating: number;
   author?: string;
+  studio?: boolean;
   photo?: string;
   rotate90?: boolean;
   narrow?: boolean;
@@ -23,7 +24,7 @@ async function openData<T>(id: string, token: string, sealed: string) {
   return JSON.parse(new TextDecoder().decode(buffer)) as T;
 }
 
-export type ReviewProduct = { id: string; slug: string; title: string; total: number; photos: number[] };
+export type ReviewProduct = { id: string; slug: string; title: string; total: number; photos: number[]; studio?: boolean };
 export const storageKey = 'thefeya.atelier.preview.v2';
 export function openNotes(id: string, token: string, sealed: string) {
   return openData<AtelierNote[]>(id, token, sealed);

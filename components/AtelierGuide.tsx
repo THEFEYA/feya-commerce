@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Camera, Check, List } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { openGuide, previewLink, storageKey, type ReviewProduct } from '@/lib/atelierNotes';
 import s from './AtelierGuide.module.css';
 
@@ -35,7 +35,7 @@ function useGuide(input?: string) {
 }
 
 function href(p: ReviewProduct, key: string) {
-  return '/shop/' + p.slug + '#tour-' + key;
+  return '/shop/' + p.slug + '#reviews-' + key;
 }
 
 const markKey = 'thefeya.checked-reviews.v1';
@@ -62,20 +62,6 @@ function useMarks() {
   return { checked, toggle, local };
 }
 
-export function ReviewPager({ id, token }: { id: string; token: string }) {
-  const { rows, key } = useGuide(token);
-  const { checked, toggle, local } = useMarks();
-  const i = rows.findIndex(row => row.id === id);
-  if (i < 0) return null;
-  const on = checked.includes(id);
-  return <nav className={s.pager} lang="ru" aria-label="Проверка товаров в предпросмотре">
-    <a href={'/review-guide?at=' + (i + 1) + '#tour-' + key}><List size={15}/> Список · {i + 1}/{rows.length}</a>
-    {local && <button type="button" aria-pressed={on} onClick={() => toggle(id)}><Check size={14}/>{on ? 'Проверено' : 'Отметить'}</button>}
-    {i > 0 && <a href={href(rows[i - 1], key)}><ArrowLeft size={14}/> Назад</a>}
-    {i + 1 < rows.length && <a href={href(rows[i + 1], key)}>Дальше <ArrowRight size={14}/></a>}
-  </nav>;
-}
-
 export function AtelierGuide() {
   const { rows, key, error } = useGuide();
   const { checked, toggle, local } = useMarks();
@@ -90,15 +76,15 @@ export function AtelierGuide() {
   const needle = query.trim().toLowerCase();
   const visible = rows.map((row, i) => ({...row, n: i + 1})).filter(p =>
     (!needle || p.title.toLowerCase().includes(needle) || String(p.n) === needle || p.slug.endsWith('-' + needle)) &&
-    (mode === 'Все' || (mode === 'С фото' && p.photos.length) || (mode === 'Без фото' && !p.photos.length) ||
+    (mode === 'Все' || (mode === 'О мастерской' && p.studio) || (mode === 'О товаре' && !p.studio) || (mode === 'С фото' && p.photos.length) || (mode === 'Без фото' && !p.photos.length) ||
       (mode === 'Осталось' && !checked.includes(p.id))));
   return <main lang="ru" className={s.guide}>
     <div className={s.kicker}>TheFEYA · Предпросмотр</div>
     <h1>Отзывы по товарам</h1>
-    <p>{rows.length} товаров · {rows.reduce((n,r) => n + r.total, 0)} отзывов · {rows.reduce((n,r) => n + r.photos.length, 0)} фото</p>
-    <p>Нажмите на название, чтобы открыть отзывы. В колонке «Фото» указаны номера отзывов со снимками.</p>
+    <p>{rows.length} товаров · {rows.reduce((n,r) => n + (r.studio ? 0 : r.total), 0)} отзывов о товарах · {rows.reduce((n,r) => n + (r.studio ? r.total : 0), 0)} о мастерской · {rows.reduce((n,r) => n + r.photos.length, 0)} фото</p>
+    <p>Карточка открывается в новой вкладке без служебных кнопок. В колонке «Фото» указаны номера отзывов со снимками.</p>
     <div className={s.filters}>
-      {['Все','С фото','Без фото','Осталось'].map(label =>
+      {['Все','О товаре','О мастерской','С фото','Без фото','Осталось'].map(label =>
         <button key={label} type="button" aria-pressed={mode === label} onClick={() => setMode(label)}>{label}</button>)}
       <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="Поиск товара" placeholder="Название, номер или ID"/>
     </div>
@@ -106,7 +92,7 @@ export function AtelierGuide() {
     <div className={s.legend}><span>№</span><span>Товар</span><span>Отзывы</span><span>Фото</span><span>Готово</span></div>
     {visible.map(p => <div key={p.id} className={s.row} id={'row-' + p.n}>
       <span>{String(p.n).padStart(2,'0')}</span>
-      <a href={href(p,key)}>{p.title}<small>{p.slug.split('-').pop()}</small></a>
+      <a href={href(p,key)} target="_blank" rel="noopener noreferrer">{p.title}<small>{p.studio ? 'О мастерской · ' : ''}{p.slug.split('-').pop()}</small></a>
       <span>{p.total}</span>
       <span>{p.photos.length ? <><Camera size={13}/> {p.photos.join(', ')}</> : '—'}</span>
       <input type="checkbox" aria-label={'Проверено · ' + p.title} checked={checked.includes(p.id)} onChange={() => toggle(p.id)}/>
