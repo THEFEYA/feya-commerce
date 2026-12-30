@@ -4,10 +4,10 @@
   "files": {
     "app/page.tsx": "bc093116c34ce52e792119fd805b28a45296005c",
     "app/shop/page.tsx": "97e07f3a16b8408ad1756b0a2b94f388127c40a8",
-    "app/shop/[slug]/page.tsx": "fd193930e1a9166a03d10ff87f4e267e0b4da3c3",
-    "components/Header.tsx": "4cb742f3533e8c8f14c85008a70c425f23310e83",
+    "app/shop/[slug]/page.tsx": "78ae7706a4a125c108e9b10e259f69f1edf024ee",
+    "components/Header.tsx": "b4e512485641fff6a3505c7ab88c8354c2f25fab",
     "components/Footer.tsx": "aa588c2db5a1c847956a624a0286edcd9648aa68",
-    "components/ProductCard.tsx": "8c6a34fcb71f86cfa5a688be5c5a3b53f11b2280",
+    "components/ProductCard.tsx": "9f5de66603f683179e9e582a2f65d671d64992a2",
     "components/ProductDetailClient.tsx": "caac8a3e6ef09cb1c2fdc70823b806986445cee8",
     "components/ShopClient.tsx": "6965e9207d82f40dd65913f57fde31c33f3d523d",
     "app/admin/listing-master/ListingMasterPage.tsx": "bf19fc79d0c4aa016cb2297e4c84e19d0e5b68d4",
@@ -56,7 +56,7 @@
     "components/CollectionEditorialCanon.module.css": "9e36d2f2759fb0b63c40a6b2d22dfc6f62738287",
     "components/CollectionEditorialHero.tsx": "7513b76da07ec9b2391e88dae67365fea9f63289",
     "components/CollectionEditorialLooks.tsx": "2f2558610fa69a0daefa36f8869725808f01e354",
-    "app/collections/[slug]/page.tsx": "1f507b1139fcb54d5d5fbbcf80abd7ab5a0d6421",
+    "app/collections/[slug]/page.tsx": "ba96906421f8f24809b8db9efe0741a2b4d3d011",
     "public/editorial/cyberpunk-looks/cyberpunk-hero-approved.webp": "90f971205069c2788b5c7ea29c27fd5dc7b58fbd",
     "app/size-guide/page.tsx": "5f31e6a7d8022a97ee725c31ea0939a50289fe53"
   }

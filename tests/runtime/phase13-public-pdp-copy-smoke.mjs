@@ -1,3 +1,4 @@
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 
 const origin='https://thefeya.com';
@@ -63,7 +64,7 @@ if(strict&&!report.reasons.length){
    if(robots.some(x=>x.includes('noindex'))||String(response.headers.get('x-robots-tag')||'').toLowerCase().includes('noindex'))errors.push('pdp_index_lost');
    const canonicals=[...html.matchAll(/<link\b[^>]*>/gi)].filter(x=>String(attr(x[0],'rel')||'').toLowerCase().split(/\s+/).includes('canonical'));
    let canonicalMatch=false;
-   try{canonicalMatch=new URL(attr(canonicals[0]?.[0]||'','href')||'',origin).href===new URL(path,origin).href}catch{}
+   try{canonicalMatch=new URL(attr(canonicals[0]?.[0]||'','href')||'',origin).href===new URL(publicSitePath(path),origin).href&&response.url===new URL(publicSitePath(path),origin).href}catch{}
    if(!canonicalMatch)errors.push('pdp_canonical_changed');
    const body=visible(html);
    const pin=live.find(x=>x.canonical_product_id===sample.canonical_product_id&&x.url_path===path);

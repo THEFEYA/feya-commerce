@@ -1,5 +1,6 @@
 export const instant = false;
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import type {Metadata} from 'next';
 import type {StorefrontProduct} from '@/lib/types';
 import {notFound,redirect} from 'next/navigation';
@@ -387,7 +388,7 @@ async function ResolvedSearchLandingCandidatePage({slug,searchParams}:{slug:stri
       itemListElement:listedProducts.map((product,index)=>({
         '@type':'ListItem',
         position:index+1+(utilityState?(navigation.page-1)*SHOP_PAGE_SIZE:0),
-        url:`https://thefeya.com/shop/${product.product_slug || product.canonical_product_id}`,
+        url:`https://thefeya.com${publicProductPath(product.product_slug || product.canonical_product_id)}`,
         name:product.card_title || product.h1 || 'TheFEYA product',
       })),
     },

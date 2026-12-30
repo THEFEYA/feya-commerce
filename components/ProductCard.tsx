@@ -1,4 +1,5 @@
 'use client';
+import {publicProductPath} from '@/lib/productPublicPath';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -122,7 +123,7 @@ export function ProductCard({ product: p, index = 0, matchingColors = [], oneCol
   const currency = p.currency || 'EUR';
   const slug = productSlug(p);
   const title = productTitle(p);
-  const href = `/shop/${slug}`;
+  const href = publicProductPath(slug);
   const requestIntent = () => {
     if (hasHoverMedia) setHoverRequested(true);
     if (!prefetched.current) {

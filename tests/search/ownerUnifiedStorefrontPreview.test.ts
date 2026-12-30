@@ -67,7 +67,7 @@ test('the unified owner page is NOINDEX, 404 except exact branch, and has all in
  for(const route of ['/cart','/pdp-copy-review','/collections-review','/shipping-review','/contact-review','/checkout-review']){
    assert.ok(source.includes(route),route);
  }
- assert.match(source,/href=\{'\/shop\/\'\+p\.slug\}/);
+ assert.match(source,/href=\{publicProductPath\(p\.slug\)\}/);
  assert.match(source,/€5/);
  assert.match(source,/207/);
  assert.match(source,/Оплата выключена/);

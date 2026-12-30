@@ -1,5 +1,6 @@
 'use client';
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import Image from 'next/image';
 import Link from 'next/link';
 import {AboutNavigationLink} from './AboutNavigationLink';
@@ -538,7 +539,7 @@ export function Header({ coutureLogo = false }: { coutureLogo?: boolean } = {}) 
                       </div>
                       <div className="font-tall mt-1.5 text-[28px] leading-none text-[#f7f3ec]">{menuPreview.label}</div>
                       <Link
-                        href={menuPreview.collectionHref || `/shop/${menuPreview.productSlug}`}
+                        href={menuPreview.collectionHref || publicProductPath(menuPreview.productSlug)}
                         onClick={() => setOpenPanel(null)}
                         className="mt-3 inline-flex items-center gap-2 text-[10px] uppercase tracking-[.14em] text-[#d9d2c8] hover:text-white"
                       >

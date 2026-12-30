@@ -1,3 +1,4 @@
+import {PRODUCT_SLUG_REDIRECTS} from './config/productSlugRedirects.ts';
 import type { NextConfig } from 'next';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -50,6 +51,7 @@ const nextConfig: NextConfig = {
       { source: '/collections/burning-man-looks', destination: '/collections/burning-man-outfits', permanent: true },
       { source: '/collections/stage-outfits', destination: '/collections/performance-costumes', permanent: true },
       ...LEGACY_REDIRECTS,
+      ...PRODUCT_SLUG_REDIRECTS,
     ];
   },
   images: {

@@ -1,6 +1,7 @@
 // TheFEYA payments: real HTTP checks against the public production origin.
 // Never creates a payable order and never touches a payment method.
 //   PAYMENTS_SMOKE_EXPECTED_SHA=<sha> → first wait until production serves that commit.
+import {sourceProductSlug} from '../../lib/productSourceSlug.ts';
 import {mkdir, writeFile} from 'node:fs/promises';
 
 const origin = 'https://thefeya.com';
@@ -130,7 +131,7 @@ await check('real browser: product page → Add to bag → bag → server-confir
       await page.locator('button.size-pill-active').filter({hasText:/^M$/}).first().waitFor({state:'visible',timeout:10000});
       await add.click();
       await page.waitForFunction(href => {
-        const slug=href.slice('/shop/'.length);
+        const slug=sourceProductSlug(href.slice('/shop/'.length));
         const rows=JSON.parse(localStorage.getItem('feya_visual_cart_v1')||'[]');
         return rows.some(row => row.slug===slug&&Boolean(row.configuration_id));
       },href,{timeout:10000});

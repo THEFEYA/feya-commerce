@@ -1,4 +1,5 @@
 /** Complete authenticated release flow, only in the existing loopback Supabase fixture. */
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
@@ -453,12 +454,12 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const seen=new Set();let url='/shop',pages=0;
       while(url){const r=await request(url);assert.equal(r.status(),200,url);const html=await r.text();const d=await documentData(html);
         assert.match(r.headers()['cache-control']||'',/private|no-store/);assert.match(d.robots,/noindex/);assert.match(d.robots,/nofollow/);
-        assert.equal(new URL(d.canonical).pathname+new URL(d.canonical).search,url);
+        assert.equal(new URL(d.canonical).pathname+new URL(d.canonical).search,publicSitePath(url));
         assert.equal(d.cards.length,pages===10?7:20);
         for(const p of d.cards){assert.ok(!seen.has(p),p);seen.add(p);}
         assert.ok(!html.includes('PRIVATE_APPROVAL_CANARY'));pages++;assert.ok(pages<=11);url=d.next;
       }
-      assert.equal(pages,11);assert.deepEqual([...seen],release.entries.map(e=>e.copy.metadata.canonical_path));
+      assert.equal(pages,11);assert.deepEqual([...seen],release.entries.map(e=>publicSitePath(e.copy.metadata.canonical_path)));
       report.closed_review_crawlable_products=seen.size;report.closed_review_pagination_pages=pages;
       const homeResponse=await request('/');const homeHtml=await homeResponse.text();const home=await documentData(homeHtml);
       assert.equal(home.cards.length,8);assert.ok(home.cards.every(p=>seen.has(p)));assert.match(home.robots,/noindex/);
@@ -500,7 +501,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
     });
     await check('All 207 release PDPs preserve exact approved blocks and head/schema; checkout remains disabled',async()=>{
       for(const e of release.entries){
-        const r=await request(e.copy.metadata.canonical_path);assert.equal(r.status(),200,e.identity.canonical_product_id);
+        const r=await request(publicSitePath(e.copy.metadata.canonical_path));assert.equal(r.status(),200,e.identity.canonical_product_id);
         const html=await r.text(),d=await documentData(html);
         assert.equal(d.h1,e.copy.draft.h1);assert.equal(d.title,e.copy.metadata.title+' | TheFEYA');assert.equal(d.description,e.copy.metadata.description);
         assert.match(d.robots,/noindex/);assert.match(d.robots,/nofollow/);assert.equal(d.schema.url,d.canonical);assert.equal(d.schema.name,e.copy.draft.h1);
@@ -629,7 +630,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/shop');
       await page.getByRole('link',{name:'Show 20 more',exact:true}).click();await page.waitForURL('**/shop?page=2');
       assert.equal(await page.locator('a[data-testid^="product-card-"]').count(),20);
-      const href=await page.locator('a[data-testid^="product-card-"]').first().getAttribute('href');assert.equal(href,release.entries[20].copy.metadata.canonical_path);
+      const href=await page.locator('a[data-testid^="product-card-"]').first().getAttribute('href');assert.equal(href,publicSitePath(release.entries[20].copy.metadata.canonical_path));
       await page.getByRole('link',{name:'Previous 20',exact:true}).click();await page.waitForURL('**/shop');
       await page.getByTestId('shop-page').waitFor();
       // Swap media is inserted on ProductCard's React pointer/focus handler,
@@ -658,7 +659,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       }
       await page.goto(base+path);const related=page.locator('a[href^="/collections/"]').first();if(await related.count()){const target=await related.getAttribute('href');assert.ok(target?.startsWith('/collections/'));}
       const galleryEntry=release.entries.find(e=>Array.isArray(e.product.media_gallery)&&e.product.media_gallery.length>1);
-      await page.goto(base+galleryEntry.copy.metadata.canonical_path);
+      await page.goto(base+publicSitePath(galleryEntry.copy.metadata.canonical_path));
       const mainImage=page.locator('button[class*="max-w-[520px]"] img');
       const before=await mainImage.getAttribute('src');await page.locator('button[class*="max-w-[520px]"] svg.lucide-chevron-right').click();
       await page.waitForFunction(before=>Boolean(document.querySelector('button[class*="max-w-[520px]"] img')) && document.querySelector('button[class*="max-w-[520px]"] img').getAttribute('src')!==before,before);
@@ -684,7 +685,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         assert.equal(secondResponse.status(),200);
         const secondDoc=await documentData(await secondResponse.text());
         assert.equal(secondDoc.cards.length,20);
-        assert.equal(secondDoc.cards[0],release.entries[20].copy.metadata.canonical_path);
+        assert.equal(secondDoc.cards[0],publicSitePath(release.entries[20].copy.metadata.canonical_path));
       }finally{await noJs.close();}
       assert.deepEqual(errors,[]);assert.equal(await page.locator('[data-nextjs-dialog]').count(),0);
     });
@@ -840,7 +841,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       await page.goto(base+'/collections/bodysuits?event=Rave',{waitUntil:'domcontentloaded'});
       const cards=page.locator('#catalog a[data-testid^="product-card-"]');
       await cards.first().waitFor();
-      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),['/shop/'+expected.product.product_slug]);
+      assert.deepEqual(await cards.evaluateAll(nodes=>nodes.map(node=>node.getAttribute('href'))),[publicSitePath('/shop/'+expected.product.product_slug)]);
     });
 
     await check('Measurement context exposes stable IDs but remains fail-closed in preview without consent activation',async()=>{
@@ -880,7 +881,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const galleryEntry=release.entries.find(e=>Array.isArray(e.product.media_gallery)&&e.product.media_gallery.length>1);
       assert.ok(galleryEntry,'Expected at least one multi-image release product');
       await page.setViewportSize({width:1440,height:1000});
-      await page.goto(base+galleryEntry.copy.metadata.canonical_path);
+      await page.goto(base+publicSitePath(galleryEntry.copy.metadata.canonical_path));
 
       const mainMedia=page.getByRole('button',{name:/Open image \d+ of \d+/});
       const focused=page.locator(':focus');
@@ -954,7 +955,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
       const hoverSource=String(hoverEntry.product.hover_image_url);
       assert.equal(requestedSources.includes(hoverSource),false,'Hidden hover media must not transfer before intent');
 
-      const hoverCard=page.locator(`a[href="${hoverEntry.copy.metadata.canonical_path}"]`).first();
+      const hoverCard=page.locator(`a[href="${publicSitePath(hoverEntry.copy.metadata.canonical_path)}"]`).first();
       const hoverRequest=page.waitForRequest((request)=>sourceForRequest(request)===hoverSource);
       await hoverCard.hover();
       await hoverRequest;
@@ -1054,7 +1055,7 @@ export async function verifyClosedReviewRuntime({db,browser,ownerPage,env,out,ch
         await section.waitFor({state:'visible'});
         assert.equal(await control.getAttribute('aria-expanded'),'true');
         await detail.setViewportSize({width:1440,height:900});
-        await detail.goto(base+release.entries[1].copy.metadata.canonical_path);
+        await detail.goto(base+publicSitePath(release.entries[1].copy.metadata.canonical_path));
         await control.waitFor({state:'attached'});
         assert.equal(await control.count(),1);
         assert.equal(await control.isVisible(),false);

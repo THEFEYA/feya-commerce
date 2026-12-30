@@ -27,7 +27,7 @@ test('invalid saved data cannot create external links, scripts or an unbounded s
 });
 
 test('shared product link is the bare canonical URL, never current query strings or account information',()=>{
-  assert.equal(productShareUrl(piece.slug),'https://thefeya.com/shop/'+piece.slug);
+  assert.equal(productShareUrl(piece.slug),'https://thefeya.com/shop/gold-matching-couple-festival-outfits');
   for(const slug of ['//evil.test','piece?utm_source=x','piece#private','../account'])assert.throws(()=>productShareUrl(slug));
   const share=readFileSync('components/ProductShareButton.tsx','utf8');
   assert.match(share,/await navigator\.clipboard\.writeText\(url\)/);

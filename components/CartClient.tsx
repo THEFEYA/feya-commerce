@@ -1,5 +1,6 @@
 'use client';
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Mail, MapPin, MessageSquareText, Minus, Phone, Plus, Truck, User, Zap } from 'lucide-react';
@@ -85,13 +86,13 @@ export function CartClient() {
           <div className="col-span-12 lg:col-span-7 space-y-4">
             {items.map((item) => (
               <article key={item.id} className="rounded-xl border border-[rgba(216,214,211,.12)] bg-[rgba(255,255,255,.025)] overflow-hidden grid grid-cols-[110px_1fr] sm:grid-cols-[140px_1fr]">
-                <Link href={`/shop/${item.slug}`} className="relative min-h-[150px] bg-black/30">
+                <Link href={publicProductPath(item.slug)} className="relative min-h-[150px] bg-black/30">
                   {item.image ? <img src={item.image} alt="" className="absolute inset-0 h-full w-full object-cover" /> : null}
                 </Link>
                 <div className="p-4 sm:p-5 flex flex-col gap-3">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <Link href={`/shop/${item.slug}`} className="product-card-title text-[21px] leading-tight text-bone hover:text-white transition-colors">{item.title}</Link>
+                      <Link href={publicProductPath(item.slug)} className="product-card-title text-[21px] leading-tight text-bone hover:text-white transition-colors">{item.title}</Link>
                       <p className="mt-2 text-[10px] tracking-[0.22em] uppercase text-[var(--smoke)]">{item.config} · {item.color} · {item.size}</p>
                     </div>
                     <button onClick={() => removeItem(item.id)} className="text-[10px] uppercase tracking-[0.22em] text-[var(--smoke)] hover:text-white">Remove</button>

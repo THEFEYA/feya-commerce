@@ -1,5 +1,6 @@
 'use client';
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import {ROMANIAN_TERMS_URL, romanianProductUrl} from '@/lib/romanianMarketInfo';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -428,13 +429,13 @@ export function CartOwnerLiveReviewClient(){
             {items.map((item,index)=><article key={item.id}
               className="py-2.5 first:pt-0" aria-label={item.title}>
               <div className={styles.item}>
-              <Link href={`/shop/${item.slug}`} aria-label={`View ${item.title}`} className={styles.photo}>
+              <Link href={publicProductPath(item.slug)} aria-label={`View ${item.title}`} className={styles.photo}>
                 {item.image && <Image alt="" src={item.image} fill sizes="(max-width: 639px) 42vw, 136px"
                   unoptimized={!item.image.startsWith('https://i.etsystatic.com/')} loading={index===0?'eager':'lazy'}
                   className="object-cover"/>}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col">
-                <Link href={`/shop/${item.slug}`}
+                <Link href={publicProductPath(item.slug)}
                   className="block text-[16px] leading-6 text-[#f7f3ec] hover:text-[#e8ca87] sm:text-[18px]">
                   {item.title}
                 </Link>
@@ -477,7 +478,7 @@ export function CartOwnerLiveReviewClient(){
                     <Trash2 size={14} aria-hidden="true"/> Remove
                   </button>
                   <Link className="text-[12px] text-[#d4b26a] underline underline-offset-4"
-                    href={`/shop/${item.slug}`}>View product</Link>
+                    href={publicProductPath(item.slug)}>View product</Link>
                 <p className="mt-1 text-right text-[17px] font-medium text-[#e6cd97]">
                   {currency(quotedLines.get(item.id)?.line_minor??fromCatalog(Math.round(item.price*100))*item.qty)}
                 </p>

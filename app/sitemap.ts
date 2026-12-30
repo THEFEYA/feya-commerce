@@ -1,3 +1,4 @@
+import {publicSitePath} from '@/lib/productPublicPath';
 import type {MetadataRoute} from 'next';
 import {isArchivedCollectionPath} from '@/config/collectionArchive';
 import {connection} from 'next/server';
@@ -26,7 +27,8 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
     seen.add(item.path);
     // Documented release date only (lib/sitemapLastModified.ts), never an operational timestamp.
     const lastModified=sitemapLastModified(item.path);
-    return lastModified?{url:new URL(item.path,origin).toString(),lastModified}:{url:new URL(item.path,origin).toString()};
+    const url=new URL(publicSitePath(item.path),origin).toString();
+    return lastModified?{url,lastModified}:{url};
   });
 
   // One cached media-only read of the existing approved projection, intersected

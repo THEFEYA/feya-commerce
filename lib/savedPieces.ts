@@ -1,3 +1,5 @@
+import {publicProductPath} from './productPublicPath.ts';
+
 /** Browser-local shortlist only. Never an account, price or order authority. */
 export const SAVED_PIECES_KEY = 'feya_saved_pieces_v1';
 export const SAVED_PIECES_EVENT = 'feya-saved-pieces-changed';
@@ -35,5 +37,5 @@ export function toggleSavedPiece(items:SavedPiece[],piece:SavedPiece):SavedPiece
 
 export function productShareUrl(slug:string):string{
   if(!SLUG.test(slug)||slug.length>500)throw new Error('INVALID_PRODUCT_SLUG');
-  return 'https://thefeya.com/shop/'+slug;
+  return 'https://thefeya.com'+publicProductPath(slug);
 }

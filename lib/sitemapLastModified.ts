@@ -27,6 +27,8 @@ export const SITEMAP_RELEASE_DATES = {
   sizeGuide: '2026-12-07',
   /** #359 changed the displayed prices on the 207 PDPs and their collection cards. */
   cataloguePrices: '2026-12-06',
+  /** 30 Dec: short public PDP addresses; collections and home link to them. */
+  productAddresses: '2026-12-30',
   /** 7 Dec: release-gated robots and the direct Burning Man collection link (Search Release v24). */
   burningManGuide: '2026-12-07',
 } as const;
@@ -35,7 +37,8 @@ export const SITEMAP_RELEASE_DATES = {
 export function sitemapLastModified(path: string): string | undefined {
   if (path === '/collections/matching-couple-outfits') return SITEMAP_RELEASE_DATES.couples;
   if (path === '/collections/go-go-dancer-outfits' || path === '/collections/cosplay-costumes') return SITEMAP_RELEASE_DATES.editorialCollections;
-  if (path.startsWith('/shop/') || path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.cataloguePrices;
+  if (path.startsWith('/shop/')) return SITEMAP_RELEASE_DATES.productAddresses;
+  if (path.startsWith('/collections/')) return SITEMAP_RELEASE_DATES.cataloguePrices;
   if (path === '/') return SITEMAP_RELEASE_DATES.home;
   if (path === '/collections') return SITEMAP_RELEASE_DATES.collectionDirectory;
   if (path === '/about') return SITEMAP_RELEASE_DATES.about;

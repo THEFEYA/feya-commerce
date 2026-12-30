@@ -1,3 +1,4 @@
+import {publicProductPath} from './productPublicPath.ts';
 import type {StorefrontProduct} from './types.ts';
 import {isFullSetOption, optionKey, optionPrice, sortedOptions} from './storefront.ts';
 import {colorChoiceLabel, productColorChoices} from './bonanzaColorChoices.ts';
@@ -101,5 +102,5 @@ export function pdpLandingHref(product:StorefrontProduct,selection:PdpLandingSel
   if(!slug||!/^[a-z0-9-]+$/i.test(slug))return null;
   const resolved=resolvePdpLandingSelection(product,pdpLandingParams(selection));
   if(resolved.status!=='selected'||!resolved.selection)return null;
-  return '/shop/'+slug+'?'+new URLSearchParams(pdpLandingParams(resolved.selection)).toString();
+  return publicProductPath(slug)+'?'+new URLSearchParams(pdpLandingParams(resolved.selection)).toString();
 }

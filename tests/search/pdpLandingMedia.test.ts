@@ -1,3 +1,4 @@
+import {publicProductPath} from '../../lib/productPublicPath.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -33,7 +34,7 @@ test('all14 reviewed configurations show the matching original photo first with 
       color_code:paired?s.womenColorCode:s.colorCode,quantity:1,wearer:null,made_to_measure:false,client_unit_minor:null,
       ...(paired?{paired_selection:{women:{size:s.womenSize!,color:s.womenColorCode!},men:{size:s.menSize!,color:s.menColorCode!}}}:{})});
     assert.equal(quote.unit_minor,c.unit_minor);
-    const offer=pdpOfferJsonLd(p,c.base_url,s);
+    const offer=pdpOfferJsonLd(p,'https://thefeya.com'+publicProductPath(p.product_slug!),s);
     assert.equal(offer?.['@type'],'Offer');
     assert.equal(offer&&'sku' in offer?offer.sku:null,c.configuration_id);
     assert.equal(offer&&'price' in offer?offer.price:null,(quote.unit_minor/100).toFixed(2));
@@ -77,7 +78,7 @@ test('a missing or non-image reviewed frame suppresses the selected Offer instea
       if(p[key]===c.photo_url)p[key]=null;
     }
     const s=c.example_selection as PdpLandingSelection;
-    assert.equal(resolvePdpLandingMedia(p,s).status,'invalid',c.etsy_tail+':'+c.configuration_label);assert.equal(pdpOfferJsonLd(p,c.base_url,s),null);
+    assert.equal(resolvePdpLandingMedia(p,s).status,'invalid',c.etsy_tail+':'+c.configuration_label);assert.equal(pdpOfferJsonLd(p,'https://thefeya.com'+publicProductPath(p.product_slug!),s),null);
   }
   const c=candidates.find((c:{etsy_tail:string;photo_position:number})=>c.etsy_tail==='4348580005'&&c.photo_position===7);
   const p=structuredClone(product(c.canonical_product_id));

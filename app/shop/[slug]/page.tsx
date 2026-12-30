@@ -1,6 +1,8 @@
 // @ts-nocheck
 export const instant = true;
 
+import {publicProductPath} from '@/lib/productPublicPath';
+import {sourceProductSlug} from '@/lib/productSourceSlug';
 import {landingCurrency} from '@/lib/payments/marketMoney';
 import type { Metadata } from 'next';
 import { cache, Suspense } from 'react';
@@ -33,7 +35,7 @@ import {resolvePdpLandingMedia} from '@/lib/pdpLandingMedia';
 
 type PageProps = { params: Promise<{ slug: string }>; searchParams?:Promise<PdpLandingQuery> };
 function canonicalProductUrl(slug: string) {
-  return absoluteSiteUrl(`/shop/${slug}`);
+  return absoluteSiteUrl(publicProductPath(slug));
 }
 
 function textValue(product: StorefrontProduct, keys: string[]) {
@@ -126,8 +128,9 @@ const getPresentation = cache(async (slug: string) => {
   }
 });
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = sourceProductSlug((await params).slug);
   const path=`/shop/${slug}`;
+  const publicPath=publicProductPath(slug);
   const protectedReviewMetadata = isHybridVisualPreviewDeployment(process.env)
     || closedReviewRequested(process.env)
     || approvedContentReviewMode(process.env, approvedContentManifest.version) !== 'disabled';
@@ -152,11 +155,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       robots:approvedCopy?{index:false,follow:false}:await releaseRobotsForPath(path),
       title,
       description,
-      alternates:{canonical:path},
+      alternates:{canonical:publicPath},
       openGraph:{
         title,
         description,
-        url:path,
+        url:publicPath,
         type:'website',
         images:images.slice(0,4),
       },
@@ -172,7 +175,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if(!metadata){
     return{
       title:'Product not found | TheFEYA',
-      alternates:{canonical:path},
+      alternates:{canonical:publicPath},
       robots:{index:false,follow:true},
     };
   }
@@ -183,11 +186,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     robots,
     title: reviewedProductSearchTitle(metadata, title),
     description,
-    alternates:{canonical:path},
+    alternates:{canonical:publicPath},
     openGraph:{
       title,
       description,
-      url:path,
+      url:publicPath,
       type:'website',
       images:metadata.images.slice(0,4),
     },
@@ -207,7 +210,7 @@ function ProductRouteFallback() {
 }
 
 async function ResolvedProductPage({ params, searchParams }: PageProps) {
-  const { slug } = await params;
+  const slug = sourceProductSlug((await params).slug);
   const { product, related, error, approvedCopy, approvedPublicCopy, copyBlocked, productCollections: cachedProductCollections, breadcrumbCollection } = await getPresentation(slug);
   if (copyBlocked) notFound();
   if (error) return <main className="min-h-screen"><Header /><div className="container-feya pt-40"><div className="glass rounded-xl p-6 text-bone-dim">{error}</div></div></main>;
