@@ -1,3 +1,4 @@
+import {sourceProductSlug} from '../../lib/productSourceSlug.ts';
 import assert from 'node:assert/strict';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {fromEurMinor, formatMinor} from '../../lib/payments/marketMoney.ts';
@@ -30,7 +31,8 @@ export function writeRomanianInformation(feed, out = new URL('../../public/ro/',
     const row = Object.fromEntries(line.split('\t').map((value, i) => [keys[i], value]));
     const url = new URL(row.link);
     assert.equal(url.origin, 'https://thefeya.com');
-    const slug = url.pathname.slice('/shop/'.length);
+    // Information sheets keep their published filenames; the shop link inside is the public address.
+    const slug = sourceProductSlug(url.pathname.slice('/shop/'.length));
     assert.match(slug, /^[a-z0-9-]+$/);
     assert.ok(descriptions[row.item_group_id], 'Missing Romanian information for ' + row.item_group_id);
     const variants = pages.get(slug) || new Map();

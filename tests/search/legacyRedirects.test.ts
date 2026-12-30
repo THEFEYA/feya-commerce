@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import {LEGACY_REDIRECTS,LEGACY_LOCALE_HOMES} from '../../config/legacyRedirects.ts';
 
 const manifest=JSON.parse(readFileSync('tests/runtime/fixtures/search-v25-production-crawl.json','utf8'));
-const indexable=new Set<string>(manifest.indexCandidates);
+const indexable=new Set<string>(manifest.indexCandidates.map(publicSitePath));
 
 test('legacy storefront URLs redirect permanently, in one hop, to live pages that exist',()=>{
   const config=readFileSync('next.config.ts','utf8');

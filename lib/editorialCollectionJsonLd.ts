@@ -1,3 +1,4 @@
+import {publicProductPath} from './productPublicPath.ts';
 import type {StorefrontProduct} from './types.ts';
 
 /** Only the first server-rendered catalog page is described. The number of
@@ -13,7 +14,7 @@ export function editorialCollectionJsonLd(input:{
  const listed=input.products.slice(0,input.pageSize);
  return [
    {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:crumbs.map((crumb,index)=>({'@type':'ListItem',position:index+1,name:crumb.title,item:url(crumb.path)}))},
-   {'@context':'https://schema.org','@type':'CollectionPage',name:input.title,description:input.description,url:url(input.path),isPartOf:{'@type':'WebSite',name:'TheFEYA',url:url('/')},mainEntity:{'@type':'ItemList',numberOfItems:input.products.length,itemListElement:listed.map((product,index)=>({'@type':'ListItem',position:index+1,url:url('/shop/'+(product.product_slug||product.canonical_product_id)),name:product.card_title||product.h1||'TheFEYA product'}))}},
+   {'@context':'https://schema.org','@type':'CollectionPage',name:input.title,description:input.description,url:url(input.path),isPartOf:{'@type':'WebSite',name:'TheFEYA',url:url('/')},mainEntity:{'@type':'ItemList',numberOfItems:input.products.length,itemListElement:listed.map((product,index)=>({'@type':'ListItem',position:index+1,url:url(publicProductPath(product.product_slug||product.canonical_product_id)),name:product.card_title||product.h1||'TheFEYA product'}))}},
  ];
 }
 export const jsonLdScript=(value:unknown)=>({__html:JSON.stringify(value).replace(/</g,'\\u003c')});

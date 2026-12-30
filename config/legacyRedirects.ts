@@ -4,8 +4,7 @@
  * Rule: redirect only where a clearly equivalent current page exists (same product, or the collection that
  * owns that product type). Discontinued adult lingerie/BDSM handles have no equivalent and stay 404 —
  * redirecting them to an unrelated page would be treated as a soft 404.
- * January slug migration (docs/growth/SLUG_MIGRATION_PLAN_202601.md): update the /shop destination below to the
- * new path in the same release so there is never a redirect chain.
+ * /shop destinations use the public address (config/productPublicSlugNames.ts) so there is never a redirect chain.
  */
 export type LegacyRedirect = {source: string; destination: string; permanent: true};
 
@@ -19,7 +18,7 @@ export const LEGACY_REDIRECTS: readonly LegacyRedirect[] = [
   {source: '/policies/shipping-policy', destination: '/shipping', permanent: true},
   // Same design still sold.
   {source: '/products/red-dragon-dress-perfect-costume-for-cosplay-show-and-performance-outfit',
-    destination: '/shop/red-leather-dragon-cosplay-sexy-latex-halloween-outfit-with-festival-armor-shoudelrs-bodysuit-leather-gloves-spine-tail-costume-1852762562', permanent: true},
+    destination: '/shop/red-dragon-cosplay-costume-1852762562', permanent: true},
   // No single equivalent product: the collection that owns the product type.
   {source: '/products/dance-clothing-set-bodysuit-leg-covers-for-women-performers', destination: '/collections/go-go-dancer-outfits', permanent: true},
   {source: '/products/festival-clothing-set-handcrafted-costumes-for-raves-parties', destination: '/collections/festival-outfits', permanent: true},

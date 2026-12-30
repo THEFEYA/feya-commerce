@@ -1,5 +1,6 @@
 'use client';
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
 import {Heart,Trash2} from 'lucide-react';
@@ -58,14 +59,14 @@ export function SavedPiecesList(){
       :items.length===0?<p className="mt-5 text-[14px] text-[var(--bone-dim)]">No saved pieces yet. Use Save on a product page to keep it here.</p>
       :<div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map(piece=><article key={piece.id} className="overflow-hidden rounded-xl border border-white/15 bg-white/[.025]">
-          <Link href={'/shop/'+piece.slug} className="block">
+          <Link href={publicProductPath(piece.slug)} className="block">
             {piece.image?
               // eslint-disable-next-line @next/next/no-img-element
               <img src={piece.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover"/>:null}
             <h3 className="px-5 pt-5 text-[18px] leading-6 text-[#f7f3ec]">{piece.title}</h3>
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3 p-5 text-[13px]">
-            <Link href={'/shop/'+piece.slug} className="text-[#e1c681] underline underline-offset-4">View piece</Link>
+            <Link href={publicProductPath(piece.slug)} className="text-[#e1c681] underline underline-offset-4">View piece</Link>
             <button type="button" aria-label={'Remove saved '+piece.title} className="inline-flex min-h-10 items-center gap-1 text-[var(--bone-dim)] hover:text-white"
               onClick={()=>update(current=>current.filter(p=>p.id!==piece.id))}><Trash2 size={14}/>Remove</button>
           </div>

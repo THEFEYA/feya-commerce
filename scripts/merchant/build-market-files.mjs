@@ -1,3 +1,4 @@
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import assert from 'node:assert/strict';
 import {writeRomanianInformation} from './build-romanian-information.mjs';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
@@ -55,8 +56,15 @@ function feedPrice(value, currency) {
   return (fromEurMinor(cents, currency) / 100).toFixed(2) + ' ' + currency;
 }
 
+// The frozen source keeps the internal address; every exported offer links straight to the public one.
+function publicLink(value) {
+  const link = new URL(value);
+  link.pathname = publicSitePath(link.pathname);
+  return link.href;
+}
+
 function format(headers, rows) {
-  return [headers.join('\t'), ...rows.map(row => headers.map(name => row[name] ?? '').join('\t'))].join('\n') + '\n';
+  return [headers.join('\t'), ...rows.map(row => headers.map(name => name === 'link' ? publicLink(row.link) : row[name] ?? '').join('\t'))].join('\n') + '\n';
 }
 
 export function buildMarketFiles() {

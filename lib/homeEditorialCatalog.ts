@@ -1,3 +1,4 @@
+import {publicProductPath} from './productPublicPath.ts';
 import { COLLECTION_DISCOVERY_PATHS } from '../config/collectionDiscoveryPaths.ts';
 import { HOME_COSTUME_PIECES } from '../config/collectionDirectoryEdits.ts';
 import {homeCatalogRailCandidateIds} from './homeCatalogRail.ts';
@@ -141,7 +142,7 @@ function projectPiece(product: StorefrontProduct): HomeEditorialPiece | null {
   return {
     id: product.canonical_product_id,
     title,
-    href: `/shop/${productSlug(product)}`,
+    href: publicProductPath(productSlug(product)),
     image: localCardPhotos.get(product.primary_image_url) ?? product.primary_image_url,
     alt: product.primary_image_alt || title,
     previous: product.previous_card_price_amount,

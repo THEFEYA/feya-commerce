@@ -1,3 +1,4 @@
+import {publicProductPath} from '../../lib/productPublicPath.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -36,10 +37,10 @@ test('five choose-first pages resolve their actual options and standard sizes at
     assert.equal(pdpOfferJsonLd(p,base+'/shop/'+p.product_slug)?.['@type'],'AggregateOffer');
     for(const [index,option] of sortedOptions(p).entries())for(const size of sizes){
       const s=selected(p,{configuration:optionKey(option,index),color:p.default_color_choice!,size});
-      const href=pdpLandingHref(p,s)!;assert.ok(href.startsWith('/shop/'+p.product_slug+'?'));
+      const href=pdpLandingHref(p,s)!;assert.ok(href.startsWith(publicProductPath(p.product_slug!)+'?'));
       const roundTrip=resolvePdpLandingSelection(p,Object.fromEntries(new URL(base+href).searchParams));
       assert.deepEqual(roundTrip.selection,s);
-      const offer=pdpOfferJsonLd(p,base+'/shop/'+p.product_slug,s);
+      const offer=pdpOfferJsonLd(p,base+publicProductPath(p.product_slug!),s);
       assert.equal(offer?.['@type'],'Offer');assert.equal(offer&&'sku' in offer?offer.sku:null,optionKey(option,index));
       assert.equal(offer?.url,base+href);
       const charged=quote(p,s);assert.equal(charged.unit_minor,Math.round(optionPrice(option)!*100));

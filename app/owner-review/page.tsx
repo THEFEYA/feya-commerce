@@ -1,5 +1,6 @@
 export const instant = false;
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import type {Metadata} from 'next';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -46,7 +47,7 @@ export default function UnifiedOwnerVisualReviewPage(){
       </p>
       <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {PDP_COPY_REVIEW_SAMPLES.map((p,i)=><Link key={p.canonical_product_id}
-          href={'/shop/'+p.slug} className={card}>
+          href={publicProductPath(p.slug)} className={card}>
           <span className="eyebrow-gold">Изделие {i+1}</span>
           <span className="mt-3 block text-[17px] font-medium text-[#f7f3ec]">{p.kind}</span>
           <span className="mt-3 inline-flex items-center gap-1 text-[12px] text-[#d4b26a]">Выбрать вариант <ArrowUpRight size={14} aria-hidden="true"/></span>

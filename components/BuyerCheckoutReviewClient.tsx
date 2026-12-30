@@ -1,5 +1,6 @@
 'use client';
 
+import {publicProductPath} from '@/lib/productPublicPath';
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
 import {ArrowRight,Check,ChevronRight,Clock3,LockKeyhole,Package,ShieldCheck,Truck} from 'lucide-react';
@@ -74,7 +75,7 @@ export function BuyerCheckoutReviewClient({products,catalogAvailable}:Props){
               </div>
               <div className="min-w-0 flex-1">
                 <div className="text-[10px] uppercase tracking-[.15em] text-[#d4b26a]">Handmade · TheFEYA</div>
-                <Link href={`/shop/${encodeURIComponent(p.product_slug)}`}
+                <Link href={publicProductPath(p.product_slug)}
                   className="mt-2 block text-[16px] leading-6 text-[#f7f3ec] hover:text-[#e8ca87] sm:text-[18px]">
                   {p.card_title}
                 </Link>

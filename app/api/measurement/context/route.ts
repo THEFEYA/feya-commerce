@@ -1,3 +1,4 @@
+import {sourceSitePath} from '@/lib/productSourceSlug';
 import {NextRequest,NextResponse} from 'next/server';
 import {getSupabaseServiceRoleClient} from '@/lib/supabaseAdmin';
 import {readSearchReleasePathState} from '@/lib/searchReleaseIndexationServer';
@@ -25,6 +26,9 @@ export async function GET(request:NextRequest){
     return NextResponse.json({ok:false,code:'measurement_private_surface_excluded'},{status:404,headers:{'Cache-Control':'no-store'}});
   }
 
+  // Pages are registered under the internal product path; the response keeps the visited public path.
+  const sourcePath=sourceSitePath(path);
+
   const service=getSupabaseServiceRoleClient();
   if(!service)return NextResponse.json({ok:false,code:'measurement_context_unavailable'},{status:503,headers:{'Cache-Control':'no-store'}});
 
@@ -37,7 +41,7 @@ export async function GET(request:NextRequest){
     .select('seo_page_id,canonical_product_id,url_path')
     .eq('market_code','US')
     .eq('locale','en-US')
-    .eq('url_path',path)
+    .eq('url_path',sourcePath)
     .maybeSingle();
 
   if(pageResult?.error)return NextResponse.json({ok:false,code:'measurement_page_lookup_failed'},{status:503,headers:{'Cache-Control':'no-store'}});
@@ -47,7 +51,7 @@ export async function GET(request:NextRequest){
   const pageId=checkoutReturn
     ?'5f62e0c9-aca9-5e7c-84e4-339cb1a0e613'
     :String(pageResult!.data!.seo_page_id);
-  const releaseState=await readSearchReleasePathState(path);
+  const releaseState=await readSearchReleasePathState(sourcePath);
   let pageVersionId=releaseState.pageVersionId;
   let pageVersionLookupHealthy=true;
 

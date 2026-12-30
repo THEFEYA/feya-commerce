@@ -1,6 +1,7 @@
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve4, resolve6, resolveCname } from 'node:dns/promises';
 import {isArchivedCollectionPath} from '../../config/collectionArchive.ts';
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import {buildProductionOriginCrawlPlan} from './production-origin-crawl-plan.mjs';
 
 const manifest=JSON.parse(await readFile(new URL('./fixtures/search-v27-production-crawl.json',import.meta.url),'utf8'));
@@ -176,8 +177,20 @@ async function checkNoindexPath(path,{canonical=true,allow404=false}={}){
   return{...entry,pass};
 }
 
-async function checkIndexPath(path){
-  const response=await fetchHead(path);
+// The release governs internal PDP paths; each one must answer with a single permanent
+// redirect to its public address. PRs crawl deployed main, which may still predate the change.
+async function checkIndexPath(sourcePath){
+  let path=sourcePath;
+  let response=await fetchHead(path);
+  const publicPath=publicSitePath(sourcePath);
+  if(publicPath!==sourcePath&&(response.status!==200||process.env.GITHUB_EVENT_NAME!=='pull_request')){
+    const location=response.headers.get('location');
+    const destination=location?normalizeUrl(new URL(location,origin).toString()):null;
+    if(response.status!==308||destination!==normalizeUrl(publicPath))
+      return{path:sourcePath,status:response.status,destination,expectedDestination:normalizeUrl(publicPath),pass:false};
+    path=publicPath;
+    response=await fetchHead(path);
+  }
   // PRs crawl the currently deployed main. Until the withdrawal ships it must
   // still pass the original index/canonical and sitemap contracts together.
   if(isArchivedCollectionPath(path)&&(response.status!==200||process.env.GITHUB_EVENT_NAME!=='pull_request')){
@@ -385,8 +398,12 @@ try{
   const urlCount=(response.text.match(/<url(?:\s|>)/gi)||[]).length;
   const locs=[...response.text.matchAll(/<loc>([^<]+)<\/loc>/gi)].map(match=>normalizeUrl(match[1]));
   const withdrawn=new Set(result.archivedRedirects.filter(entry=>entry.pass).map(entry=>normalizeUrl(entry.path)));
-  const expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).filter(url=>!withdrawn.has(url)).sort();
   const actualLocs=[...locs].sort();
+  const formerLocs=manifest.indexCandidates.map(path=>normalizeUrl(path)).filter(url=>!withdrawn.has(url)).sort();
+  let expectedLocs=manifest.indexCandidates.map(path=>normalizeUrl(publicSitePath(path))).filter(url=>!withdrawn.has(url)).sort();
+  // A PR observes deployed main; before this release ships it still lists the former addresses.
+  if(process.env.GITHUB_EVENT_NAME==='pull_request'&&JSON.stringify(expectedLocs)!==JSON.stringify(actualLocs))
+    expectedLocs=formerLocs;
   const exactActiveCorpus=actualLocs.length===expectedLocs.length
     && actualLocs.every((value,index)=>value===expectedLocs[index]);
   const entry={

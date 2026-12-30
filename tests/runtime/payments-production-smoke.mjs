@@ -130,9 +130,9 @@ await check('real browser: product page → Add to bag → bag → server-confir
       await page.locator('button.size-pill-active').filter({hasText:/^M$/}).first().waitFor({state:'visible',timeout:10000});
       await add.click();
       await page.waitForFunction(href => {
-        const slug=href.slice('/shop/'.length);
+        const id=href.match(/-(\d{10})$/)?.[1];
         const rows=JSON.parse(localStorage.getItem('feya_visual_cart_v1')||'[]');
-        return rows.some(row => row.slug===slug&&Boolean(row.configuration_id));
+        return rows.some(row => id&&row.slug.endsWith('-'+id)&&Boolean(row.configuration_id));
       },href,{timeout:10000});
       const bag = await page.evaluate(() => JSON.parse(localStorage.getItem('feya_visual_cart_v1') || '[]'));
       const item = bag[bag.length - 1];

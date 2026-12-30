@@ -1,3 +1,4 @@
+import {publicProductPath} from '@/lib/productPublicPath';
 import Image from 'next/image';
 import Link from 'next/link';
 import {notFound} from 'next/navigation';
@@ -21,7 +22,7 @@ function ProductExample({product, onHome}: {product: StorefrontProduct; onHome: 
   const price = mainRegularPrice(product);
   const previous = mainCompareAtPrice(product);
 
-  return <Link href={`/shop/${slug}`} prefetch={false} className={styles.sample} data-directory-product={product.canonical_product_id}>
+  return <Link href={publicProductPath(slug)} prefetch={false} className={styles.sample} data-directory-product={product.canonical_product_id}>
     <span className={styles.samplePhoto}>
       <Image src={product.primary_image_url!} alt={product.primary_image_alt || title} fill
         sizes={onHome ? "(max-width: 650px) 46vw, (max-width: 1159px) 19vw, 13vw" : "(max-width: 599px) 68px, (max-width: 1159px) 19vw, 11vw"}/>

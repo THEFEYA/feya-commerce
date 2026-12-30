@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {publicSitePath} from '../../lib/productPublicPath.ts';
 import {buildMarketFiles} from '../../scripts/merchant/build-market-files.mjs';
 
 function byId(tsv) {
@@ -30,11 +31,11 @@ test('both regional exports retain every approved offer with the same item price
       assert.equal(gb[key],original[key]);assert.equal(other[key],original[key]);
     }
     const originalUrl=new URL(original.link), link=new URL(gb.link), q=link.searchParams;
-    assert.equal(link.pathname,originalUrl.pathname);assert.equal(link.origin,'https://thefeya.com');
+    assert.equal(link.pathname,publicSitePath(originalUrl.pathname));assert.notEqual(link.pathname,originalUrl.pathname);assert.equal(link.origin,'https://thefeya.com');
     assert.equal(q.get('configuration'),gb.item_group_id);assert.equal(q.get('ship_to'),'GB');
     assert.equal(q.get('size') || q.get('women_size')+'/'+q.get('men_size'),gb.size);
     assert.deepEqual(gb[shipping].split(',').map(s=>s.split(':').slice(0,3)),[['GB','Standard','19.00 EUR'],['GB','Express','35.00 EUR']]);
-    assert.equal(other.link,original.link);
+    originalUrl.pathname=publicSitePath(originalUrl.pathname);assert.equal(other.link,originalUrl.href);
     assert.ok(other[shipping].includes('HK:Standard:19.00 EUR')&&other[shipping].includes('SG:Express:35.00 EUR'));
     const postalAreas = ['K*','L*','M*','N*','P*','V*'];
     if (['66058dbc-f8ed-4189-ba0e-464204df96df','9cf4b355-2c03-4c05-b5ba-2ca8c49ab572'].includes(original.item_group_id)) {
