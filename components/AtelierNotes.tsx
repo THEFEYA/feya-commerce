@@ -2,119 +2,197 @@
 
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Expand, Star, X } from 'lucide-react';
-import { readSelection, type AtelierNote } from '@/lib/atelierNotes';
-import styles from './AtelierNotes.module.css';
+import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, PencilLine, Star, X, ZoomIn } from 'lucide-react';
+import { excerpt, openNotes, previewLink, reviewMessage, type AtelierNote } from '@/lib/atelierNotes';
+import { STUDIO_EMAIL } from '@/lib/studioEnquiry';
+import s from './AtelierNotes.module.css';
 
-const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const dateFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+const numbers = [1, 2, 3, 4, 5];
+const count = (n: number) => String(n).padStart(2, '0');
 
-function CustomerPhoto({ src, rotate90 }: { src: string; rotate90?: boolean }) {
-  const modal = useRef<HTMLDialogElement>(null);
+function CustomerPhoto({ item }: { item: AtelierNote }) {
+  const dialog = useRef<HTMLDialogElement>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [opened, setOpened] = useState(false);
-  if (unavailable) return null;
+  const [loaded, setLoaded] = useState(false);
+  if (unavailable || !item.photo) return null;
   return <>
-    <button className={styles.thumb} data-turn={rotate90} type="button" aria-label="Enlarge customer photo"
-      onClick={() => { setOpened(true); modal.current?.showModal(); }}>
-      <Image unoptimized src={src} width={84} height={100} alt="" referrerPolicy="no-referrer"
+    <button className={s.thumb} data-turn={item.rotate90} type="button" aria-label="Enlarge customer photo"
+      onClick={() => { setLoaded(true); dialog.current?.showModal(); }}>
+      <Image unoptimized src={item.photo} width={225} height={300} alt="" referrerPolicy="no-referrer"
         onError={() => setUnavailable(true)} />
-      <Expand size={14} aria-hidden="true" />
+      <span><ZoomIn size={18} aria-hidden="true" /></span>
     </button>
-    <dialog className={styles.modal} data-turn={rotate90} ref={modal} aria-label="Customer photo"
-      onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
-      <button type="button" onClick={() => modal.current?.close()} aria-label="Close photo"><X size={20} /></button>
-      {opened && <Image unoptimized src={src} width={1000} height={1200} alt="The piece worn by a customer" referrerPolicy="no-referrer" />}
+    <dialog className={s.photo} data-turn={item.rotate90} ref={dialog} aria-label="Customer photo"
+      onClick={() => dialog.current?.close()}>
+      <button type="button" className={s.close} aria-label="Close photo"><X size={20} /></button>
+      {loaded && <Image unoptimized src={item.photo} width={1000} height={1200} alt="Customer photo" referrerPolicy="no-referrer" />}
     </dialog>
   </>;
 }
 
-function Note({ item }: { item: AtelierNote }) {
+function WriteReview({ title, id }: { title: string; id: string }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const [rating, setRating] = useState(0);
+  const [name, setName] = useState('');
+  const [message, setMessage] = useState('');
+  const [copy, setCopy] = useState('');
+  const body = reviewMessage(title, id, name, rating, message);
+  const valid = rating > 0 && !!message.trim();
+  return <>
+    <button type="button" className={s.pill} onClick={() => { setCopy(''); modal.current?.showModal(); }}>
+      <PencilLine size={14} aria-hidden="true" /> Write a review
+    </button>
+    <dialog ref={modal} className={s.write} aria-labelledby="write-title"
+      onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
+      <form onChange={() => setCopy('')} onSubmit={e => {
+        e.preventDefault();
+        if (!valid) return;
+        window.location.href = 'mailto:' + STUDIO_EMAIL + '?subject=' + encodeURIComponent('TheFEYA · Review · ' + title)
+          + '&body=' + encodeURIComponent(body);
+      }}>
+        <button type="button" className={s.close} aria-label="Close review form" onClick={() => modal.current?.close()}><X size={19} /></button>
+        <h2 id="write-title">Write a review</h2>
+        <div className={s.sub}>{title}</div>
+        <fieldset><legend>Your rating</legend>
+          <div className={s.rating}>{numbers.map(n => <label key={n}>
+            <input type="radio" name="stars" aria-label={n + ' out of 5'} required checked={rating === n} onChange={() => setRating(n)} />
+            <Star size={24} strokeWidth={1.35} fill={rating >= n ? 'currentColor' : 'none'} aria-hidden="true" />
+          </label>)}</div>
+        </fieldset>
+        <label>First name or nickname (optional)
+          <input type="text" maxLength={40} value={name} onChange={e => setName(e.target.value)} />
+        </label>
+        <label>Your review
+          <textarea maxLength={500} required rows={4} value={message} onChange={e => setMessage(e.target.value)}
+            placeholder="How did it fit and feel?" />
+        </label>
+        <p className={s.sub}>Send your review to the studio from your email app. You can attach a photo there. We check reviews before publishing.</p>
+        <div className={s.controls}>
+          <button type="submit" className={s.pill} disabled={!valid}>Continue to email <ArrowRight size={15} /></button>
+          <button type="button" className={s.pill} disabled={!valid} onClick={async () => {
+            try { await navigator.clipboard.writeText(body); setCopy('Copied'); }
+            catch { setCopy('Select and copy your review below'); }
+          }}>Copy review</button>
+        </div>
+        <div className={s.sub} role="status">{copy && copy + ' · '}{STUDIO_EMAIL}</div>
+        {copy && copy !== 'Copied' && <textarea readOnly aria-label="Review to copy" value={body} onFocus={e => e.target.select()} />}
+      </form>
+    </dialog>
+  </>;
+}
+
+function ReviewTile({ item }: { item: AtelierNote }) {
   const [full, setFull] = useState(false);
-  const long = item.text.length > 155;
-  return <article className={styles.entry}>
-    {item.photo && <CustomerPhoto src={item.photo} rotate90={item.rotate90} />}
-    <div className={styles.copy}>
-      <div className={styles.info}>
-        <span role="img" aria-label={item.rating + ' out of 5 stars'}>
-          {[1,2,3,4,5].map(i => <Star key={i} size={12} fill={i <= item.rating ? 'currentColor' : 'none'} aria-hidden="true" />)}
+  const short = excerpt(item.text);
+  const long = short !== item.text;
+  const length = Array.from(item.text).length;
+  return <article className={s.tile}>
+    {item.photo && <CustomerPhoto item={item} />}
+    <div className={s.copy}>
+      <div className={s.meta}>
+        <span className={s.stars} role="img" aria-label={item.rating + ' out of 5 stars'}>
+          {numbers.map(n => <Star key={n} size={16} strokeWidth={1.3} fill={item.rating >= n ? 'currentColor' : 'none'} aria-hidden="true" />)}
         </span>
-        <time dateTime={item.date}>{month.format(new Date(item.date))}</time>
+        {item.author && <strong>{item.author}</strong>}
+        <time dateTime={item.date}>{dateFormat.format(new Date(item.date))}</time>
       </div>
-      <blockquote dir="auto">{long && !full ? item.text.slice(0, 155).replace(/\s+\S*$/, '') + '…' : item.text}</blockquote>
-      {long && <button type="button" aria-expanded={full} onClick={() => setFull(!full)}>{full ? 'Show less' : 'Read more'}</button>}
+      <blockquote dir="auto" className={length > 115 ? s.long : length > 70 ? s.medium : s.short}>“{full ? item.text : short}”</blockquote>
+      {long && <button className={s.expand} type="button" aria-expanded={full} onClick={() => setFull(!full)}>
+        {full ? <>Show less <ChevronUp size={15} /></> : <>Read full review <ChevronDown size={15} /></>}
+      </button>}
     </div>
   </article>;
 }
 
-export function AtelierNotes({ items, hasReviews }: { items: AtelierNote[]; hasReviews: boolean }) {
-  const [all, setAll] = useState(false);
-  const limit = 2;
-  return <section id={hasReviews ? 'atelier-notes' : 'reviews'} aria-labelledby="atelier-heading"
-    className={'container-feya ' + styles.section}>
-    <div className={styles.header}>
-      <h2 className="display-section text-bone" id="atelier-heading">Selected customer reviews</h2>
-      {items.length > limit && <button type="button" aria-expanded={all} onClick={() => setAll(!all)}>
-        {all ? 'Show fewer' : 'View ' + (items.length - limit) + ' more'}
-      </button>}
-    </div>
-    <div className={styles.grid}>
-      {(all ? items : items.slice(0, limit)).map(item => <Note key={item.date + item.text} item={item} />)}
+function Carousel({ items, title, id, hasReviews }: {
+  items: AtelierNote[]; title: string; id: string; hasReviews: boolean;
+}) {
+  const [index, setIndex] = useState(0);
+  const touch = useRef<[number,number] | null>(null);
+  const move = (delta: number) => setIndex(i => (i + delta + items.length) % items.length);
+  return <section id={hasReviews ? 'atelier-notes' : 'reviews'} className={'container-feya ' + s.section}
+    aria-labelledby="atelier-heading" aria-roledescription="carousel">
+    <div className={s.wrap}>
+      <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
+      <div className={s.stage} aria-live="polite" aria-atomic="true"
+        onTouchStart={e => {
+          const t = e.touches[0];
+          touch.current = e.touches.length === 1 && !(e.target as Element).closest('dialog') ? [t.clientX, t.clientY] : null;
+        }}
+        onTouchCancel={() => { touch.current = null; }}
+        onTouchEnd={e => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start || items.length < 2) return;
+          const dx = e.changedTouches[0].clientX - start[0];
+          const dy = e.changedTouches[0].clientY - start[1];
+          if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1);
+        }}>
+        <ReviewTile key={index} item={items[index]} />
+      </div>
+      <div className={s.controls}>
+        {items.length > 1 && <div className={s.nav} onKeyDown={e => {
+          if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); move(e.key === 'ArrowLeft' ? -1 : 1); }
+        }}>
+          <button type="button" aria-label="Previous review" onClick={() => move(-1)}><ArrowLeft size={17} /></button>
+          <span>{count(index + 1)} <i>/</i> {count(items.length)}</span>
+          <button type="button" aria-label="Next review" onClick={() => move(1)}><ArrowRight size={17} /></button>
+        </div>}
+        <WriteReview title={title} id={id} />
+      </div>
     </div>
   </section>;
 }
 
-const cacheKey = 'thefeya.review-preview.v1';
-
-export function AtelierPreview({ id, hasReviews, children }: { id: string; hasReviews: boolean; children: ReactNode }) {
-  const [picked, setPicked] = useState<ReturnType<typeof readSelection>>([]);
-  const [active, setActive] = useState(false);
-  const [error, setError] = useState('');
+// Only mounted on this branch. Other deployments retain the storefront's original reviews.
+const storageKey = 'thefeya.atelier.preview.v2';
+export function AtelierPreview({ id, title, hasReviews, children }: {
+  id: string; title: string; hasReviews: boolean; children: ReactNode;
+}) {
+  const [items, setItems] = useState<AtelierNote[]>([]);
+  const [error, setError] = useState(false);
   useEffect(() => {
-    function activate() {
-      const open = window.location.hash === '#review-preview';
-      setActive(open);
-      if (!open) return;
+    let cancelled = false;
+    async function load() {
+      const token = previewLink(location.hash);
+      let value = token;
+      try { value ||= sessionStorage.getItem(storageKey) || undefined; } catch { /* Direct links still work. */ }
+      if (!value) return;
       try {
-        const input = sessionStorage.getItem(cacheKey);
-        if (input) setPicked(readSelection(input));
-      } catch { setError('Выберите файл подборки в этой вкладке.'); }
-      requestAnimationFrame(() => document.getElementById('review-preview')?.scrollIntoView());
+        const { default: data } = await import('@/lib/atelierPreview.json');
+        const sealed = (data as Record<string, string>)[id];
+        if (!sealed) return;
+        const reviews = await openNotes(id, value, sealed);
+        if (cancelled) return;
+        setItems(reviews);
+        setError(false);
+        try {
+          sessionStorage.setItem(storageKey, value);
+          if (token) history.replaceState(history.state, '', location.pathname + location.search + '#reviews');
+        } catch { /* The fragment works without session storage. */ }
+        if (token || location.hash === '#reviews') requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (!cancelled) document.getElementById('atelier-heading')?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }));
+      } catch { if (!cancelled && token) setError(true); }
     }
-    activate();
-    window.addEventListener('hashchange', activate);
-    return () => window.removeEventListener('hashchange', activate);
+    void load();
+    window.addEventListener('hashchange', load);
+    return () => { cancelled = true; window.removeEventListener('hashchange', load); };
   }, [id]);
 
-  if (!active) return children;
-  const index = picked.findIndex(group => group.id === id);
-  const items = picked[index]?.items;
-  return <div id="review-preview" className={styles.preview}>
-    <details className={'container-feya ' + styles.tools} open={!items || !!error}>
-      <summary>Примерка отзывов · {items ? (index + 1) + ' / ' + picked.length : 'Выберите подборку JSON'}</summary>
-      <label>Подборка в этой вкладке <input type="file" accept=".json" onChange={async event => {
-        const file = event.target.files?.[0];
-        event.target.value = '';
-        if (!file) return;
-        try {
-          if (file.size > 2000000) throw new Error();
-          const raw = await file.text();
-          const selection = readSelection(raw);
-          setPicked(selection);
-          setError('');
-          try { sessionStorage.setItem(cacheKey, raw); } catch { setError('Сохранение отключено. Файл открыт до перехода.'); }
-        } catch { setError('Проверьте файл TheFEYA_review_selection.json'); }
-      }} /></label>
-      {error && <span role="alert">{error}</span>}
-      {picked.length > 0 && <button type="button" onClick={() => {
-        setPicked([]); setError('');
-        try { sessionStorage.removeItem(cacheKey); } catch { setError('Хранилище вкладки недоступно.'); }
-      }}>Очистить</button>}
-    </details>
-    {items && <AtelierNotes key={id} items={items} hasReviews={hasReviews} />}
-    {(!items || hasReviews) && children}
-    {picked.length > 1 && <nav aria-label="Проверка подборки" className={'container-feya ' + styles.pager}>
-      <a href={'/shop/' + picked[(index + picked.length - 1) % picked.length].slug + '#review-preview'}>← Назад</a>
-      <a href={'/shop/' + picked[(index + 1) % picked.length].slug + '#review-preview'}>Следующая карточка →</a>
-    </nav>}
-  </div>;
+  if (error) return <p id="reviews" className="container-feya" role="alert">This preview could not load. Reopen the original review link.</p>;
+  if (!items.length) return <>
+    {hasReviews && children}
+    <section id={hasReviews ? undefined : 'reviews'} className={'container-feya ' + s.empty}>
+      {!hasReviews && <h2 className={s.label}>Customer reviews</h2>}
+      <WriteReview title={title} id={id} />
+    </section>
+  </>;
+  return <>
+    <Carousel items={items} id={id} title={title} hasReviews={hasReviews} />
+    {hasReviews && children}
+  </>;
 }

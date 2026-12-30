@@ -1,22 +1,40 @@
-export type AtelierNote = { date: string; text: string; rating: 4 | 5; photo?: string; rotate90?: boolean };
-type Preview = { id: string; slug: string; items: AtelierNote[] }[];
+export type AtelierNote = {
+  date: string;
+  text: string;
+  rating: number;
+  author?: string;
+  photo?: string;
+  rotate90?: boolean;
+};
 
-export function readSelection(input: string): Preview {
-  if (!input || input.length > 2000000) throw new Error();
-  const data = JSON.parse(input);
-  if (data.schema !== 'TheFEYA_review_match_20610132_v1' || !Array.isArray(data.selected)) throw new Error();
-  const groups = new Map<string, Preview[number]>();
-  for (const row of data.selected) {
-    const { canonical_product_id: id, slug, review_date: date, text, rating, photo } = row;
-    if (typeof id !== 'string' || !/^[a-f0-9-]{36}$/.test(id)
-      || typeof slug !== 'string' || !/^[a-z0-9-]+$/.test(slug)
-      || typeof text !== 'string' || !text.trim() || text.length > 2000
-      || (rating !== 4 && rating !== 5) || typeof date !== 'string'
-      || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
-      || (photo && (typeof photo !== 'string' || !/^https:\/\/i\.etsystatic\.com\/iap\/[\w./-]+\.jpg(\?version=\d+)?$/.test(photo)))) throw new Error();
-    if (!groups.has(id)) groups.set(id, { id, slug, items: [] });
-    groups.get(id)?.items.push({ date, text, rating, photo: photo || undefined, rotate90: row.rotate90 === true });
-  }
-  if (!groups.size) throw new Error();
-  return [...groups.values()];
+// Preview fixtures contain only display fields. The URL fragment is not sent to
+// the server. No token, customer record or unprotected review is stored in git.
+function bytes(value: string) {
+  return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+}
+
+export async function openNotes(id: string, token: string, sealed: string) {
+  const key = await crypto.subtle.importKey('raw', bytes(token), 'AES-GCM', false, ['decrypt']);
+  const data = bytes(sealed);
+  const buffer = await crypto.subtle.decrypt({
+    name: 'AES-GCM', iv: data.slice(0, 12), additionalData: new TextEncoder().encode(id)
+  }, key, data.slice(12));
+  return JSON.parse(new TextDecoder().decode(buffer)) as AtelierNote[];
+}
+
+export function previewLink(hash: string) {
+  return /^#reviews-([a-zA-Z0-9_-]{43})$/.exec(hash)?.[1];
+}
+
+export function excerpt(text: string) {
+  const chars = Array.from(text);
+  if (chars.length <= 165) return text;
+  const start = chars.slice(0, 154).join('');
+  const word = start.lastIndexOf(' ');
+  return (word > 90 ? start.slice(0, word) : start).trimEnd() + '…';
+}
+
+export function reviewMessage(title: string, id: string, name: string, rating: number, message: string) {
+  return [title, 'Piece ID: ' + id, 'Rating: ' + rating + '/5', name.trim() && 'Display name: ' + name.trim(), '', message.trim()]
+    .filter((line, i) => i !== 3 || !!line).join('\n');
 }

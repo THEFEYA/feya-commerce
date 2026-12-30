@@ -636,7 +636,7 @@ export function ProductDetailClient({
       </div>
     </section>
 
-    {allowReviewPreview ? <AtelierPreview id={p.canonical_product_id} hasReviews={reviewSummary.count > 0}>
+    {allowReviewPreview ? <AtelierPreview key={p.canonical_product_id} id={p.canonical_product_id} title={head} hasReviews={reviewSummary.count > 0}>
       <ReviewsSection summary={reviewSummary} />
     </AtelierPreview> : <ReviewsSection summary={reviewSummary} />}
 
