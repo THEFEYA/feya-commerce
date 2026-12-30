@@ -8,19 +8,19 @@ import styles from './AtelierNotes.module.css';
 
 const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-function CustomerPhoto({ src }: { src: string }) {
+function CustomerPhoto({ src, rotate90 }: { src: string; rotate90?: boolean }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [opened, setOpened] = useState(false);
   if (unavailable) return null;
   return <>
-    <button className={styles.thumb} type="button" aria-label="Enlarge customer photo"
+    <button className={styles.thumb} data-turn={rotate90} type="button" aria-label="Enlarge customer photo"
       onClick={() => { setOpened(true); modal.current?.showModal(); }}>
       <Image unoptimized src={src} width={84} height={100} alt="" referrerPolicy="no-referrer"
         onError={() => setUnavailable(true)} />
       <Expand size={14} aria-hidden="true" />
     </button>
-    <dialog className={styles.modal} ref={modal} aria-label="Customer photo"
+    <dialog className={styles.modal} data-turn={rotate90} ref={modal} aria-label="Customer photo"
       onClick={e => { if (e.target === e.currentTarget) modal.current?.close(); }}>
       <button type="button" onClick={() => modal.current?.close()} aria-label="Close photo"><X size={20} /></button>
       {opened && <Image unoptimized src={src} width={1000} height={1200} alt="The piece worn by a customer" referrerPolicy="no-referrer" />}
@@ -32,7 +32,7 @@ function Note({ item }: { item: AtelierNote }) {
   const [full, setFull] = useState(false);
   const long = item.text.length > 155;
   return <article className={styles.entry}>
-    {item.photo && <CustomerPhoto src={item.photo} />}
+    {item.photo && <CustomerPhoto src={item.photo} rotate90={item.rotate90} />}
     <div className={styles.copy}>
       <div className={styles.info}>
         <span role="img" aria-label={item.rating + ' out of 5 stars'}>

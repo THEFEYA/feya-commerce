@@ -34,3 +34,8 @@
 .tools input { max-width:100%; }
 .pager { display:flex; gap:20px; justify-content:space-between; }
 .pager a,.tools button { color:var(--gold-warm); }
+
+.thumb[data-turn="true"] img { transform:rotate(90deg) scale(1.28); }
+.modal[data-turn="true"] { width:94vw; height:90dvh; overflow:hidden; }
+.modal[data-turn="true"] img { position:absolute; left:50%; top:50%; width:90dvh; height:94vw; max-width:none; max-height:none; transform:translate(-50%,-50%) rotate(90deg); }
+.modal button { z-index:1; }

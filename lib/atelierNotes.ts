@@ -1,4 +1,4 @@
-export type AtelierNote = { date: string; text: string; rating: 4 | 5; photo?: string };
+export type AtelierNote = { date: string; text: string; rating: 4 | 5; photo?: string; rotate90?: boolean };
 type Preview = { id: string; slug: string; items: AtelierNote[] }[];
 
 export function readSelection(input: string): Preview {
@@ -15,7 +15,7 @@ export function readSelection(input: string): Preview {
       || !/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(Date.parse(date))
       || (photo && (typeof photo !== 'string' || !/^https:\/\/i\.etsystatic\.com\/iap\/[\w./-]+\.jpg(\?version=\d+)?$/.test(photo)))) throw new Error();
     if (!groups.has(id)) groups.set(id, { id, slug, items: [] });
-    groups.get(id)?.items.push({ date, text, rating, photo: photo || undefined });
+    groups.get(id)?.items.push({ date, text, rating, photo: photo || undefined, rotate90: row.rotate90 === true });
   }
   if (!groups.size) throw new Error();
   return [...groups.values()];
