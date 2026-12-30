@@ -3,7 +3,8 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, PencilLine, Star, X, ZoomIn } from 'lucide-react';
-import { excerpt, openNotes, previewLink, reviewMessage, type AtelierNote } from '@/lib/atelierNotes';
+import { ReviewPager } from './AtelierGuide';
+import { excerpt, openNotes, previewLink, reviewMessage, storageKey, type AtelierNote } from '@/lib/atelierNotes';
 import { STUDIO_EMAIL } from '@/lib/studioEnquiry';
 import s from './AtelierNotes.module.css';
 
@@ -11,7 +12,6 @@ const dateFormat = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 const numbers = [1, 2, 3, 4, 5];
-const count = (n: number) => String(n).padStart(2, '0');
 
 function CustomerPhoto({ item }: { item: AtelierNote }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -95,7 +95,7 @@ function ReviewTile({ item }: { item: AtelierNote }) {
         <span className={s.stars} role="img" aria-label={item.rating + ' out of 5 stars'}>
           {numbers.map(n => <Star key={n} size={16} strokeWidth={1.3} fill={item.rating >= n ? 'currentColor' : 'none'} aria-hidden="true" />)}
         </span>
-        {item.author && <strong>{item.author}</strong>}
+        <strong>{item.author?.trim() || 'Customer'}</strong>
         <time dateTime={item.date}>{dateFormat.format(new Date(item.date))}</time>
       </div>
       <blockquote dir="auto">{full ? item.text : short}</blockquote>
@@ -132,7 +132,6 @@ function Carousel({ items, title, id, hasReviews }: {
       <div className={s.bar}>
         <h2 className={s.label} id="atelier-heading">Selected customer reviews</h2>
         <div className={s.controls}>
-          <WriteReview title={title} id={id} />
           {canPage && <button className={s.pill} type="button" aria-expanded={all}
             aria-controls="atelier-stories" onClick={() => { setIndex(0); setAll(!all); }}>
             {all ? <>Show less <ChevronUp size={15} /></> : <>View all {items.length} <ChevronDown size={15} /></>}
@@ -161,15 +160,18 @@ function Carousel({ items, title, id, hasReviews }: {
         }}>
         {visible.map(item => <ReviewTile key={item.date + item.text} item={item} />)}
       </div>
+      <div className={s.after}>
+        <WriteReview title={title} id={id} />
+      </div>
     </div>
   </section>;
 }
 
 // Only mounted on this branch. Other deployments retain the storefront's original reviews.
-const storageKey = 'thefeya.atelier.preview.v2';
 export function AtelierPreview({ id, title, hasReviews, children }: {
   id: string; title: string; hasReviews: boolean; children: ReactNode;
 }) {
+  const [tour, setTour] = useState('');
   const [items, setItems] = useState<AtelierNote[]>([]);
   const [error, setError] = useState(false);
   useEffect(() => {
@@ -185,13 +187,15 @@ export function AtelierPreview({ id, title, hasReviews, children }: {
         if (!sealed) return;
         const reviews = await openNotes(id, value, sealed);
         if (cancelled) return;
+        const withGuide = location.hash === '#review-tour' || location.hash.startsWith('#tour-');
+        setTour(withGuide ? value : '');
         setItems(reviews);
         setError(false);
         try {
           sessionStorage.setItem(storageKey, value);
-          if (token) history.replaceState(history.state, '', location.pathname + location.search + '#reviews');
+          if (token) history.replaceState(history.state, '', location.pathname + location.search + (withGuide ? '#review-tour' : '#reviews'));
         } catch { /* The fragment works without session storage. */ }
-        if (token || location.hash === '#reviews') requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (token || withGuide || location.hash === '#reviews') requestAnimationFrame(() => requestAnimationFrame(() => {
           if (!cancelled) document.getElementById('atelier-heading')?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'instant' });
         }));
       } catch { if (!cancelled && token) setError(true); }
@@ -212,5 +216,6 @@ export function AtelierPreview({ id, title, hasReviews, children }: {
   return <>
     <Carousel items={items} id={id} title={title} hasReviews={hasReviews} />
     {hasReviews && children}
+    {tour && <ReviewPager id={id} token={tour} />}
   </>;
 }

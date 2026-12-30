@@ -14,17 +14,26 @@ function bytes(value: string) {
   return Uint8Array.from(atob(value.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 }
 
-export async function openNotes(id: string, token: string, sealed: string) {
+async function openData<T>(id: string, token: string, sealed: string) {
   const key = await crypto.subtle.importKey('raw', bytes(token), 'AES-GCM', false, ['decrypt']);
   const data = bytes(sealed);
   const buffer = await crypto.subtle.decrypt({
     name: 'AES-GCM', iv: data.slice(0, 12), additionalData: new TextEncoder().encode(id)
   }, key, data.slice(12));
-  return JSON.parse(new TextDecoder().decode(buffer)) as AtelierNote[];
+  return JSON.parse(new TextDecoder().decode(buffer)) as T;
+}
+
+export type ReviewProduct = { id: string; slug: string; title: string; total: number; photos: number[] };
+export const storageKey = 'thefeya.atelier.preview.v2';
+export function openNotes(id: string, token: string, sealed: string) {
+  return openData<AtelierNote[]>(id, token, sealed);
+}
+export function openGuide(token: string, sealed: string) {
+  return openData<ReviewProduct[]>('review-guide', token, sealed);
 }
 
 export function previewLink(hash: string) {
-  return /^#reviews-([a-zA-Z0-9_-]{43})$/.exec(hash)?.[1];
+  return /^#(?:reviews|tour)-([a-zA-Z0-9_-]{43})$/.exec(hash)?.[1];
 }
 
 export function excerpt(text: string) {
