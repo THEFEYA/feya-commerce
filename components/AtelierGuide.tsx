@@ -81,7 +81,7 @@ export function AtelierGuide() {
   return <main lang="ru" className={s.guide}>
     <div className={s.kicker}>TheFEYA · Предпросмотр</div>
     <h1>Отзывы по товарам</h1>
-    <p>{rows.length} товаров · {rows.reduce((n,r) => n + (r.studio ? 0 : r.total), 0)} отзывов о товарах · {rows.reduce((n,r) => n + (r.studio ? r.total : 0), 0)} о мастерской · {rows.reduce((n,r) => n + r.photos.length, 0)} фото</p>
+    <p>Всего карточек — {rows.length} · {rows.reduce((n,r) => n + (r.studio ? 0 : r.total), 0)} отзывов о товарах · {rows.reduce((n,r) => n + (r.studio ? r.total : 0), 0)} о мастерской · {rows.reduce((n,r) => n + r.photos.length, 0)} фото</p>
     <p>Карточка открывается в новой вкладке без служебных кнопок. В колонке «Фото» указаны номера отзывов со снимками.</p>
     <div className={s.filters}>
       {['Все','О товаре','О мастерской','С фото','Без фото','Осталось'].map(label =>
