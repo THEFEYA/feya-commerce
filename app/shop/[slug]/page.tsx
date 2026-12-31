@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Header } from '@/components/Header';
 import {CollectionRelatedLinks} from '@/components/CollectionRelatedLinks';
+import { publishedAtelierNotes } from '@/lib/publishedAtelierNotesServer';
 import { ProductDetailClient } from '@/components/ProductDetailClient';
 import { readProductLandingLinks } from '@/lib/searchProductLandingLinks';
 import { getMedia, productTitle } from '@/lib/storefront';
@@ -246,7 +247,7 @@ async function ResolvedProductPage({ params, searchParams }: PageProps) {
     <Header />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd).replace(/</g, '\\u003c') }} />
-    <ProductDetailClient key={landingKey} allowReviewPreview={process.env.VERCEL_ENV === "preview" && process.env.VERCEL_GIT_COMMIT_REF === "preview/atelier-customer-stories-20261230"} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} marketCurrency={marketCurrency} romanianPrices={query.ship_to === 'RO'} />
+    <ProductDetailClient key={landingKey} atelierNotes={publishedAtelierNotes(product.canonical_product_id)} product={product} related={related} draft={approvedCopy?.draft} previewMode={Boolean(approvedCopy) && !allowHybridPreviewCommerce && !approvedPublicCopy} initialLandingSelection={initialLandingSelection} marketCurrency={marketCurrency} romanianPrices={query.ship_to === 'RO'} />
     {productCollections.length ? <CollectionRelatedLinks compact links={productCollections.map(collection => ({
       href: `/collections/${collection.slug}`, anchor: collection.title,
     }))}/> : null}

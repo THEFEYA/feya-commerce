@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ChevronDown, ChevronUp, PencilLine, Star, X, ZoomIn } from 'lucide-react';
-import { excerpt, openNotes, previewLink, reviewMessage, storageKey, type AtelierNote } from '@/lib/atelierNotes';
+import { excerpt, reviewMessage, type AtelierNote } from '@/lib/atelierNotes';
 import { STUDIO_EMAIL } from '@/lib/studioEnquiry';
 import s from './AtelierNotes.module.css';
 
@@ -166,43 +166,9 @@ function Carousel({ items, title, id, hasReviews }: {
   </section>;
 }
 
-// Only mounted on this branch. Other deployments retain the storefront's original reviews.
-export function AtelierPreview({ id, title, hasReviews, children }: {
-  id: string; title: string; hasReviews: boolean; children: ReactNode;
+export function AtelierNotes({ id, title, items, hasReviews, children }: {
+  id: string; title: string; items: AtelierNote[]; hasReviews: boolean; children: ReactNode;
 }) {
-  const [items, setItems] = useState<AtelierNote[]>([]);
-  const [error, setError] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    async function load() {
-      const token = previewLink(location.hash);
-      let value = token;
-      try { value ||= sessionStorage.getItem(storageKey) || undefined; } catch { /* Direct links still work. */ }
-      if (!value) return;
-      try {
-        const { default: data } = await import('@/lib/atelierPreview.json');
-        const sealed = (data as Record<string, string>)[id];
-        if (!sealed) return;
-        const reviews = await openNotes(id, value, sealed);
-        if (cancelled) return;
-        const withGuide = location.hash === '#review-tour' || location.hash.startsWith('#tour-');
-        setItems(reviews);
-        setError(false);
-        try {
-          sessionStorage.setItem(storageKey, value);
-          if (token) history.replaceState(history.state, '', location.pathname + location.search + (withGuide ? '#review-tour' : '#reviews'));
-        } catch { /* The fragment works without session storage. */ }
-        if (token || withGuide || location.hash === '#reviews') requestAnimationFrame(() => requestAnimationFrame(() => {
-          if (!cancelled) document.getElementById('atelier-heading')?.closest('section')?.scrollIntoView({ block: 'center', behavior: 'instant' });
-        }));
-      } catch { if (!cancelled && token) setError(true); }
-    }
-    void load();
-    window.addEventListener('hashchange', load);
-    return () => { cancelled = true; window.removeEventListener('hashchange', load); };
-  }, [id]);
-
-  if (error) return <p id="reviews" className="container-feya" role="alert">This preview could not load. Reopen the original review link.</p>;
   if (!items.length) return <>
     {hasReviews && children}
     <section id={hasReviews ? undefined : 'reviews'} className={'container-feya ' + s.empty}>

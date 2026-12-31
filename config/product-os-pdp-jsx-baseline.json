@@ -1,6 +1,6 @@
 {
-  "source_commit": "dda584d5cf86334b5cfa30550605877c9c4595bf",
-  "source_route_git_blob": "da8cc8404d480697e0b88957340156df011a8a8d",
-  "authorized_scope": "Functional approved-copy and source-validated Merchant landing selection data only. Normalize ProductDetailClient draft/previewMode/initialLandingSelection/key props; preserve all visible JSX nodes, attributes, styling and order. PUBLIC_STOREFRONT_VISUAL_FREEZE_V1 permits functional routing/checkout state without redesign. The client JSX has its own unchanged-tree baseline. Owner-approved 6 December 2026: use the collection link rail for product-specific memberships. 31 December 2026: include the branch-scoped allowReviewPreview prop. All other route JSX retained.",
-  "normalized_jsx_sha256": "32320e5e831b544385217b7370db6a648b3cb31495fdfd11d402a8a83a00b170"
+  "source_commit": "aedb40bb9290347e556e2a9d252816470ad448df",
+  "source_route_git_blob": "fd193930e1a9166a03d10ff87f4e267e0b4da3c3",
+  "authorized_scope": "Functional approved-copy and source-validated Merchant landing selection data only. Normalize ProductDetailClient draft/previewMode/initialLandingSelection/key props; preserve all visible JSX nodes, attributes, styling and order. PUBLIC_STOREFRONT_VISUAL_FREEZE_V1 permits functional routing/checkout state without redesign. The client JSX has its own unchanged-tree baseline. Owner-approved 6 December 2026: use the collection link rail for product-specific memberships. Owner-approved 31 December 2026. Pass only the selected reviews for this product to the existing detail client.",
+  "normalized_jsx_sha256": "a9dafea40c41c0d930ecbfb56ba096257ed0902b43ebf6553680b53ef987174f"
 }
