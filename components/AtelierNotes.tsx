@@ -99,7 +99,7 @@ function ReviewTile({ item }: { item: AtelierNote }) {
       </div>
       <blockquote dir="auto">{full ? item.text : short}</blockquote>
       {long && <button className={'catalog-collections-link ' + s.expand} type="button" aria-expanded={full} onClick={() => setFull(!full)}>
-        {full ? <>Show less <ChevronUp size={13} /></> : <>Read full review <ChevronDown size={13} /></>}
+        {full ? <>Show less <ChevronUp size={13} /></> : <>{item.fragment ? 'Read more' : 'Read full review'} <ChevronDown size={13} /></>}
       </button>}
     </div>
   </article>;
