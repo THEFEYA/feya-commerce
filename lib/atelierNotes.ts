@@ -7,7 +7,15 @@ export type AtelierNote = {
   photo?: string;
   rotate90?: boolean;
   narrow?: boolean;
+  fragment?: boolean;
 };
+
+// ISO calendar dates sort lexically. Preserve the owner's order on ties.
+export function orderAtelierNotes(items: readonly AtelierNote[]): AtelierNote[] {
+  return [...items].sort((a, b) =>
+    Number(Boolean(b.photo)) - Number(Boolean(a.photo)) || b.date.localeCompare(a.date)
+  );
+}
 
 export function excerpt(text: string) {
   const chars = Array.from(text);

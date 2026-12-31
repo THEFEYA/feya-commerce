@@ -151,6 +151,11 @@
       "date": "2022-10-31",
       "rating": 5,
       "photo": "/reviews/d4060cfe1eb3eb3f1218.jpg"
+    },
+    {
+      "text": "Gorg pieces!! And great shipping time",
+      "date": "2022-10-18",
+      "rating": 5
     }
   ],
   "ffa74da5-c2e1-4c3a-b460-50d1aae09f56": [
@@ -347,11 +352,6 @@
     {
       "text": "Superb work in a super high quality. I‘m super happy and excited about this set of pieces. Very comfortable to wear and it just simply looks great - also for men! Customer service was great and communication and alignment went smoothly. Making and shipping to the destination was very fast. Thank you so much for your precious work and dedication!",
       "date": "2023-05-17",
-      "rating": 5
-    },
-    {
-      "text": "Gorg pieces!! And great shipping time",
-      "date": "2022-10-18",
       "rating": 5
     },
     {
@@ -1027,6 +1027,23 @@
     {
       "text": "Excellent. Good quality and fast shipping.",
       "date": "2021-05-27",
+      "rating": 5,
+      "studio": true
+    }
+  ],
+  "8242d255-f77f-4e9f-88a2-a5db326fa297": [
+    {
+      "text": "This is a gorgeous outfit! With all of the “adjustable” belts, there is no way that that you could not get a “perfect” fit!!! The owner “customized” a longer tail for me—which turned out super-sexy! I wore it to an Inter-Galactic Glow Party and it was the most attractive and controversial costume, at the resort! It inspired conversation for the entire week of our vacation. I wished that I could have devoted more time to getting body-painted and a wild hairstyle, but the call of the sandy, warm …",
+      "date": "2024-04-13",
+      "rating": 5,
+      "photo": "/reviews/22c06ca47cbed3c4e6e2.jpg",
+      "fragment": true
+    }
+  ],
+  "28c6558b-2738-4c60-ad55-6d4dbd14d698": [
+    {
+      "text": "Awesome thank you so much",
+      "date": "2023-11-13",
       "rating": 5,
       "studio": true
     }

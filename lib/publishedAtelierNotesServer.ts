@@ -1,5 +1,5 @@
 import 'server-only';
-import type { AtelierNote } from './atelierNotes';
+import { orderAtelierNotes, type AtelierNote } from './atelierNotes';
 import published from './publishedAtelierNotes.json';
 
 // Selected reviews are separate from native product ratings and structured data.
@@ -7,5 +7,5 @@ import published from './publishedAtelierNotes.json';
 const byProduct: Record<string, AtelierNote[]> = published;
 
 export function publishedAtelierNotes(id: string): AtelierNote[] {
-  return Object.hasOwn(byProduct, id) ? byProduct[id] : [];
+  return Object.hasOwn(byProduct, id) ? orderAtelierNotes(byProduct[id]) : [];
 }
